@@ -1,0 +1,6 @@
+# Local test servers, downloaded jars and other machine-local scratch files
+.tools/
+**/__pycache__/
+*.pyc
+*.log
+rcon.secret

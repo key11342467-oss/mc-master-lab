@@ -1,0 +1,27 @@
+{
+  "namespace": "bounty",
+  "pack_format": 15,
+  "title": "每日悬赏令",
+  "description": "每名玩家每个游戏日获得一个击杀悬赏；完成领奖，每天可重选一次。",
+  "day_ticks": 24000,
+  "fallback_id": 1,
+  "tiers": {
+    "easy":      {"label": "普通", "color": "green",        "points": 1, "emeralds": 2,  "xp_points": 30},
+    "medium":    {"label": "进阶", "color": "aqua",         "points": 2, "emeralds": 4,  "xp_points": 60},
+    "hard":      {"label": "高危", "color": "light_purple", "points": 3, "emeralds": 8,  "xp_points": 100},
+    "legendary": {"label": "传说", "color": "gold",         "points": 5, "emeralds": 16, "xp_points": 200}
+  },
+  "targets": [
+    {"id": 1,  "entity": "minecraft:zombie",          "name": "僵尸",       "tier": "easy",      "chance": 0.14,       "kill_objective": "bounty_k_zombie"},
+    {"id": 2,  "entity": "minecraft:skeleton",        "name": "骷髅",       "tier": "easy",      "chance": 0.1627907,  "kill_objective": "bounty_k_skel"},
+    {"id": 3,  "entity": "minecraft:spider",          "name": "蜘蛛",       "tier": "easy",      "chance": 0.19444444, "kill_objective": "bounty_k_spider"},
+    {"id": 4,  "entity": "minecraft:drowned",         "name": "溺尸",       "tier": "easy",      "chance": 0.24137931, "kill_objective": "bounty_k_drowned"},
+    {"id": 5,  "entity": "minecraft:creeper",         "name": "苦力怕",     "tier": "medium",    "chance": 0.15909091, "kill_objective": "bounty_k_creeper"},
+    {"id": 6,  "entity": "minecraft:enderman",        "name": "末影人",     "tier": "medium",    "chance": 0.18918919, "kill_objective": "bounty_k_ender"},
+    {"id": 7,  "entity": "minecraft:witch",           "name": "女巫",       "tier": "medium",    "chance": 0.23333333, "kill_objective": "bounty_k_witch"},
+    {"id": 8,  "entity": "minecraft:blaze",           "name": "烈焰人",     "tier": "medium",    "chance": 0.30434783, "kill_objective": "bounty_k_blaze"},
+    {"id": 9,  "entity": "minecraft:wither_skeleton", "name": "凋灵骷髅",   "tier": "hard",      "chance": 0.28125,    "kill_objective": "bounty_k_wither"},
+    {"id": 10, "entity": "minecraft:piglin_brute",    "name": "猪灵蛮兵",   "tier": "hard",      "chance": 0.39130435, "kill_objective": "bounty_k_piglin"},
+    {"id": 11, "entity": "minecraft:warden",          "name": "监守者",     "tier": "legendary", "chance": 0.42857143, "kill_objective": "bounty_k_warden"}
+  ]
+}

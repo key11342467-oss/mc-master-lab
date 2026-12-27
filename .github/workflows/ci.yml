@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Offline generator tests (6 checks)
+        run: |
+          python -m unittest discover -s projects/bounty-board/tests -p "test_build.py" -v
+
+      - name: Build release zip
+        run: |
+          python projects/bounty-board/tools/package.py --out dist-check/bounty-board-1.0.0.zip
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("dist-check/bounty-board-1.0.0.zip") as z:
+              names = z.namelist()
+          assert "pack.mcmeta" in names, names
+          assert any(n.startswith("data/bounty/functions/") for n in names), names
+          print(f"zip entries: {len(names)}")
+          PY
+
+# 说明：
+# - 这里只跑不需要 Minecraft 服务端的离线检查；CI 在 GitHub 上的首次运行结果尚未在本机验证。
+# - 实机 E2E（Fabric 1.20.1 + Carpet + RCON + Java 17，21 项）见 projects/bounty-board/tests/e2e_rcon.py，
+#   需要自备服务器；验证记录在 projects/bounty-board/tests/EVIDENCE-2026-12-27.md。

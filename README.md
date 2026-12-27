@@ -1,0 +1,100 @@
+# Minecraft 大师工坊 · mc-master-lab
+
+> 每天交一个能跑/能验的作品；每 7 天合并一次；研究、实作、证据都留在仓库里。  
+> 起始日：2026-12-27 · 远程仓库：`key11342467-oss/mc-master-lab`（私有）
+
+## 今天的作品（Day 1）
+
+**每日悬赏令 · Bounty Board**：Java 1.20.1 数据包，每名玩家每 24000 tick 获得一个击杀悬赏，完成后领奖，每天可重选一次。配置驱动生成，无需 Mod。
+
+- 使用说明：[projects/bounty-board/README.md](projects/bounty-board/README.md)
+- 可直接使用：`projects/bounty-board/pack/` 或 `projects/bounty-board/dist/bounty-board-1.0.0.zip`
+- 证据摘要：[projects/bounty-board/tests/EVIDENCE-2026-12-27.md](projects/bounty-board/tests/EVIDENCE-2026-12-27.md)
+- 当日记录：[daily/2026-12-27.md](daily/2026-12-27.md)
+
+### 验收结果（2026-12-27）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 生成器单测（概率分布、产物一致性、命名与命名空间校验等 6 项） | `python -m unittest ...` → 6 tests OK | PASS |
+| 实机回归：Java 17.0.12 + Fabric Loader 0.20.1 + MC 1.20.1 + Fabric API 0.92.13 + Carpet 1.4.112，Carpet 假人 + RCON | `e2e_rcon.py` → **21/21 checks passed** | PASS |
+| 数据包可在服务端加载（`datapacks` 列出并启用，objective 创建） | 原版 1.20.1 服务端与 Fabric 服务端均加载成功 | PASS |
+| 真实客户端画面/音效、真实战斗击杀、间接击杀归因、26.x 兼容 | 本次未覆盖 | **未验证** |
+
+> 证据边界写在项目 README §8 与架构笔记 §5；不要把它当成"真实客户端实测"。
+
+## 仓库地图
+
+```
+Mcproj/
+├─ README.md                     本文件：作品入口、研究基线、工作流
+├─ projects/
+│  └─ bounty-board/              Day 1 数据包完整工程（配置、生成器、包、测试、发布 zip）
+├─ docs/
+│  ├─ research/2026-12-27-ecosystem.md                  生态调研：版本基线/知识库/分领域项目
+│  ├─ research/2026-12-27-datapack-12201-notes.md       1.20.1 数据包机制核验与待测清单
+│  ├─ research/2026-12-27-prior-collection-inventory.md 旧合集 87 项目只读清点报告
+│  ├─ architecture/2026-12-27-datapack-notes.md         数据包架构笔记（本项目为例）
+│  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
+├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
+├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
+├─ .github/workflows/ci.yml     离线单测 CI
+└─ .gitignore                   屏蔽 .tools（本机测试服/下载物）等
+```
+
+本机测试服、Fabric/Carpet jar、世界存档、RCON 密码都在 `.tools/`，**不进仓库**。
+
+## 研究基线（2026-12-27 核验）
+
+- **版本**：Java 最新正式版为 **26.4.1**（2026-12-17），当前 drop 为 26.4 "Deep Freeze"；Bedrock 为 26.70。2026 年起采用年份编号；26.1 起要求 Java SE 25。[生态调研](docs/research/2026-12-27-ecosystem.md) §0、§1
+- **工具链**：Java 版去混淆是 2025–2026 最大变化（26.1 起 Paper/Spigot 转向未混淆服务端）；但**内容型 Mod 与大型整合包大多仍在 1.20.1/1.21.1**，优化/运维工具已跟进 26.4.1。因此本仓库同时保留"内容基线（1.20.1）"与"最新基线（26.x）"的研究视角。[生态调研](docs/research/2026-12-27-ecosystem.md) §0 第 3、6 条
+- **知识库组合**：Minecraft Wiki（社区高采用）+ mcmeta/Misode（机器可读生成数据）+ 官方版本清单/发布说明 + 具体项目文档；`minecraft-data` 最新 release 3.120.0 在核验日仍未合并 26.4 数据 PR，bot/协议工具不能只看"有 release"。[生态调研](docs/research/2026-12-27-ecosystem.md) §0 第 7、8 条
+- **1.20.1 数据包事实**：`pack_format`=15；`functions/`、`tags/functions/` 为复数目录；1.20.1 **没有** `/random`、`/return run`、`/scoreboard players random`；`load` 先于 `tick`（MC-187539 自 22w46a 修复）；用 RCON 时没有玩家执行上下文，需 Carpet 假人等。[核验笔记](docs/research/2026-12-27-datapack-12201-notes.md) §0
+- **旧合集**：工作树 `D:\Workspace\.agents\worktrees\dsh-e5b7d7ca-430d\minecraft-mcp-build-collection` 共 87 个收集项目、约 1.05 GB；样例 29/29 哈希通过、87/87 索引一致；最值得吸收的是世界编辑/结构/数据包/协议知识与最小可运行样例，尚未迁入本仓库，处置建议见[清点报告](docs/research/2026-12-27-prior-collection-inventory.md)。
+
+## 每日 / 每周怎么运转
+
+- **每日（Day N）**：至少交一个 artifact（代码/数据包/地图/模组/插件/研究笔记，要求可运行或可复核）；写入 `daily/YYYY-MM-DD.md`，附"依据来源 + 成功判据 + 实测 + 结论"；更新根 README 的作品表；用 GitHub Issues 记录待办与路线。
+- **每 7 天**：在 `weekly/` 写合并报告——作品归并、调研结论合入 `docs/`、未完成项与死胡同、下一周期的 3 个优先问题；把可复用资产整理进项目结构。首个周期：2026-12-27 → 2027-01-02，计划见 [weekly/2027-01-02.md](weekly/2027-01-02.md)。
+- **子代理**：调研/核验用并行子代理；主代理只做整合、实测与验收。研究结果必须落到文件并标来源，未核验的写成"待验证"。
+- **自动化**：`.github/workflows/ci.yml` 在 push/PR 时跑离线单测；实机 E2E 需本机 1.20.1 服务端（当前不放进 CI，避免把"需要服务器的测试"伪装成已跑）。
+
+## 本地快速验证
+
+```powershell
+Set-Location D:\Workspace\Mcproj
+$env:PYTHONIOENCODING='utf-8'
+python -m unittest discover -s projects\bounty-board\tests -p 'test_build.py' -v
+```
+
+实机回归自行准备 1.20.1 服务端（Fabric + Carpet 或原版；RCON 开启）并把数据包放进世界，然后：
+
+```powershell
+$env:RCON_PASSWORD='<RCON 密码>'
+python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
+```
+
+## 待办（滚动）
+
+- [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
+- [ ] 每日 2：数据包/地图方向下一件作品（候选：世界生成数据包、结构与 NBT 工具、地图部件）
+- [ ] 真实客户端/真实战斗验收（MCC 或 Mineflayer）；先补 `minecraft-data` 目标版本核对
+- [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
+- [ ] 把每日 E2E 服务端启停封装成脚本（Java 17 路径、RCON 密码走环境变量）
+- [ ] 首周合并：训练/研究结论归并、清理 `docs/research` 中的过时链接与待核验项
+
+> 完整路线见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+
+## 研究产物索引
+
+| 文件 | 内容 | 状态 |
+|---|---|---|
+| [2026-12-27-ecosystem.md](docs/research/2026-12-27-ecosystem.md) | 版本基线、公共知识库/工具、整合包/数据包/地图/插件/光影/材质等分领域跟踪 | 已复核（子代理 ecosystem-scout） |
+| [2026-12-27-datapack-12201-notes.md](docs/research/2026-12-27-datapack-12201-notes.md) | 1.20.1 数据包格式、命令版本、random_chance、统计、RCON 限制与待测清单 | 已复核（子代理 dp-verifier） |
+| [2026-12-27-prior-collection-inventory.md](docs/research/2026-12-27-prior-collection-inventory.md) | 旧合集 87 项目清点、Top10 知识底座、吸收/保留/不迁移建议 | 已复核（子代理 legacy-inventory） |
+| [2026-12-27-datapack-notes.md](docs/architecture/2026-12-27-datapack-notes.md) | 数据包架构笔记（加载、tick、状态、随机、测试三层） | 主代理整理 |
+
+## 许可与归属
+
+- 本仓库 Day 1 数据包与生成器为本仓库原创；Minecraft 是 Mojang/Microsoft 的商标与作品，本项目不附带任何官方资源文件。
+- 引用的第三方资料只链接来源；旧合集项目许可各不相同（VibeSchem、Ouranix 为 AGPL-3.0，Sponge 规范未声明 LICENSE），迁入前必须逐个确认，见清点报告。
