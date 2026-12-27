@@ -15,6 +15,18 @@ execute if score #card ab_tmp matches 13 if score #run ab_lv13 matches ..1 run s
 execute if score #card ab_tmp matches 14 if score #run ab_lv14 matches ..1 run scoreboard players set #ok ab_tmp 1
 execute if score #card ab_tmp matches 15 if score #run ab_lv15 matches ..1 run scoreboard players set #ok ab_tmp 1
 execute if score #card ab_tmp matches 16 if score #run ab_lv16 matches ..0 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 17 if score #run ab_lv17 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 18 if score #run ab_lv18 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 19 if score #run ab_lv19 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 20 if score #run ab_lv20 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 21 if score #run ab_lv21 matches ..0 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 22 if score #run ab_lv22 matches ..0 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 23 if score #run ab_lv23 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 24 if score #run ab_lv24 matches ..0 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 25 if score #run ab_lv25 matches ..2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 26 if score #run ab_lv26 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 27 if score #run ab_lv27 matches ..0 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 28 if score #run ab_lv28 matches ..1 run scoreboard players set #ok ab_tmp 1
 execute if score #offer1 ab_tmp matches 1.. if score #card ab_tmp = #offer1 ab_tmp run scoreboard players set #ok ab_tmp 0
 execute if score #offer2 ab_tmp matches 1.. if score #card ab_tmp = #offer2 ab_tmp run scoreboard players set #ok ab_tmp 0
 execute if score #offer3 ab_tmp matches 1.. if score #card ab_tmp = #offer3 ab_tmp run scoreboard players set #ok ab_tmp 0

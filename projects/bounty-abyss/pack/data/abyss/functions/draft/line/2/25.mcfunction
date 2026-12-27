@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"拾荒者","color":"white","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"普通","color":"white"},{"text":"  [猎手]","color":"green"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「拾荒者」"}}]
+tellraw @s [{"text":"        每波清空时 25% / 级概率额外获得 4 金币与 4 支箭。","color":"gray"}]

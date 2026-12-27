@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"回响核心","color":"aqua","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"稀有","color":"aqua"},{"text":"  [余震]","color":"aqua"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「回响核心」"}}]
+tellraw @s [{"text":"        余震命中至少 3 个敌人时，额外造成 2 点伤害，并获得 4 点伤害吸收 5 秒。","color":"gray"}]

@@ -6,6 +6,7 @@ execute if score @s ab_pick2 matches 1.. run function abyss:run/pick2
 execute if score @s ab_pick3 matches 1.. run function abyss:run/pick3
 execute if score @s ab_buy matches 1.. run function abyss:run/buy_heal
 execute if score @s ab_reroll matches 1.. run function abyss:run/reroll_request
+execute if score @s ab_deck matches 1.. run function abyss:run/deck
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
 scoreboard players set @s ab_abandon 0
@@ -14,6 +15,7 @@ scoreboard players set @s ab_pick2 0
 scoreboard players set @s ab_pick3 0
 scoreboard players set @s ab_buy 0
 scoreboard players set @s ab_reroll 0
+scoreboard players set @s ab_deck 0
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help
 scoreboard players enable @s ab_abandon
@@ -22,3 +24,4 @@ scoreboard players enable @s ab_pick2
 scoreboard players enable @s ab_pick3
 scoreboard players enable @s ab_buy
 scoreboard players enable @s ab_reroll
+scoreboard players enable @s ab_deck

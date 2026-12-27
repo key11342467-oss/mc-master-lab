@@ -3,3 +3,5 @@ execute if score #run ab_lv8 matches 1.. run scoreboard players operation #run a
 execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick
 execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick
 execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick
+execute if score #run ab_lv19 matches 1 run effect give @s minecraft:speed 3 0 true
+execute if score #run ab_lv19 matches 2 run effect give @s minecraft:speed 4 1 true

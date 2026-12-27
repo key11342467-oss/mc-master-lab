@@ -1,10 +1,7 @@
-# act 2 stage 2: 熔炉大厅 (4 enemies)
-title @s subtitle [{"text":"第 ","color":"gray"},{"score":{"name":"#run","objective":"ab_stage"}},{"text":" 阶段 · ","color":"gray"},{"text":"熔炉大厅","color":"gold","bold":true}]
-execute if score #run ab_lv9 matches 1 run effect give @s minecraft:absorption 2400 0 true
-execute if score #run ab_lv9 matches 2 run effect give @s minecraft:absorption 2400 1 true
-execute in minecraft:overworld run summon minecraft:wither_skeleton 1993.5 252.0 2000.5 {Tags:["ab_enemy","ab_elite"],PersistenceRequired:1b,CustomName:'{"text":"精英·余烬骑士长","color":"gold","italic":false}',Health:50f,Attributes:[{Name:"generic.max_health",Base:50d},{Name:"generic.attack_damage",Base:7d},{Name:"generic.movement_speed",Base:0.3d},{Name:"generic.armor",Base:6d},{Name:"generic.knockback_resistance",Base:0.3d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",HandItems:[{id:"minecraft:diamond_axe",Count:1b},{}],ActiveEffects:[{Id:1b,Amplifier:0b,Duration:999999,ShowParticles:0b,ShowIcon:1b}]}
-execute in minecraft:overworld run summon minecraft:magma_cube 2007.5 252.0 2000.5 {Tags:["ab_enemy"],PersistenceRequired:1b,CustomName:'{"text":"余烬熔团","color":"white","italic":false}',Health:18f,Attributes:[{Name:"generic.max_health",Base:18d},{Name:"generic.attack_damage",Base:4d},{Name:"generic.movement_speed",Base:0.22d},{Name:"generic.armor",Base:2d},{Name:"generic.knockback_resistance",Base:0d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",Size:2}
-execute in minecraft:overworld run summon minecraft:magma_cube 2000.5 252.0 1993.5 {Tags:["ab_enemy"],PersistenceRequired:1b,CustomName:'{"text":"余烬熔团","color":"white","italic":false}',Health:18f,Attributes:[{Name:"generic.max_health",Base:18d},{Name:"generic.attack_damage",Base:4d},{Name:"generic.movement_speed",Base:0.22d},{Name:"generic.armor",Base:2d},{Name:"generic.knockback_resistance",Base:0d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",Size:2}
-execute in minecraft:overworld run summon minecraft:vindicator 2000.5 252.0 2007.5 {Tags:["ab_enemy"],PersistenceRequired:1b,CustomName:'{"text":"余烬刽子手","color":"white","italic":false}',Health:28f,Attributes:[{Name:"generic.max_health",Base:28d},{Name:"generic.attack_damage",Base:7d},{Name:"generic.movement_speed",Base:0.28d},{Name:"generic.armor",Base:4d},{Name:"generic.knockback_resistance",Base:0d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",HandItems:[{id:"minecraft:iron_axe",Count:1b},{}]}
-tellraw @s [{"text":"▸ ","color":"gold"},{"text":"第 二幕 · 熔炉大厅","color":"gold","bold":true},{"text":"  敌潮来袭","color":"gray"}]
-playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 0.5 0.8
+# act 2 stage 2: 2 variant(s)
+function abyss:run/wave_start
+scoreboard players set #variant ab_tmp 0
+execute if score #variant ab_tmp matches 0 if predicate abyss:spawn/2/2/v1 run scoreboard players set #variant ab_tmp 1
+execute if score #variant ab_tmp matches 0 run scoreboard players set #variant ab_tmp 2
+execute if score #variant ab_tmp matches 1 run function abyss:spawn/a2s2/v1
+execute if score #variant ab_tmp matches 2 run function abyss:spawn/a2s2/v2

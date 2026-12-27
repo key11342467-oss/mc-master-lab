@@ -6,3 +6,4 @@ effect clear @s minecraft:absorption
 effect clear @s minecraft:fire_resistance
 effect clear @s minecraft:slowness
 effect clear @s minecraft:weakness
+effect clear @s minecraft:regeneration

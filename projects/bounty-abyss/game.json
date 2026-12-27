@@ -1,10 +1,10 @@
 {
   "namespace": "abyss",
-  "version": "1.0.0",
-  "release": "V1",
-  "release_name": "初入深渊",
+  "version": "2.0.0",
+  "release": "V2",
+  "release_name": "构筑的裂变",
   "title": "悬赏深渊 · Bounty Abyss",
-  "description": "把每日悬赏变成一场肉鸽轮回：进入深渊试炼场，在 3 幕 9 个节点里选秘卷、攒金币、打首领，用一套随机构筑挑战深渊。",
+  "description": "深渊第二轮：28 张秘卷分属狂怒/余震/壁垒/猎手四派，收集同派秘卷激活协同；精英拥有词缀，第二波随机变体；把每日悬赏打成一场每局都不一样的肉鸽构筑试炼。",
   "pack_format": 15,
   "max_acts": 3,
   "stages_per_act": 3,
@@ -31,30 +31,103 @@
     "border_block": "minecraft:obsidian",
     "pillar_block": "minecraft:obsidian",
     "lamp_block": "minecraft:shroomlight",
-    "forceload": {"x1": 1984, "z1": 1984, "x2": 2015, "z2": 2015},
+    "forceload": {
+      "x1": 1984,
+      "z1": 1984,
+      "x2": 2015,
+      "z2": 2015
+    },
     "spawn_points": [
-      [1993.5, 252.0, 2000.5],
-      [2007.5, 252.0, 2000.5],
-      [2000.5, 252.0, 1993.5],
-      [2000.5, 252.0, 2007.5],
-      [1995.5, 252.0, 1995.5],
-      [2005.5, 252.0, 1995.5],
-      [1995.5, 252.0, 2005.5],
-      [2005.5, 252.0, 2005.5]
+      [
+        1993.5,
+        252.0,
+        2000.5
+      ],
+      [
+        2007.5,
+        252.0,
+        2000.5
+      ],
+      [
+        2000.5,
+        252.0,
+        1993.5
+      ],
+      [
+        2000.5,
+        252.0,
+        2007.5
+      ],
+      [
+        1995.5,
+        252.0,
+        1995.5
+      ],
+      [
+        2005.5,
+        252.0,
+        1995.5
+      ],
+      [
+        1995.5,
+        252.0,
+        2005.5
+      ],
+      [
+        2005.5,
+        252.0,
+        2005.5
+      ]
     ],
-    "boss_spawn": [2000.5, 252.0, 1993.5],
+    "boss_spawn": [
+      2000.5,
+      252.0,
+      1993.5
+    ],
     "pillars": [
-      [1990, 252, 1990],
-      [2010, 252, 1990],
-      [1990, 252, 2010],
-      [2010, 252, 2010]
+      [
+        1990,
+        252,
+        1990
+      ],
+      [
+        2010,
+        252,
+        1990
+      ],
+      [
+        1990,
+        252,
+        2010
+      ],
+      [
+        2010,
+        252,
+        2010
+      ]
     ],
     "pillar_height": 3,
     "floor_lamps": [
-      [2000, 251, 1989],
-      [2000, 251, 2011],
-      [1989, 251, 2000],
-      [2011, 251, 2000]
+      [
+        2000,
+        251,
+        1989
+      ],
+      [
+        2000,
+        251,
+        2011
+      ],
+      [
+        1989,
+        251,
+        2000
+      ],
+      [
+        2011,
+        251,
+        2000
+      ]
     ]
   },
   "classes": [
@@ -65,17 +138,98 @@
       "unlock_marks": 0,
       "skill": 1,
       "kit": [
-        {"slot": "armor.head", "item": "minecraft:iron_helmet", "nbt": {"unbreakable": true}},
-        {"slot": "armor.chest", "item": "minecraft:iron_chestplate", "nbt": {"unbreakable": true}},
-        {"slot": "armor.legs", "item": "minecraft:iron_leggings", "nbt": {"unbreakable": true}},
-        {"slot": "armor.feet", "item": "minecraft:iron_boots", "nbt": {"unbreakable": true}},
-        {"slot": "weapon.offhand", "item": "minecraft:shield", "nbt": {"unbreakable": true}},
-        {"slot": "hotbar.0", "item": "minecraft:iron_sword", "count": 1, "name": "悬赏之刃", "color": "gold", "nbt": {"unbreakable": true, "enchant": {"minecraft:sharpness": 1}}},
-        {"slot": "hotbar.1", "item": "minecraft:bow", "count": 1, "name": "备用长弓", "color": "gray", "nbt": {"unbreakable": true, "enchant": {"minecraft:power": 1}}},
-        {"slot": "hotbar.2", "item": "minecraft:golden_apple", "count": 2},
-        {"slot": "hotbar.3", "item": "minecraft:cooked_beef", "count": 8},
-        {"slot": "hotbar.4", "item": "minecraft:arrow", "count": 24, "name": "悬赏箭矢"},
-        {"slot": "hotbar.8", "item": "minecraft:fishing_rod", "count": 1, "name": "余震符文", "color": "aqua", "lore": ["右键：震荡波", "基础：4 伤 / 4 格 / 5 秒冷却", "升级上限：10 伤 / 6 格 / 3 秒"], "nbt": {"unbreakable": true}}
+        {
+          "slot": "armor.head",
+          "item": "minecraft:iron_helmet",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "armor.chest",
+          "item": "minecraft:iron_chestplate",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "armor.legs",
+          "item": "minecraft:iron_leggings",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "armor.feet",
+          "item": "minecraft:iron_boots",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "weapon.offhand",
+          "item": "minecraft:shield",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "hotbar.0",
+          "item": "minecraft:iron_sword",
+          "count": 1,
+          "name": "悬赏之刃",
+          "color": "gold",
+          "nbt": {
+            "unbreakable": true,
+            "enchant": {
+              "minecraft:sharpness": 1
+            }
+          }
+        },
+        {
+          "slot": "hotbar.1",
+          "item": "minecraft:bow",
+          "count": 1,
+          "name": "备用长弓",
+          "color": "gray",
+          "nbt": {
+            "unbreakable": true,
+            "enchant": {
+              "minecraft:power": 1
+            }
+          }
+        },
+        {
+          "slot": "hotbar.2",
+          "item": "minecraft:golden_apple",
+          "count": 2
+        },
+        {
+          "slot": "hotbar.3",
+          "item": "minecraft:cooked_beef",
+          "count": 8
+        },
+        {
+          "slot": "hotbar.4",
+          "item": "minecraft:arrow",
+          "count": 24,
+          "name": "悬赏箭矢"
+        },
+        {
+          "slot": "hotbar.8",
+          "item": "minecraft:fishing_rod",
+          "count": 1,
+          "name": "余震符文",
+          "color": "aqua",
+          "lore": [
+            "右键：震荡波",
+            "基础：4 伤 / 4 格 / 5 秒冷却",
+            "升级上限：10 伤 / 6 格 / 3 秒"
+          ],
+          "nbt": {
+            "unbreakable": true
+          }
+        }
       ]
     }
   ],
@@ -89,61 +243,628 @@
       "base_cooldown": 100,
       "sound": "minecraft:item.trident.thunder",
       "particle": "minecraft:sonic_boom",
-      "card_damage": {"5": 2, "12": 1, "16": 1},
-      "card_radius": {"5": 1, "12": 0, "16": 0},
-      "card_cooldown": {"5": 10, "12": 20, "16": 15},
+      "card_damage": {
+        "5": 2,
+        "12": 1,
+        "16": 1,
+        "22": 2,
+        "24": 2
+      },
+      "card_radius": {
+        "5": 1,
+        "24": 1
+      },
+      "card_cooldown": {
+        "5": 10,
+        "12": 20,
+        "16": 15,
+        "22": 10
+      },
       "cap_damage": 10,
       "cap_radius": 6,
       "min_cooldown": 60
     }
   ],
   "cards": [
-    {"id": 1, "key": "rage", "name": "狂怒", "rarity": "common", "max_level": 3, "desc": "力量 +1/级（力量 I-III）：每级近战伤害 +3。"},
-    {"id": 2, "key": "bulwark", "name": "坚壁", "rarity": "common", "max_level": 4, "desc": "最大生命 +4/级，并立刻回复 4 点生命。"},
-    {"id": 3, "key": "iron_skin", "name": "铁皮", "rarity": "common", "max_level": 2, "desc": "抗性提升 +1/级：每级受到的伤害 -20%。"},
-    {"id": 4, "key": "swift", "name": "疾风", "rarity": "common", "max_level": 3, "desc": "速度 +1/级：每级移动速度 +20%。"},
-    {"id": 5, "key": "shock", "name": "余震铭文", "rarity": "common", "max_level": 2, "desc": "余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。"},
-    {"id": 6, "key": "fountain", "name": "圣泉", "rarity": "common", "max_level": 2, "desc": "每波清空后回复 4 点生命 / 级。"},
-    {"id": 7, "key": "greed", "name": "聚宝", "rarity": "rare", "max_level": 3, "desc": "每波清空时额外获得 2 金币 / 级。"},
-    {"id": 8, "key": "bloodthirst", "name": "饮血者", "rarity": "rare", "max_level": 2, "desc": "每击杀 4 个敌人回复 4 点生命；2 级时改为每 3 个敌人触发。"},
-    {"id": 9, "key": "wave_guard", "name": "不动如山", "rarity": "rare", "max_level": 2, "desc": "每波开始时获得 4 点伤害吸收 / 级（最多 8 点）。"},
-    {"id": 10, "key": "contract", "name": "深渊契约", "rarity": "rare", "max_level": 1, "desc": "立刻获得 30 金币；本局结束时深渊印记 -4（不会低于 0）。"},
-    {"id": 11, "key": "phoenix", "name": "不死鸟之羽", "rarity": "epic", "max_level": 1, "desc": "每幕一次：生命首次降到一半以下时，回复 8 点生命，并获得 6 秒伤害吸收 II 与 3 秒抗性 I。"},
-    {"id": 12, "key": "resonance", "name": "共鸣核心", "rarity": "epic", "max_level": 1, "desc": "余震：伤害 +1、冷却 -20 tick（不会突破上限）。"},
-    {"id": 13, "key": "killstreak", "name": "连杀", "rarity": "rare", "max_level": 2, "desc": "每累计击杀 5 个敌人，余震冷却减少 20 tick / 级（最低 0，不突破 3 秒上限）。"},
-    {"id": 14, "key": "finesse", "name": "精算师", "rarity": "rare", "max_level": 2, "desc": "每波清空时若生命不低于上限的 90%，额外获得 4 金币 / 级。"},
-    {"id": 15, "key": "quiver", "name": "箭袋", "rarity": "common", "max_level": 2, "desc": "立刻获得 12 支箭；此后每波清空额外获得 4 支箭 / 级。"},
-    {"id": 16, "key": "shock_master", "name": "余震专精", "rarity": "epic", "max_level": 1, "desc": "余震：伤害 +1、冷却 -15 tick（不会突破上限）。"}
+    {
+      "id": 1,
+      "key": "rage",
+      "name": "狂怒",
+      "rarity": "common",
+      "max_level": 3,
+      "desc": "力量 +1/级（力量 I-III）：每级近战伤害 +3。",
+      "tags": [
+        "fury"
+      ]
+    },
+    {
+      "id": 2,
+      "key": "bulwark",
+      "name": "坚壁",
+      "rarity": "common",
+      "max_level": 4,
+      "desc": "最大生命 +4/级，并立刻回复 4 点生命。",
+      "tags": [
+        "guard"
+      ]
+    },
+    {
+      "id": 3,
+      "key": "iron_skin",
+      "name": "铁皮",
+      "rarity": "common",
+      "max_level": 2,
+      "desc": "抗性提升 +1/级：每级受到的伤害 -20%。",
+      "tags": [
+        "guard"
+      ]
+    },
+    {
+      "id": 4,
+      "key": "swift",
+      "name": "疾风",
+      "rarity": "common",
+      "max_level": 3,
+      "desc": "速度 +1/级：每级移动速度 +20%。",
+      "tags": [
+        "hunt"
+      ]
+    },
+    {
+      "id": 5,
+      "key": "shock",
+      "name": "余震铭文",
+      "rarity": "common",
+      "max_level": 2,
+      "desc": "余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。",
+      "tags": [
+        "shock"
+      ]
+    },
+    {
+      "id": 6,
+      "key": "fountain",
+      "name": "圣泉",
+      "rarity": "common",
+      "max_level": 2,
+      "desc": "每波清空后回复 4 点生命 / 级。",
+      "tags": [
+        "guard"
+      ]
+    },
+    {
+      "id": 7,
+      "key": "greed",
+      "name": "聚宝",
+      "rarity": "rare",
+      "max_level": 3,
+      "desc": "每波清空时额外获得 2 金币 / 级。",
+      "tags": [
+        "hunt"
+      ]
+    },
+    {
+      "id": 8,
+      "key": "bloodthirst",
+      "name": "饮血者",
+      "rarity": "rare",
+      "max_level": 2,
+      "desc": "每击杀 4 个敌人回复 4 点生命；2 级时改为每 3 个敌人触发。",
+      "tags": [
+        "fury"
+      ]
+    },
+    {
+      "id": 9,
+      "key": "wave_guard",
+      "name": "不动如山",
+      "rarity": "rare",
+      "max_level": 2,
+      "desc": "每波开始时获得 4 点伤害吸收 / 级（最多 8 点，持续 2 分钟）。",
+      "tags": [
+        "guard"
+      ]
+    },
+    {
+      "id": 10,
+      "key": "contract",
+      "name": "深渊契约",
+      "rarity": "rare",
+      "max_level": 1,
+      "desc": "立刻获得 30 金币；本局结束时深渊印记 -4（不会低于 0）。",
+      "tags": [
+        "hunt"
+      ]
+    },
+    {
+      "id": 11,
+      "key": "phoenix",
+      "name": "不死鸟之羽",
+      "rarity": "epic",
+      "max_level": 1,
+      "desc": "每幕一次：生命首次降到一半以下时，回复 8 点生命，并获得 6 秒伤害吸收 II 与 3 秒抗性 I。",
+      "tags": [
+        "guard"
+      ]
+    },
+    {
+      "id": 12,
+      "key": "resonance",
+      "name": "共鸣核心",
+      "rarity": "epic",
+      "max_level": 1,
+      "desc": "余震：伤害 +1、冷却 -20 tick（不会突破上限）。",
+      "tags": [
+        "shock"
+      ]
+    },
+    {
+      "id": 13,
+      "key": "killstreak",
+      "name": "连杀",
+      "rarity": "rare",
+      "max_level": 2,
+      "desc": "每累计击杀 5 个敌人，余震冷却减少 20 tick / 级（最低 0，不突破 3 秒上限）。",
+      "tags": [
+        "fury"
+      ]
+    },
+    {
+      "id": 14,
+      "key": "finesse",
+      "name": "精算师",
+      "rarity": "rare",
+      "max_level": 2,
+      "desc": "每波清空时若生命不低于上限的 90%，额外获得 4 金币 / 级。",
+      "tags": [
+        "hunt"
+      ]
+    },
+    {
+      "id": 15,
+      "key": "quiver",
+      "name": "箭袋",
+      "rarity": "common",
+      "max_level": 2,
+      "desc": "立刻获得 12 支箭；此后每波清空额外获得 4 支箭 / 级。",
+      "tags": [
+        "hunt"
+      ]
+    },
+    {
+      "id": 16,
+      "key": "shock_master",
+      "name": "余震专精",
+      "rarity": "epic",
+      "max_level": 1,
+      "desc": "余震：伤害 +1、冷却 -15 tick（不会突破上限）。",
+      "tags": [
+        "shock"
+      ]
+    },
+    {
+      "id": 17,
+      "key": "blood_pact",
+      "name": "血契",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "fury"
+      ],
+      "desc": "每级：力量 +1；代价是每波清空时金币 -2 / 级。",
+      "class": 0
+    },
+    {
+      "id": 18,
+      "key": "last_stand",
+      "name": "背水一战",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "fury"
+      ],
+      "desc": "生命不高于一半时不断获得生命恢复 I（4 秒）；2 级改为生命恢复 II。",
+      "class": 0
+    },
+    {
+      "id": 19,
+      "key": "battle_trance",
+      "name": "战意沸腾",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "fury"
+      ],
+      "desc": "每次击杀后获得速度 I 3 秒；2 级为速度 II 4 秒。",
+      "class": 0
+    },
+    {
+      "id": 20,
+      "key": "war_drum",
+      "name": "战鼓",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "fury"
+      ],
+      "desc": "每波开始时获得力量 I 8 秒；2 级为力量 II 10 秒。",
+      "class": 0
+    },
+    {
+      "id": 21,
+      "key": "echo_core",
+      "name": "回响核心",
+      "rarity": "rare",
+      "max_level": 1,
+      "tags": [
+        "shock"
+      ],
+      "desc": "余震命中至少 3 个敌人时，额外造成 2 点伤害，并获得 4 点伤害吸收 5 秒。",
+      "class": 0
+    },
+    {
+      "id": 22,
+      "key": "overload_core",
+      "name": "过载核心",
+      "rarity": "epic",
+      "max_level": 1,
+      "tags": [
+        "shock"
+      ],
+      "desc": "余震伤害 +2、冷却 -10 tick（不突破上限）；每次释放余震后自身受到 1 点魔法伤害。",
+      "class": 0
+    },
+    {
+      "id": 23,
+      "key": "venom_wave",
+      "name": "淬毒余波",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "shock"
+      ],
+      "desc": "余震使范围内敌人中毒 4 秒；2 级为 5 秒且中毒 II。",
+      "class": 0
+    },
+    {
+      "id": 24,
+      "key": "glass_cannon",
+      "name": "玻璃大炮",
+      "rarity": "epic",
+      "max_level": 1,
+      "tags": [
+        "shock"
+      ],
+      "desc": "余震伤害 +2、范围 +1；代价是每波清空时金币 -3。",
+      "class": 0
+    },
+    {
+      "id": 25,
+      "key": "scavenger",
+      "name": "拾荒者",
+      "rarity": "common",
+      "max_level": 3,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "每波清空时 25% / 级概率额外获得 4 金币与 4 支箭。",
+      "class": 0
+    },
+    {
+      "id": 26,
+      "key": "arrow_cache",
+      "name": "箭匣",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "每波开始时获得 4 支箭 / 级。",
+      "class": 0
+    },
+    {
+      "id": 27,
+      "key": "beast_slayer",
+      "name": "屠兽者",
+      "rarity": "epic",
+      "max_level": 1,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "余震对精英与首领额外造成 2 点伤害。",
+      "class": 0
+    },
+    {
+      "id": 28,
+      "key": "second_wind",
+      "name": "重整旗鼓",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "guard"
+      ],
+      "desc": "每波清空时若生命不高于一半，回复 4 点生命；2 级回复 8 点。",
+      "class": 0
+    }
   ],
   "draft": {
     "slots": 3,
     "attempts": 7,
-    "start_fixed": [1, 5, 2],
+    "start_fixed": [
+      1,
+      5,
+      2
+    ],
     "weights": {
-      "start": {"default": [1.0, 0.0, 0.0]},
-      "normal": {"1": [0.70, 0.25, 0.05], "2": [0.55, 0.32, 0.13], "3": [0.45, 0.35, 0.20]},
-      "boss": {"1": [0.0, 0.60, 0.40], "2": [0.0, 0.50, 0.50], "3": [0.0, 0.50, 0.50]}
+      "start": {
+        "default": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "normal": {
+        "1": [
+          0.7,
+          0.25,
+          0.05
+        ],
+        "2": [
+          0.55,
+          0.32,
+          0.13
+        ],
+        "3": [
+          0.45,
+          0.35,
+          0.2
+        ]
+      },
+      "boss": {
+        "1": [
+          0.0,
+          0.6,
+          0.4
+        ],
+        "2": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "3": [
+          0.0,
+          0.5,
+          0.5
+        ]
+      }
     }
   },
   "bestiary": {
-    "z_rust": {"mob": "zombie", "name": "锈铁行尸", "hp": 20, "atk": 4, "speed": 0.23, "armor": 0, "hand": "minecraft:iron_sword"},
-    "sk_rust": {"mob": "skeleton", "name": "锈铁弓手", "hp": 16, "atk": 2, "speed": 0.25, "armor": 0, "hand": "minecraft:bow"},
-    "sp_rust": {"mob": "spider", "name": "锈铁毒蛛", "hp": 14, "atk": 4, "speed": 0.32, "armor": 0},
-    "z_elite1": {"mob": "zombie", "name": "精英·锈铁行刑者", "hp": 40, "atk": 5, "speed": 0.26, "armor": 4, "kbr": 0.3, "hand": "minecraft:iron_axe", "elite": true},
-    "h_rust": {"mob": "husk", "name": "锈铁干尸", "hp": 24, "atk": 5, "speed": 0.24, "armor": 2},
-    "b_ember": {"mob": "blaze", "name": "余烬火灵", "hp": 26, "atk": 6, "speed": 0.28, "armor": 0},
-    "sk_stray": {"mob": "stray", "name": "余烬猎手", "hp": 22, "atk": 3, "speed": 0.24, "armor": 0, "hand": "minecraft:bow"},
-    "ws_ember": {"mob": "wither_skeleton", "name": "余烬骑士", "hp": 26, "atk": 6, "speed": 0.27, "armor": 4, "hand": "minecraft:stone_sword"},
-    "ws_elite2": {"mob": "wither_skeleton", "name": "精英·余烬骑士长", "hp": 50, "atk": 7, "speed": 0.30, "armor": 6, "kbr": 0.3, "hand": "minecraft:diamond_axe", "elite": true, "effects": [{"id": "speed", "amp": 0}]},
-    "mag_ember": {"mob": "magma_cube", "name": "余烬熔团", "hp": 18, "atk": 4, "speed": 0.22, "armor": 2, "size": 2},
-    "vin_ember": {"mob": "vindicator", "name": "余烬刽子手", "hp": 28, "atk": 7, "speed": 0.28, "armor": 4, "hand": "minecraft:iron_axe"},
-    "pb_abyss": {"mob": "piglin_brute", "name": "深渊蛮兵", "hp": 36, "atk": 8, "speed": 0.27, "armor": 8, "kbr": 0.4, "hand": "minecraft:golden_axe"},
-    "witch_abyss": {"mob": "witch", "name": "永夜巫婆", "hp": 32, "atk": 4, "speed": 0.25, "armor": 0, "kbr": 0.2},
-    "phantom_abyss": {"mob": "phantom", "name": "永夜蝠", "hp": 24, "atk": 6, "speed": 0.32, "armor": 0},
-    "h_abyss": {"mob": "husk", "name": "永夜守卫", "hp": 34, "atk": 7, "speed": 0.26, "armor": 6, "hand": "minecraft:iron_axe"},
-    "rav_elite3": {"mob": "ravager", "name": "精英·永夜巨兽", "hp": 70, "atk": 8, "speed": 0.24, "armor": 6, "kbr": 0.5, "elite": true},
-    "ws_abyss": {"mob": "wither_skeleton", "name": "永夜骑士", "hp": 34, "atk": 8, "speed": 0.29, "armor": 6, "hand": "minecraft:stone_sword"},
-    "b_abyss": {"mob": "blaze", "name": "永夜炎魔", "hp": 34, "atk": 7, "speed": 0.30, "armor": 0}
+    "z_rust": {
+      "mob": "zombie",
+      "name": "锈铁行尸",
+      "hp": 20,
+      "atk": 4,
+      "speed": 0.23,
+      "armor": 0,
+      "hand": "minecraft:iron_sword"
+    },
+    "sk_rust": {
+      "mob": "skeleton",
+      "name": "锈铁弓手",
+      "hp": 16,
+      "atk": 2,
+      "speed": 0.25,
+      "armor": 0,
+      "hand": "minecraft:bow"
+    },
+    "sp_rust": {
+      "mob": "spider",
+      "name": "锈铁毒蛛",
+      "hp": 14,
+      "atk": 4,
+      "speed": 0.32,
+      "armor": 0
+    },
+    "z_elite1": {
+      "mob": "zombie",
+      "name": "精英·锈铁行刑者",
+      "hp": 40,
+      "atk": 5,
+      "speed": 0.26,
+      "armor": 4,
+      "kbr": 0.3,
+      "hand": "minecraft:iron_axe",
+      "elite": true,
+      "affixes": [
+        "armored",
+        "berserk"
+      ]
+    },
+    "h_rust": {
+      "mob": "husk",
+      "name": "锈铁干尸",
+      "hp": 24,
+      "atk": 5,
+      "speed": 0.24,
+      "armor": 2
+    },
+    "b_ember": {
+      "mob": "blaze",
+      "name": "余烬火灵",
+      "hp": 26,
+      "atk": 6,
+      "speed": 0.28,
+      "armor": 0
+    },
+    "sk_stray": {
+      "mob": "stray",
+      "name": "余烬猎手",
+      "hp": 22,
+      "atk": 3,
+      "speed": 0.24,
+      "armor": 0,
+      "hand": "minecraft:bow"
+    },
+    "ws_ember": {
+      "mob": "wither_skeleton",
+      "name": "余烬骑士",
+      "hp": 26,
+      "atk": 6,
+      "speed": 0.27,
+      "armor": 4,
+      "hand": "minecraft:stone_sword"
+    },
+    "ws_elite2": {
+      "mob": "wither_skeleton",
+      "name": "精英·余烬骑士长",
+      "hp": 50,
+      "atk": 7,
+      "speed": 0.3,
+      "armor": 6,
+      "kbr": 0.3,
+      "hand": "minecraft:diamond_axe",
+      "elite": true,
+      "effects": [
+        {
+          "id": "speed",
+          "amp": 0
+        }
+      ],
+      "affixes": [
+        "warded",
+        "swift"
+      ]
+    },
+    "mag_ember": {
+      "mob": "magma_cube",
+      "name": "余烬熔团",
+      "hp": 18,
+      "atk": 4,
+      "speed": 0.22,
+      "armor": 2,
+      "size": 2
+    },
+    "vin_ember": {
+      "mob": "vindicator",
+      "name": "余烬刽子手",
+      "hp": 28,
+      "atk": 7,
+      "speed": 0.28,
+      "armor": 4,
+      "hand": "minecraft:iron_axe"
+    },
+    "pb_abyss": {
+      "mob": "piglin_brute",
+      "name": "深渊蛮兵",
+      "hp": 36,
+      "atk": 8,
+      "speed": 0.27,
+      "armor": 8,
+      "kbr": 0.4,
+      "hand": "minecraft:golden_axe"
+    },
+    "witch_abyss": {
+      "mob": "witch",
+      "name": "永夜巫婆",
+      "hp": 32,
+      "atk": 4,
+      "speed": 0.25,
+      "armor": 0,
+      "kbr": 0.2
+    },
+    "phantom_abyss": {
+      "mob": "phantom",
+      "name": "永夜蝠",
+      "hp": 24,
+      "atk": 6,
+      "speed": 0.32,
+      "armor": 0
+    },
+    "h_abyss": {
+      "mob": "husk",
+      "name": "永夜守卫",
+      "hp": 34,
+      "atk": 7,
+      "speed": 0.26,
+      "armor": 6,
+      "hand": "minecraft:iron_axe"
+    },
+    "rav_elite3": {
+      "mob": "ravager",
+      "name": "精英·永夜巨兽",
+      "hp": 70,
+      "atk": 8,
+      "speed": 0.24,
+      "armor": 6,
+      "kbr": 0.5,
+      "elite": true,
+      "affixes": [
+        "giant",
+        "armored"
+      ]
+    },
+    "ws_abyss": {
+      "mob": "wither_skeleton",
+      "name": "永夜骑士",
+      "hp": 34,
+      "atk": 8,
+      "speed": 0.29,
+      "armor": 6,
+      "hand": "minecraft:stone_sword"
+    },
+    "b_abyss": {
+      "mob": "blaze",
+      "name": "永夜炎魔",
+      "hp": 34,
+      "atk": 7,
+      "speed": 0.3,
+      "armor": 0
+    },
+    "z_elite1b": {
+      "mob": "zombie",
+      "name": "精英·疾风行刑者",
+      "hp": 36,
+      "atk": 5,
+      "speed": 0.27,
+      "armor": 2,
+      "kbr": 0.3,
+      "hand": "minecraft:iron_axe",
+      "elite": true,
+      "affixes": [
+        "swift",
+        "regenerating"
+      ]
+    },
+    "ws_elite2b": {
+      "mob": "wither_skeleton",
+      "name": "精英·铁壁骑士长",
+      "hp": 52,
+      "atk": 6,
+      "speed": 0.29,
+      "armor": 8,
+      "kbr": 0.3,
+      "hand": "minecraft:diamond_axe",
+      "elite": true,
+      "affixes": [
+        "armored",
+        "berserk"
+      ]
+    },
+    "rav_elite3b": {
+      "mob": "ravager",
+      "name": "精英·永夜掠食者",
+      "hp": 62,
+      "atk": 8,
+      "speed": 0.25,
+      "armor": 6,
+      "kbr": 0.5,
+      "elite": true,
+      "affixes": [
+        "swift",
+        "regenerating"
+      ]
+    }
   },
   "acts": [
     {
@@ -155,8 +876,78 @@
       "boss_marks": 2,
       "boss_gold": 18,
       "stages": {
-        "1": {"name": "锈铁前厅", "gold": 8, "marks": 1, "spawns": [{"enemy": "z_rust", "count": 2}, {"enemy": "sk_rust", "count": 1}]},
-        "2": {"name": "行刑回廊", "gold": 10, "marks": 1, "spawns": [{"enemy": "z_elite1", "count": 1}, {"enemy": "h_rust", "count": 1}, {"enemy": "sp_rust", "count": 2}]}
+        "1": {
+          "name": "锈铁前厅",
+          "gold": 8,
+          "marks": 1,
+          "spawns": [
+            {
+              "enemy": "z_rust",
+              "count": 2
+            },
+            {
+              "enemy": "sk_rust",
+              "count": 1
+            }
+          ]
+        },
+        "2": {
+          "name": "行刑回廊",
+          "gold": 10,
+          "marks": 1,
+          "spawns": [
+            {
+              "enemy": "z_elite1",
+              "count": 1
+            },
+            {
+              "enemy": "h_rust",
+              "count": 1
+            },
+            {
+              "enemy": "sp_rust",
+              "count": 2
+            }
+          ],
+          "variants": [
+            {
+              "name": "行刑回廊",
+              "chance": 0.5,
+              "spawns": [
+                {
+                  "enemy": "z_elite1",
+                  "count": 1
+                },
+                {
+                  "enemy": "h_rust",
+                  "count": 1
+                },
+                {
+                  "enemy": "sp_rust",
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "name": "疾风回廊",
+              "chance": 0.5,
+              "spawns": [
+                {
+                  "enemy": "z_elite1b",
+                  "count": 1
+                },
+                {
+                  "enemy": "z_rust",
+                  "count": 2
+                },
+                {
+                  "enemy": "sk_rust",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -168,8 +959,82 @@
       "boss_marks": 4,
       "boss_gold": 24,
       "stages": {
-        "1": {"name": "余烬长廊", "gold": 12, "marks": 2, "spawns": [{"enemy": "b_ember", "count": 2}, {"enemy": "sk_stray", "count": 1}, {"enemy": "ws_ember", "count": 1}]},
-        "2": {"name": "熔炉大厅", "gold": 14, "marks": 2, "spawns": [{"enemy": "ws_elite2", "count": 1}, {"enemy": "mag_ember", "count": 2}, {"enemy": "vin_ember", "count": 1}]}
+        "1": {
+          "name": "余烬长廊",
+          "gold": 12,
+          "marks": 2,
+          "spawns": [
+            {
+              "enemy": "b_ember",
+              "count": 2
+            },
+            {
+              "enemy": "sk_stray",
+              "count": 1
+            },
+            {
+              "enemy": "ws_ember",
+              "count": 1
+            }
+          ]
+        },
+        "2": {
+          "name": "熔炉大厅",
+          "gold": 14,
+          "marks": 2,
+          "spawns": [
+            {
+              "enemy": "ws_elite2",
+              "count": 1
+            },
+            {
+              "enemy": "mag_ember",
+              "count": 2
+            },
+            {
+              "enemy": "vin_ember",
+              "count": 1
+            }
+          ],
+          "variants": [
+            {
+              "name": "熔炉大厅",
+              "chance": 0.5,
+              "spawns": [
+                {
+                  "enemy": "ws_elite2",
+                  "count": 1
+                },
+                {
+                  "enemy": "mag_ember",
+                  "count": 2
+                },
+                {
+                  "enemy": "vin_ember",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "name": "铁壁熔炉",
+              "chance": 0.5,
+              "spawns": [
+                {
+                  "enemy": "ws_elite2b",
+                  "count": 1
+                },
+                {
+                  "enemy": "b_ember",
+                  "count": 2
+                },
+                {
+                  "enemy": "sk_stray",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -181,8 +1046,82 @@
       "boss_marks": 6,
       "boss_gold": 30,
       "stages": {
-        "1": {"name": "永夜门廊", "gold": 16, "marks": 3, "spawns": [{"enemy": "pb_abyss", "count": 2}, {"enemy": "witch_abyss", "count": 1}, {"enemy": "phantom_abyss", "count": 1}]},
-        "2": {"name": "王座阶梯", "gold": 18, "marks": 3, "spawns": [{"enemy": "rav_elite3", "count": 1}, {"enemy": "ws_abyss", "count": 1}, {"enemy": "h_abyss", "count": 1}]}
+        "1": {
+          "name": "永夜门廊",
+          "gold": 16,
+          "marks": 3,
+          "spawns": [
+            {
+              "enemy": "pb_abyss",
+              "count": 2
+            },
+            {
+              "enemy": "witch_abyss",
+              "count": 1
+            },
+            {
+              "enemy": "phantom_abyss",
+              "count": 1
+            }
+          ]
+        },
+        "2": {
+          "name": "王座阶梯",
+          "gold": 18,
+          "marks": 3,
+          "spawns": [
+            {
+              "enemy": "rav_elite3",
+              "count": 1
+            },
+            {
+              "enemy": "ws_abyss",
+              "count": 1
+            },
+            {
+              "enemy": "h_abyss",
+              "count": 1
+            }
+          ],
+          "variants": [
+            {
+              "name": "王座阶梯",
+              "chance": 0.5,
+              "spawns": [
+                {
+                  "enemy": "rav_elite3",
+                  "count": 1
+                },
+                {
+                  "enemy": "ws_abyss",
+                  "count": 1
+                },
+                {
+                  "enemy": "h_abyss",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "name": "掠食者回廊",
+              "chance": 0.5,
+              "spawns": [
+                {
+                  "enemy": "rav_elite3b",
+                  "count": 1
+                },
+                {
+                  "enemy": "phantom_abyss",
+                  "count": 2
+                },
+                {
+                  "enemy": "b_abyss",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   ],
@@ -201,13 +1140,30 @@
       "kbr": 0.6,
       "effects": [],
       "chance": 1.0,
-      "facets": ["generic.knockback_resistance", "generic.max_health"],
+      "facets": [
+        "generic.knockback_resistance",
+        "generic.max_health"
+      ],
       "bar_color": "red",
       "enrage": {
         "threshold": 0.5,
         "announce": "劫掠督军被激怒了！它召来了行刑队！",
-        "effects": [{"id": "speed", "amp": 0}, {"id": "glowing", "amp": 0}],
-        "adds": [{"enemy": "h_rust", "count": 2}]
+        "effects": [
+          {
+            "id": "speed",
+            "amp": 0
+          },
+          {
+            "id": "glowing",
+            "amp": 0
+          }
+        ],
+        "adds": [
+          {
+            "enemy": "h_rust",
+            "count": 2
+          }
+        ]
       }
     },
     {
@@ -219,18 +1175,44 @@
       "title": "余烬回廊之主",
       "hp": 120,
       "atk": 7,
-      "speed": 0.30,
+      "speed": 0.3,
       "armor": 4,
       "kbr": 0.4,
-      "effects": [{"id": "strength", "amp": 0}],
+      "effects": [
+        {
+          "id": "strength",
+          "amp": 0
+        }
+      ],
       "chance": 1.0,
-      "facets": ["generic.knockback_resistance", "generic.max_health"],
+      "facets": [
+        "generic.knockback_resistance",
+        "generic.max_health"
+      ],
       "bar_color": "red",
       "enrage": {
         "threshold": 0.5,
         "announce": "烈焰君王引爆了余烬，王座开始燃烧！",
-        "effects": [{"id": "speed", "amp": 0}, {"id": "resistance", "amp": 0}],
-        "adds": [{"enemy": "b_ember", "count": 1}, {"enemy": "mag_ember", "count": 1}]
+        "effects": [
+          {
+            "id": "speed",
+            "amp": 0
+          },
+          {
+            "id": "resistance",
+            "amp": 0
+          }
+        ],
+        "adds": [
+          {
+            "enemy": "b_ember",
+            "count": 1
+          },
+          {
+            "enemy": "mag_ember",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -242,20 +1224,140 @@
       "title": "永夜王座之主",
       "hp": 180,
       "atk": 9,
-      "speed": 0.30,
+      "speed": 0.3,
       "armor": 10,
       "kbr": 0.7,
-      "effects": [{"id": "strength", "amp": 1}],
+      "effects": [
+        {
+          "id": "strength",
+          "amp": 1
+        }
+      ],
       "chance": 1.0,
       "hand": "minecraft:iron_sword",
-      "facets": ["generic.knockback_resistance", "generic.max_health"],
+      "facets": [
+        "generic.knockback_resistance",
+        "generic.max_health"
+      ],
       "bar_color": "red",
       "enrage": {
         "threshold": 0.5,
         "announce": "深渊领主撕开了王座！永夜骑士团听令！",
-        "effects": [{"id": "speed", "amp": 1}, {"id": "strength", "amp": 2}],
-        "adds": [{"enemy": "pb_abyss", "count": 2}]
+        "effects": [
+          {
+            "id": "speed",
+            "amp": 1
+          },
+          {
+            "id": "strength",
+            "amp": 2
+          }
+        ],
+        "adds": [
+          {
+            "enemy": "pb_abyss",
+            "count": 2
+          }
+        ]
       }
     }
-  ]
+  ],
+  "synergies": [
+    {
+      "id": "fury_tide",
+      "name": "沸血潮汐",
+      "tag": "fury",
+      "threshold": 8,
+      "desc": "力量 +1，最大生命 +4。",
+      "effects": {
+        "strength": 1,
+        "max_hp": 4
+      }
+    },
+    {
+      "id": "resonance_field",
+      "name": "共振场",
+      "tag": "shock",
+      "threshold": 7,
+      "desc": "余震伤害 +1、范围 +1、冷却 -10 tick（不突破上限）。",
+      "effects": {
+        "skill_damage": 1,
+        "skill_radius": 1,
+        "skill_cooldown": 10
+      }
+    },
+    {
+      "id": "iron_bastion",
+      "name": "铁壁",
+      "tag": "guard",
+      "threshold": 6,
+      "desc": "最大生命 +4；每波清空额外回复 4 生命。",
+      "effects": {
+        "max_hp": 4,
+        "wave_heal": 1
+      }
+    },
+    {
+      "id": "hunt_instinct",
+      "name": "猎杀本能",
+      "tag": "hunt",
+      "threshold": 6,
+      "desc": "每波清空额外获得 3 金币与 4 支箭。",
+      "effects": {
+        "wave_gold": 3,
+        "wave_arrows": 4
+      }
+    }
+  ],
+  "affixes": {
+    "swift": {
+      "name": "疾风",
+      "prefix": "疾风",
+      "speed_mult": 1.15,
+      "effects": [
+        {
+          "id": "speed",
+          "amp": 0
+        }
+      ]
+    },
+    "armored": {
+      "name": "重甲",
+      "prefix": "重甲",
+      "armor_add": 4,
+      "kbr_add": 0.2
+    },
+    "giant": {
+      "name": "巨躯",
+      "prefix": "巨躯",
+      "hp_mult": 1.4,
+      "kbr_add": 0.3,
+      "speed_mult": 0.95
+    },
+    "berserk": {
+      "name": "狂怒",
+      "prefix": "狂怒",
+      "atk_add": 2
+    },
+    "warded": {
+      "name": "咒抗",
+      "prefix": "咒抗",
+      "effects": [
+        {
+          "id": "resistance",
+          "amp": 0
+        }
+      ]
+    },
+    "regenerating": {
+      "name": "再生",
+      "prefix": "再生",
+      "effects": [
+        {
+          "id": "regeneration",
+          "amp": 0
+        }
+      ]
+    }
+  }
 }

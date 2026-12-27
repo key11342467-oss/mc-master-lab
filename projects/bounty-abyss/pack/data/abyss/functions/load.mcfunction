@@ -22,6 +22,14 @@ scoreboard objectives add ab_run_marks dummy
 scoreboard objectives add ab_gold_total dummy
 scoreboard objectives add ab_phx dummy
 scoreboard objectives add ab_heal_used dummy
+scoreboard objectives add ab_tag_fury dummy
+scoreboard objectives add ab_tag_shock dummy
+scoreboard objectives add ab_tag_guard dummy
+scoreboard objectives add ab_tag_hunt dummy
+scoreboard objectives add ab_syn1 dummy
+scoreboard objectives add ab_syn2 dummy
+scoreboard objectives add ab_syn3 dummy
+scoreboard objectives add ab_syn4 dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -37,6 +45,7 @@ scoreboard objectives add ab_pick2 trigger
 scoreboard objectives add ab_pick3 trigger
 scoreboard objectives add ab_buy trigger
 scoreboard objectives add ab_reroll trigger
+scoreboard objectives add ab_deck trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -53,6 +62,18 @@ scoreboard objectives add ab_lv13 dummy
 scoreboard objectives add ab_lv14 dummy
 scoreboard objectives add ab_lv15 dummy
 scoreboard objectives add ab_lv16 dummy
+scoreboard objectives add ab_lv17 dummy
+scoreboard objectives add ab_lv18 dummy
+scoreboard objectives add ab_lv19 dummy
+scoreboard objectives add ab_lv20 dummy
+scoreboard objectives add ab_lv21 dummy
+scoreboard objectives add ab_lv22 dummy
+scoreboard objectives add ab_lv23 dummy
+scoreboard objectives add ab_lv24 dummy
+scoreboard objectives add ab_lv25 dummy
+scoreboard objectives add ab_lv26 dummy
+scoreboard objectives add ab_lv27 dummy
+scoreboard objectives add ab_lv28 dummy
 scoreboard objectives modify ab_marks displayname {"text":"深渊印记","color":"light_purple","bold":true}
 scoreboard objectives setdisplay sidebar ab_marks
 bossbar add abyss:boss {"text":"悬赏深渊","color":"gold","bold":true}
@@ -85,6 +106,14 @@ scoreboard players add #run ab_run_marks 0
 scoreboard players add #run ab_gold_total 0
 scoreboard players add #run ab_phx 0
 scoreboard players add #run ab_heal_used 0
+scoreboard players add #run ab_tag_fury 0
+scoreboard players add #run ab_tag_shock 0
+scoreboard players add #run ab_tag_guard 0
+scoreboard players add #run ab_tag_hunt 0
+scoreboard players add #run ab_syn1 0
+scoreboard players add #run ab_syn2 0
+scoreboard players add #run ab_syn3 0
+scoreboard players add #run ab_syn4 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0
@@ -101,4 +130,16 @@ scoreboard players add #run ab_lv13 0
 scoreboard players add #run ab_lv14 0
 scoreboard players add #run ab_lv15 0
 scoreboard players add #run ab_lv16 0
-say 悬赏深渊 · Bounty Abyss V1 loaded. Use /trigger ab_help set 1
+scoreboard players add #run ab_lv17 0
+scoreboard players add #run ab_lv18 0
+scoreboard players add #run ab_lv19 0
+scoreboard players add #run ab_lv20 0
+scoreboard players add #run ab_lv21 0
+scoreboard players add #run ab_lv22 0
+scoreboard players add #run ab_lv23 0
+scoreboard players add #run ab_lv24 0
+scoreboard players add #run ab_lv25 0
+scoreboard players add #run ab_lv26 0
+scoreboard players add #run ab_lv27 0
+scoreboard players add #run ab_lv28 0
+say 悬赏深渊 · Bounty Abyss V2 loaded. Use /trigger ab_help set 1

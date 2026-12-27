@@ -1,9 +1,4 @@
-# act 1 stage 1: 锈铁前厅 (3 enemies)
-title @s subtitle [{"text":"第 ","color":"gray"},{"score":{"name":"#run","objective":"ab_stage"}},{"text":" 阶段 · ","color":"gray"},{"text":"锈铁前厅","color":"gold","bold":true}]
-execute if score #run ab_lv9 matches 1 run effect give @s minecraft:absorption 2400 0 true
-execute if score #run ab_lv9 matches 2 run effect give @s minecraft:absorption 2400 1 true
-execute in minecraft:overworld run summon minecraft:zombie 1993.5 252.0 2000.5 {Tags:["ab_enemy"],PersistenceRequired:1b,CustomName:'{"text":"锈铁行尸","color":"white","italic":false}',Health:20f,Attributes:[{Name:"generic.max_health",Base:20d},{Name:"generic.attack_damage",Base:4d},{Name:"generic.movement_speed",Base:0.23d},{Name:"generic.armor",Base:0d},{Name:"generic.knockback_resistance",Base:0d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",HandItems:[{id:"minecraft:iron_sword",Count:1b},{}]}
-execute in minecraft:overworld run summon minecraft:zombie 2007.5 252.0 2000.5 {Tags:["ab_enemy"],PersistenceRequired:1b,CustomName:'{"text":"锈铁行尸","color":"white","italic":false}',Health:20f,Attributes:[{Name:"generic.max_health",Base:20d},{Name:"generic.attack_damage",Base:4d},{Name:"generic.movement_speed",Base:0.23d},{Name:"generic.armor",Base:0d},{Name:"generic.knockback_resistance",Base:0d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",HandItems:[{id:"minecraft:iron_sword",Count:1b},{}]}
-execute in minecraft:overworld run summon minecraft:skeleton 2000.5 252.0 1993.5 {Tags:["ab_enemy"],PersistenceRequired:1b,CustomName:'{"text":"锈铁弓手","color":"white","italic":false}',Health:16f,Attributes:[{Name:"generic.max_health",Base:16d},{Name:"generic.attack_damage",Base:2d},{Name:"generic.movement_speed",Base:0.25d},{Name:"generic.armor",Base:0d},{Name:"generic.knockback_resistance",Base:0d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",HandItems:[{id:"minecraft:bow",Count:1b},{}]}
-tellraw @s [{"text":"▸ ","color":"gold"},{"text":"第 一幕 · 锈铁前厅","color":"gold","bold":true},{"text":"  敌潮来袭","color":"gray"}]
-playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 0.5 0.8
+# act 1 stage 1: 1 variant(s)
+function abyss:run/wave_start
+scoreboard players set #variant ab_tmp 0
+function abyss:spawn/a1s1/v1

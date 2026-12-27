@@ -5,12 +5,12 @@
 
 ## 当前主线：悬赏深渊 · Bounty Abyss
 
-**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、三选一秘卷构筑、三首领与每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
+**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领与每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前版本：**V1 · 初入深渊**（`1.0.0`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前版本：**V2 · 构筑的裂变**（`2.0.0`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v1.0.0.zip`
-- 版本记录：[docs/versions/v1.md](docs/versions/v1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v2.0.0.zip`
+- 版本记录：[docs/versions/v2.md](docs/versions/v2.md) · [V1](docs/versions/v1.md)
 
 ## 历史作品（Day 1）：每日悬赏令
 

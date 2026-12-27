@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"过载核心","color":"light_purple","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"史诗","color":"light_purple"},{"text":"  [余震]","color":"aqua"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「过载核心」"}}]
+tellraw @s [{"text":"        余震伤害 +2、冷却 -10 tick（不突破上限）；每次释放余震后自身受到 1 点魔法伤害。","color":"gray"}]

@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"战鼓","color":"aqua","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"稀有","color":"aqua"},{"text":"  [狂怒]","color":"red"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「战鼓」"}}]
+tellraw @s [{"text":"        每波开始时获得力量 I 8 秒；2 级为力量 II 10 秒。","color":"gray"}]

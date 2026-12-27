@@ -12,6 +12,17 @@ execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run scor
 scoreboard players set #t1 ab_tmp 2
 scoreboard players operation #t1 ab_tmp *= #run ab_lv7
 scoreboard players operation #gold ab_tmp += #t1 ab_tmp
+execute if score #run ab_syn4 matches 1 run scoreboard players add #gold ab_tmp 3
+scoreboard players set #scav ab_tmp 0
+execute if score #run ab_lv25 matches 1 if predicate abyss:clear/scavenger/1 run scoreboard players set #scav ab_tmp 1
+execute if score #run ab_lv25 matches 2 if predicate abyss:clear/scavenger/2 run scoreboard players set #scav ab_tmp 1
+execute if score #run ab_lv25 matches 3 if predicate abyss:clear/scavenger/3 run scoreboard players set #scav ab_tmp 1
+execute if score #scav ab_tmp matches 1 run scoreboard players add #gold ab_tmp 4
+scoreboard players set #t1 ab_tmp 2
+scoreboard players operation #t1 ab_tmp *= #run ab_lv17
+scoreboard players operation #gold ab_tmp -= #t1 ab_tmp
+execute if score #run ab_lv24 matches 1.. run scoreboard players remove #gold ab_tmp 3
+execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0
 scoreboard players set #h ab_tmp 0
 execute store result score #h ab_tmp run data get entity @s Health 1
 scoreboard players set #t1 ab_tmp 9
@@ -37,9 +48,21 @@ execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run scor
 scoreboard players operation #run ab_run_marks += #marks ab_tmp
 execute if score #run ab_lv15 matches 1 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 4
 execute if score #run ab_lv15 matches 2 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 8
+execute if score #run ab_syn4 matches 1 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 4
+execute if score #scav ab_tmp matches 1 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 4
+scoreboard players set #h ab_tmp 0
+execute store result score #h ab_tmp run data get entity @s Health 1
+scoreboard players set #t1 ab_tmp 1
+scoreboard players operation #t1 ab_tmp *= #run ab_maxhp
+scoreboard players set #t2 ab_tmp 2
+scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp
+execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true
+execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true
+execute if score #run ab_lv28 matches 1 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv6 matches 1 run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv6 matches 2 run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv6 matches 2 run effect give @s minecraft:instant_health 1 0 true
+execute if score #run ab_syn3 matches 1 run effect give @s minecraft:instant_health 1 0 true
 execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.5 0.5 0.5 0.02 6 normal
 tellraw @s [{"text":"[深渊] ","color":"gold","bold":true},{"text":"本波肃清！","color":"green"},{"text":"  金币 +","color":"gray"},{"score":{"name":"#gold","objective":"ab_tmp"}},{"text":"  印记 +","color":"gray"},{"score":{"name":"#marks","objective":"ab_tmp"}}]
 playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2

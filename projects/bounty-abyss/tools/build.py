@@ -36,16 +36,24 @@ EFFECT_IDS = {
 }
 # Our run buffs: cleared at run start and run end (never restore arbitrary player effects).
 RUN_EFFECTS = ["strength", "resistance", "speed", "health_boost", "absorption",
-               "fire_resistance", "slowness", "weakness"]
+               "fire_resistance", "slowness", "weakness", "regeneration"]
 
-TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy", "ab_reroll"]
+TAG_INFO = {
+    "fury": {"label": "狂怒", "color": "red"},
+    "shock": {"label": "余震", "color": "aqua"},
+    "guard": {"label": "壁垒", "color": "gold"},
+    "hunt": {"label": "猎手", "color": "green"},
+}
+
+TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy", "ab_reroll", "ab_deck"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
     "ab_offer1", "ab_offer2", "ab_offer3", "ab_bossid", "ab_bphase", "ab_bmax",
     "ab_maxhp", "ab_time", "ab_tick", "ab_cooldown", "ab_blood", "ab_kills",
     "ab_alive_prev", "ab_enemies", "ab_run_marks", "ab_gold_total", "ab_phx",
-    "ab_heal_used",
+    "ab_heal_used", "ab_tag_fury", "ab_tag_shock", "ab_tag_guard", "ab_tag_hunt",
+    "ab_syn1", "ab_syn2", "ab_syn3", "ab_syn4",
 ]
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
@@ -194,6 +202,17 @@ def _require(cond: bool, message: str) -> None:
         raise ConfigError(message)
 
 
+def card_tags(card: dict) -> list[str]:
+    return list(card.get("tags") or [])
+
+
+def stage_variants(stage: dict) -> list[dict]:
+    """Return the list of spawn variants for a stage (legacy stages have one)."""
+    if stage.get("variants"):
+        return stage["variants"]
+    return [{"name": stage.get("name", ""), "chance": 1.0, "spawns": stage.get("spawns", [])}]
+
+
 def objective_specs(game: dict) -> list[tuple[str, str]]:
     cards = game["cards"]
     specs: list[tuple[str, str]] = []
@@ -244,7 +263,25 @@ def validate_config(game: dict) -> None:
         _require(c["rarity"] in RARITY, f"card {c['id']} has bad rarity")
         _require(isinstance(c["max_level"], int) and c["max_level"] >= 1, f"card {c['id']} bad max_level")
         _require(re.fullmatch(r"[a-z0-9_]+", c["key"]) is not None, f"bad card key {c['key']}")
-        _require(c.get("class", 0) in (0, 1), f"card {c['id']} references unknown class")
+        _require(c.get("class", 0) in (0, 1, 2), f"card {c['id']} references unknown class")
+        for tag in card_tags(c):
+            _require(tag in TAG_INFO, f"card {c['id']} has bad tag {tag!r}")
+        _require(len(card_tags(c)) == len(set(card_tags(c))), f"card {c['id']} has duplicate tags")
+
+    # synergies (tag-pool passives)
+    syns = game.get("synergies", [])
+    _require(len(syns) <= 4, "at most 4 synergies fit the generated state objectives")
+    _require(len({s["id"] for s in syns}) == len(syns), "duplicate synergy ids")
+    allowed_syn_effects = {"strength", "max_hp", "skill_damage", "skill_radius", "skill_cooldown",
+                           "wave_heal", "wave_gold", "wave_arrows"}
+    for syn in syns:
+        for key in ("id", "name", "tag", "threshold", "desc", "effects"):
+            _require(key in syn, f"synergy {syn.get('id')} missing {key}")
+        _require(syn["tag"] in TAG_INFO, f"synergy {syn['id']} bad tag")
+        _require(isinstance(syn["threshold"], int) and syn["threshold"] >= 1, f"synergy {syn['id']} bad threshold")
+        for k, v in syn["effects"].items():
+            _require(k in allowed_syn_effects, f"synergy {syn['id']} bad effect {k}")
+            _require(isinstance(v, (int, float)) and v >= 0, f"synergy {syn['id']} bad effect value {k}")
 
     # classes / skills / kits
     skill_by_id = {s["id"]: s for s in game["skills"]}
@@ -265,6 +302,11 @@ def validate_config(game: dict) -> None:
         _require(s["base_cooldown"] >= 20, "skill cooldown too small")
         for combo in s.get("enemy_effects", []):
             _require(combo["id"] in EFFECT_IDS, f"skill {s['id']} bad enemy effect")
+        for map_key in ("card_damage", "card_radius", "card_cooldown"):
+            bonus_map = s.get(map_key, {})
+            _require(isinstance(bonus_map, dict), f"skill {s['id']} {map_key} must be an object")
+            for cid in bonus_map:
+                _require(str(cid).isdigit() and int(cid) in ids, f"skill {s['id']} {map_key} references unknown card {cid}")
 
     # draft weights
     draft = game["draft"]
@@ -296,13 +338,32 @@ def validate_config(game: dict) -> None:
         _require(act["color"] in WORLD_COLORS, f"act {act['id']} bad color")
         _require(set(act["stages"].keys()) == {"1", "2"}, f"act {act['id']} must define stages 1 and 2")
         for stage_key, stage in act["stages"].items():
-            for key in ("name", "gold", "marks", "spawns"):
+            for key in ("name", "gold", "marks"):
                 _require(key in stage, f"act {act['id']} stage {stage_key} missing {key}")
-            for spawn in stage["spawns"]:
-                _require(spawn["enemy"] in game["bestiary"], f"unknown enemy {spawn.get('enemy')}")
-                _require(int(spawn.get("count", 1)) >= 1, "spawn count must be >= 1")
+            _require("spawns" in stage or stage.get("variants"), f"act {act['id']} stage {stage_key} has no spawns")
+            if "spawns" in stage:
+                for spawn in stage["spawns"]:
+                    _require(spawn["enemy"] in game["bestiary"], f"unknown enemy {spawn.get('enemy')}")
+                    _require(int(spawn.get("count", 1)) >= 1, "spawn count must be >= 1")
+            if stage.get("variants"):
+                _require(len(stage["variants"]) >= 1, "variants must not be empty")
+                total_chance = sum(float(v.get("chance", 0)) for v in stage["variants"])
+                _require(total_chance > 0, f"act {act['id']} stage {stage_key} variants need positive chance")
+                for variant in stage["variants"]:
+                    _require("spawns" in variant and "name" in variant, f"stage variant missing name/spawns")
+                    _require(float(variant.get("chance", 0)) > 0, "variant chance must be > 0")
+                    for spawn in variant["spawns"]:
+                        _require(spawn["enemy"] in game["bestiary"], f"unknown enemy {spawn.get('enemy')}")
+                        _require(int(spawn.get("count", 1)) >= 1, "spawn count must be >= 1")
 
     # bestiary
+    affixes = game.get("affixes", {})
+    for aid, affix in affixes.items():
+        _require("name" in affix and "prefix" in affix, f"affix {aid} needs name + prefix")
+        for num_key in ("hp_mult", "atk_add", "speed_mult", "armor_add", "kbr_add"):
+            _require(isinstance(affix.get(num_key, 0), (int, float)), f"affix {aid} bad {num_key}")
+        for eff in affix.get("effects", []):
+            _require(eff["id"] in EFFECT_IDS, f"affix {aid} bad effect {eff.get('id')}")
     for key, enemy in game["bestiary"].items():
         _require(enemy["mob"] in MOB_IDS, f"bestiary {key} unknown mob {enemy.get('mob')}")
         for field in ("name", "hp", "atk", "speed"):
@@ -310,6 +371,8 @@ def validate_config(game: dict) -> None:
         _require(enemy["hp"] > 0 and enemy["atk"] >= 0 and enemy["speed"] > 0, f"bestiary {key} bad stats")
         for eff in enemy.get("effects", []):
             _require(eff["id"] in EFFECT_IDS, f"bestiary {key} bad effect {eff.get('id')}")
+        for aid in enemy.get("affixes", []):
+            _require(aid in affixes, f"bestiary {key} references unknown affix {aid}")
 
     # bosses
     _require(len({b["id"] for b in game["bosses"]}) == len(game["bosses"]), "duplicate boss ids")
@@ -410,7 +473,73 @@ class Builder:
         self.stages = game["stages_per_act"]
         self.arena = game["arena"]
         self.player = game["player"]
+        self.synergies = game.get("synergies", [])
+        self.synergy_by_id = {s["id"]: s for s in self.synergies}
+        self.synergy_index = {s["id"]: i for i, s in enumerate(self.synergies, start=1)}
+        self.affixes = game.get("affixes", {})
         self.stage_names = self._stage_names()
+
+    def arrow_entry(self) -> dict | None:
+        for cls in self.game["classes"]:
+            for entry in cls["kit"]:
+                if entry["item"] == "minecraft:arrow":
+                    return entry
+        return None
+
+    def arrow_item(self) -> str:
+        entry = self.arrow_entry()
+        if entry is None:
+            raise ConfigError("an arrow entry in a class kit is required for arrow rewards")
+        return self.item_with_nbt(entry)
+
+    def synergy_cond(self, synergy_id: str, invert: bool = False) -> str:
+        idx = self.synergy_index[synergy_id]
+        return f"unless score #run ab_syn{idx} matches 1" if invert else f"if score #run ab_syn{idx} matches 1"
+
+    def active_synergy_flags(self, effect_key: str) -> list[tuple[str, str, float]]:
+        """Return [(synergy_id, cond, value)] for synergies that carry effect_key."""
+        out = []
+        for syn in self.synergies:
+            val = syn.get("effects", {}).get(effect_key)
+            if val:
+                out.append((syn["id"], self.synergy_cond(syn["id"]), float(val)))
+        return out
+
+    def resolved_enemy(self, e: dict) -> dict:
+        """Apply affix modifiers to a bestiary/boss-shaped dict (pure, no mutation)."""
+        out = dict(e)
+        out["effects"] = [dict(x) for x in e.get("effects", [])]
+        affix_ids = list(e.get("affixes") or [])
+        if not affix_ids:
+            return out
+        prefixes = []
+        hp = float(e["hp"])
+        atk = float(e.get("atk", 2))
+        speed = float(e["speed"])
+        armor = float(e.get("armor", 0))
+        kbr = float(e.get("kbr", 0))
+        for aid in affix_ids:
+            aff = self.affixes[aid]
+            prefixes.append(aff.get("prefix", aff["name"]))
+            hp *= float(aff.get("hp_mult", 1.0))
+            atk += float(aff.get("atk_add", 0))
+            speed *= float(aff.get("speed_mult", 1.0))
+            armor += float(aff.get("armor_add", 0))
+            kbr += float(aff.get("kbr_add", 0))
+            out["effects"].extend(dict(x) for x in aff.get("effects", []))
+        merged: dict[str, dict] = {}
+        for eff in out["effects"]:
+            prev = merged.get(eff["id"])
+            if prev is None or int(eff.get("amp", 0)) > int(prev.get("amp", 0)):
+                merged[eff["id"]] = eff
+        out["effects"] = list(merged.values())
+        out["hp"] = round(hp, 3)
+        out["atk"] = round(atk, 3)
+        out["speed"] = round(speed, 4)
+        out["armor"] = round(armor, 3)
+        out["kbr"] = round(min(1.0, kbr), 3)
+        out["name"] = "·".join(prefixes + [e["name"]])
+        return out
 
     # ----- common helpers
 
@@ -432,6 +561,7 @@ class Builder:
                 f"{crowd(point[0])} {crowd(point[1])} {crowd(point[2])} {self.enemy_nbt(enemy, boss=boss, extra_tags=extra_tags)}")
 
     def enemy_nbt(self, e: dict, boss: bool = False, extra_tags: list[str] | None = None) -> str:
+        e = self.resolved_enemy(e)
         tags = ["ab_enemy"]
         if e.get("elite"):
             tags.append("ab_elite")
@@ -640,18 +770,57 @@ class Builder:
     def build_effects(self) -> None:
         p = self.pack
         lines = ["# Refresh passive card buffs; called after each card pick and wave start."]
-        # card 1 rage
-        for lvl in range(1, self.card_by_id[1]["max_level"] + 1):
-            lines.append(f"execute if score #run ab_lv1 matches {lvl} run effect give @s minecraft:strength infinite {lvl - 1} true")
-        # card 2 bulwark: max hp and health boost
-        lines += [
-            "scoreboard players set #t1 ab_tmp 4",
-            "scoreboard players operation #t1 ab_tmp *= #run ab_lv2",
-            f"scoreboard players set #run ab_maxhp {self.player['base_hp']}",
-            "scoreboard players operation #run ab_maxhp += #t1 ab_tmp",
-        ]
-        for lvl in range(1, self.card_by_id[2]["max_level"] + 1):
-            lines.append(f"execute if score #run ab_lv2 matches {lvl} run effect give @s minecraft:health_boost infinite {lvl - 1} true")
+        # tag totals = sum of owned card levels carrying each tag
+        for tag in TAG_INFO:
+            lines.append(f"scoreboard players set #run ab_tag_{tag} 0")
+        for card in self.cards:
+            for tag in card_tags(card):
+                lines.append(f"scoreboard players operation #run ab_tag_{tag} += #run ab_lv{card['id']}")
+        for i, syn in enumerate(self.synergies, start=1):
+            lines += [
+                f"scoreboard players set #run ab_syn{i} 0",
+                f"execute if score #run ab_tag_{syn['tag']} matches {syn['threshold']}.. "
+                f"run scoreboard players set #run ab_syn{i} 1",
+            ]
+        # max hp = base + bulwark + synergy bonuses (health boost amplifier follows the total)
+        lines.append(f"scoreboard players set #run ab_maxhp {self.player['base_hp']}")
+        if 2 in self.card_by_id:
+            lines += [
+                "scoreboard players set #t1 ab_tmp 4",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_lv2",
+                "scoreboard players operation #run ab_maxhp += #t1 ab_tmp",
+            ]
+        for _, cond, val in self.active_synergy_flags("max_hp"):
+            lines.append(f"execute {cond} run scoreboard players add #run ab_maxhp {int(val)}")
+        max_bonus = 4 * (self.card_by_id[2]["max_level"] if 2 in self.card_by_id else 0)
+        max_bonus += sum(int(v) for _, _, v in self.active_synergy_flags("max_hp"))
+        max_units = max(0, max_bonus // 4)
+        if max_units > 0:
+            lines += [
+                "scoreboard players set #t2 ab_tmp 0",
+                "scoreboard players operation #t2 ab_tmp = #run ab_maxhp",
+                "scoreboard players remove #t2 ab_tmp 20",
+                "scoreboard players set #t3 ab_tmp 4",
+                "scoreboard players operation #t2 ab_tmp /= #t3 ab_tmp",
+            ]
+            for amp in range(max_units):
+                lines.append(
+                    f"execute if score #t2 ab_tmp matches {amp + 1} run effect give @s minecraft:health_boost infinite {amp} true")
+        # strength levels = rage + blood_pact + synergy strength
+        strength_lines = ["scoreboard players set #t1 ab_tmp 0"]
+        if 1 in self.card_by_id:
+            strength_lines.append("scoreboard players operation #t1 ab_tmp += #run ab_lv1")
+        if 17 in self.card_by_id:
+            strength_lines.append("scoreboard players operation #t1 ab_tmp += #run ab_lv17")
+        for _, cond, val in self.active_synergy_flags("strength"):
+            strength_lines.append(f"execute {cond} run scoreboard players add #t1 ab_tmp {int(val)}")
+        max_strength = (self.card_by_id[1]["max_level"] if 1 in self.card_by_id else 0)
+        max_strength += (self.card_by_id[17]["max_level"] if 17 in self.card_by_id else 0)
+        max_strength += sum(int(v) for _, _, v in self.active_synergy_flags("strength"))
+        for total in range(1, max_strength + 1):
+            strength_lines.append(
+                f"execute if score #t1 ab_tmp matches {total} run effect give @s minecraft:strength infinite {total - 1} true")
+        lines += strength_lines
         # card 3 iron skin
         for lvl in range(1, self.card_by_id[3]["max_level"] + 1):
             lines.append(f"execute if score #run ab_lv3 matches {lvl} run effect give @s minecraft:resistance infinite {lvl - 1} true")
@@ -705,7 +874,10 @@ class Builder:
                 ]
             elif key in ("rage", "iron_skin", "swift", "shock", "fountain", "greed",
                          "bloodthirst", "wave_guard", "resonance", "killstreak",
-                         "finesse", "shock_master"):
+                         "finesse", "shock_master", "blood_pact", "last_stand",
+                         "battle_trance", "war_drum", "echo_core", "overload_core",
+                         "venom_wave", "glass_cannon", "scavenger", "arrow_cache",
+                         "beast_slayer", "second_wind"):
                 lines += [f"scoreboard players add #run ab_lv{cid} 1", "function abyss:run/effects"]
             else:
                 raise ConfigError(f"no effect code for card key {key!r}")
@@ -745,6 +917,9 @@ class Builder:
             "execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick",
             "execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick",
             "execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick",
+            # battle trance (card 19): short speed burst on every kill
+            "execute if score #run ab_lv19 matches 1 run effect give @s minecraft:speed 3 0 true",
+            "execute if score #run ab_lv19 matches 2 run effect give @s minecraft:speed 4 1 true",
         )
         p.fn(
             "run/blood_tick",
@@ -827,7 +1002,7 @@ class Builder:
             "player/welcome",
             "# first-join welcome with clickable buttons",
             tellraw("@s", text("◆ 欢迎来到悬赏深渊 ◆", "gold", bold=True)),
-            tellraw("@s", text("肉鸽试炼：3 幕 × 3 阶段，每波三选一秘卷，挑战 3 个首领。", "gray")),
+            tellraw("@s", text("肉鸽试炼：3 幕 × 3 阶段，28 张秘卷、4 大流派与 4 种协同，挑战 3 个首领。", "gray")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
                     text("   "),
@@ -851,6 +1026,8 @@ class Builder:
                 trig_lines.append("execute if score @s ab_buy matches 1.. run function abyss:run/buy_heal")
             elif t == "ab_reroll":
                 trig_lines.append("execute if score @s ab_reroll matches 1.. run function abyss:run/reroll_request")
+            elif t == "ab_deck":
+                trig_lines.append("execute if score @s ab_deck matches 1.. run function abyss:run/deck")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -887,8 +1064,25 @@ class Builder:
             "scoreboard players operation #run ab_alive_prev = #alive ab_tmp",
             "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0 run function abyss:boss/check",
             "execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check",
-            "execute if score #alive ab_tmp matches 0 run function abyss:run/cleared",
         ]
+        if 18 in self.card_by_id:
+            fight += [
+                "# last stand (card 18): refresh regeneration while at or below half health",
+                "scoreboard players set #h ab_tmp 0",
+                "execute store result score #h ab_tmp run data get entity @s Health 1",
+                "scoreboard players set #t1 ab_tmp 1",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+                "scoreboard players set #t2 ab_tmp 2",
+                "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+                "execute if score #run ab_lv18 matches 1.. if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp "
+                "run function abyss:run/last_stand",
+            ]
+            p.fn(
+                "run/last_stand",
+                "execute if score #run ab_lv18 matches 2 run effect give @s minecraft:regeneration 5 1 true",
+                "execute if score #run ab_lv18 matches 1 run effect give @s minecraft:regeneration 5 0 true",
+            )
+        fight.append("execute if score #alive ab_tmp matches 0 run function abyss:run/cleared")
         p.fn("run/tick_fighting", *fight)
 
         hud_lines = [
@@ -925,14 +1119,16 @@ class Builder:
         help_lines = [
             "# lobby/help",
             tellraw("@s", text("◆ 悬赏深渊 · 玩法 ◆", "gold", bold=True)),
-            tellraw("@s", text("1. 一局 3 幕，每幕 2 个普通阶段 + 1 个首领；清空敌人后立刻 3 选 1 抽秘卷。", "white")),
+            tellraw("@s", text("1. 一局 3 幕，每幕 2 个普通阶段 + 1 个首领；清空敌人后立刻 3 选 1 抽秘卷（共 28 张，分普通/稀有/史诗）。", "white")),
             tellraw("@s", text("2. 点击聊天栏按钮，或输入 /trigger ab_pick1 set 1（/pick2、/pick3 同理）选择秘卷。", "white")),
             tellraw("@s", text(f"3. 抽秘卷时可 /trigger ab_reroll set 1 花 {self.player.get('reroll_cost', 5)} 金币重抽；首领战后的秘卷奖励中可 /trigger ab_buy set 1 花 {self.player['heal_cost']} 金币回复 8 生命（每幕一次）；/trigger ab_abandon set 1 放弃。", "white")),
             tellraw("@s", text("4. 进入试炼场会发放补给包；你原本的物品不会被收走，但带入神装会削弱挑战性。", "gray")),
             tellraw("@s", text("5. 钓鱼竿是主动技能【余震】：战斗中右键释放，基础 4 伤 / 4 格 / 5 秒，秘卷可升级但封顶 10 伤 / 6 格 / 3 秒。", "aqua")),
             tellraw("@s", text("6. 开局三选一固定为狂怒、余震铭文、坚壁之一；击败首领后必得稀有以上秘卷；通关第三幕首领额外 +5 深渊印记。", "white")),
             tellraw("@s", text("7. 死亡或放弃会结束本局，已获得的深渊印记保留。印记显示在右侧栏。", "white")),
-            tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火等战斗增益；结束后会收回补给并清理这些效果。", "red")),
+            tellraw("@s", text("8. 秘卷带【狂怒】【余震】【壁垒】【猎手】标签；同流派累计层数达到门槛自动激活协同。输入 /trigger ab_deck set 1 可随时查看构筑与协同进度。", "aqua")),
+            tellraw("@s", text("9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生），战利品与强度随词缀变化。", "gold")),
+            tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。", "red")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
                     text("   "),
@@ -1140,6 +1336,17 @@ class Builder:
                     text("   第 ", "gray"), sc("#run", "ab_act"), text(" 幕 · 第 ", "gray"), sc("#run", "ab_stage"),
                     text(" 阶段", "gray")),
         ]
+        tag_line = [text("  流派  ", "dark_gray")]
+        for i, tag in enumerate(TAG_INFO):
+            info = TAG_INFO[tag]
+            if i:
+                tag_line.append(text("   ", "dark_gray"))
+            tag_line += [text(info["label"] + " ", info["color"]), sc("#run", f"ab_tag_{tag}")]
+        show.append(tellraw("@s", *tag_line))
+        for i, syn in enumerate(self.synergies, start=1):
+            show.append(f"execute if score #run ab_syn{i} matches 1 run " + tellraw(
+                "@s", text("  ✦ 协同：", "gold"), text(syn["name"], "gold", bold=True),
+                text(" — " + syn["desc"], "yellow")))
         for s in range(1, slots + 1):
             for card in self.cards:
                 show.append(f"execute if score #offer{s} ab_tmp matches {card['id']} run function abyss:draft/line/{s}/{card['id']}")
@@ -1149,27 +1356,33 @@ class Builder:
         reroll_btn = click(f"[ 重抽 · {self.player.get('reroll_cost', 5)} 金 ]", "aqua",
                            "/trigger ab_reroll set 1", "重新抽取三个选项")
         abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
+        deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数与协同进度")
         show.append("execute if score #run ab_dmode matches 2 if score #run ab_heal_used matches 0 run "
                     + tellraw("@s", text("可选：", "dark_gray"), heal_btn, text("   "),
-                              reroll_btn, text("   "), abandon_btn))
+                              reroll_btn, text("   "), abandon_btn, text("   "), deck_btn))
         show.append("execute unless score #run ab_dmode matches 2 run "
                     + tellraw("@s", text("可选：", "dark_gray"),
                               text("[ 休整：首领战后开放 ]", "dark_gray"), text("   "),
-                              reroll_btn, text("   "), abandon_btn))
+                              reroll_btn, text("   "), abandon_btn, text("   "), deck_btn))
         show.append("execute if score #run ab_dmode matches 2 if score #run ab_heal_used matches 1.. run "
                     + tellraw("@s", text("可选：", "dark_gray"),
                               text("[ 休整：本幕已使用 ]", "dark_gray"), text("   "),
-                              reroll_btn, text("   "), abandon_btn))
+                              reroll_btn, text("   "), abandon_btn, text("   "), deck_btn))
         p.fn("draft/show", *show)
 
         for s in range(1, slots + 1):
             for card in self.cards:
                 cid = card["id"]
                 rc = RARITY[card["rarity"]]
+                tag_parts = []
+                for tag in card_tags(card):
+                    info = TAG_INFO[tag]
+                    tag_parts.append(text("  [" + info["label"] + "]", info["color"]))
                 line1 = [
                     text("  [ ", "dark_gray"), text(str(s), "yellow", bold=True), text(" ] ", "dark_gray"),
                     text(card["name"], rc["color"], bold=True),
                     text("  ·  ", "dark_gray"), text(rc["label"], rc["color"]),
+                    *tag_parts,
                     text("   "),
                     click("[ 选择 ]", "green", f"/trigger ab_pick{s} set 1", f"选择「{card['name']}」"),
                 ]
@@ -1177,6 +1390,50 @@ class Builder:
                 p.fn(f"draft/line/{s}/{cid}",
                      tellraw("@s", *line1),
                      tellraw("@s", *line2))
+
+        # deck view: tags, synergy progress, owned cards
+        p.fn(
+            "run/deck",
+            "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你当前不在悬赏中，无法查看构筑。", "gray")),
+            "execute if entity @s[tag=ab_owner] run function abyss:run/deck_show",
+        )
+        deck = [tellraw("@s", text("◆ 当前构筑 ◆", "gold", bold=True))]
+        deck_tag_line = [text("  流派  ", "dark_gray")]
+        for i, tag in enumerate(TAG_INFO):
+            info = TAG_INFO[tag]
+            if i:
+                deck_tag_line.append(text("   ", "dark_gray"))
+            deck_tag_line += [text(info["label"] + " ", info["color"]), sc("#run", f"ab_tag_{tag}")]
+        deck.append(tellraw("@s", *deck_tag_line))
+        for i, syn in enumerate(self.synergies, start=1):
+            tag_info = TAG_INFO[syn["tag"]]
+            syn_parts = [
+                text(f"协同·{syn['name']}", "gold", bold=True),
+                text(f"（{tag_info['label']} {syn['threshold']} 层）", "gray"),
+                text("  当前 ", "dark_gray"), sc("#run", f"ab_tag_{syn['tag']}"),
+                text(f"/{syn['threshold']}", "dark_gray"),
+                text("  " + syn["desc"], "yellow"),
+            ]
+            deck.append(f"execute if score #run ab_syn{i} matches 1 run "
+                        + tellraw("@s", text("  ✦ 已激活 ", "green", bold=True), *syn_parts))
+            deck.append(f"execute unless score #run ab_syn{i} matches 1 run "
+                        + tellraw("@s", text("  · 未激活 ", "dark_gray"), *syn_parts))
+        for card in self.cards:
+            cid = card["id"]
+            rc = RARITY[card["rarity"]]
+            tags = [TAG_INFO[t] for t in card_tags(card)]
+            parts = []
+            for i, info in enumerate(tags):
+                parts.append(text(("" if i == 0 else " ") + "[" + info["label"] + "]", info["color"]))
+            parts += [
+                text("  " + card["name"], rc["color"], bold=True),
+                text("  Lv.", "gray"), sc("#run", f"ab_lv{cid}"),
+                text(f"/{card['max_level']}", "dark_gray"),
+                text("  " + card["desc"], "gray"),
+            ]
+            deck.append(f"execute if score #run ab_lv{cid} matches 1.. run " + tellraw("@s", *parts))
+        deck.append(tellraw("@s", text("提示：流派层数按秘卷等级累加；达到门槛立即生效。", "dark_gray")))
+        p.fn("run/deck_show", *deck)
 
         # pick handlers
         for s in range(1, slots + 1):
@@ -1286,63 +1543,164 @@ class Builder:
 
     def build_skills(self) -> None:
         p = self.pack
-        # skill upgrade cards: 5, 12, 16; killstreak 13 reduces cooldown from current kill count.
-        upgrade_ids = (5, 12, 16, 13)
-        max_levels = {cid: (self.card_by_id[cid]["max_level"] if cid in self.card_by_id else 0)
-                      for cid in upgrade_ids}
+        # Skill modifiers are computed at cast time so V2+ cards and synergies compose freely.
         dispatch = []
+        built: set[int] = set()
         for cls in sorted(self.game["classes"], key=lambda c: c["id"]):
             skill = self.skill_by_id[cls["skill"]]
+            dispatch.append(
+                f"execute if score #run ab_class matches {cls['id']} run function abyss:skill/use/{skill['id']}")
+            if skill["id"] in built:
+                continue
+            built.add(skill["id"])
+            sid = skill["id"]
+            key = skill.get("key", "")
             cap_damage = int(skill.get("cap_damage", 10))
             cap_radius = int(skill.get("cap_radius", 6))
             min_cd = int(skill.get("min_cooldown", 60))
-            for l5 in range(max_levels[5] + 1):
-                for l12 in range(max_levels[12] + 1):
-                    for l16 in range(max_levels[16] + 1):
-                        for l13 in range(max_levels[13] + 1):
-                            name = f"skill/cast_{skill['id']}_{l5}_{l12}_{l16}_{l13}"
-                            dispatch.append(
-                                f"execute if score #run ab_class matches {cls['id']} if score #run ab_lv5 matches {l5} "
-                                f"if score #run ab_lv12 matches {l12} if score #run ab_lv16 matches {l16} "
-                                f"if score #run ab_lv13 matches {l13} run function abyss:{name}")
-                            levels = ((5, l5), (12, l12), (16, l16))
-                            dmg = skill["base_damage"] + sum(
-                                skill.get("card_damage", {}).get(str(k), 0) * v for k, v in levels)
-                            radius = skill["base_radius"] + sum(
-                                skill.get("card_radius", {}).get(str(k), 0) * v for k, v in levels)
-                            cd = skill["base_cooldown"] - sum(
-                                skill.get("card_cooldown", {}).get(str(k), 0) * v for k, v in levels)
-                            dmg = min(cap_damage, int(dmg))
-                            radius = min(cap_radius, int(radius))
-                            cd = max(min_cd, int(cd))
-                            lines = [f"scoreboard players set #run ab_cooldown {cd}"]
-                            if l13 > 0:
-                                lines += [
-                                    "scoreboard players set #t1 ab_tmp 0",
-                                    "scoreboard players operation #t1 ab_tmp = #run ab_kills",
-                                    "scoreboard players set #t2 ab_tmp 5",
-                                    "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
-                                    f"scoreboard players set #t2 ab_tmp {20 * l13}",
-                                    "scoreboard players operation #t1 ab_tmp *= #t2 ab_tmp",
-                                    "scoreboard players operation #run ab_cooldown -= #t1 ab_tmp",
-                                    f"execute if score #run ab_cooldown matches ..{min_cd - 1} run scoreboard players set #run ab_cooldown {min_cd}",
-                                ]
-                            lines.append(
-                                f"execute at @s as @e[tag=ab_enemy,distance=..{radius}] run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]")
-                            for eff in skill.get("enemy_effects", []):
-                                lines.append(
-                                    f"execute at @s as @e[tag=ab_enemy,distance=..{radius}] run effect give @s minecraft:{eff['id']} "
-                                    f"{int(eff.get('seconds', 3))} {int(eff.get('amp', 0))} true")
-                            heal_amp = int(skill.get("self_heal_amp", 0)) + int(skill.get("self_heal_per_level", {}).get("5", 0)) * l5
-                            if skill.get("self_heal_amp") is not None and skill.get("self_heal_amp", 0) > 0:
-                                lines.append(f"effect give @s minecraft:instant_health 1 {heal_amp} true")
-                            lines += [
-                                f"execute at @s run particle {skill['particle']} ~ ~1.2 ~ 0.1 0.1 0.1 0 1 normal",
-                                "execute at @s run particle minecraft:crit ~ ~1.2 ~ 2.6 0.5 2.6 0.05 50 normal",
-                                "execute at @s run particle minecraft:end_rod ~ ~1.0 ~ 2.0 0.3 1.8 0.02 24 normal",
-                                f"playsound {skill['sound']} master @s ~ ~ ~ 0.7 1.1",
-                            ]
-                            p.fn(name, *lines)
+            has_echo = key == "shockwave" and 21 in self.card_by_id
+            has_slayer = key == "shockwave" and 27 in self.card_by_id
+            max_all_bonus = 2 if has_echo else 0
+            max_spec_bonus = 2 if has_slayer else 0
+            # Every damage rider is merged into ONE /damage call per enemy. Chaining two
+            # /damage commands in the same tick loses the second hit to hurt invulnerability.
+            for rad in range(1, cap_radius + 1):
+                for dmg in range(1, cap_damage + max_all_bonus + 1):
+                    p.fn(
+                        f"skill/{sid}/strike/{dmg}/{rad}",
+                        f"# {skill['name']} normal strike: {dmg} damage / {rad} blocks (non-elite, non-boss)",
+                        f"execute at @s as @e[tag=ab_enemy,distance=..{rad},tag=!ab_elite,tag=!ab_boss] "
+                        f"run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
+                    )
+                for dmg in range(1, cap_damage + max_all_bonus + max_spec_bonus + 1):
+                    p.fn(
+                        f"skill/{sid}/special/{dmg}/{rad}",
+                        f"# {skill['name']} champion strike: {dmg} damage / {rad} blocks (elite and boss)",
+                        f"execute at @s as @e[tag=ab_enemy,distance=..{rad},tag=ab_elite] "
+                        f"run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
+                        f"execute at @s as @e[tag=ab_enemy,distance=..{rad},tag=ab_boss] "
+                        f"run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
+                    )
+                effects = skill.get("enemy_effects", [])
+                if effects:
+                    p.fn(
+                        f"skill/{sid}/effects/{rad}",
+                        *[
+                            f"execute at @s as @e[tag=ab_enemy,distance=..{rad}] run effect give @s minecraft:{eff['id']} "
+                            f"{int(eff.get('seconds', 3))} {int(eff.get('amp', 0))} true"
+                            for eff in effects
+                        ],
+                    )
+                if key == "shockwave" and 23 in self.card_by_id:
+                    p.fn(f"skill/{sid}/venom1/{rad}",
+                         f"execute at @s as @e[tag=ab_enemy,distance=..{rad}] run effect give @s minecraft:poison 4 0 true")
+                    p.fn(f"skill/{sid}/venom2/{rad}",
+                         f"execute at @s as @e[tag=ab_enemy,distance=..{rad}] run effect give @s minecraft:poison 5 1 true")
+            use = [
+                "# Cast profile: base + card levels + active synergies, then caps.",
+                f"scoreboard players set #dmg ab_tmp {int(skill['base_damage'])}",
+                f"scoreboard players set #rad ab_tmp {int(skill['base_radius'])}",
+                f"scoreboard players set #cd ab_tmp {int(skill['base_cooldown'])}",
+            ]
+            for field, var, op in (("card_damage", "#dmg", "+="),
+                                   ("card_radius", "#rad", "+="),
+                                   ("card_cooldown", "#cd", "-=")):
+                for cid_str, per in skill.get(field, {}).items():
+                    cid = int(cid_str)
+                    use += [
+                        f"scoreboard players set #t1 ab_tmp {int(per)}",
+                        f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                        f"scoreboard players operation {var} ab_tmp {op} #t1 ab_tmp",
+                    ]
+            for i, syn in enumerate(self.synergies, start=1):
+                effs = syn.get("effects", {})
+                if effs.get("skill_damage"):
+                    use.append(f"execute if score #run ab_syn{i} matches 1 run "
+                               f"scoreboard players add #dmg ab_tmp {int(effs['skill_damage'])}")
+                if effs.get("skill_radius"):
+                    use.append(f"execute if score #run ab_syn{i} matches 1 run "
+                               f"scoreboard players add #rad ab_tmp {int(effs['skill_radius'])}")
+                if effs.get("skill_cooldown"):
+                    use.append(f"execute if score #run ab_syn{i} matches 1 run "
+                               f"scoreboard players remove #cd ab_tmp {int(effs['skill_cooldown'])}")
+            use += [
+                f"execute if score #dmg ab_tmp matches {cap_damage + 1}.. run scoreboard players set #dmg ab_tmp {cap_damage}",
+                "execute if score #dmg ab_tmp matches ..0 run scoreboard players set #dmg ab_tmp 1",
+                f"execute if score #rad ab_tmp matches {cap_radius + 1}.. run scoreboard players set #rad ab_tmp {cap_radius}",
+                "execute if score #rad ab_tmp matches ..0 run scoreboard players set #rad ab_tmp 1",
+                f"execute if score #cd ab_tmp matches ..{min_cd - 1} run scoreboard players set #cd ab_tmp {min_cd}",
+            ]
+            # Count targets once, before any damage: echo_core needs the pre-hit count.
+            for rad in range(1, cap_radius + 1):
+                use.append(
+                    f"execute if score #rad ab_tmp matches {rad} at @s store result score #hits ab_tmp "
+                    f"if entity @e[tag=ab_enemy,distance=..{rad}]")
+            if key == "shockwave" and 13 in self.card_by_id:
+                # killstreak: -20 ticks per 5 kills per level, still respecting the cooldown floor
+                use += [
+                    "scoreboard players set #t1 ab_tmp 0",
+                    "scoreboard players operation #t1 ab_tmp = #run ab_kills",
+                    "scoreboard players set #t2 ab_tmp 5",
+                    "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+                    "scoreboard players set #t2 ab_tmp 20",
+                    "scoreboard players operation #t1 ab_tmp *= #t2 ab_tmp",
+                    "scoreboard players operation #t1 ab_tmp *= #run ab_lv13",
+                    "scoreboard players operation #cd ab_tmp -= #t1 ab_tmp",
+                    f"execute if score #cd ab_tmp matches ..{min_cd - 1} run scoreboard players set #cd ab_tmp {min_cd}",
+                ]
+            use += [
+                "scoreboard players set #b_all ab_tmp 0",
+                "scoreboard players set #b_spec ab_tmp 0",
+            ]
+            if has_echo:
+                use.append("execute if score #run ab_lv21 matches 1.. if score #hits ab_tmp matches 3.. "
+                           "run scoreboard players set #b_all ab_tmp 2")
+            if has_slayer:
+                use.append("execute if score #run ab_lv27 matches 1.. run scoreboard players set #b_spec ab_tmp 2")
+            use += [
+                "scoreboard players operation #tdmg ab_tmp = #dmg ab_tmp",
+                "scoreboard players operation #tdmg ab_tmp += #b_all ab_tmp",
+                "scoreboard players operation #sdmg ab_tmp = #tdmg ab_tmp",
+                "scoreboard players operation #sdmg ab_tmp += #b_spec ab_tmp",
+                "scoreboard players operation #run ab_cooldown = #cd ab_tmp",
+            ]
+            for rad in range(1, cap_radius + 1):
+                for dmg in range(1, cap_damage + max_all_bonus + 1):
+                    use.append(f"execute if score #tdmg ab_tmp matches {dmg} if score #rad ab_tmp matches {rad} "
+                               f"run function abyss:skill/{sid}/strike/{dmg}/{rad}")
+                for dmg in range(1, cap_damage + max_all_bonus + max_spec_bonus + 1):
+                    use.append(f"execute if score #sdmg ab_tmp matches {dmg} if score #rad ab_tmp matches {rad} "
+                               f"run function abyss:skill/{sid}/special/{dmg}/{rad}")
+                if skill.get("enemy_effects"):
+                    use.append(f"execute if score #rad ab_tmp matches {rad} run function abyss:skill/{sid}/effects/{rad}")
+            if key == "shockwave":
+                if has_echo:
+                    use += [
+                        "execute if score #run ab_lv21 matches 1.. if score #hits ab_tmp matches 3.. "
+                        "at @s run effect give @s minecraft:absorption 5 0 true",
+                        "execute if score #run ab_lv21 matches 1.. if score #hits ab_tmp matches 3.. "
+                        "at @s run particle minecraft:witch ~ ~1.2 ~ 0.5 0.4 0.5 0.03 16 normal",
+                    ]
+                if has_slayer:
+                    use.append("execute if score #run ab_lv27 matches 1.. at @s run particle minecraft:crit "
+                               "~ ~1.2 ~ 0.4 0.4 0.4 0.04 12 normal")
+                if 23 in self.card_by_id:
+                    for rad in range(1, cap_radius + 1):
+                        use.append(f"execute if score #run ab_lv23 matches 1 if score #rad ab_tmp matches {rad} "
+                                   f"run function abyss:skill/{sid}/venom1/{rad}")
+                        use.append(f"execute if score #run ab_lv23 matches 2 if score #rad ab_tmp matches {rad} "
+                                   f"run function abyss:skill/{sid}/venom2/{rad}")
+            if skill.get("self_heal_amp") and int(skill.get("self_heal_amp", 0)) > 0:
+                use.append(f"effect give @s minecraft:instant_health 1 {int(skill['self_heal_amp'])} true")
+            use += [
+                f"execute at @s run particle {skill['particle']} ~ ~1.2 ~ 0.1 0.1 0.1 0 1 normal",
+                "execute at @s run particle minecraft:crit ~ ~1.2 ~ 2.6 0.5 2.6 0.05 50 normal",
+                "execute at @s run particle minecraft:end_rod ~ ~1.0 ~ 2.0 0.3 1.8 0.02 24 normal",
+                f"playsound {skill['sound']} master @s ~ ~ ~ 0.7 1.1",
+            ]
+            if key == "shockwave" and 22 in self.card_by_id:
+                use.append("execute if score #run ab_lv22 matches 1.. run damage @s 1 minecraft:magic")
+            p.fn(f"skill/use/{sid}", *use)
         p.fn("skill/cast", *dispatch)
 
     def build_cleared_and_finish(self) -> None:
@@ -1367,6 +1725,30 @@ class Builder:
                 "scoreboard players operation #t1 ab_tmp *= #run ab_lv7",
                 "scoreboard players operation #gold ab_tmp += #t1 ab_tmp",
             ]
+        # hunt_instinct (synergy): extra gold per cleared wave
+        for _, cond, val in self.active_synergy_flags("wave_gold"):
+            lines.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
+        # scavenger (card 25): one roll per clear, +4 gold and +4 arrows on success
+        if 25 in self.card_by_id:
+            lines.append("scoreboard players set #scav ab_tmp 0")
+            for lvl in range(1, self.card_by_id[25]["max_level"] + 1):
+                pred = f"clear/scavenger/{lvl}"
+                self.pred_file(pred, 0.25 * lvl)
+                lines.append(
+                    f"execute if score #run ab_lv25 matches {lvl} if predicate abyss:{pred} "
+                    f"run scoreboard players set #scav ab_tmp 1")
+            lines.append("execute if score #scav ab_tmp matches 1 run scoreboard players add #gold ab_tmp 4")
+        # wave-clear gold penalties: blood_pact (-2/level) and glass_cannon (-3); never below 0
+        if 17 in self.card_by_id:
+            lines += [
+                "scoreboard players set #t1 ab_tmp 2",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_lv17",
+                "scoreboard players operation #gold ab_tmp -= #t1 ab_tmp",
+            ]
+        if 24 in self.card_by_id:
+            lines.append(
+                "execute if score #run ab_lv24 matches 1.. run scoreboard players remove #gold ab_tmp 3")
+        lines.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
         # precision bonus (card 14): health >= 90% of max HP at clear time
         if 14 in self.card_by_id:
             max_lv14 = self.card_by_id[14]["max_level"]
@@ -1400,23 +1782,32 @@ class Builder:
                 f"execute if score #run ab_act matches {act['id']} if score #run ab_stage matches 3 "
                 f"run scoreboard players set #marks ab_tmp {act['boss_marks']}")
         lines.append("scoreboard players operation #run ab_run_marks += #marks ab_tmp")
-        # quiver bonus arrows (card 15): 4 per level after each cleared wave
-        arrow_entry = None
-        for cls in self.game["classes"]:
-            for entry in cls["kit"]:
-                if entry["item"] == "minecraft:arrow":
-                    arrow_entry = entry
-                    break
-            if arrow_entry:
-                break
+        # quiver (card 15): 4 arrows per level after each cleared wave
+        arrow_item = self.arrow_item()
         if 15 in self.card_by_id:
-            if arrow_entry is None:
-                raise ConfigError("quiver card requires an arrow entry in a class kit")
-            arrow_item = self.item_with_nbt(arrow_entry)
             for lvl in range(1, self.card_by_id[15]["max_level"] + 1):
                 lines.append(
                     f"execute if score #run ab_lv15 matches {lvl} run give @s {arrow_item} {4 * lvl}")
-        # wave clear heal by fountain level: one Instant Health I per 4 HP
+        # hunt_instinct (synergy): extra arrows per cleared wave
+        for _, cond, val in self.active_synergy_flags("wave_arrows"):
+            lines.append(f"execute {cond} run give @s {arrow_item} {int(val)}")
+        # scavenger (card 25): arrows on the same single roll used for gold above
+        if 25 in self.card_by_id:
+            lines.append(f"execute if score #scav ab_tmp matches 1 run give @s {arrow_item} 4")
+        # second_wind (card 28): check health BEFORE other clear heals, at or below half max HP
+        if 28 in self.card_by_id:
+            lines += [
+                "scoreboard players set #h ab_tmp 0",
+                "execute store result score #h ab_tmp run data get entity @s Health 1",
+                "scoreboard players set #t1 ab_tmp 1",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+                "scoreboard players set #t2 ab_tmp 2",
+                "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+                "execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true",
+                "execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true",
+                "execute if score #run ab_lv28 matches 1 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true",
+            ]
+        # wave clear heal: one Instant Health I (4 HP) per unit
         base_heals = int(self.player["wave_clear_heal_amp"])
         for _ in range(base_heals):
             lines.append("effect give @s minecraft:instant_health 1 0 true")
@@ -1424,6 +1815,10 @@ class Builder:
             for lvl in range(1, self.card_by_id[6]["max_level"] + 1):
                 for _ in range(lvl):
                     lines.append(f"execute if score #run ab_lv6 matches {lvl} run effect give @s minecraft:instant_health 1 0 true")
+        # iron_bastion (synergy): extra heal per cleared wave
+        for _, cond, val in self.active_synergy_flags("wave_heal"):
+            for _ in range(int(val)):
+                lines.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
         lines += [
             "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.5 0.5 0.5 0.02 6 normal",
             tellraw("@s",
@@ -1453,7 +1848,7 @@ class Builder:
              "scoreboard players set #run ab_newact 1",
              "scoreboard players set #run ab_dmode 2",
              "scoreboard players set #run ab_heal_used 0",
-             'give @s minecraft:arrow{abyss_kit:1b,display:{Name:\'{"text":"悬赏箭矢","color":"gray","italic":false}\'}} 16',
+             f"give @s {self.arrow_item()} 16",
              "function abyss:run/open_draft")
 
         # finish bank / summary / cleanup
@@ -1534,39 +1929,80 @@ class Builder:
 
     def build_spawns(self) -> None:
         p = self.pack
+        # Buffs that trigger at the start of every wave, normal and boss alike.
+        wave_start = ["# Cards 9 / 20 / 26: buffs at wave start"]
+        if 9 in self.card_by_id:
+            for lvl in range(1, self.card_by_id[9]["max_level"] + 1):
+                wave_start.append(
+                    f"execute if score #run ab_lv9 matches {lvl} run effect give @s minecraft:absorption 120 {lvl - 1} true")
+        if 20 in self.card_by_id:
+            wave_start += [
+                "execute if score #run ab_lv20 matches 1 run effect give @s minecraft:strength 8 0 true",
+                "execute if score #run ab_lv20 matches 2 run effect give @s minecraft:strength 10 1 true",
+            ]
+        if 26 in self.card_by_id:
+            arrow_item = self.arrow_item()
+            for lvl in range(1, self.card_by_id[26]["max_level"] + 1):
+                wave_start.append(
+                    f"execute if score #run ab_lv26 matches {lvl} run give @s {arrow_item} {4 * lvl}")
+        p.fn("run/wave_start", *wave_start)
+
         disp = []
         for act in sorted(self.game["acts"], key=lambda a: a["id"]):
             for stage_key, stage in act["stages"].items():
+                variants = stage_variants(stage)
                 fname = f"spawn/a{act['id']}s{stage_key}"
                 disp.append(
                     f"execute if score #run ab_act matches {act['id']} if score #run ab_stage matches {stage_key} "
                     f"run function abyss:{fname}")
-                lines = [
-                    f"# act {act['id']} stage {stage_key}: {stage['name']} ({sum(int(s.get('count', 1)) for s in stage['spawns'])} enemies)",
-                    title("@s", "subtitle", *[text("第 ", "gray"), sc("#run", "ab_stage"), text(" 阶段 · ", "gray"), text(stage["name"], "gold", bold=True)]),
+                entry = [
+                    f"# act {act['id']} stage {stage_key}: {len(variants)} variant(s)",
+                    "function abyss:run/wave_start",
+                    "scoreboard players set #variant ab_tmp 0",
                 ]
-                # title times are set by act intro / boss; normal waves reuse them
-                # wave guard (card 9): 4 absorption HP per level at wave start
-                if 9 in self.card_by_id:
-                    for lvl in range(1, self.card_by_id[9]["max_level"] + 1):
-                        lines.append(
-                            f"execute if score #run ab_lv9 matches {lvl} run effect give @s minecraft:absorption 2400 {lvl - 1} true")
-                pi = 0
-                for group in stage["spawns"]:
-                    spawn_lines, pi = self.spawn_group_lines(group, pi)
-                    lines += spawn_lines
-                lines.append(
-                    tellraw("@s", text("▸ ", "gold"),
-                            text(f"第 {['一', '二', '三', '四', '五', '六', '七', '八', '九'][act['id'] - 1]}幕 · {stage['name']}", "gold", bold=True),
-                            text("  敌潮来袭", "gray")))
-                lines.append("playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 0.5 0.8")
-                p.fn(fname, *lines)
-        # stage 3 => boss roll
+                if len(variants) == 1:
+                    entry.append(f"function abyss:{fname}/v1")
+                else:
+                    weights = [float(v.get("chance", 0)) for v in variants]
+                    remaining = sum(weights)
+                    for i, (variant, w) in enumerate(zip(variants, weights), start=1):
+                        if remaining - w <= 1e-12 or w / remaining >= 1.0:
+                            entry.append(
+                                f"execute if score #variant ab_tmp matches 0 run scoreboard players set #variant ab_tmp {i}")
+                        else:
+                            pred = f"spawn/{act['id']}/{stage_key}/v{i}"
+                            self.pred_file(pred, w / remaining)
+                            entry.append(
+                                f"execute if score #variant ab_tmp matches 0 if predicate abyss:{pred} "
+                                f"run scoreboard players set #variant ab_tmp {i}")
+                        remaining -= w
+                    for i in range(1, len(variants) + 1):
+                        entry.append(
+                            f"execute if score #variant ab_tmp matches {i} run function abyss:{fname}/v{i}")
+                p.fn(fname, *entry)
+                for i, variant in enumerate(variants, start=1):
+                    vname = variant.get("name") or stage.get("name") or f"第{stage_key}阶段"
+                    vlines = [
+                        f"# variant {i}: {vname}",
+                        title("@s", "subtitle", *[text("第 ", "gray"), sc("#run", "ab_stage"),
+                                                     text(" 阶段 · ", "gray"), text(vname, "gold", bold=True)]),
+                    ]
+                    pi = 0
+                    for group in variant["spawns"]:
+                        spawn_lines, pi = self.spawn_group_lines(group, pi)
+                        vlines += spawn_lines
+                    vlines.append(
+                        tellraw("@s", text("▸ ", "gold"),
+                                text(f"第 {['一', '二', '三', '四', '五', '六', '七', '八', '九'][act['id'] - 1]}幕 · {vname}", "gold", bold=True),
+                                text("  敌潮来袭", "gray")))
+                    vlines.append("playsound minecraft:entity.zombie.ambient master @s ~ ~ ~ 0.5 0.8")
+                    p.fn(f"{fname}/v{i}", *vlines)
+        # stage 3 => boss roll (wave buffs are applied inside boss/roll)
         disp.append(f"execute if score #run ab_stage matches {self.stages} if score #run ab_act matches 1..{self.max_acts} run function abyss:boss/roll")
         p.fn("spawn/current", *disp)
 
         # boss roll (weighted variants by act; V1 has one per act, code is ready for variants)
-        roll = ["scoreboard players set #run ab_bossid 0"]
+        roll = ["function abyss:run/wave_start", "scoreboard players set #run ab_bossid 0"]
         for act_id in range(1, self.max_acts + 1):
             bosses = self.boss_rows_for_act(act_id)
             weights = [float(b["chance"]) for b in bosses]

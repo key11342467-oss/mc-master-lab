@@ -6,4 +6,12 @@ execute if score #delta ab_tmp matches 1.. run function abyss:run/on_kills
 scoreboard players operation #run ab_alive_prev = #alive ab_tmp
 execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0 run function abyss:boss/check
 execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check
+# last stand (card 18): refresh regeneration while at or below half health
+scoreboard players set #h ab_tmp 0
+execute store result score #h ab_tmp run data get entity @s Health 1
+scoreboard players set #t1 ab_tmp 1
+scoreboard players operation #t1 ab_tmp *= #run ab_maxhp
+scoreboard players set #t2 ab_tmp 2
+scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp
+execute if score #run ab_lv18 matches 1.. if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run function abyss:run/last_stand
 execute if score #alive ab_tmp matches 0 run function abyss:run/cleared

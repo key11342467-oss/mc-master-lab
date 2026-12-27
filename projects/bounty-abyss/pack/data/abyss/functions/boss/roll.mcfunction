@@ -1,3 +1,4 @@
+function abyss:run/wave_start
 scoreboard players set #run ab_bossid 0
 execute if score #run ab_act matches 1 if score #run ab_bossid matches 0 run scoreboard players set #run ab_bossid 101
 execute if score #run ab_act matches 2 if score #run ab_bossid matches 0 run scoreboard players set #run ab_bossid 201

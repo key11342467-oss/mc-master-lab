@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"重整旗鼓","color":"aqua","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"稀有","color":"aqua"},{"text":"  [壁垒]","color":"gold"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「重整旗鼓」"}}]
+tellraw @s [{"text":"        每波清空时若生命不高于一半，回复 4 点生命；2 级回复 8 点。","color":"gray"}]

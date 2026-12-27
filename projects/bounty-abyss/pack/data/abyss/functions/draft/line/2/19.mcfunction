@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"战意沸腾","color":"white","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"普通","color":"white"},{"text":"  [狂怒]","color":"red"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「战意沸腾」"}}]
+tellraw @s [{"text":"        每次击杀后获得速度 I 3 秒；2 级为速度 II 4 秒。","color":"gray"}]

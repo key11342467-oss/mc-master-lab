@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"屠兽者","color":"light_purple","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"史诗","color":"light_purple"},{"text":"  [猎手]","color":"green"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「屠兽者」"}}]
+tellraw @s [{"text":"        余震对精英与首领额外造成 2 点伤害。","color":"gray"}]
