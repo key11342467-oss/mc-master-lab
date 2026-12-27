@@ -67,6 +67,6 @@
 
 ## 6. 自动化与托管
 
-- 远程：`origin` → `https://github.com/key11342467-oss/mc-master-lab`（私有）。
+- 远程：`origin` → `https://github.com/key11342467-oss/mc-master-lab`（公开；2026-12-27 为便于直接查看，由私有改为公开）。
 - CI：`.github/workflows/ci.yml` 只跑离线单测；实机 E2E 留在本机，命令写进 README。首次远端运行通过：run 52076677604（`offline-tests`，成功于 2026-12-27T07:43:25Z）。
 - SuperAgent：使用已安装的 `superagent` 插件作为任务/Issue 看板；2026-12-27 已切到本仓库并验证 API state（source:github rev4、policy rev2、executor rev3；accounts.repository=`key11342467-oss/mc-master-lab`，runtime/github ready），不再绑定 `FIRST-1-CAT/ensp-gradproj`（步骤见 `daily/2026-12-27.md` §8）。边界：只验证了配置与状态，Issue→worker→PR 自动流程尚未实测。
