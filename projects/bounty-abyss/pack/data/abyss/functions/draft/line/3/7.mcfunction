@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"聚宝","color":"aqua","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"稀有","color":"aqua"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「聚宝」"}}]
+tellraw @s [{"text":"        每波清空时额外获得 2 金币 / 级。","color":"gray"}]

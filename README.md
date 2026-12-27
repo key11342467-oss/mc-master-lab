@@ -3,7 +3,16 @@
 > 每天交一个能跑/能验的作品；每 7 天合并一次；研究、实作、证据都留在仓库里。  
 > 起始日：2026-12-27 · 远程仓库：`key11342467-oss/mc-master-lab`（公开）
 
-## 今天的作品（Day 1）
+## 当前主线：悬赏深渊 · Bounty Abyss
+
+**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、三选一秘卷构筑、三首领与每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
+
+- 当前版本：**V1 · 初入深渊**（`1.0.0`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v1.0.0.zip`
+- 版本记录：[docs/versions/v1.md](docs/versions/v1.md)
+
+## 历史作品（Day 1）：每日悬赏令
 
 **每日悬赏令 · Bounty Board**：Java 1.20.1 数据包，每名玩家每 24000 tick 获得一个击杀悬赏，完成后领奖，每天可重选一次。配置驱动生成，无需 Mod。
 
@@ -30,8 +39,11 @@
 Mcproj/
 ├─ README.md                     本文件：作品入口、研究基线、工作流
 ├─ projects/
+│  ├─ bounty-abyss/              当前主线：悬赏深渊 roguelike 数据包（V1 → V6）
 │  └─ bounty-board/              Day 1 数据包完整工程（配置、生成器、包、测试、发布 zip）
 ├─ docs/
+│  ├─ versions/                  悬赏深渊各版本文档、路线与验收证据
+│  ├─ design/                    设计评审（roguelike 可玩性、V1 风险与路线）
 │  ├─ research/2026-12-27-ecosystem.md                  生态调研：版本基线/知识库/分领域项目
 │  ├─ research/2026-12-27-datapack-12201-notes.md       1.20.1 数据包机制核验与待测清单
 │  ├─ research/2026-12-27-prior-collection-inventory.md 旧合集 87 项目只读清点报告

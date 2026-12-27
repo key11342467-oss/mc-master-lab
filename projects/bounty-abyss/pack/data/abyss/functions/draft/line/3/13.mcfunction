@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"连杀","color":"aqua","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"稀有","color":"aqua"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「连杀」"}}]
+tellraw @s [{"text":"        每累计击杀 5 个敌人，余震冷却减少 20 tick / 级（最低 0，不突破 3 秒上限）。","color":"gray"}]

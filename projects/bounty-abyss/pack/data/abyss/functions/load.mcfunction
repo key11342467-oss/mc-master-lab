@@ -1,0 +1,104 @@
+scoreboard objectives add ab_phase dummy
+scoreboard objectives add ab_act dummy
+scoreboard objectives add ab_stage dummy
+scoreboard objectives add ab_newact dummy
+scoreboard objectives add ab_dmode dummy
+scoreboard objectives add ab_class dummy
+scoreboard objectives add ab_offer1 dummy
+scoreboard objectives add ab_offer2 dummy
+scoreboard objectives add ab_offer3 dummy
+scoreboard objectives add ab_bossid dummy
+scoreboard objectives add ab_bphase dummy
+scoreboard objectives add ab_bmax dummy
+scoreboard objectives add ab_maxhp dummy
+scoreboard objectives add ab_time dummy
+scoreboard objectives add ab_tick dummy
+scoreboard objectives add ab_cooldown dummy
+scoreboard objectives add ab_blood dummy
+scoreboard objectives add ab_kills dummy
+scoreboard objectives add ab_alive_prev dummy
+scoreboard objectives add ab_enemies dummy
+scoreboard objectives add ab_run_marks dummy
+scoreboard objectives add ab_gold_total dummy
+scoreboard objectives add ab_phx dummy
+scoreboard objectives add ab_heal_used dummy
+scoreboard objectives add ab_marks dummy
+scoreboard objectives add ab_gold dummy
+scoreboard objectives add ab_vita dummy
+scoreboard objectives add ab_death_seen dummy
+scoreboard objectives add ab_tmp dummy
+scoreboard objectives add ab_deaths deathCount
+scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
+scoreboard objectives add ab_start trigger
+scoreboard objectives add ab_help trigger
+scoreboard objectives add ab_abandon trigger
+scoreboard objectives add ab_pick1 trigger
+scoreboard objectives add ab_pick2 trigger
+scoreboard objectives add ab_pick3 trigger
+scoreboard objectives add ab_buy trigger
+scoreboard objectives add ab_reroll trigger
+scoreboard objectives add ab_lv1 dummy
+scoreboard objectives add ab_lv2 dummy
+scoreboard objectives add ab_lv3 dummy
+scoreboard objectives add ab_lv4 dummy
+scoreboard objectives add ab_lv5 dummy
+scoreboard objectives add ab_lv6 dummy
+scoreboard objectives add ab_lv7 dummy
+scoreboard objectives add ab_lv8 dummy
+scoreboard objectives add ab_lv9 dummy
+scoreboard objectives add ab_lv10 dummy
+scoreboard objectives add ab_lv11 dummy
+scoreboard objectives add ab_lv12 dummy
+scoreboard objectives add ab_lv13 dummy
+scoreboard objectives add ab_lv14 dummy
+scoreboard objectives add ab_lv15 dummy
+scoreboard objectives add ab_lv16 dummy
+scoreboard objectives modify ab_marks displayname {"text":"深渊印记","color":"light_purple","bold":true}
+scoreboard objectives setdisplay sidebar ab_marks
+bossbar add abyss:boss {"text":"悬赏深渊","color":"gold","bold":true}
+bossbar set abyss:boss color purple
+bossbar set abyss:boss style notched_20
+bossbar set abyss:boss max 100
+execute in minecraft:overworld run forceload add 1984 1984 2015 2015
+function abyss:arena/ensure
+scoreboard players add #run ab_phase 0
+scoreboard players add #run ab_act 0
+scoreboard players add #run ab_stage 0
+scoreboard players add #run ab_newact 0
+scoreboard players add #run ab_dmode 0
+scoreboard players add #run ab_class 0
+scoreboard players add #run ab_offer1 0
+scoreboard players add #run ab_offer2 0
+scoreboard players add #run ab_offer3 0
+scoreboard players add #run ab_bossid 0
+scoreboard players add #run ab_bphase 0
+scoreboard players add #run ab_bmax 0
+scoreboard players add #run ab_maxhp 0
+scoreboard players add #run ab_time 0
+scoreboard players add #run ab_tick 0
+scoreboard players add #run ab_cooldown 0
+scoreboard players add #run ab_blood 0
+scoreboard players add #run ab_kills 0
+scoreboard players add #run ab_alive_prev 0
+scoreboard players add #run ab_enemies 0
+scoreboard players add #run ab_run_marks 0
+scoreboard players add #run ab_gold_total 0
+scoreboard players add #run ab_phx 0
+scoreboard players add #run ab_heal_used 0
+scoreboard players add #run ab_lv1 0
+scoreboard players add #run ab_lv2 0
+scoreboard players add #run ab_lv3 0
+scoreboard players add #run ab_lv4 0
+scoreboard players add #run ab_lv5 0
+scoreboard players add #run ab_lv6 0
+scoreboard players add #run ab_lv7 0
+scoreboard players add #run ab_lv8 0
+scoreboard players add #run ab_lv9 0
+scoreboard players add #run ab_lv10 0
+scoreboard players add #run ab_lv11 0
+scoreboard players add #run ab_lv12 0
+scoreboard players add #run ab_lv13 0
+scoreboard players add #run ab_lv14 0
+scoreboard players add #run ab_lv15 0
+scoreboard players add #run ab_lv16 0
+say 悬赏深渊 · Bounty Abyss V1 loaded. Use /trigger ab_help set 1

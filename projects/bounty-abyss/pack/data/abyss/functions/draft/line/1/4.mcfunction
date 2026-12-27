@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"疾风","color":"white","bold":true},{"text":"  ·  ","color":"dark_gray"},{"text":"普通","color":"white"},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"选择「疾风」"}}]
+tellraw @s [{"text":"        速度 +1/级：每级移动速度 +20%。","color":"gray"}]

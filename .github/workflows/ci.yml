@@ -21,7 +21,7 @@ jobs:
         run: |
           python -m unittest discover -s projects/bounty-board/tests -p "test_build.py" -v
 
-      - name: Build release zip
+      - name: Build release zip (Bounty Board)
         run: |
           python projects/bounty-board/tools/package.py --out dist-check/bounty-board-1.0.0.zip
           python - <<'PY'
@@ -33,7 +33,27 @@ jobs:
           print(f"zip entries: {len(names)}")
           PY
 
+      - name: Offline invariant tests (Bounty Abyss)
+        run: |
+          python projects/bounty-abyss/tools/build.py
+          python projects/bounty-abyss/tests/test_build.py
+
+      - name: Package and verify Bounty Abyss release zip
+        run: |
+          python projects/bounty-abyss/tools/package.py
+          python - <<'PY'
+          import glob
+          import zipfile
+          path = sorted(glob.glob("projects/bounty-abyss/dist/bounty-abyss-v*.zip"))[-1]
+          with zipfile.ZipFile(path) as z:
+              names = z.namelist()
+          assert "pack.mcmeta" in names, names[:5]
+          assert "data/abyss/functions/run/start.mcfunction" in names
+          assert "data/abyss/functions/run/buy_heal.mcfunction" in names
+          print(f"{path}: {len(names)} entries")
+          PY
+
 # 说明：
-# - 这里只跑不需要 Minecraft 服务端的离线检查；CI 在 GitHub 上的首次运行结果尚未在本机验证。
-# - 实机 E2E（Fabric 1.20.1 + Carpet + RCON + Java 17，21 项）见 projects/bounty-board/tests/e2e_rcon.py，
-#   需要自备服务器；验证记录在 projects/bounty-board/tests/EVIDENCE-2026-12-27.md。
+# - 这里只跑不需要 Minecraft 服务端的离线检查；实机 E2E 需要 Fabric 1.20.1 + Carpet + RCON + Java 17。
+# - Bounty Board 的 21 项实机记录：projects/bounty-board/tests/EVIDENCE-2026-12-27.md
+# - Bounty Abyss 的整局 RCON 冒烟见 projects/bounty-abyss/tests/e2e_rcon.py；证据在 projects/bounty-abyss/tests/evidence/。
