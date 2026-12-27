@@ -33,6 +33,8 @@
 | 2026-12-27 | 研究 | 1.20.1 数据包机制核验 + 本机待测清单 | 子代理复核完成 | [docs/research/2026-12-27-datapack-12201-notes.md](research/2026-12-27-datapack-12201-notes.md) |
 | 2026-12-27 | 研究 | 旧合集 87 项目清点与迁移建议 | 子代理复核完成；尚未迁入 | [docs/research/2026-12-27-prior-collection-inventory.md](research/2026-12-27-prior-collection-inventory.md) |
 | 2026-12-27 | 架构 | 数据包架构笔记 | 主代理整理 | [docs/architecture/2026-12-27-datapack-notes.md](architecture/2026-12-27-datapack-notes.md) |
+| 2026-12-27 | 自动化 | GitHub Actions CI（离线单测 + 打包） | 首次远端运行 `success`（run 52076677604，2026-12-27T07:43:25Z） | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| 2026-12-27 | 托管 | SuperAgent 切到本仓库 | source:github rev4、policy rev2、executor rev3；state 显示 repository 为本仓库、runtime/github ready；**Issue→worker 流程未实测** | [daily/2026-12-27.md](../daily/2026-12-27.md) §8 |
 
 ## 3. 研究方向（滚动）
 
@@ -66,5 +68,5 @@
 ## 6. 自动化与托管
 
 - 远程：`origin` → `https://github.com/key11342467-oss/mc-master-lab`（私有）。
-- CI：`.github/workflows/ci.yml` 只跑离线单测；实机 E2E 留在本机，命令写进 README。
-- SuperAgent：使用已安装的 `superagent` 插件作为任务/Issue 看板；项目仓库配置为 `mc-master-lab`，不与旧仓库 `FIRST-1-CAT/ensp-gradproj` 混用（配置切换见 `daily/2026-12-27.md`）。
+- CI：`.github/workflows/ci.yml` 只跑离线单测；实机 E2E 留在本机，命令写进 README。首次远端运行通过：run 52076677604（`offline-tests`，成功于 2026-12-27T07:43:25Z）。
+- SuperAgent：使用已安装的 `superagent` 插件作为任务/Issue 看板；2026-12-27 已切到本仓库并验证 API state（source:github rev4、policy rev2、executor rev3；accounts.repository=`key11342467-oss/mc-master-lab`，runtime/github ready），不再绑定 `FIRST-1-CAT/ensp-gradproj`（步骤见 `daily/2026-12-27.md` §8）。边界：只验证了配置与状态，Issue→worker→PR 自动流程尚未实测。

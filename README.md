@@ -19,6 +19,7 @@
 | 生成器单测（概率分布、产物一致性、命名与命名空间校验等 6 项） | `python -m unittest ...` → 6 tests OK | PASS |
 | 实机回归：Java 17.0.12 + Fabric Loader 0.20.1 + MC 1.20.1 + Fabric API 0.92.13 + Carpet 1.4.112，Carpet 假人 + RCON | `e2e_rcon.py` → **21/21 checks passed** | PASS |
 | 数据包可在服务端加载（`datapacks` 列出并启用，objective 创建） | 原版 1.20.1 服务端与 Fabric 服务端均加载成功 | PASS |
+| GitHub Actions CI（离线 6 项单测 + 打包校验） | run [52076677604](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52076677604) → `success`（2026-12-27T07:43:25Z） | PASS |
 | 真实客户端画面/音效、真实战斗击杀、间接击杀归因、26.x 兼容 | 本次未覆盖 | **未验证** |
 
 > 证据边界写在项目 README §8 与架构笔记 §5；不要把它当成"真实客户端实测"。
@@ -38,7 +39,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
-├─ .github/workflows/ci.yml     离线单测 CI
+├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
 └─ .gitignore                   屏蔽 .tools（本机测试服/下载物）等
 ```
 
@@ -54,10 +55,11 @@ Mcproj/
 
 ## 每日 / 每周怎么运转
 
-- **每日（Day N）**：至少交一个 artifact（代码/数据包/地图/模组/插件/研究笔记，要求可运行或可复核）；写入 `daily/YYYY-MM-DD.md`，附"依据来源 + 成功判据 + 实测 + 结论"；更新根 README 的作品表；用 GitHub Issues 记录待办与路线。
+- **每日（Day N）**：至少交一个 artifact（代码/数据包/地图/模组/插件/研究笔记，要求可运行或可复核）；写入 `daily/YYYY-MM-DD.md`，附"依据来源 + 成功判据 + 实测 + 结论"；更新根 README 的作品表；路线写在根 README 与 `docs/ROADMAP.md`，后续用 GitHub Issues 分派与记录。
 - **每 7 天**：在 `weekly/` 写合并报告——作品归并、调研结论合入 `docs/`、未完成项与死胡同、下一周期的 3 个优先问题；把可复用资产整理进项目结构。首个周期：2026-12-27 → 2027-01-02，计划见 [weekly/2027-01-02.md](weekly/2027-01-02.md)。
 - **子代理**：调研/核验用并行子代理；主代理只做整合、实测与验收。研究结果必须落到文件并标来源，未核验的写成"待验证"。
-- **自动化**：`.github/workflows/ci.yml` 在 push/PR 时跑离线单测；实机 E2E 需本机 1.20.1 服务端（当前不放进 CI，避免把"需要服务器的测试"伪装成已跑）。
+- **自动化**：`.github/workflows/ci.yml` 在 push/PR 时跑离线单测；实机 E2E 需本机 1.20.1 服务端（当前不放进 CI，避免把"需要服务器的测试"伪装成已跑）。首次远端运行已通过：run [52076677604](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52076677604)，`success`（2026-12-27T07:43:25Z）。
+- **SuperAgent（2026-12-27）**：已切到 `key11342467-oss/mc-master-lab` 并验证 API state：source:github rev4、policy rev2、executor rev3，accounts.repository 为新仓库、runtime/github `ready`；`executor.prepare` 暂存路径改为 `D:/Workspace/Mcproj`。仅配置与状态已验证，Issue→worker→PR 自动流程尚未实测；详见 [daily/2026-12-27.md](daily/2026-12-27.md) §8。
 
 ## 本地快速验证
 
@@ -77,11 +79,11 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 ## 待办（滚动）
 
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
-- [ ] 每日 2：数据包/地图方向下一件作品（候选：世界生成数据包、结构与 NBT 工具、地图部件）
+- [ ] Day 2：数据包/地图方向下一件作品（候选：世界生成数据包、结构与 NBT 工具、地图部件）
 - [ ] 真实客户端/真实战斗验收（MCC 或 Mineflayer）；先补 `minecraft-data` 目标版本核对
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
 - [ ] 把每日 E2E 服务端启停封装成脚本（Java 17 路径、RCON 密码走环境变量）
-- [ ] 首周合并：训练/研究结论归并、清理 `docs/research` 中的过时链接与待核验项
+- [ ] 首周合并：研究结论归并、清理 `docs/research` 中的过时链接与待核验项
 
 > 完整路线见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
