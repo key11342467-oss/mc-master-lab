@@ -37,3 +37,4 @@ out: .../dist/bounty-abyss-v4.0.0-slice.2.zip
 - 切片 2 的数据包包含 B2 全部函数；加载消息仍是 `悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1`；`ab_help` 新增第 11 条碑林说明。
 - 现有切片 1 存档升级到切片 2：替换 `datapacks/bounty_abyss` 即可；营地碑位是新增方块/实体（`world/setup` 与 `load` 重绘），旧存档无 `ab_stele` 分数时按 0 处理、load 初始化后为空碑林；`/function abyss:world/setup` 可重建。
 - CI 只跑离线；`e2e_b2.py`/`e2e_v4.py` 需探针服，不进 CI。
+- 合并与发布：`v4-b2-camp-stele` 合入 main（`8ba5603`，无冲突）；收口 `ed7e096`（B2 池测试的入库字节比较忽略检出 CRLF，Linux CI 与 Windows 均通过）；push main 后 CI run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065) → `success`（2026-12-28T20:17:01Z）；tag `v4.0.0-slice.2`。

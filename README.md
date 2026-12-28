@@ -54,8 +54,9 @@
 |---|---|---|
 | 离线不变量 + 碑文系统（B1 引擎 / B2 语料 / 数据包接线） | `test_build.py` **278 PASS**；`test_stele.py` **282 PASS**；`test_stele_pool.py` PASS（9/9 节）；`test_stele_ingame.py` **456 PASS**；`test_resources.py` PASS；`gen_world.py --check` 10/10 | PASS |
 | 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,052 B，sha256 `391e8eb5…00e40e`）；`test_slice.py` **54 PASS / 0 FAIL** | PASS |
+| CI（GitHub Actions，Linux 离线） | run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065) → `success`（2026-12-28T20:17:01Z）（`ed7e096`） | PASS |
 | B2 营地碑林实机（Fabric 1.20.1 + Carpet + Mineflayer，RCON 驱动） | `tools/e2e_b2.py`：**91 PASS / 0 FAIL**（胜/败/放弃/静默四种刻碑、回绕、读碑、空槽/越界、重启持久、advancement 探针、干净停服） | PASS |
-| 自动通关 `e2e_v4.py`（M1-5） | 首轮 03:16 PASS（attempt 2 到达第二幕·1 阶段、覆盖 6/6）；03:55 清洁复跑 3 局全灭 → 稳定性待调优 | **部分验证（不稳定）** |
+| 自动通关 `e2e_v4.py`（M1-5） | 6 轮 20 次 attempt 仅 1 次通关（03:16，attempt 2 到达第二幕·1 阶段、覆盖 6/6）；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5 → 稳定性待调优；`test_e2e_v4.py` 175 PASS | **部分验证（不稳定）** |
 | 真机右键碑身、碑文观感、真人试玩、多人 | 未做（右键用 `advancement grant` 验函数链；`/trigger ab_read` 兜底） | **未验证** |
 
 > 证据与复现见 [docs/versions/v4-slice.2.md](docs/versions/v4-slice.2.md) §6；B2 实机日志 `projects/bounty-abyss/tests/evidence/b2-e2e-*`；设计/实现报告 `docs/research/2026-12-29-b2-stele-grove.md`、`2026-12-29-b2-stele-pool.md`。
@@ -126,7 +127,7 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 - [x] Day 2：Bounty Abyss V3（岔路/事件/遗物/商店）+ 真实客户端 E2E 原型（部分验证，见 daily/2026-12-28.md）
 - [x] Day 3：V4 切片 2 · 碑林（M1 收口 + B1 碑文引擎 + B2 营地碑林；B2 实机 91 项；见 daily/2026-12-29.md）
-- [ ] `e2e_v4` 自动通关调稳：03:16 首轮通关、03:55 复跑三局全灭（bot 生存 RNG）→ 防御向抽牌/走位/尝试次数，稳定后再作为回归
+- [ ] `e2e_v4` 自动通关调稳：6 轮 20 次仅 1 次通关（03:16；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5），bot 生存 RNG → 防御向抽牌/走位/尝试次数，稳定后再作为回归
 - [ ] 真人验收：真机右键碑身、碑文题名/正文观感与字号、BGM 听感、B1 18 条双读法人工抽样
 - [ ] V4 后续：B3 世界三回响 → B4 动词层 → B5 确认协议 → B6 里侧特性 → B7 lint 全量接入 → B8/B9 → 卷三九室与游侠
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）

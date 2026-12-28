@@ -1,6 +1,7 @@
 # V4 切片 2 · 碑林（4.0.0-slice.2）
 
-> 状态：**已验证并发布**（离线 + 探针服自动 E2E 全绿；`v4.0.0-slice.2` tag 随本次收口打上）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
+> 状态：**已验证并发布**（离线全绿 + B2 实机 91 项全绿；M1-5 自动通关部分验证 / 不稳定）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
+> 发布：合并 `8ba5603`（B2 分支 → main；B2 `e86ada2`/`e2a5f2f`，M1-5/HUD `0f241e8`）+ 收口 `ed7e096`；push `origin/main` 后打 tag `v4.0.0-slice.2`；CI run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065) → `success`（2026-12-28T20:17:01Z）
 > 发布包：`projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,052 字节，sha256 `391e8eb5fbe79f17769364188f8e8620a73418e89022eb89299a0970b600e40e`）
 > 定位：切片 1 解决了「把一局搬进十间 3D 房间」；切片 2 补上**局与局之间的世界记忆**——每局结束（胜、败、放弃、或中途离开）都在营地碑林刻下一块战记碑。仍是 V4 预览，**不是 V4 正式版**（不含游侠、九室、B3+ 碑名系统与最终平衡）。
 
@@ -9,7 +10,7 @@
 | 项 | 切片 1 | 切片 2 |
 |---|---|---|
 | 世界化第一幕 M1-1..M1-4 | 十间房、走门、HUD、资源包 | 不变（HUD 故障修复，见 §4.2） |
-| M1-5 自动通关脚本 | 未完成 | `tools/e2e_v4.py` + `tools/bot-e2e/m1_playthrough.mjs` 已交付，探针服跑通 1 次（见 §5，稳定性待调优） |
+| M1-5 自动通关脚本 | 未完成 | `tools/e2e_v4.py` + `tools/bot-e2e/m1_playthrough.mjs` 已交付；6 轮 20 次 attempt 仅 1 次通关（03:16），HUD 根因修复；见 §5（部分验证，不稳定） |
 | B2 营地碑林 | 无 | 12 槽碑位、材料→碑文语料（60 桶 87 条）、胜利/败北/放弃/静默四种刻碑、读碑、回绕、持久化 |
 | 发布包 | `bounty-abyss-v4.0.0-slice.1.zip`（保留在 dist/，不再单独打 tag） | `bounty-abyss-v4.0.0-slice.2.zip` |
 
@@ -72,15 +73,15 @@ B2 实机 E2E 重启后校验了「重进世界后展示实体数 == 新状态�
 
 | 判据 | 实测 | 结论 |
 |---|---|---|
-| 离线：生成器 + 不变量 + 语料 + 数据包接线 | `test_build.py` **278 PASS / 0 FAIL**；`test_resources.py` PASS；`test_stele.py` **282 PASS**；`test_stele_pool.py` PASS（9/9 节）；`test_stele_ingame.py` **456 PASS**；`gen_world.py --check` 10/10 | PASS |
+| 离线：生成器 + 不变量 + 语料 + 数据包接线 | `test_build.py` **278 PASS / 0 FAIL**；`test_resources.py` PASS；`test_stele.py` **282 PASS**；`test_stele_pool.py` PASS（9/9 节）；`test_stele_ingame.py` **456 PASS**；`test_e2e_v4.py` **175 PASS**；`gen_world.py --check` 10/10 | PASS |
 | 切片包确定性与结构 | `make_slice.py` → 770 条目 1,104,052 B `391e8eb5…00e40e`；`test_slice.py` **54 PASS / 0 FAIL**（两次构建字节一致、manifest/README/条目校验、旧 zip 未动） | PASS |
 | **B2 碑林实机 E2E**（探针服 Fabric 1.20.1 + Carpet + 真实 bot） | `tools/e2e_b2.py`：**91 PASS / 0 FAIL**（03:47），日志见 §6 | PASS |
 | 静默刻碑 | 断线约 10.2 秒（200 tick）后重进 → `第 4 碑 · 无字`，tick 清零、`quiet_greet` 清理并提示 | PASS |
 | 持久化 | 停服重启后 `#st1..4`/`ab_head`/`ab_last_stele` 与碑文一致；展示实体 8 个、命中箱 12 个；回绕后旧槽被覆盖、其余不动 | PASS |
 | B1 战记碑引擎（被 B2 复用） | `test_stele.py` 282 PASS；200 局模拟 600 碑 lint 全过 | PASS |
-| 自动通关 `e2e_v4.py`（M1-5） | 首轮（03:16）PASS：attempt 2 到达「第二幕·1 阶段」结算，覆盖 6/6（goal、act2 title、event、shop、shop purchase、boss）；attempt 1 首领战败。03:55 清洁复跑：3 局全灭（27s/54s/51s）→ 机器人战斗生存不稳定 | **部分验证（不稳定）** |
+| 自动通关 `e2e_v4.py`（M1-5） | 6 轮 20 次 attempt：**1 次通关**（03:16，attempt 2 到达「第二幕·1 阶段」结算、覆盖 6/6）→ 其余 5 轮全灭（03:22 0/3、03:33 0/3、03:48 0/3、03:55 0/3、04:02 0/5）；bot 战斗生存依赖 RNG（精英词缀/变体）；PASS 版 transcript 被后续轮覆盖，仅报告与 daily 记录实测数字 | **部分验证（不稳定）** |
 | HUD 修复 | 服务端 `failed_load=0`；bot 捕获 6 行侧栏与正确数值（03:16/03:55 两轮日志） | PASS |
-| CI | push 后自动跑（离线：build/test_build/test_resources/stele×3/slice） | 见 §6 记录 |
+| CI | GitHub Actions（离线：build/test_build/test_resources/stele×3/slice） | run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065) → `success`（2026-12-28T20:17:01Z）（`ed7e096`） | PASS |
 | 真机右键碑身（`player_interacted_with_entity`） | 探针服只能用 `advancement grant` 验函数链；RCON 无真实客户端右键包 | **未验证**（需真人客户端；`/trigger ab_read` 为兜底） |
 | 真人试玩、碑文观感/字号/位置、BGM 听感、多人 | 未做 | **未验证** |
 
@@ -90,12 +91,13 @@ B2 实机 E2E 重启后校验了「重进世界后展示实体数 == 新状态�
 
 - 离线：`python projects/bounty-abyss/tests/test_build.py`、`test_resources.py`、`test_stele.py`、`test_stele_pool.py`、`test_stele_ingame.py`、`test_slice.py`（均在仓库根跑）。
 - B2 实机：`python projects/bounty-abyss/tools/e2e_b2.py --attempts 1` → `tests/evidence/b2-e2e-playthrough.txt`（91 项）、`b2-e2e-rcon.jsonl`、`b2-e2e-bot.jsonl`、`b2-e2e-server.log`。报告关键行：服务端启动 `Done +13.1s`；断线 `03:47:08` → 静默刻碑 `elapsed=10.2s`；重启 `Done +17.6s`；`RESULT: PASS`（91 项）于 03:47:57；03:47:59 `Stopping server`。
-- 自动通关：`python projects/bounty-abyss/tools/e2e_v4.py --attempts 3` → `tests/evidence/v4-e2e-playthrough.txt`（当前为 03:55 复跑 FAIL；03:16 PASS 版见 `v4-e2e-playthrough-pass.txt`，若已被覆盖则仅在 `daily/2026-12-29.md` 记录实测数字）；离线 `tests/test_e2e_v4.py` 152 PASS（主树 `.tools/bot-e2e/node_modules` 下跑）。
+- 自动通关：`python projects/bounty-abyss/tools/e2e_v4.py --attempts 3/5` → `tests/evidence/v4-e2e-playthrough.txt`（当前为 04:02 轮 0/5 FAIL；03:16 的 PASS 轮 transcript 未另存，实测数字见 `docs/research/2026-12-29-m1-e2e-playthrough.md` 与 daily）；离线 `tests/test_e2e_v4.py` **175 PASS**（主树 `.tools/bot-e2e/node_modules` 下跑）。
+- 合并/发布：`v4-b2-camp-stele` 并入 main（`8ba5603`，无冲突）；收口 `ed7e096`；push `origin/main`（`b939fe3..ed7e096`）；tag `v4.0.0-slice.2`；CI run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065) → `success`（2026-12-28T20:17:01Z）。
 - 切片：`python tools/make_slice.py`；`dist/bounty-abyss-v4.0.0-slice.2.zip`；清单 `slice-manifest.json`（sha256 规则见 `make_slice.py`）。
 
 ## 7. 已知限制与未验证
 
-- **自动通关脚本不稳定**：bot 生存对战斗 RNG 敏感（03:16 通关、03:55 三局全灭）；目前 `e2e_v4` 至少 1 局通关即 PASS 的判据未稳定复现，后续继续调优（防御向抽牌/走位/苹果策略或增加尝试次数），不影响 B2 结论。
+- **自动通关脚本不稳定**：bot 生存对战斗 RNG 敏感（6 轮 20 次 attempt 仅 03:16 1 次通关；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5）；`e2e_v4` 至少 1 局通关即 PASS 的判据未稳定复现，后续继续调优（防御向抽牌/走位/苹果策略/尝试次数），不影响 B2 结论。
 - **静默语义是近似**：无 owner 持续 200 tick 或 `load` 发现半局无 owner 才刻碑；单人时正常退出能覆盖；若在 10 秒内重进则静默碑要等下一次 load 才补上，第一次看到时营地可能还是上一局的 12 块。
 - **概率事件**同一选项的 success/fail 两条都是为结果而设的短语（如「它押中了六点…」），不是「赌注」叙事；成功/失败文案与数值一致，但只记录落定后的事实。
 - **题名/正文**为悬浮 `text_display`（无背景、居中、0.85 倍），远处 1.0 view_range 内可见；观感与遮挡未真人看图验收。
