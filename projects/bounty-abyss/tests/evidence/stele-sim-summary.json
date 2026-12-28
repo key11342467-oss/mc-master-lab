@@ -1,0 +1,14 @@
+{
+  "sim": {"runs": 200, "seed": 20261229, "candidates": 600, "candidates_lint_ok": 600, "violations": 0, "warnings": 0},
+  "invariants": {"candidates_lint_ok": true, "chosen_covers_required": true, "candidates_distinct": true, "ambiguity_kinds_ge2": true, "deterministic": true, "white_cases": 8, "fallback_cases": 12, "all_ok": true},
+  "chosen_chars": {"min": 8, "max": 27, "mean": 17.68, "buckets": {"8-10": 27, "11-13": 25, "14-16": 25, "17-20": 51, "21-25": 65, "26-40": 7}},
+  "subject_states": {"有主语": 102, "无主语": 48, "矛盾主语": 17, "他者主语": 13, "share": {"有主语": 0.567, "无主语": 0.267, "矛盾主语": 0.094, "他者主语": 0.072}, "scope": "non-white non-fallback"},
+  "subject_states_age0": {"有主语": 66, "无主语": 29, "矛盾主语": 7, "他者主语": 8, "share": {"有主语": 0.6, "无主语": 0.264, "矛盾主语": 0.064, "他者主语": 0.073}},
+  "primary_categories": {"death": 60, "boss": 46, "abandon": 41, "avoid": 26, "fallback": 12, "white": 8, "relic": 2, "altar": 1, "blood_spring": 1, "counts": 1, "fled": 1, "rest": 1},
+  "ambiguity_kinds": {"candidates": {"时间": 201, "施受": 159, "评价": 240}, "chosen": {"时间": 75, "施受": 49, "评价": 76}},
+  "white": 8,
+  "fallback": 12,
+  "fallback_reasons": {"primary_untranslatable": 9, "no_covering_candidate": 3},
+  "uniqueness": {"chosen_unique": 154, "chosen_dup_rate": 0.23, "candidate_unique": 419, "candidate_dup_rate": 0.302},
+  "samples": {"crafted": ["它走过第三个尽头，灯没有灭。", "它来过十七次，一次也没有少。名字留在了第二幕。", "第一幕还没走完，它先停了。泉浅了一寸，雾还热着。", "走到桌前，又绕开了。", "它饮过泉，泉浅了一寸。", "它站在祭坛边，紫光淡了些。", "它停在第三幕，风也停了。", "路没走完，它停在了半路。"], "white": ["此处长眠者，曾在此路过。", "此处长眠者，只是路过。", "此处长眠者，来过，又走了。"], "fallback": ["此处长眠者，走了一半。碑只记到这里。", "此处有过一件事。碑只记下了一半。"], "random": ["它来过二十三次，一次也没有少。路断在第三幕，没有再接上。", "五次，一次也没有少。路没走完，它停在了半路。", "路记得那十八次，一次也没有少。名字留在了第三幕。", "它来过十三次，一次也没有少。名字留在了第二幕。", "九次，一次也没有少。第二幕的门开着，没有再往里走。"]}
+}
