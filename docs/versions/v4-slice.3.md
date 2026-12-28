@@ -1,7 +1,7 @@
 # V4 切片 3 · 回响（4.0.0-slice.3）
 
 > 状态：**已验证并发布**（离线全绿 + B3 三回响实机 106 项 + B2 回归 91 项全绿；真人观感 / 真机右键 / 多人未验证；`e2e_v4` 自动通关仍不稳定）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
-> 发布：B3 特性/测试/切片 `afde820` → 文档回填 `6170347`（tag 指向）；push `origin/main` + tag `v4.0.0-slice.3`；CI：run `52387139095` → `success`
+> 发布：B3 特性/测试/切片 `afde820` → 文档回填 `6170347` → 收口补记 `bfbb177`（tag `v4.0.0-slice.3` 指向）；push `origin/main` + tag；CI：run `52387139095` / `52387341098` → `success`
 > 发布包：`projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.3.zip`（774 条目，1,108,577 字节，sha256 `9f4a40a452340bdf7fd9daf1313c2db5f6923c1d62e3dcf1fd2f8be64c5512ce`）
 > 定位：切片 2 补上了局与局之间的**记忆**（营地碑林）；切片 3 让下一局的世界**回应**上一块碑——**B3 世界三回响**：措辞回响（上一碑实词） / 存在转向（一盏游荡的灯按碑的类别换节律） / 路径记痕（岔路大厅地板裂纹）。仍是 V4 预览，**不是 V4 正式版**（不含动词层、确认协议、里侧特性、游侠、九室与最终平衡）。
 
@@ -44,7 +44,7 @@
 | 实机：B3 三回响 E2E（Fabric 1.20.1 + Carpet + Mineflayer + RCON） | `tools/e2e_b3.py`：**106 PASS / 0 FAIL**（05:05；无碑开局 / 走岔路 / 自去停 / 未竟急 / 终章缓 / 未竟再急 / 重进持久 / 断线静默 / 白碑常速 / 清场 / 日志干净 / 干净停服） | **PASS** |
 | 实机：B2 回归（B3 改动后） | `tools/e2e_b2.py`：**91 PASS / 0 FAIL**（05:06；四种刻碑、回绕、读碑、重启持久、静默、advancement 探针） | **PASS** |
 | 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.3.zip`（774 条目，1,108,577 B，sha256 `9f4a40a4…5512ce`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1/2 的 zip 未被改动 | **PASS** |
-| CI（GitHub Actions，Linux 离线） | run `52387139095`（`6170347`）→ `success` | **PASS** |
+| CI（GitHub Actions，Linux 离线） | run `52387139095`（afde820）/ `52387341098`（6170347）→ `success` | **PASS** |
 | 真人观感 / 真机右键碑身 / 多人 | 未做（实词浮字位置与字号、灯的走位观感、裂纹可见度、真人右键读碑、多人并发均未人工验收） | **未验证** |
 | `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定），切片 3 未重跑（`test_e2e_v4.py` 175 PASS 仍在） | **部分验证（不稳定）** |
 
@@ -108,5 +108,5 @@ python tools\e2e_b2.py              # 91 PASS / 0 FAIL（B2 回归）
 ## 8. 提交与 CI
 
 - B3 + 切片 3：`afde820`
-- 文档回填 + tag `v4.0.0-slice.3` 指向：`6170347`
-- CI：run `52387139095` → `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/切片 3 全链）
+- 文档回填 `6170347`；收口补记 `bfbb177`（tag `v4.0.0-slice.3` 指向）
+- CI：run `52387139095` / `52387341098` → `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/切片 3 全链）
