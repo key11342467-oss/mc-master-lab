@@ -1,0 +1,11 @@
+[PASS] pack.mcmeta: pack_format=15
+[PASS] JSON parse: 4 files, errors=[]
+[PASS] font/default.json bitmap: file=minecraft:font/probe_icons.png height=16 ascent=8 grid=2x5 codepoints=U+E000..U+E009
+[PASS] atlas PNG: probe_icons.png 80x32
+[PASS] icon PNGs: 10/10 16x16, errors=[]
+[PASS] item textures: 2 files 16x16, errors=[]
+[PASS] custom_model_data models: overrides=[1, 2], issues=[]
+[PASS] resources.zip: entries=18 testzip=None pack_format=15 missing=[] unsafe=[]
+SUMMARY 8/8 PASS
+resources.zip bytes=7164 sha256=8e1ed2555320c5675b5d4babc77bdb94b646a9ba2b82e2d4491d0f6182fd1ac4
+RESULT PASS

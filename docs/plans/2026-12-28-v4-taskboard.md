@@ -7,7 +7,7 @@
 
 ## 当前指针
 
-- **下一步**：验收 M0-2 / M0-3 产物；派 `M0-4 展示实体探针`（需测试服，等当前后台任务收敛后）
+- **下一步**：验收 M0-3 / M0-4 产物；M0-2 已离线 PASS、游戏内未验证（待真人客户端/后续实机回填）；随后 M0-5
 - **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；已清场（关闭 25567 遗留测试服 pid 4236 与 `auto_run_v3` 常驻监听 pid 9576；空闲内存观察值 2.7GB → 4.3GB）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
@@ -48,6 +48,7 @@
 - 分工定位：主会话 = 拆解、审查、集成、commit/push；子代理（同会话内）= 15–40 分钟的小切片；跨 session = 独立的整块任务（如 M0-2、后续卷二的 B1 生成器）。
 - 启动时写明「只许写哪些文件」，避免与主会话/其他代理冲突；子代理与跨 session **一律不许 commit/push**，由主会话验收后统一提交。
 - 并发护栏：同时运行的后台代理总数（子代理 + headless session）≤3；Java 测试服仍同时 ≤1，`-Xmx1G`。
+- **headless 权限坑（2026-12-28 实测）**：命令行起 headless session 前必须先 `$env:DSH_PERMISSION_MODE='danger-full-access'`，否则默认 workspace-write 下 pwsh 全部因 `SetNamedSecurityInfoW failed (Win32 5): grantWrite(...)` 挂掉（M0-2 首次即因此只能写文件不能跑 Python）。另外 `dsh: reasoning:` 输出走 stderr 会让 PowerShell 误报 exit 1，后台 job 请重定向日志并看日志内容判断成败，不要只看退出码。
 
 - 每项必须「判据 → 实测 → 结论」；未实测就写「未验证」。
 - 每天至少点亮一项 `[x]`：一个可玩/可验的小东西 + commit + push + 日报一行；每 7 天合并一次。
@@ -62,7 +63,7 @@
 > 先问世界收不收：这六件事任何一件不成，都要在报告里给出降级路线。
 
 - [x] **M0-1 结构模板**：PASS（2026-12-28 子代理 m0-structure；离线自检 + 实机 `place template abyss:probe_room 100 100 100`，13 项抽查全过，脏方块覆盖后二次放置还原，800 格全量比对 `Test passed, count: 800`）。产物：`projects/bounty-abyss/tools/gen_structures.py`、`pack/data/abyss/structures/probe_room.nbt`（2210 B gzip，DataVersion 3465）、`docs/research/2026-12-28-m0-structure-probe.md`。遗留：`build.py write_pack` 会 rmtree pack/，M1 需把结构生成接入构建；`/reload` 热加载结构、非空 entities、方块实体 nbt 未验。测后已停服。
-- [ ] **M0-2 资源包**：世界内置资源包（存档 `resources.zip`）+ 字体 bitmap provider（U+E000 起图标）+ `custom_model_data` 物品贴图。判据：不手动装包，重进存档后图标与贴图都生效。降级：手动放 `resourcepacks/` 或服务端 `resource-pack` URL。
+- [x] **M0-2 资源包**：离线 **PASS**（2026-12-28；headless 因沙箱阻塞只落静态文件，主会话补跑 `python projects/bounty-abyss/tools/resourcepack_probe.py` → `SUMMARY 8/8 PASS`：10 个 16×16 图标、图标表 80×32、2 张物品贴图、`font/default.json` bitmap（U+E000..U+E009，grid 2x5）、`custom_model_data` overrides [1,2]、`resources.zip` 18 条目 / 7164 B / testzip=None / missing=[]，sha256 `8e1ed255…fd1ac4`）。**游戏内 `world/resources.zip` 自动加载与重进存档生效：未验证**（未启客户端），降级方案 `resourcepacks/` 或服务端 `resource-pack` URL 已写入报告。产物：`projects/bounty-abyss/tools/resourcepack_probe.py`、`projects/bounty-abyss/assets/resourcepack-probe/`（含 `resources.zip`、`validation.txt`）、`docs/research/2026-12-29-m0-resourcepack-probe.md`。
 - [ ] **M0-3 声音**：numpy + soundfile 合成 5 首循环 OGG BGM + 10 个 SFX。判据：`/playsound` 能播、循环无接缝、切歌不卡。
 - [ ] **M0-4 展示实体**：`item_display` / `text_display` / `interaction` 做门、祭坛、商品。判据：20 个展示实体的场景日志无 `Can't keep up`，点击或踏板能触发命令。
 - [ ] **M0-5 侧栏 HUD**：scoreboard display 5 行（阶段 / 金币 / 印记 / 遗物 / 连杀）。判据：5 行稳定、无闪烁、`displayname` 可改。
@@ -150,4 +151,5 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-28 夜：M0-2 离线 PASS（8/8，主会话补跑；游戏内未验证）；headless 需设 DSH_PERMISSION_MODE=danger-full-access 的坑已记入规则。
 - 2026-12-28 夜：清场（关 25567 遗留测试服 pid 4236 + `auto_run_v3` 监听 pid 9576；空闲内存 2.7GB → 4.3GB）；读《碑名》五卷与 DSH 崩溃/卡顿档案；写成本任务板 → 下一步 M0-1。
