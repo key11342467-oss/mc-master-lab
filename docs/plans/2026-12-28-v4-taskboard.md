@@ -7,7 +7,7 @@
 
 ## 当前指针
 
-- **下一步**：**M1-4 实机验证**（等用户客户端退出后起 25567 探针服；验侧栏 HUD / 60 秒引导 / 图标字体 / 音频 / 10 个新房间），然后 M1-5 `e2e_v4`
+- **下一步**：**M1-5 `e2e_v4` 实机**（Mineflayer 自动走完第一幕并覆盖事件/商店/Boss）+ **M1-4 实机验证**（HUD/引导/图标/音频/10 房/走门）；两者共用一次 25567 探针服窗口（等用户客户端退出/内存够）→ 通过后 M1-6 tag `v4.0.0-slice.1` + push
 - **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1 离线 PASS、M1-2 实机 PASS**（e2e_v3 117 PASS、e2e_v2 48 PASS、e2e_rcon 27 步 PASS）；**M1-3/M1-4 离线 PASS（2026-12-29 00:2x）**：10 房美术重写（gen_world.py 1681 行，中心地标、`--check` 10/10 OK）、10 图标/1 BGM/5 SFX 资源包（20 条目 707,984 B，`test_resources.py` 39 PASS）、HUD 六行+60 秒引导+图标+SFX+BGM 已接入 build.py（615 funcs/69 preds/687 files，`test_build.py` PASS，BGM 走 music 频道）；**实机未验证**——用户客户端 java PID 5500 在跑（约 7.2GB，空闲 3.6GB），按红线未起测试服；无测试服运行
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
@@ -81,7 +81,7 @@
 - [ ] **M1-3 首幕美术**：**离线 PASS（2026-12-29 00:2x）**：10 房屋重做（`tools/gen_world.py` 1681 行，每房唯一中心地标，`--check` 10/10 rooms OK）；10 个 16×16 图标 + 1 BGM + 5 SFX（`assets/resourcepack/BountyAbyssResources.zip` 20 条目 707,984 B，`test_resources.py` 39 PASS；报告 `docs/research/2026-12-29-m1-assets.md`、`2026-12-29-m1-art-rooms.md`）。**实机（渲染/字体/音频）未验证**。
 - [ ] **M1-4 HUD + 60 秒引导**：**离线 PASS（2026-12-29 00:2x）**：`ab_hud` 六行侧栏（阶段/HP/金币/印记/遗物/连杀，数值表+溢出桶）、`ab_guide` 60 秒阶段提示（phase 1..6）、图标接入 draft/route/event/shop/hud/牌面、SFX 与 act1 BGM 循环（music 频道）；`test_build.py` PASS（615 funcs/69 preds/687 files）。**实机未验证**。
 - [ ] **M1-5 `e2e_v4`**：Mineflayer 自动走完第一幕（至少经过一次事件 / 商店 / Boss）；离线单测通过。
-- [ ] **M1-6 切片发布**：`v4.0.0-slice.1` tag + zip + 截图 + 实测时长与 TPS，推送。
+- [ ] **M1-6 切片发布**：**打包离线 PASS（2026-12-29 00:30，commit 3361cfb）**：`tools/make_slice.py` 生成确定性 `dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目 1,034,094 B，sha256 c9682006…e8f；含 datapack/ + resourcepack/BountyAbyssResources.zip + README + manifest），`tests/test_slice.py` 54 PASS/0 FAIL；`docs/versions/v4-slice.1.md` 草稿。**待办**：实机验收（M1-4/M1-5）→ 截图 + 实测时长/TPS → `git tag v4.0.0-slice.1` + push + 更新 README/versions 索引。
 
 **Gate**：自动化走通第一幕 + 日志无 `Can't keep up` + git tag。
 
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-29 00:3x：**M1-6 打包离线 PASS**：`tools/make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目 1,034,094 B，sha256 c9682006…e8f，确定性）；`tests/test_slice.py` 54 PASS；`docs/versions/v4-slice.1.md` 草稿；commit `3361cfb` 已推送。M1-5 `e2e_v4` 首个子代理异常退出无产物 → 起 `m1-e2e-b` 重做（离线编码+单测，禁止起 Java）。实机（M1-4/M1-5）等 25567 探针服窗口。
 - 2026-12-29 00:2x：**M1-3/M1-4 离线 PASS**：子代理 m1-assets（10 图标/1 BGM/5 SFX，`test_resources.py` 39 PASS）与 m1-art-rooms（gen_world.py 10 房重做，`--check` 10/10 OK）交付；主会话把 HUD 六行侧栏、60 秒引导、图标字体、SFX、BGM 循环接入 `build.py` 并改 BGM 为 music 频道，重建 615 funcs/69 preds/687 files，`test_build.py` PASS；用户客户端运行中未起测试服，实机未验证 → 下一步 M1-4 实机验证
 - 2026-12-28 23:5x：**M1-2 实机 PASS**：修世界重生点（10/13/16 网格，避开柱与蜘蛛碰撞箱）后重建包并 `reload`，在 25567 探针服复跑 `e2e_v2.py` 48 PASS、`e2e_v3.py` 117 PASS、`e2e_rcon.py` 27 步 PASS；`test_build.py` PASS（600 funcs/69 preds/672 files）→ 下一步 M1-3
 - 2026-12-28 23:36：**M1-1 离线 PASS**：`tools/gen_world.py` 生成 10 个 27×8×27 房间模板（营地/入口/战斗×2/精英/休整/事件/商店/岔路/Boss，均自带地板墙顶+铁栅门，自检不变量）；`game.json.world` 10 个区块对齐原点；`build.py` 接入 forceload 与 `world/setup`；`test_build.py` 229 PASS / 0 FAIL；报告 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内放置与 V3 E2E 回归未验证（M1-2 首验）→ 下一步 M1-2

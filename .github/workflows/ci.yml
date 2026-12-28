@@ -38,22 +38,31 @@ jobs:
           python projects/bounty-abyss/tools/build.py
           python projects/bounty-abyss/tests/test_build.py
 
-      - name: Package and verify Bounty Abyss release zip
+      - name: Package and verify Bounty Abyss datapack zip
         run: |
-          python projects/bounty-abyss/tools/package.py
+          python projects/bounty-abyss/tools/package.py --out dist-check/bounty-abyss-datapack.zip
           python - <<'PY'
-          import glob
           import zipfile
-          path = sorted(glob.glob("projects/bounty-abyss/dist/bounty-abyss-v*.zip"))[-1]
+          path = "dist-check/bounty-abyss-datapack.zip"
           with zipfile.ZipFile(path) as z:
               names = z.namelist()
           assert "pack.mcmeta" in names, names[:5]
           assert "data/abyss/functions/run/start.mcfunction" in names
           assert "data/abyss/functions/run/buy_heal.mcfunction" in names
+          assert not any(n.startswith("datapack/") for n in names), names[:5]
           print(f"{path}: {len(names)} entries")
           PY
+
+      - name: V4 world templates + resource pack + deterministic slice
+        run: |
+          python projects/bounty-abyss/tools/gen_world.py --check
+          python projects/bounty-abyss/tests/test_resources.py
+          python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.1.zip
+          python projects/bounty-abyss/tests/test_slice.py
 
 # 说明：
 # - 这里只跑不需要 Minecraft 服务端的离线检查；实机 E2E 需要 Fabric 1.20.1 + Carpet + RCON + Java 17。
 # - Bounty Board 的 21 项实机记录：projects/bounty-board/tests/EVIDENCE-2026-12-27.md
 # - Bounty Abyss 的整局 RCON 冒烟见 projects/bounty-abyss/tests/e2e_rcon.py；证据在 projects/bounty-abyss/tests/evidence/。
+# - V4 切片包（v4.0.0-slice.1）由 make_slice.py 生成（确定性），test_slice.py 核对结构与 dist 中已提交的 zip 字节一致。
+# - 不含需要 Fabric 服务端/客户端的测试：e2e_rcon.py、e2e_v2.py、e2e_v3.py、e2e_v4.py、m1_playthrough.mjs（见 docs/versions/v4-slice.1.md 的验证状态表）。
