@@ -368,6 +368,15 @@ def main() -> int:
           and len(fn("hud/gold").splitlines()) == 201 and len(fn("hud/marks").splitlines()) == 101
           and len(fn("hud/relics").splitlines()) == 9 and len(fn("hud/kills").splitlines()) == 101,
           "sidebar HUD value tables cover hp/gold/marks/kills/relics with overflow buckets")
+    # 实机教训（2026-12-29）：1.20.1 的 score_holder 解析器不接受引号内含空格的假玩家名 →
+    # `Failed to load function abyss:hud/*`（6 行 HUD 全灭）；引号还会成为名字的一部分显示在侧栏。
+    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。
+    hud_lines = [ln for k in ("hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")
+                 for ln in fn(k).splitlines() if "ab_hud" in ln]
+    hud_names = [m.group(1) for ln in hud_lines for m in [re.search(r'scoreboard players set (\S+) ab_hud ', ln)] if m]
+    check(len(hud_names) == len(hud_lines) == 502
+          and all(nm and " " not in nm and "\t" not in nm and '"' not in nm for nm in hud_names),
+          f"sidebar HUD fake-player names are bare (no quotes/whitespace; {len(hud_names)} names checked)")
     check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
           and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 7)),
           "60-second inline guide: ab_guide ticks and 6 phase tips wired into the HUD")

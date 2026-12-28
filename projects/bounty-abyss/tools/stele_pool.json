@@ -1,0 +1,2960 @@
+{
+  "schema": 1,
+  "seed": 20261229,
+  "count": 87,
+  "entries": [
+    {
+      "id": 1,
+      "bucket": "white",
+      "text": "此处长眠者，只是路过。",
+      "lines": [
+        "此处长眠者，只是路过。"
+      ],
+      "chars": 11,
+      "white": true,
+      "fallback": false,
+      "source": "generate",
+      "image": null,
+      "reachable": true,
+      "witness": 20262229,
+      "seed": 20262229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-white-1",
+        "seed": 20262229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 1
+      }
+    },
+    {
+      "id": 2,
+      "bucket": "white",
+      "text": "此处长眠者，曾在此路过。",
+      "lines": [
+        "此处长眠者，曾在此路过。"
+      ],
+      "chars": 12,
+      "white": true,
+      "fallback": false,
+      "source": "generate",
+      "image": null,
+      "reachable": true,
+      "witness": 20263236,
+      "seed": 20263236,
+      "attempt": 7,
+      "run_log": {
+        "run_id": "pool-white-2",
+        "seed": 20263236,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 1
+      }
+    },
+    {
+      "id": 3,
+      "bucket": "white",
+      "text": "此处长眠者，来过，又走了。",
+      "lines": [
+        "此处长眠者，来过，又走了。"
+      ],
+      "chars": 13,
+      "white": true,
+      "fallback": false,
+      "source": "generate",
+      "image": null,
+      "reachable": true,
+      "witness": 20264231,
+      "seed": 20264231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-white-3",
+        "seed": 20264231,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 1
+      }
+    },
+    {
+      "id": 4,
+      "bucket": "white",
+      "text": "此处长眠者，路过此地，未留一字。",
+      "lines": [
+        "此处长眠者，路过此地，未留一字。"
+      ],
+      "chars": 16,
+      "white": true,
+      "fallback": false,
+      "source": "template",
+      "image": null,
+      "template_id": "white-4",
+      "reachable": false,
+      "reachable_note": "白碑从 4 模板抽 3 条后取 CJK 最短：W3 13 字，其余 W1/W2/W4 为 9/10/10 字；任意含 W3 的 3 抽都含更短模板，generate 永不选 W3",
+      "seed": 20265229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-white-4",
+        "seed": 20265229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 1
+      }
+    },
+    {
+      "id": 5,
+      "bucket": "death_1",
+      "text": "它把名字留在了第一幕。",
+      "lines": [
+        "它把名字留在了第一幕。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "de-name",
+      "reachable": true,
+      "witness": 20266229,
+      "seed": 20266229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-death_1-1",
+        "seed": 20266229,
+        "outcome": "defeat",
+        "finished_act": 1,
+        "finished_stage": 2
+      }
+    },
+    {
+      "id": 6,
+      "bucket": "death_1",
+      "text": "第一幕，记得那个名字。",
+      "lines": [
+        "第一幕，记得那个名字。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "de-name",
+      "reachable": true,
+      "witness": 20267230,
+      "seed": 20267230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-death_1-2",
+        "seed": 20267230,
+        "outcome": "defeat",
+        "finished_act": 1,
+        "finished_stage": 2
+      }
+    },
+    {
+      "id": 7,
+      "bucket": "death_2",
+      "text": "名字留在了第二幕。",
+      "lines": [
+        "名字留在了第二幕。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "de-name",
+      "reachable": true,
+      "witness": 20268229,
+      "seed": 20268229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-death_2-1",
+        "seed": 20268229,
+        "outcome": "defeat",
+        "finished_act": 2,
+        "finished_stage": 2
+      }
+    },
+    {
+      "id": 8,
+      "bucket": "death_2",
+      "text": "它把名字留在了第二幕。",
+      "lines": [
+        "它把名字留在了第二幕。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "de-name",
+      "reachable": true,
+      "witness": 20269230,
+      "seed": 20269230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-death_2-2",
+        "seed": 20269230,
+        "outcome": "defeat",
+        "finished_act": 2,
+        "finished_stage": 2
+      }
+    },
+    {
+      "id": 9,
+      "bucket": "death_3",
+      "text": "它把名字留在了第三幕。",
+      "lines": [
+        "它把名字留在了第三幕。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "de-name",
+      "reachable": true,
+      "witness": 20270229,
+      "seed": 20270229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-death_3-1",
+        "seed": 20270229,
+        "outcome": "defeat",
+        "finished_act": 3,
+        "finished_stage": 2
+      }
+    },
+    {
+      "id": 10,
+      "bucket": "death_3",
+      "text": "它停在第三幕，风也停了。",
+      "lines": [
+        "它停在第三幕，风也停了。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "de-wind",
+      "reachable": true,
+      "witness": 20271229,
+      "seed": 20271229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-death_3-2",
+        "seed": 20271229,
+        "outcome": "defeat",
+        "finished_act": 3,
+        "finished_stage": 2
+      }
+    },
+    {
+      "id": 11,
+      "bucket": "abandon_1",
+      "text": "第一幕还没走完，它先停了。",
+      "lines": [
+        "第一幕还没走完，它先停了。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ab-gate",
+      "reachable": true,
+      "witness": 20272229,
+      "seed": 20272229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-abandon_1-1",
+        "seed": 20272229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "aborted": [
+          {
+            "kind": "abandon",
+            "act": 1,
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "bucket": "abandon_1",
+      "text": "它在第一幕回头望了一眼。",
+      "lines": [
+        "它在第一幕回头望了一眼。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ab-look",
+      "reachable": true,
+      "witness": 20273229,
+      "seed": 20273229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-abandon_1-2",
+        "seed": 20273229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "aborted": [
+          {
+            "kind": "abandon",
+            "act": 1,
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "bucket": "abandon_2",
+      "text": "它在第二幕回头望了一眼。",
+      "lines": [
+        "它在第二幕回头望了一眼。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ab-look",
+      "reachable": true,
+      "witness": 20274229,
+      "seed": 20274229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-abandon_2-1",
+        "seed": 20274229,
+        "outcome": "abandon",
+        "finished_act": 2,
+        "finished_stage": 2,
+        "aborted": [
+          {
+            "kind": "abandon",
+            "act": 2,
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "bucket": "abandon_2",
+      "text": "它没走完第二幕，停在半路。",
+      "lines": [
+        "它没走完第二幕，停在半路。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ab-road",
+      "reachable": true,
+      "witness": 20275230,
+      "seed": 20275230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-abandon_2-2",
+        "seed": 20275230,
+        "outcome": "abandon",
+        "finished_act": 2,
+        "finished_stage": 2,
+        "aborted": [
+          {
+            "kind": "abandon",
+            "act": 2,
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "bucket": "abandon_3",
+      "text": "在第三幕回头望了一眼。",
+      "lines": [
+        "在第三幕回头望了一眼。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ab-look",
+      "reachable": true,
+      "witness": 20276229,
+      "seed": 20276229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-abandon_3-1",
+        "seed": 20276229,
+        "outcome": "abandon",
+        "finished_act": 3,
+        "finished_stage": 2,
+        "aborted": [
+          {
+            "kind": "abandon",
+            "act": 3,
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "bucket": "abandon_3",
+      "text": "它没走完第三幕，停在半路。",
+      "lines": [
+        "它没走完第三幕，停在半路。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ab-road",
+      "reachable": true,
+      "witness": 20277229,
+      "seed": 20277229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-abandon_3-2",
+        "seed": 20277229,
+        "outcome": "abandon",
+        "finished_act": 3,
+        "finished_stage": 2,
+        "aborted": [
+          {
+            "kind": "abandon",
+            "act": 3,
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "bucket": "boss",
+      "text": "第三个尽头的灰，落了一半。",
+      "lines": [
+        "第三个尽头的灰，落了一半。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bo-ash",
+      "reachable": true,
+      "witness": 20278229,
+      "seed": 20278229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-boss-1",
+        "seed": 20278229,
+        "outcome": "victory",
+        "finished_act": 3,
+        "finished_stage": 3,
+        "bosses": [
+          "a1",
+          "a2",
+          "a3"
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "bucket": "boss",
+      "text": "第三个尽头的门，开着一道缝。",
+      "lines": [
+        "第三个尽头的门，开着一道缝。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bo-door",
+      "reachable": true,
+      "witness": 20279231,
+      "seed": 20279231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-boss-2",
+        "seed": 20279231,
+        "outcome": "victory",
+        "finished_act": 3,
+        "finished_stage": 3,
+        "bosses": [
+          "a1",
+          "a2",
+          "a3"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "bucket": "boss",
+      "text": "第三个尽头，灯没有灭。",
+      "lines": [
+        "第三个尽头，灯没有灭。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bo-light",
+      "reachable": true,
+      "witness": 20280229,
+      "seed": 20280229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-boss-3",
+        "seed": 20280229,
+        "outcome": "victory",
+        "finished_act": 3,
+        "finished_stage": 3,
+        "bosses": [
+          "a1",
+          "a2",
+          "a3"
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "bucket": "avoid_blood_spring",
+      "text": "它走到泉边，又绕开了。",
+      "lines": [
+        "它走到泉边，又绕开了。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20281229,
+      "seed": 20281229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_blood_spring-1",
+        "seed": 20281229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "blood_spring",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "bucket": "avoid_lost_chest",
+      "text": "它走到箱前，又绕开了。",
+      "lines": [
+        "它走到箱前，又绕开了。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20282229,
+      "seed": 20282229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_lost_chest-1",
+        "seed": 20282229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "lost_chest",
+            "option": 3,
+            "option_label": "绕开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "bucket": "avoid_dice_gamble",
+      "text": "它走到桌前，又绕开了。",
+      "lines": [
+        "它走到桌前，又绕开了。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20283229,
+      "seed": 20283229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_dice_gamble-1",
+        "seed": 20283229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "dice_gamble",
+            "option": 3,
+            "option_label": "不赌",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "bucket": "avoid_altar",
+      "text": "它走到祭坛前，又折了回来。",
+      "lines": [
+        "它走到祭坛前，又折了回来。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-back",
+      "reachable": true,
+      "witness": 20284229,
+      "seed": 20284229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_altar-1",
+        "seed": 20284229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "altar",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "bucket": "avoid_wounded",
+      "text": "它走到岩壁边，又绕开了。",
+      "lines": [
+        "它走到岩壁边，又绕开了。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20285229,
+      "seed": 20285229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_wounded-1",
+        "seed": 20285229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "wounded",
+            "option": 3,
+            "option_label": "无视",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "bucket": "avoid_mist_chest",
+      "text": "雾边，没有留下痕迹。",
+      "lines": [
+        "雾边，没有留下痕迹。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-trace",
+      "reachable": true,
+      "witness": 20286229,
+      "seed": 20286229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_mist_chest-1",
+        "seed": 20286229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "mist_chest",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "bucket": "avoid_stone_tablet",
+      "text": "走到碑前，又绕开了。",
+      "lines": [
+        "走到碑前，又绕开了。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20287229,
+      "seed": 20287229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_stone_tablet-1",
+        "seed": 20287229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "stone_tablet",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "bucket": "avoid_bounty_note",
+      "text": "走到告示前，又绕开了。",
+      "lines": [
+        "走到告示前，又绕开了。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20288229,
+      "seed": 20288229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_bounty_note-1",
+        "seed": 20288229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "bounty_note",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "bucket": "avoid_veteran_relic",
+      "text": "它走到老兵面前，又折了回来。",
+      "lines": [
+        "它走到老兵面前，又折了回来。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-back",
+      "reachable": true,
+      "witness": 20289229,
+      "seed": 20289229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_veteran_relic-1",
+        "seed": 20289229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "veteran_relic",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "bucket": "avoid_abyss_echo",
+      "text": "它走到深渊前，又绕开了。",
+      "lines": [
+        "它走到深渊前，又绕开了。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20290229,
+      "seed": 20290229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_abyss_echo-1",
+        "seed": 20290229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "abyss_echo",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "bucket": "avoid_thorn_gate",
+      "text": "风记得它来过门前，又走了。",
+      "lines": [
+        "风记得它来过门前，又走了。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20291229,
+      "seed": 20291229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_thorn_gate-1",
+        "seed": 20291229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "thorn_gate",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "bucket": "avoid_campfire",
+      "text": "它走到火边，又绕开了。",
+      "lines": [
+        "它走到火边，又绕开了。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "av-turn",
+      "reachable": true,
+      "witness": 20292229,
+      "seed": 20292229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-avoid_campfire-1",
+        "seed": 20292229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "campfire",
+            "option": 3,
+            "option_label": "离开",
+            "effects": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "bucket": "event_blood_spring",
+      "text": "它饮过泉，泉浅了一寸。",
+      "lines": [
+        "它饮过泉，泉浅了一寸。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bs-drink",
+      "option": 1,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20293229,
+      "seed": 20293229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_blood_spring-1",
+        "seed": 20293229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "blood_spring",
+            "option": 1,
+            "option_label": "饮下泉水",
+            "effects": {
+              "hp": 8,
+              "gold": -5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 33,
+      "bucket": "event_blood_spring",
+      "text": "泉底多了一枚旧钱。",
+      "lines": [
+        "泉底多了一枚旧钱。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bs-pay",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20294229,
+      "seed": 20294229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_blood_spring-2",
+        "seed": 20294229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "blood_spring",
+            "option": 2,
+            "option_label": "投入金币",
+            "effects": {
+              "gold": -8,
+              "marks": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 34,
+      "bucket": "event_lost_chest",
+      "text": "旧箱子空了，锁掉在地上。",
+      "lines": [
+        "旧箱子空了，锁掉在地上。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "lc-open",
+      "option": 1,
+      "branch": "success",
+      "reachable": true,
+      "witness": 20295245,
+      "seed": 20295245,
+      "attempt": 16,
+      "run_log": {
+        "run_id": "pool-event_lost_chest-1",
+        "seed": 20295245,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "lost_chest",
+            "option": 1,
+            "option_label": "撬开（60% 成功）",
+            "effects": {
+              "gold": 15,
+              "marks": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "bucket": "event_lost_chest",
+      "text": "箱子开了，锁还挂着。",
+      "lines": [
+        "箱子开了，锁还挂着。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "lc-pay",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20296229,
+      "seed": 20296229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_lost_chest-2",
+        "seed": 20296229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "lost_chest",
+            "option": 2,
+            "option_label": "献上鲜血",
+            "effects": {
+              "hp": -4,
+              "gold": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 36,
+      "bucket": "event_dice_gamble",
+      "text": "它押中了六点，钱堆高了一截。",
+      "lines": [
+        "它押中了六点，钱堆高了一截。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "dg-six",
+      "option": 1,
+      "branch": "success",
+      "reachable": true,
+      "witness": 20297229,
+      "seed": 20297229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_dice_gamble-1",
+        "seed": 20297229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "dice_gamble",
+            "option": 1,
+            "option_label": "押 10 金",
+            "effects": {
+              "gold": 20
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "bucket": "event_dice_gamble",
+      "text": "它输了一把，钱换了主人。",
+      "lines": [
+        "它输了一把，钱换了主人。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "dg-one",
+      "option": 2,
+      "branch": "fail",
+      "reachable": true,
+      "witness": 20298230,
+      "seed": 20298230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-event_dice_gamble-2",
+        "seed": 20298230,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "dice_gamble",
+            "option": 2,
+            "option_label": "押 5 金",
+            "effects": {
+              "gold": -5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 38,
+      "bucket": "event_altar",
+      "text": "祭坛吐出一卷旧纸。",
+      "lines": [
+        "祭坛吐出一卷旧纸。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "al-card",
+      "option": 1,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20299229,
+      "seed": 20299229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_altar-1",
+        "seed": 20299229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "altar",
+            "option": 1,
+            "option_label": "献祭鲜血",
+            "effects": {
+              "hp": -8,
+              "card": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "bucket": "event_altar",
+      "text": "祭坛的凹槽亮了一格。",
+      "lines": [
+        "祭坛的凹槽亮了一格。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "al-pray",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20300254,
+      "seed": 20300254,
+      "attempt": 25,
+      "run_log": {
+        "run_id": "pool-event_altar-2",
+        "seed": 20300254,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "altar",
+            "option": 2,
+            "option_label": "祈祷",
+            "effects": {
+              "gold": -6,
+              "marks": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 40,
+      "bucket": "event_wounded",
+      "text": "岩壁边多了一句谢。",
+      "lines": [
+        "岩壁边多了一句谢。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "wo-help",
+      "option": 1,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20301233,
+      "seed": 20301233,
+      "attempt": 4,
+      "run_log": {
+        "run_id": "pool-event_wounded-1",
+        "seed": 20301233,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "wounded",
+            "option": 1,
+            "option_label": "救治",
+            "effects": {
+              "gold": -8,
+              "marks": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 41,
+      "bucket": "event_wounded",
+      "text": "岩壁记得那只钱袋。",
+      "lines": [
+        "岩壁记得那只钱袋。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "wo-rob",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20302295,
+      "seed": 20302295,
+      "attempt": 66,
+      "run_log": {
+        "run_id": "pool-event_wounded-2",
+        "seed": 20302295,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "wounded",
+            "option": 2,
+            "option_label": "搜刮",
+            "effects": {
+              "gold": 12,
+              "hp": -4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "bucket": "event_mist_chest",
+      "text": "它打开箱子，雾散了。",
+      "lines": [
+        "它打开箱子，雾散了。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "mc-open",
+      "option": 1,
+      "branch": "success",
+      "reachable": true,
+      "witness": 20303230,
+      "seed": 20303230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-event_mist_chest-1",
+        "seed": 20303230,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "mist_chest",
+            "option": 1,
+            "option_label": "打开（70% 成功）",
+            "effects": {
+              "relic": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 43,
+      "bucket": "event_mist_chest",
+      "text": "雾散了，灰烬里多了一枚印记。",
+      "lines": [
+        "雾散了，灰烬里多了一枚印记。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "mc-burn",
+      "option": 2,
+      "branch": "effects",
+      "template_id": "mc-burn",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "同态 generic 图 mc-fog 恒更短（有主语 15>9；无主语 12>8；矛盾主语 17>10；他者主语 10>8），事件类取最短候选，generate 永不选 mc-burn",
+      "seed": 20304229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_mist_chest-2",
+        "seed": 20304229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "mist_chest",
+            "option": 2,
+            "option_label": "点燃迷雾",
+            "effects": {
+              "gold": -5,
+              "marks": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 44,
+      "bucket": "event_stone_tablet",
+      "text": "碑上的字停了一拍。",
+      "lines": [
+        "碑上的字停了一拍。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "st-read",
+      "option": 1,
+      "branch": "success",
+      "reachable": true,
+      "witness": 20305238,
+      "seed": 20305238,
+      "attempt": 9,
+      "run_log": {
+        "run_id": "pool-event_stone_tablet-1",
+        "seed": 20305238,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "stone_tablet",
+            "option": 1,
+            "option_label": "解读（50% 成功）",
+            "effects": {
+              "marks": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 45,
+      "bucket": "event_stone_tablet",
+      "text": "它砸开碑，底座空了。",
+      "lines": [
+        "它砸开碑，底座空了。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "st-break",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20306231,
+      "seed": 20306231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-event_stone_tablet-2",
+        "seed": 20306231,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "stone_tablet",
+            "option": 2,
+            "option_label": "砸碎",
+            "effects": {
+              "gold": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 46,
+      "bucket": "event_bounty_note",
+      "text": "它撕下告示，墙上只剩半张。",
+      "lines": [
+        "它撕下告示，墙上只剩半张。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bn-tear",
+      "option": 1,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20307229,
+      "seed": 20307229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_bounty_note-1",
+        "seed": 20307229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "bounty_note",
+            "option": 1,
+            "option_label": "撕下",
+            "effects": {
+              "gold": 12,
+              "hp": -4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 47,
+      "bucket": "event_bounty_note",
+      "text": "告示后面，墙空了一块。",
+      "lines": [
+        "告示后面，墙空了一块。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "bn-find",
+      "option": 2,
+      "branch": "success",
+      "reachable": true,
+      "witness": 20308232,
+      "seed": 20308232,
+      "attempt": 3,
+      "run_log": {
+        "run_id": "pool-event_bounty_note-2",
+        "seed": 20308232,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "bounty_note",
+            "option": 2,
+            "option_label": "追查（60% 成功）",
+            "effects": {
+              "gold": 18
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 48,
+      "bucket": "event_veteran_relic",
+      "text": "石头上的徽章不见了。",
+      "lines": [
+        "石头上的徽章不见了。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "vr-badge",
+      "option": 1,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20309231,
+      "seed": 20309231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-event_veteran_relic-1",
+        "seed": 20309231,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "veteran_relic",
+            "option": 1,
+            "option_label": "收下",
+            "effects": {
+              "relic": true,
+              "hp": -4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 49,
+      "bucket": "event_veteran_relic",
+      "text": "老兵面前，石头空着。",
+      "lines": [
+        "老兵面前，石头空着。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "vr-gold",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20310231,
+      "seed": 20310231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-event_veteran_relic-2",
+        "seed": 20310231,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "veteran_relic",
+            "option": 2,
+            "option_label": "拿走金币",
+            "effects": {
+              "gold": 12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 50,
+      "bucket": "event_abyss_echo",
+      "text": "低语吐出一卷旧纸。",
+      "lines": [
+        "低语吐出一卷旧纸。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ae-card",
+      "option": 1,
+      "branch": "success",
+      "reachable": true,
+      "witness": 20311229,
+      "seed": 20311229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_abyss_echo-1",
+        "seed": 20311229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "abyss_echo",
+            "option": 1,
+            "option_label": "倾听（50% 成功）",
+            "effects": {
+              "card": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 51,
+      "bucket": "event_abyss_echo",
+      "text": "地上多了四枚钱。钱没有掉过。",
+      "lines": [
+        "地上多了四枚钱。钱没有掉过。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "ae-coin",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20312240,
+      "seed": 20312240,
+      "attempt": 11,
+      "run_log": {
+        "run_id": "pool-event_abyss_echo-2",
+        "seed": 20312240,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "abyss_echo",
+            "option": 2,
+            "option_label": "屏蔽",
+            "effects": {
+              "gold": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 52,
+      "bucket": "event_thorn_gate",
+      "text": "门后的钱袋，记得它。",
+      "lines": [
+        "门后的钱袋，记得它。"
+      ],
+      "chars": 10,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "tg-force",
+      "option": 1,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20313238,
+      "seed": 20313238,
+      "attempt": 9,
+      "run_log": {
+        "run_id": "pool-event_thorn_gate-1",
+        "seed": 20313238,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "thorn_gate",
+            "option": 1,
+            "option_label": "硬闯",
+            "effects": {
+              "hp": -8,
+              "gold": 16
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 53,
+      "bucket": "event_thorn_gate",
+      "text": "荆棘门开了一道缝。",
+      "lines": [
+        "荆棘门开了一道缝。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "tg-pay",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20314229,
+      "seed": 20314229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_thorn_gate-2",
+        "seed": 20314229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "thorn_gate",
+            "option": 2,
+            "option_label": "金币开路",
+            "effects": {
+              "gold": -10,
+              "marks": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 54,
+      "bucket": "event_campfire",
+      "text": "它多坐了一会儿，火没熄。",
+      "lines": [
+        "它多坐了一会儿，火没熄。"
+      ],
+      "chars": 12,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "cf-warm",
+      "option": 1,
+      "branch": "effects",
+      "template_id": "cf-warm",
+      "template_state": "有主语",
+      "reachable": false,
+      "reachable_note": "与 generic 图 cf-glow 的态长比较：有主语 10>8；无主语 9>8；矛盾主语 11>12；他者主语 11>8；generate 唯一会选 cf-warm 的是矛盾主语态，产出的是自相矛盾句「火没熄。它来过。它没有来过。」，本池不采用该态句；有主语态下 cf-glow 更短，generate 不会产出有主语句，故模板直出有主语句",
+      "seed": 20315229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-event_campfire-1",
+        "seed": 20315229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "campfire",
+            "option": 1,
+            "option_label": "烤火",
+            "effects": {
+              "hp": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 55,
+      "bucket": "event_campfire",
+      "text": "火边多了一卷旧纸。",
+      "lines": [
+        "火边多了一卷旧纸。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "cf-pack",
+      "option": 2,
+      "branch": "effects",
+      "reachable": true,
+      "witness": 20316231,
+      "seed": 20316231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-event_campfire-2",
+        "seed": 20316231,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "events": [
+          {
+            "key": "campfire",
+            "option": 2,
+            "option_label": "整理行囊",
+            "effects": {
+              "gold": -6,
+              "card": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 56,
+      "bucket": "relic_blood_stone_1",
+      "text": "它带走一块暗石，没有惊动谁。",
+      "lines": [
+        "它带走一块暗石，没有惊动谁。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": true,
+      "witness": 1,
+      "seed": 20317229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_blood_stone_1-1",
+        "seed": 20317229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "blood_stone"
+        ]
+      }
+    },
+    {
+      "id": 57,
+      "bucket": "relic_blood_stone_2",
+      "text": "带走一块暗石，没有惊动谁。",
+      "lines": [
+        "带走一块暗石，没有惊动谁。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 11 字 > 旧物句 8/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一块暗石，没有惊动谁。」（与 relic_blood_stone_1 同文，12 字），仍不是本桶文本",
+      "seed": 20318229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_blood_stone_2-1",
+        "seed": 20318229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "gold_magnet",
+          "blood_stone"
+        ]
+      }
+    },
+    {
+      "id": 58,
+      "bucket": "relic_blood_stone_many",
+      "text": "拿走一块暗石的地方，记得它。",
+      "lines": [
+        "拿走一块暗石的地方，记得它。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 12 字 > 旧物句 10/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一块暗石，没有惊动谁。」（与 relic_blood_stone_1 同文，12 字），仍不是本桶文本",
+      "seed": 20319229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_blood_stone_many-1",
+        "seed": 20319229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "gold_magnet",
+          "echo_bell",
+          "blood_stone"
+        ]
+      }
+    },
+    {
+      "id": 59,
+      "bucket": "relic_gold_magnet_1",
+      "text": "它带走一块吸钱的石头，没有惊动谁。",
+      "lines": [
+        "它带走一块吸钱的石头，",
+        "没有惊动谁。"
+      ],
+      "chars": 17,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": false,
+      "reachable_note": "长名 r 的 rl-take 有主语 15 字 > 计数句 13 字；其余态亦不占优（无主语 14>8；矛盾主语 26>14；他者主语 15>10），rl-take 在任何态都不会被 generate 选中",
+      "seed": 20320229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_gold_magnet_1-1",
+        "seed": 20320229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "gold_magnet"
+        ]
+      }
+    },
+    {
+      "id": 60,
+      "bucket": "relic_gold_magnet_2",
+      "text": "带走一块吸钱的石头，没有惊动谁。",
+      "lines": [
+        "带走一块吸钱的石头，没有惊动谁。"
+      ],
+      "chars": 16,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 14 字 > 旧物句 8/10 字；其余态 rl-take 亦不占优，generate 恒选旧物句，rl-take 从未被选中",
+      "seed": 20321229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_gold_magnet_2-1",
+        "seed": 20321229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "echo_bell",
+          "gold_magnet"
+        ]
+      }
+    },
+    {
+      "id": 61,
+      "bucket": "relic_gold_magnet_many",
+      "text": "拿走一块吸钱的石头的地方，记得它。",
+      "lines": [
+        "拿走一块吸钱的石头的地方，",
+        "记得它。"
+      ],
+      "chars": 17,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 15 字 > 旧物句 10/10 字；其余态 rl-take 亦不占优，generate 恒选旧物句，rl-take 从未被选中",
+      "seed": 20322229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_gold_magnet_many-1",
+        "seed": 20322229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "echo_bell",
+          "war_banner",
+          "gold_magnet"
+        ]
+      }
+    },
+    {
+      "id": 62,
+      "bucket": "relic_echo_bell_1",
+      "text": "它带走一只旧铃铛，没有惊动谁。",
+      "lines": [
+        "它带走一只旧铃铛，没有惊动谁。"
+      ],
+      "chars": 15,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": true,
+      "witness": 1,
+      "seed": 20323229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_echo_bell_1-1",
+        "seed": 20323229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "echo_bell"
+        ]
+      }
+    },
+    {
+      "id": 63,
+      "bucket": "relic_echo_bell_2",
+      "text": "带走一只旧铃铛，没有惊动谁。",
+      "lines": [
+        "带走一只旧铃铛，没有惊动谁。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 12 字 > 旧物句 8/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一只旧铃铛，没有惊动谁。」（与 relic_echo_bell_1 同文，13 字），仍不是本桶文本",
+      "seed": 20324229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_echo_bell_2-1",
+        "seed": 20324229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "war_banner",
+          "echo_bell"
+        ]
+      }
+    },
+    {
+      "id": 64,
+      "bucket": "relic_echo_bell_many",
+      "text": "拿走一只旧铃铛的地方，记得它。",
+      "lines": [
+        "拿走一只旧铃铛的地方，记得它。"
+      ],
+      "chars": 15,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 13 字 > 旧物句 10/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一只旧铃铛，没有惊动谁。」（与 relic_echo_bell_1 同文，13 字），仍不是本桶文本",
+      "seed": 20325229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_echo_bell_many-1",
+        "seed": 20325229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "war_banner",
+          "giant_heart",
+          "echo_bell"
+        ]
+      }
+    },
+    {
+      "id": 65,
+      "bucket": "relic_war_banner_1",
+      "text": "它带走一面残旗，没有惊动谁。",
+      "lines": [
+        "它带走一面残旗，没有惊动谁。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": true,
+      "witness": 0,
+      "seed": 20326229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_war_banner_1-1",
+        "seed": 20326229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "war_banner"
+        ]
+      }
+    },
+    {
+      "id": 66,
+      "bucket": "relic_war_banner_2",
+      "text": "带走一面残旗，没有惊动谁。",
+      "lines": [
+        "带走一面残旗，没有惊动谁。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 11 字 > 旧物句 8/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一面残旗，没有惊动谁。」（与 relic_war_banner_1 同文，12 字），仍不是本桶文本",
+      "seed": 20327229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_war_banner_2-1",
+        "seed": 20327229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "giant_heart",
+          "war_banner"
+        ]
+      }
+    },
+    {
+      "id": 67,
+      "bucket": "relic_war_banner_many",
+      "text": "拿走一面残旗的地方，记得它。",
+      "lines": [
+        "拿走一面残旗的地方，记得它。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 12 字 > 旧物句 10/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一面残旗，没有惊动谁。」（与 relic_war_banner_1 同文，12 字），仍不是本桶文本",
+      "seed": 20328229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_war_banner_many-1",
+        "seed": 20328229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "giant_heart",
+          "merchant_seal",
+          "war_banner"
+        ]
+      }
+    },
+    {
+      "id": 68,
+      "bucket": "relic_giant_heart_1",
+      "text": "它带走一块巨石，没有惊动谁。",
+      "lines": [
+        "它带走一块巨石，没有惊动谁。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": true,
+      "witness": 0,
+      "seed": 20329229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_giant_heart_1-1",
+        "seed": 20329229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "giant_heart"
+        ]
+      }
+    },
+    {
+      "id": 69,
+      "bucket": "relic_giant_heart_2",
+      "text": "带走一块巨石，没有惊动谁。",
+      "lines": [
+        "带走一块巨石，没有惊动谁。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 11 字 > 旧物句 8/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一块巨石，没有惊动谁。」（与 relic_giant_heart_1 同文，12 字），仍不是本桶文本",
+      "seed": 20330229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_giant_heart_2-1",
+        "seed": 20330229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "merchant_seal",
+          "giant_heart"
+        ]
+      }
+    },
+    {
+      "id": 70,
+      "bucket": "relic_giant_heart_many",
+      "text": "拿走一块巨石的地方，记得它。",
+      "lines": [
+        "拿走一块巨石的地方，记得它。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 12 字 > 旧物句 10/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一块巨石，没有惊动谁。」（与 relic_giant_heart_1 同文，12 字），仍不是本桶文本",
+      "seed": 20331229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_giant_heart_many-1",
+        "seed": 20331229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "merchant_seal",
+          "lucky_coin",
+          "giant_heart"
+        ]
+      }
+    },
+    {
+      "id": 71,
+      "bucket": "relic_merchant_seal_1",
+      "text": "它带走一枚商人的印章，没有惊动谁。",
+      "lines": [
+        "它带走一枚商人的印章，",
+        "没有惊动谁。"
+      ],
+      "chars": 17,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": false,
+      "reachable_note": "长名 r 的 rl-take 有主语 15 字 > 计数句 13 字；其余态亦不占优（无主语 14>8；矛盾主语 26>14；他者主语 15>10），rl-take 在任何态都不会被 generate 选中",
+      "seed": 20332229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_merchant_seal_1-1",
+        "seed": 20332229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "merchant_seal"
+        ]
+      }
+    },
+    {
+      "id": 72,
+      "bucket": "relic_merchant_seal_2",
+      "text": "带走一枚商人的印章，没有惊动谁。",
+      "lines": [
+        "带走一枚商人的印章，没有惊动谁。"
+      ],
+      "chars": 16,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 14 字 > 旧物句 8/10 字；其余态 rl-take 亦不占优，generate 恒选旧物句，rl-take 从未被选中",
+      "seed": 20333229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_merchant_seal_2-1",
+        "seed": 20333229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "lucky_coin",
+          "merchant_seal"
+        ]
+      }
+    },
+    {
+      "id": 73,
+      "bucket": "relic_merchant_seal_many",
+      "text": "拿走一枚商人的印章的地方，记得它。",
+      "lines": [
+        "拿走一枚商人的印章的地方，",
+        "记得它。"
+      ],
+      "chars": 17,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 15 字 > 旧物句 10/10 字；其余态 rl-take 亦不占优，generate 恒选旧物句，rl-take 从未被选中",
+      "seed": 20334229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_merchant_seal_many-1",
+        "seed": 20334229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "lucky_coin",
+          "hunter_totem",
+          "merchant_seal"
+        ]
+      }
+    },
+    {
+      "id": 74,
+      "bucket": "relic_lucky_coin_1",
+      "text": "它带走一枚旧钱，没有惊动谁。",
+      "lines": [
+        "它带走一枚旧钱，没有惊动谁。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": true,
+      "witness": 0,
+      "seed": 20335229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_lucky_coin_1-1",
+        "seed": 20335229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "lucky_coin"
+        ]
+      }
+    },
+    {
+      "id": 75,
+      "bucket": "relic_lucky_coin_2",
+      "text": "带走一枚旧钱，没有惊动谁。",
+      "lines": [
+        "带走一枚旧钱，没有惊动谁。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 11 字 > 旧物句 8/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一枚旧钱，没有惊动谁。」（与 relic_lucky_coin_1 同文，12 字），仍不是本桶文本",
+      "seed": 20336229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_lucky_coin_2-1",
+        "seed": 20336229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "hunter_totem",
+          "lucky_coin"
+        ]
+      }
+    },
+    {
+      "id": 76,
+      "bucket": "relic_lucky_coin_many",
+      "text": "拿走一枚旧钱的地方，记得它。",
+      "lines": [
+        "拿走一枚旧钱的地方，记得它。"
+      ],
+      "chars": 14,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 12 字 > 旧物句 10/10 字，该态 generate 恒选旧物句，不产出本桶模板；其他态（有主语）会选中 rl-take，但产出的是「它带走一枚旧钱，没有惊动谁。」（与 relic_lucky_coin_1 同文，12 字），仍不是本桶文本",
+      "seed": 20337229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_lucky_coin_many-1",
+        "seed": 20337229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "hunter_totem",
+          "blood_stone",
+          "lucky_coin"
+        ]
+      }
+    },
+    {
+      "id": 77,
+      "bucket": "relic_hunter_totem_1",
+      "text": "它带走一只木刻的兽，没有惊动谁。",
+      "lines": [
+        "它带走一只木刻的兽，没有惊动谁。"
+      ],
+      "chars": 16,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "有主语",
+      "reachable": false,
+      "reachable_note": "长名 r 的 rl-take 有主语 14 字 > 计数句 13 字；其余态亦不占优（无主语 13>8；矛盾主语 24>14；他者主语 14>10），rl-take 在任何态都不会被 generate 选中",
+      "seed": 20338229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_hunter_totem_1-1",
+        "seed": 20338229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "hunter_totem"
+        ]
+      }
+    },
+    {
+      "id": 78,
+      "bucket": "relic_hunter_totem_2",
+      "text": "带走一只木刻的兽，没有惊动谁。",
+      "lines": [
+        "带走一只木刻的兽，没有惊动谁。"
+      ],
+      "chars": 15,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "无主语",
+      "reachable": false,
+      "reachable_note": "目标态「无主语」：rl-take 13 字 > 旧物句 8/10 字；其余态 rl-take 亦不占优，generate 恒选旧物句，rl-take 从未被选中",
+      "seed": 20339229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_hunter_totem_2-1",
+        "seed": 20339229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "blood_stone",
+          "hunter_totem"
+        ]
+      }
+    },
+    {
+      "id": 79,
+      "bucket": "relic_hunter_totem_many",
+      "text": "拿走一只木刻的兽的地方，记得它。",
+      "lines": [
+        "拿走一只木刻的兽的地方，记得它。"
+      ],
+      "chars": 16,
+      "white": false,
+      "fallback": false,
+      "source": "template",
+      "image": "rl-take",
+      "template_id": "rl-take",
+      "template_state": "他者主语",
+      "reachable": false,
+      "reachable_note": "目标态「他者主语」：rl-take 14 字 > 旧物句 10/10 字；其余态 rl-take 亦不占优，generate 恒选旧物句，rl-take 从未被选中",
+      "seed": 20340229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-relic_hunter_totem_many-1",
+        "seed": 20340229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "relics": [
+          "blood_stone",
+          "gold_magnet",
+          "hunter_totem"
+        ]
+      }
+    },
+    {
+      "id": 80,
+      "bucket": "shop",
+      "text": "商人的秤低了一格。",
+      "lines": [
+        "商人的秤低了一格。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "sh-scale",
+      "reachable": true,
+      "witness": 20341229,
+      "seed": 20341229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-shop-1",
+        "seed": 20341229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "shop": [
+          {
+            "item": "relic",
+            "gold": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": 81,
+      "bucket": "shop",
+      "text": "柜台空了一角，它没有还价。",
+      "lines": [
+        "柜台空了一角，它没有还价。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "sh-counter",
+      "reachable": true,
+      "witness": 20342229,
+      "seed": 20342229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-shop-2",
+        "seed": 20342229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "shop": [
+          {
+            "item": "card",
+            "gold": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": 82,
+      "bucket": "elite",
+      "text": "它走过之后，伏击的旗倒了。",
+      "lines": [
+        "它走过之后，伏击的旗倒了。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "el-flag",
+      "reachable": true,
+      "witness": 20343229,
+      "seed": 20343229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-elite-1",
+        "seed": 20343229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "routes": [
+          {
+            "act": 1,
+            "node": "elite"
+          }
+        ]
+      }
+    },
+    {
+      "id": 83,
+      "bucket": "elite",
+      "text": "它走过之后，草重新直起来。",
+      "lines": [
+        "它走过之后，草重新直起来。"
+      ],
+      "chars": 13,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "el-grass",
+      "reachable": true,
+      "witness": 20344230,
+      "seed": 20344230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-elite-2",
+        "seed": 20344230,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "routes": [
+          {
+            "act": 1,
+            "node": "elite"
+          }
+        ]
+      }
+    },
+    {
+      "id": 84,
+      "bucket": "rest",
+      "text": "它添了一根柴，火没熄。",
+      "lines": [
+        "它添了一根柴，火没熄。"
+      ],
+      "chars": 11,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "re-fire",
+      "reachable": true,
+      "witness": 20345230,
+      "seed": 20345230,
+      "attempt": 1,
+      "run_log": {
+        "run_id": "pool-rest-1",
+        "seed": 20345230,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "routes": [
+          {
+            "act": 1,
+            "node": "rest"
+          }
+        ]
+      }
+    },
+    {
+      "id": 85,
+      "bucket": "rest",
+      "text": "石头记得有人坐过。",
+      "lines": [
+        "石头记得有人坐过。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "re-stone",
+      "reachable": true,
+      "witness": 20346229,
+      "seed": 20346229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-rest-2",
+        "seed": 20346229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "routes": [
+          {
+            "act": 1,
+            "node": "rest"
+          }
+        ]
+      }
+    },
+    {
+      "id": 86,
+      "bucket": "fight",
+      "text": "它清空了那条岔路。",
+      "lines": [
+        "它清空了那条岔路。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "fi-quiet",
+      "reachable": true,
+      "witness": 20347229,
+      "seed": 20347229,
+      "attempt": 0,
+      "run_log": {
+        "run_id": "pool-fight-1",
+        "seed": 20347229,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "routes": [
+          {
+            "act": 1,
+            "node": "fight"
+          }
+        ]
+      }
+    },
+    {
+      "id": 87,
+      "bucket": "fight",
+      "text": "风记得那股铁锈味。",
+      "lines": [
+        "风记得那股铁锈味。"
+      ],
+      "chars": 9,
+      "white": false,
+      "fallback": false,
+      "source": "generate",
+      "image": "fi-rust",
+      "reachable": true,
+      "witness": 20348231,
+      "seed": 20348231,
+      "attempt": 2,
+      "run_log": {
+        "run_id": "pool-fight-2",
+        "seed": 20348231,
+        "outcome": "abandon",
+        "finished_act": 1,
+        "finished_stage": 2,
+        "routes": [
+          {
+            "act": 1,
+            "node": "fight"
+          }
+        ]
+      }
+    }
+  ],
+  "buckets": {
+    "white": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "death_1": [
+      5,
+      6
+    ],
+    "death_2": [
+      7,
+      8
+    ],
+    "death_3": [
+      9,
+      10
+    ],
+    "abandon_1": [
+      11,
+      12
+    ],
+    "abandon_2": [
+      13,
+      14
+    ],
+    "abandon_3": [
+      15,
+      16
+    ],
+    "boss": [
+      17,
+      18,
+      19
+    ],
+    "avoid_blood_spring": [
+      20
+    ],
+    "avoid_lost_chest": [
+      21
+    ],
+    "avoid_dice_gamble": [
+      22
+    ],
+    "avoid_altar": [
+      23
+    ],
+    "avoid_wounded": [
+      24
+    ],
+    "avoid_mist_chest": [
+      25
+    ],
+    "avoid_stone_tablet": [
+      26
+    ],
+    "avoid_bounty_note": [
+      27
+    ],
+    "avoid_veteran_relic": [
+      28
+    ],
+    "avoid_abyss_echo": [
+      29
+    ],
+    "avoid_thorn_gate": [
+      30
+    ],
+    "avoid_campfire": [
+      31
+    ],
+    "event_blood_spring": [
+      32,
+      33
+    ],
+    "event_lost_chest": [
+      34,
+      35
+    ],
+    "event_dice_gamble": [
+      36,
+      37
+    ],
+    "event_altar": [
+      38,
+      39
+    ],
+    "event_wounded": [
+      40,
+      41
+    ],
+    "event_mist_chest": [
+      42,
+      43
+    ],
+    "event_stone_tablet": [
+      44,
+      45
+    ],
+    "event_bounty_note": [
+      46,
+      47
+    ],
+    "event_veteran_relic": [
+      48,
+      49
+    ],
+    "event_abyss_echo": [
+      50,
+      51
+    ],
+    "event_thorn_gate": [
+      52,
+      53
+    ],
+    "event_campfire": [
+      54,
+      55
+    ],
+    "relic_blood_stone_1": [
+      56
+    ],
+    "relic_blood_stone_2": [
+      57
+    ],
+    "relic_blood_stone_many": [
+      58
+    ],
+    "relic_gold_magnet_1": [
+      59
+    ],
+    "relic_gold_magnet_2": [
+      60
+    ],
+    "relic_gold_magnet_many": [
+      61
+    ],
+    "relic_echo_bell_1": [
+      62
+    ],
+    "relic_echo_bell_2": [
+      63
+    ],
+    "relic_echo_bell_many": [
+      64
+    ],
+    "relic_war_banner_1": [
+      65
+    ],
+    "relic_war_banner_2": [
+      66
+    ],
+    "relic_war_banner_many": [
+      67
+    ],
+    "relic_giant_heart_1": [
+      68
+    ],
+    "relic_giant_heart_2": [
+      69
+    ],
+    "relic_giant_heart_many": [
+      70
+    ],
+    "relic_merchant_seal_1": [
+      71
+    ],
+    "relic_merchant_seal_2": [
+      72
+    ],
+    "relic_merchant_seal_many": [
+      73
+    ],
+    "relic_lucky_coin_1": [
+      74
+    ],
+    "relic_lucky_coin_2": [
+      75
+    ],
+    "relic_lucky_coin_many": [
+      76
+    ],
+    "relic_hunter_totem_1": [
+      77
+    ],
+    "relic_hunter_totem_2": [
+      78
+    ],
+    "relic_hunter_totem_many": [
+      79
+    ],
+    "shop": [
+      80,
+      81
+    ],
+    "elite": [
+      82,
+      83
+    ],
+    "rest": [
+      84,
+      85
+    ],
+    "fight": [
+      86,
+      87
+    ]
+  }
+}

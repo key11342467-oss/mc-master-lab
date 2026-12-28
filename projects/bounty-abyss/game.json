@@ -2105,5 +2105,117 @@
     "card_cost": 12,
     "heal_cost": 10,
     "heal_amp": 1
+  },
+  "stele": {
+    "pool": "tools/stele_pool.json",
+    "slots": 12,
+    "ring": [
+      {
+        "slot": 1,
+        "x": 9,
+        "z": 4,
+        "facing": "s"
+      },
+      {
+        "slot": 2,
+        "x": 11,
+        "z": 4,
+        "facing": "s"
+      },
+      {
+        "slot": 3,
+        "x": 15,
+        "z": 4,
+        "facing": "s"
+      },
+      {
+        "slot": 4,
+        "x": 17,
+        "z": 4,
+        "facing": "s"
+      },
+      {
+        "slot": 5,
+        "x": 5,
+        "z": 9,
+        "facing": "e"
+      },
+      {
+        "slot": 6,
+        "x": 5,
+        "z": 12,
+        "facing": "e"
+      },
+      {
+        "slot": 7,
+        "x": 5,
+        "z": 15,
+        "facing": "e"
+      },
+      {
+        "slot": 8,
+        "x": 5,
+        "z": 18,
+        "facing": "e"
+      },
+      {
+        "slot": 9,
+        "x": 22,
+        "z": 9,
+        "facing": "w"
+      },
+      {
+        "slot": 10,
+        "x": 22,
+        "z": 12,
+        "facing": "w"
+      },
+      {
+        "slot": 11,
+        "x": 22,
+        "z": 15,
+        "facing": "w"
+      },
+      {
+        "slot": 12,
+        "x": 22,
+        "z": 18,
+        "facing": "w"
+      }
+    ],
+    "offset": 0.62,
+    "title_y": 255.05,
+    "line_ys": [
+      253.72,
+      253.24
+    ],
+    "single_y": 253.48,
+    "scale": 0.85,
+    "title_color": "gold",
+    "body_color": "white",
+    "title_format": "第 {slot} 碑 · {family}",
+    "families": {
+      "white": "无字",
+      "death": "未竟",
+      "abandon": "自去",
+      "boss": "终章",
+      "avoid": "未取",
+      "event": "逢遇",
+      "relic": "拾遗",
+      "shop": "易物",
+      "elite": "破伏",
+      "rest": "暂歇",
+      "fight": "交刃"
+    },
+    "messages": {
+      "read_hint": "碑的编号是 1 到 12；13 是最近的碑。",
+      "read_empty": "（第 {slot} 块碑还空着。）",
+      "newest_none": "碑林里还没有碑。",
+      "notify": "碑林记下了这一局。",
+      "notify_btn": "读最近的碑",
+      "notify_hover": "读一读刚刚刻下的那块碑",
+      "quiet_greet": "上一局没有走到尽头，碑替你记下了。",
+      "help_line": "11. 营地环着十二块碑（碑林）：每局结束——不论胜败、放弃，或中途离开——都会刻下一块记着你这一局的碑。右键碑身或 /trigger ab_read set 1..12 读碑（13 读最近的碑）。"
+    }
   }
 }

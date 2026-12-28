@@ -1,0 +1,379 @@
+{"t": "2026-12-28T19:46:59.500Z", "ev": "joining", "gen": 1}
+{"t": "2026-12-28T19:46:59.726Z", "ev": "login", "gen": 1, "username": "SteleB2Bot"}
+{"t": "2026-12-28T19:46:59.792Z", "ev": "spawn", "gen": 1, "pos": {"x": 1869.5, "y": 252, "z": 2093.5}, "health": null}
+{"t": "2026-12-28T19:46:59.855Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:46:59.872Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:00.065Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:00.066Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:00.067Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:00.067Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:00.067Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:00.067Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:00.068Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:00.068Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:00.068Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:00.068Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:00.068Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:00.069Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:00.069Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:00.069Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:00.070Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:05.301Z", "ev": "title", "gen": 1, "text": "深渊征服者", "kind": "title"}
+{"t": "2026-12-28T19:47:05.302Z", "ev": "title", "gen": 1, "text": "三幕皆破，王座上的回响终于沉寂。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:05.302Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:05.302Z", "ev": "message", "gen": 1, "text": "深渊印记 +5   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:05.302Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:05.309Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:06.300Z", "ev": "chat_sent", "msg": "/trigger ab_read set 1"}
+{"t": "2026-12-28T19:47:06.301Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:06.317Z", "ev": "message", "gen": 1, "text": "【第 1 碑 · 终章】", "position": "system"}
+{"t": "2026-12-28T19:47:06.317Z", "ev": "message", "gen": 1, "text": "  第三个尽头的门，开着一道缝。", "position": "system"}
+{"t": "2026-12-28T19:47:06.318Z", "ev": "chat_sent", "msg": "/trigger ab_read set 13"}
+{"t": "2026-12-28T19:47:06.319Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 13)", "position": "system"}
+{"t": "2026-12-28T19:47:06.367Z", "ev": "message", "gen": 1, "text": "【第 1 碑 · 终章】", "position": "system"}
+{"t": "2026-12-28T19:47:06.367Z", "ev": "message", "gen": 1, "text": "  第三个尽头的门，开着一道缝。", "position": "system"}
+{"t": "2026-12-28T19:47:06.368Z", "ev": "chat_sent", "msg": "/trigger ab_read set 2"}
+{"t": "2026-12-28T19:47:06.369Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 2)", "position": "system"}
+{"t": "2026-12-28T19:47:06.417Z", "ev": "message", "gen": 1, "text": "（第 2 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.418Z", "ev": "chat_sent", "msg": "/trigger ab_read set 99"}
+{"t": "2026-12-28T19:47:06.419Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 99)", "position": "system"}
+{"t": "2026-12-28T19:47:06.468Z", "ev": "message", "gen": 1, "text": "碑的编号是 1 到 12；13 是最近的碑。", "position": "system"}
+{"t": "2026-12-28T19:47:06.471Z", "ev": "message", "gen": 1, "text": "【第 1 碑 · 终章】", "position": "system"}
+{"t": "2026-12-28T19:47:06.471Z", "ev": "message", "gen": 1, "text": "  第三个尽头的门，开着一道缝。", "position": "system"}
+{"t": "2026-12-28T19:47:06.471Z", "ev": "message", "gen": 1, "text": "（第 2 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.471Z", "ev": "message", "gen": 1, "text": "（第 3 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.471Z", "ev": "message", "gen": 1, "text": "（第 4 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.471Z", "ev": "message", "gen": 1, "text": "（第 5 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 6 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 7 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 8 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 9 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 10 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 11 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.472Z", "ev": "message", "gen": 1, "text": "（第 12 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:06.533Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:06.534Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:06.591Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:06.591Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:06.592Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:06.799Z", "ev": "title", "gen": 1, "text": "深渊吞没了你", "kind": "title"}
+{"t": "2026-12-28T19:47:06.799Z", "ev": "title", "gen": 1, "text": "已得印记留了下来，下一次带着构筑回来。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:06.799Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:06.799Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:06.799Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:06.803Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:07.208Z", "ev": "chat_sent", "msg": "/trigger ab_read set 2"}
+{"t": "2026-12-28T19:47:07.208Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 2)", "position": "system"}
+{"t": "2026-12-28T19:47:07.216Z", "ev": "message", "gen": 1, "text": "【第 2 碑 · 未竟】", "position": "system"}
+{"t": "2026-12-28T19:47:07.216Z", "ev": "message", "gen": 1, "text": "  第一幕，记得那个名字。", "position": "system"}
+{"t": "2026-12-28T19:47:07.217Z", "ev": "chat_sent", "msg": "/trigger ab_read set 13"}
+{"t": "2026-12-28T19:47:07.218Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 13)", "position": "system"}
+{"t": "2026-12-28T19:47:07.267Z", "ev": "message", "gen": 1, "text": "【第 2 碑 · 未竟】", "position": "system"}
+{"t": "2026-12-28T19:47:07.267Z", "ev": "message", "gen": 1, "text": "  第一幕，记得那个名字。", "position": "system"}
+{"t": "2026-12-28T19:47:07.267Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:07.268Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:07.335Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:07.336Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:07.523Z", "ev": "chat_sent", "msg": "/trigger ab_abandon set 1"}
+{"t": "2026-12-28T19:47:07.524Z", "ev": "message", "gen": 1, "text": "Triggered [ab_abandon] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:07.567Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:07.567Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:07.568Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:07.568Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:07.568Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:07.573Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:08.107Z", "ev": "chat_sent", "msg": "/trigger ab_read set 3"}
+{"t": "2026-12-28T19:47:08.107Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 3)", "position": "system"}
+{"t": "2026-12-28T19:47:08.118Z", "ev": "message", "gen": 1, "text": "【第 3 碑 · 自去】", "position": "system"}
+{"t": "2026-12-28T19:47:08.118Z", "ev": "message", "gen": 1, "text": "  第一幕还没走完，它先停了。", "position": "system"}
+{"t": "2026-12-28T19:47:08.118Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:08.119Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:08.182Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:08.183Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:08.389Z", "ev": "quit_sent"}
+{"t": "2026-12-28T19:47:08.390Z", "ev": "end", "gen": 1, "reason": "disconnect.quitting"}
+{"t": "2026-12-28T19:47:19.512Z", "ev": "joining", "gen": 2}
+{"t": "2026-12-28T19:47:19.580Z", "ev": "login", "gen": 2, "username": "SteleB2Bot"}
+{"t": "2026-12-28T19:47:19.640Z", "ev": "message", "gen": 2, "text": "◆ 上一局没有走到尽头，碑替你记下了。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:19.641Z", "ev": "spawn", "gen": 2, "pos": {"x": 1869.5, "y": 252, "z": 2093.5}, "health": null}
+{"t": "2026-12-28T19:47:19.920Z", "ev": "chat_sent", "msg": "/trigger ab_read set 4"}
+{"t": "2026-12-28T19:47:19.921Z", "ev": "message", "gen": 2, "text": "Triggered [ab_read] (set value to 4)", "position": "system"}
+{"t": "2026-12-28T19:47:19.968Z", "ev": "message", "gen": 2, "text": "【第 4 碑 · 无字】", "position": "system"}
+{"t": "2026-12-28T19:47:19.968Z", "ev": "message", "gen": 2, "text": "  此处长眠者，曾在此路过。", "position": "system"}
+{"t": "2026-12-28T19:47:19.969Z", "ev": "chat_sent", "msg": "/trigger ab_read set 13"}
+{"t": "2026-12-28T19:47:19.970Z", "ev": "message", "gen": 2, "text": "Triggered [ab_read] (set value to 13)", "position": "system"}
+{"t": "2026-12-28T19:47:20.017Z", "ev": "message", "gen": 2, "text": "【第 4 碑 · 无字】", "position": "system"}
+{"t": "2026-12-28T19:47:20.017Z", "ev": "message", "gen": 2, "text": "  此处长眠者，曾在此路过。", "position": "system"}
+{"t": "2026-12-28T19:47:20.511Z", "ev": "end", "gen": 2, "reason": "disconnect.quitting"}
+{"t": "2026-12-28T19:47:42.712Z", "ev": "joining", "gen": 1}
+{"t": "2026-12-28T19:47:43.213Z", "ev": "login", "gen": 1, "username": "SteleB2Bot"}
+{"t": "2026-12-28T19:47:43.324Z", "ev": "spawn", "gen": 1, "pos": {"x": 1869.5, "y": 252, "z": 2093.5}, "health": null}
+{"t": "2026-12-28T19:47:44.948Z", "ev": "chat_sent", "msg": "/trigger ab_read set 1"}
+{"t": "2026-12-28T19:47:44.952Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:44.986Z", "ev": "message", "gen": 1, "text": "【第 1 碑 · 终章】", "position": "system"}
+{"t": "2026-12-28T19:47:44.986Z", "ev": "message", "gen": 1, "text": "  第三个尽头的门，开着一道缝。", "position": "system"}
+{"t": "2026-12-28T19:47:44.987Z", "ev": "chat_sent", "msg": "/trigger ab_read set 4"}
+{"t": "2026-12-28T19:47:44.999Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 4)", "position": "system"}
+{"t": "2026-12-28T19:47:45.036Z", "ev": "message", "gen": 1, "text": "【第 4 碑 · 无字】", "position": "system"}
+{"t": "2026-12-28T19:47:45.036Z", "ev": "message", "gen": 1, "text": "  此处长眠者，曾在此路过。", "position": "system"}
+{"t": "2026-12-28T19:47:45.037Z", "ev": "chat_sent", "msg": "/trigger ab_read set 5"}
+{"t": "2026-12-28T19:47:45.045Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 5)", "position": "system"}
+{"t": "2026-12-28T19:47:45.085Z", "ev": "message", "gen": 1, "text": "（第 5 块碑还空着。）", "position": "system"}
+{"t": "2026-12-28T19:47:45.086Z", "ev": "chat_sent", "msg": "/trigger ab_read set 13"}
+{"t": "2026-12-28T19:47:45.090Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 13)", "position": "system"}
+{"t": "2026-12-28T19:47:45.135Z", "ev": "message", "gen": 1, "text": "【第 4 碑 · 无字】", "position": "system"}
+{"t": "2026-12-28T19:47:45.135Z", "ev": "message", "gen": 1, "text": "  此处长眠者，曾在此路过。", "position": "system"}
+{"t": "2026-12-28T19:47:45.136Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:45.139Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:45.354Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:45.354Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:45.354Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.354Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:45.354Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.355Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:45.356Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:45.404Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:45.404Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:45.404Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:45.405Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:45.405Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:45.419Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.574Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:45.575Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:45.644Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:45.645Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:45.645Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.645Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:45.645Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:45.645Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:45.646Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:45.826Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:45.827Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:45.827Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:45.827Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:45.827Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:45.838Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:45.998Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:45.998Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:46.068Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:46.068Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:46.069Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:46.266Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:46.266Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:46.266Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:46.266Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:46.266Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:46.276Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.423Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:46.424Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:46.468Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:46.468Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:46.468Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.468Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.468Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:46.469Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:46.677Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:46.677Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:46.677Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:46.677Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:46.677Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:46.684Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.833Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:46.834Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:46.857Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:46.857Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:46.857Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.857Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:46.858Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:47.101Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:47.101Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:47.101Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:47.101Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:47.101Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:47.106Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.258Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:47.258Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:47.301Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:47.302Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.302Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:47.302Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:47.525Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:47.525Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:47.525Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:47.525Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:47.525Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:47.533Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.682Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:47.682Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:47.701Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:47.701Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:47.702Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:47.948Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:47.948Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:47.949Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:47.949Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:47.949Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:47.953Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:48.105Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:48.105Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:48.151Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:48.152Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:48.372Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:48.373Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:48.373Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:48.373Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:48.373Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:48.377Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:49.818Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-28T19:47:49.819Z", "ev": "message", "gen": 1, "text": "Triggered [ab_start] (set value to 1)", "position": "system"}
+{"t": "2026-12-28T19:47:49.847Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:49.848Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:50.084Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-28T19:47:50.084Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-28T19:47:50.084Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-28T19:47:50.084Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-28T19:47:50.084Z", "ev": "message", "gen": 1, "text": "当前总印记：20", "position": "system"}
+{"t": "2026-12-28T19:47:50.089Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-28T19:47:50.930Z", "ev": "chat_sent", "msg": "/trigger ab_read set 13"}
+{"t": "2026-12-28T19:47:50.931Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 13)", "position": "system"}
+{"t": "2026-12-28T19:47:50.934Z", "ev": "message", "gen": 1, "text": "【第 1 碑 · 自去】", "position": "system"}
+{"t": "2026-12-28T19:47:50.934Z", "ev": "message", "gen": 1, "text": "  第一幕还没走完，它先停了。", "position": "system"}
+{"t": "2026-12-28T19:47:50.934Z", "ev": "chat_sent", "msg": "/trigger ab_read set 12"}
+{"t": "2026-12-28T19:47:50.936Z", "ev": "message", "gen": 1, "text": "Triggered [ab_read] (set value to 12)", "position": "system"}
+{"t": "2026-12-28T19:47:50.985Z", "ev": "message", "gen": 1, "text": "【第 12 碑 · 自去】", "position": "system"}
+{"t": "2026-12-28T19:47:50.985Z", "ev": "message", "gen": 1, "text": "  第一幕还没走完，它先停了。", "position": "system"}
+{"t": "2026-12-28T19:47:50.989Z", "ev": "end", "gen": 1, "reason": "disconnect.quitting"}

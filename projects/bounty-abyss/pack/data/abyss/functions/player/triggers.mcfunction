@@ -11,6 +11,7 @@ execute if score @s ab_shop1 matches 1.. run function abyss:shop/buy1
 execute if score @s ab_shop2 matches 1.. run function abyss:shop/buy2
 execute if score @s ab_shop3 matches 1.. run function abyss:shop/buy3
 execute if score @s ab_leave matches 1.. run function abyss:run/leave
+execute if score @s ab_read matches 1.. run function abyss:stele/read_request
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
 scoreboard players set @s ab_abandon 0
@@ -24,6 +25,7 @@ scoreboard players set @s ab_shop1 0
 scoreboard players set @s ab_shop2 0
 scoreboard players set @s ab_shop3 0
 scoreboard players set @s ab_leave 0
+scoreboard players set @s ab_read 0
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help
 scoreboard players enable @s ab_abandon
@@ -37,3 +39,4 @@ scoreboard players enable @s ab_shop1
 scoreboard players enable @s ab_shop2
 scoreboard players enable @s ab_shop3
 scoreboard players enable @s ab_leave
+scoreboard players enable @s ab_read
