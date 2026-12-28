@@ -993,8 +993,10 @@ def test_cli(req):
         req(ra.stdout.splitlines()[-1].startswith("BUILD: OK") and rb.stdout.splitlines()[-1].startswith("BUILD: OK"),
             f"两次 --build 末行都应以 BUILD: OK 开头，实际 {ra.stdout.splitlines()[-1:]!r} / {rb.stdout.splitlines()[-1:]!r}")
         req(a.read_bytes() == b.read_bytes(), "同 seed 两次 --build 输出字节应完全一致（幂等）")
-        req(a.read_bytes() == POOL_PATH.read_bytes(),
-            "同 seed --build 输出字节应与入库 tools/stele_pool.json 一致（可复现）")
+        # 入库文件可能被 Windows 检出转成 CRLF（core.autocrlf），比较时统一行尾：
+        # --build 产物自身是 LF；入库文本内容必须与重建产物逐字节一致（去掉环境行尾差异）。
+        req(a.read_bytes() == POOL_PATH.read_bytes().replace(b"\r\n", b"\n"),
+            "同 seed --build 输出字节应与入库 tools/stele_pool.json 一致（可复现；忽略检出 CRLF）")
         req(json.loads(a.read_text(encoding="utf-8")) == POOL, "重建 JSON 应与入库内容相等")
         # 重建产物自身可过 --check
         rc = run_cli(["--check", "--input", str(a)])
