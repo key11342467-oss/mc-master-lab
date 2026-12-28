@@ -30,6 +30,19 @@ scoreboard objectives add ab_syn1 dummy
 scoreboard objectives add ab_syn2 dummy
 scoreboard objectives add ab_syn3 dummy
 scoreboard objectives add ab_syn4 dummy
+scoreboard objectives add ab_node dummy
+scoreboard objectives add ab_event dummy
+scoreboard objectives add ab_relic1 dummy
+scoreboard objectives add ab_relic2 dummy
+scoreboard objectives add ab_relic3 dummy
+scoreboard objectives add ab_relic4 dummy
+scoreboard objectives add ab_relic5 dummy
+scoreboard objectives add ab_relic6 dummy
+scoreboard objectives add ab_relic7 dummy
+scoreboard objectives add ab_relic8 dummy
+scoreboard objectives add ab_bought1 dummy
+scoreboard objectives add ab_bought2 dummy
+scoreboard objectives add ab_bought3 dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -46,6 +59,10 @@ scoreboard objectives add ab_pick3 trigger
 scoreboard objectives add ab_buy trigger
 scoreboard objectives add ab_reroll trigger
 scoreboard objectives add ab_deck trigger
+scoreboard objectives add ab_shop1 trigger
+scoreboard objectives add ab_shop2 trigger
+scoreboard objectives add ab_shop3 trigger
+scoreboard objectives add ab_leave trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -114,6 +131,19 @@ scoreboard players add #run ab_syn1 0
 scoreboard players add #run ab_syn2 0
 scoreboard players add #run ab_syn3 0
 scoreboard players add #run ab_syn4 0
+scoreboard players add #run ab_node 0
+scoreboard players add #run ab_event 0
+scoreboard players add #run ab_relic1 0
+scoreboard players add #run ab_relic2 0
+scoreboard players add #run ab_relic3 0
+scoreboard players add #run ab_relic4 0
+scoreboard players add #run ab_relic5 0
+scoreboard players add #run ab_relic6 0
+scoreboard players add #run ab_relic7 0
+scoreboard players add #run ab_relic8 0
+scoreboard players add #run ab_bought1 0
+scoreboard players add #run ab_bought2 0
+scoreboard players add #run ab_bought3 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0
@@ -142,4 +172,4 @@ scoreboard players add #run ab_lv25 0
 scoreboard players add #run ab_lv26 0
 scoreboard players add #run ab_lv27 0
 scoreboard players add #run ab_lv28 0
-say 悬赏深渊 · Bounty Abyss V2 loaded. Use /trigger ab_help set 1
+say 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1

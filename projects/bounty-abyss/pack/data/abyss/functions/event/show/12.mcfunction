@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"篝火休息","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"路边有一堆还在燃烧的篝火，旁边整齐地摆着木柴。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"烤火","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"回复 8 点生命"}}]
+tellraw @s [{"text":"        回复 8 点生命","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"整理行囊","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"花费 6 金币，获得一张随机秘卷"}}]
+tellraw @s [{"text":"        花费 6 金币，获得一张随机秘卷","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"离开","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"继续赶路"}}]
+tellraw @s [{"text":"        继续赶路","color":"gray"}]

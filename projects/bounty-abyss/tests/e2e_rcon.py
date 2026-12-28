@@ -207,7 +207,31 @@ def main() -> None:
                 enrage = True
                 events.append(f"enrage-{bossid}@{act}-{stage}")
             kill_all()
-            wait_for(lambda: score("#run", "ab_phase") in (0, 2), label="wave cleared -> draft/victory")
+            wait_for(lambda: score("#run", "ab_phase") in (0, 2, 3), label="wave cleared -> draft/fork/victory")
+            continue
+        if phase == 3:
+            offers = [score(f"#offer{i}", "ab_tmp") for i in (1, 2, 3)]
+            check(all(o and 1 <= o <= 5 for o in offers) and len(set(offers)) == 3,
+                  f"fork at act {act} offers 3 distinct route nodes: {offers}")
+            r.cmd(f"execute as {PLAYER} run trigger ab_pick1 set 1")
+            wait_for(lambda: score("#run", "ab_phase") in (1, 2, 4, 5), label="route picked")
+            events.append(f"route{offers[0]}@{act}")
+            continue
+        if phase == 4:
+            ev = score("#run", "ab_event")
+            check(ev is not None and 1 <= ev <= 12, f"event id is in 1..12 (got {ev})")
+            r.cmd(f"execute as {PLAYER} run trigger ab_pick1 set 1")
+            wait_for(lambda: score("#run", "ab_phase") == 2, label="event resolved -> draft")
+            events.append(f"event{ev}@{act}")
+            continue
+        if phase == 5:
+            for name, cost in (("ab_shop1", 18), ("ab_shop2", 12), ("ab_shop3", 10)):
+                if (score(PLAYER, "ab_gold") or 0) >= cost:
+                    r.cmd(f"execute as {PLAYER} run trigger {name} set 1")
+                    time.sleep(0.2)
+            r.cmd(f"execute as {PLAYER} run trigger ab_leave set 1")
+            wait_for(lambda: score("#run", "ab_phase") == 2, label="shop -> draft")
+            events.append(f"shop@{act}")
             continue
         raise AssertionError(f"unexpected phase={phase} at act {act} stage {stage}")
 

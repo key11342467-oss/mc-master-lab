@@ -1,10 +1,10 @@
 {
   "namespace": "abyss",
-  "version": "2.0.0",
-  "release": "V2",
-  "release_name": "构筑的裂变",
+  "version": "3.0.0",
+  "release": "V3",
+  "release_name": "奇遇与遗物",
   "title": "悬赏深渊 · Bounty Abyss",
-  "description": "深渊第二轮：28 张秘卷分属狂怒/余震/壁垒/猎手四派，收集同派秘卷激活协同；精英拥有词缀，第二波随机变体；把每日悬赏打成一场每局都不一样的肉鸽构筑试炼。",
+  "description": "深渊第三轮：清空第 2 波后出现三条岔路——战斗、精英、休整、事件或商店；12 场奇遇与 8 件遗物，让每一局都成为不同的构筑试炼。",
   "pack_format": 15,
   "max_acts": 3,
   "stages_per_act": 3,
@@ -1359,5 +1359,644 @@
         }
       ]
     }
+  },
+  "relics": [
+    {
+      "id": 1,
+      "key": "blood_stone",
+      "name": "血石护符",
+      "desc": "每波清空后回复 4 点生命",
+      "effects": {
+        "wave_heal": 1
+      }
+    },
+    {
+      "id": 2,
+      "key": "gold_magnet",
+      "name": "金币磁石",
+      "desc": "每波清空额外获得 3 金币",
+      "effects": {
+        "wave_gold": 3
+      }
+    },
+    {
+      "id": 3,
+      "key": "echo_bell",
+      "name": "回响铃铛",
+      "desc": "主动技能冷却缩短 10 tick",
+      "effects": {
+        "skill_cooldown": 10
+      }
+    },
+    {
+      "id": 4,
+      "key": "war_banner",
+      "name": "战旗残片",
+      "desc": "战斗中获得力量 I",
+      "effects": {
+        "strength": 1
+      }
+    },
+    {
+      "id": 5,
+      "key": "giant_heart",
+      "name": "巨人心脏",
+      "desc": "最大生命 +4",
+      "effects": {
+        "max_hp": 4
+      }
+    },
+    {
+      "id": 6,
+      "key": "merchant_seal",
+      "name": "商人的印章",
+      "desc": "进入新的一幕时获得 6 金币",
+      "effects": {
+        "act_gold": 6
+      }
+    },
+    {
+      "id": 7,
+      "key": "lucky_coin",
+      "name": "幸运硬币",
+      "desc": "重抽费用减少 2 金币",
+      "effects": {
+        "reroll_discount": 2
+      }
+    },
+    {
+      "id": 8,
+      "key": "hunter_totem",
+      "name": "猎手图腾",
+      "desc": "每击杀 8 个敌人回复 4 点生命",
+      "effects": {
+        "kill_heal": {
+          "every": 8,
+          "heal_amp": 0
+        }
+      }
+    }
+  ],
+  "routes": {
+    "slots": 3,
+    "attempts": 8,
+    "nodes": [
+      {
+        "id": 1,
+        "key": "fight",
+        "name": "血战岔路",
+        "label": "战斗",
+        "color": "red",
+        "desc": "又一批敌人拦路，清空后继续前行。",
+        "weight": 30,
+        "reward": {
+          "gold": 12,
+          "marks": 1
+        },
+        "waves": {
+          "1": [
+            {
+              "enemy": "z_rust",
+              "count": 2
+            },
+            {
+              "enemy": "sk_rust",
+              "count": 1
+            },
+            {
+              "enemy": "sp_rust",
+              "count": 1
+            }
+          ],
+          "2": [
+            {
+              "enemy": "ws_ember",
+              "count": 1
+            },
+            {
+              "enemy": "b_ember",
+              "count": 2
+            },
+            {
+              "enemy": "sk_stray",
+              "count": 1
+            }
+          ],
+          "3": [
+            {
+              "enemy": "pb_abyss",
+              "count": 1
+            },
+            {
+              "enemy": "phantom_abyss",
+              "count": 2
+            },
+            {
+              "enemy": "b_abyss",
+              "count": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "key": "elite",
+        "name": "精英伏击",
+        "label": "精英",
+        "color": "gold",
+        "desc": "精英带着词缀挡路，击败后额外获得一件遗物。",
+        "weight": 22,
+        "reward": {
+          "gold": 8,
+          "marks": 2,
+          "relic": true
+        },
+        "waves": {
+          "1": [
+            {
+              "enemy": "z_elite1",
+              "count": 1
+            },
+            {
+              "enemy": "h_rust",
+              "count": 2
+            }
+          ],
+          "2": [
+            {
+              "enemy": "ws_elite2",
+              "count": 1
+            },
+            {
+              "enemy": "b_ember",
+              "count": 1
+            },
+            {
+              "enemy": "mag_ember",
+              "count": 1
+            }
+          ],
+          "3": [
+            {
+              "enemy": "rav_elite3",
+              "count": 1
+            },
+            {
+              "enemy": "ws_abyss",
+              "count": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "key": "rest",
+        "name": "余烬营地",
+        "label": "休整",
+        "color": "green",
+        "desc": "在篝火旁喘息片刻，回复 8 点生命。",
+        "weight": 16,
+        "reward": {
+          "heal_amp": 1
+        }
+      },
+      {
+        "id": 4,
+        "key": "event",
+        "name": "命运岔口",
+        "label": "事件",
+        "color": "light_purple",
+        "desc": "一段未知的遭遇在等着你。",
+        "weight": 20,
+        "reward": {}
+      },
+      {
+        "id": 5,
+        "key": "shop",
+        "name": "流浪商人",
+        "label": "商店",
+        "color": "aqua",
+        "desc": "用金币换取遗物、秘卷或治疗。",
+        "weight": 16,
+        "reward": {}
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": 1,
+      "key": "blood_spring",
+      "name": "血泉",
+      "text": "林间渗出一眼猩红泉水，雾气里带着铁锈味。",
+      "options": [
+        {
+          "label": "饮下泉水",
+          "desc": "回复 8 点生命，失去 5 金币（金币不足时不扣）",
+          "result": "温热的泉水涌入喉咙，伤口愈合了。",
+          "effects": {
+            "hp": 8,
+            "gold": -5
+          }
+        },
+        {
+          "label": "投入金币",
+          "desc": "失去 8 金币，获得 2 枚印记",
+          "result": "金币沉入泉底，泉水吐出一枚刻着悬赏纹章的印记。",
+          "effects": {
+            "gold": -8,
+            "marks": 2
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "不碰这眼诡异的泉水",
+          "result": "你绕开血泉，继续前行。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "key": "lost_chest",
+      "name": "失落宝箱",
+      "text": "灌木下压着一只上锁的旧箱子，锁头已经锈得发脆。",
+      "options": [
+        {
+          "label": "撬开（60% 成功）",
+          "desc": "有六成几率获得 15 金币与 1 枚印记，失败则失去 4 点生命（生命不足时不会致死）",
+          "chance": 0.6,
+          "success": {
+            "gold": 15,
+            "marks": 1
+          },
+          "fail": {
+            "hp": -4
+          },
+          "result": "锁头应声而断，里面躺着 15 枚金币和一枚印记！",
+          "result_fail": "陷阱触发，毒针扎进你的手臂——失去 4 点生命。"
+        },
+        {
+          "label": "献上鲜血",
+          "desc": "失去 4 点生命，获得 8 金币",
+          "result": "你以血为引，箱子缓缓打开，吐出 8 枚金币。",
+          "effects": {
+            "hp": -4,
+            "gold": 8
+          }
+        },
+        {
+          "label": "绕开",
+          "desc": "不碰这只可疑的箱子",
+          "result": "你决定不去碰这只可疑的箱子。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "key": "dice_gamble",
+      "name": "赌徒骰子",
+      "text": "一个蒙面赌徒在路边摇着骰子：“押多少，全看你的运气。”",
+      "options": [
+        {
+          "label": "押 10 金",
+          "desc": "一半几率赢得 20 金，一半几率失去 10 金（金币不足时不会扣成负数）",
+          "chance": 0.5,
+          "success": {
+            "gold": 20
+          },
+          "fail": {
+            "gold": -10
+          },
+          "result": "骰子停在六点——你押中了，赢得 20 金！",
+          "result_fail": "骰子停在一点——你失去 10 金。"
+        },
+        {
+          "label": "押 5 金",
+          "desc": "一半几率赢得 10 金，一半几率失去 5 金（金币不足时不会扣成负数）",
+          "chance": 0.5,
+          "success": {
+            "gold": 10
+          },
+          "fail": {
+            "gold": -5
+          },
+          "result": "小赌怡情，你赢得 10 金。",
+          "result_fail": "运气不在你这边，你失去 5 金。"
+        },
+        {
+          "label": "不赌",
+          "desc": "看穿他的把戏，转身离开",
+          "result": "你摇摇头，赌徒耸了耸肩收起骰子。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "key": "altar",
+      "name": "神秘祭坛",
+      "text": "石制祭坛上刻满看不懂的符文，中央凹槽泛着紫光。",
+      "options": [
+        {
+          "label": "献祭鲜血",
+          "desc": "失去 8 点生命，获得一张随机秘卷",
+          "result": "鲜血渗入凹槽，祭坛吐出一卷闪着紫光的秘卷。",
+          "effects": {
+            "hp": -8,
+            "card": true
+          }
+        },
+        {
+          "label": "祈祷",
+          "desc": "失去 6 金币，获得 2 枚印记",
+          "result": "低语在脑中回荡，你获得 2 枚印记。",
+          "effects": {
+            "gold": -6,
+            "marks": 2
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "不想惊动祭坛里的东西",
+          "result": "你不想惊动祭坛里的东西。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "key": "wounded",
+      "name": "受伤的冒险者",
+      "text": "一名冒险者靠着岩壁，腿上缠着被血浸透的布条。",
+      "options": [
+        {
+          "label": "救治",
+          "desc": "花费 8 金币，获得 3 枚印记",
+          "result": "冒险者感激地递给你 3 枚刻着悬赏纹章的印记。",
+          "effects": {
+            "gold": -8,
+            "marks": 3
+          }
+        },
+        {
+          "label": "搜刮",
+          "desc": "获得 12 金币，但失去 4 点生命",
+          "result": "你搜走了他的钱袋，背后却挨了他绝望的一刀。",
+          "effects": {
+            "gold": 12,
+            "hp": -4
+          }
+        },
+        {
+          "label": "无视",
+          "desc": "从他身边走过，没有回头",
+          "result": "你从他身边走过，没有回头。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "key": "mist_chest",
+      "name": "迷雾宝箱",
+      "text": "一只宝箱悬在浓雾中，箱缝间透出物件的微光。",
+      "options": [
+        {
+          "label": "打开（70% 成功）",
+          "desc": "七成几率获得一件随机遗物，失败则失去 8 点生命（生命不足时不会致死）",
+          "chance": 0.7,
+          "success": {
+            "relic": true
+          },
+          "fail": {
+            "hp": -8
+          },
+          "result": "雾气散开，一件遗物落入你的手中！",
+          "result_fail": "箱子炸开一团黑雾——你失去 8 点生命。"
+        },
+        {
+          "label": "点燃迷雾",
+          "desc": "失去 5 金币，获得 2 枚印记",
+          "result": "迷雾被火焰驱散，一枚印记落在灰烬里。",
+          "effects": {
+            "gold": -5,
+            "marks": 2
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "不去碰悬在雾里的东西",
+          "result": "你转身离开，身后的宝箱随雾一起消失。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "key": "stone_tablet",
+      "name": "石碑低语",
+      "text": "半埋的黑色石碑上，古文字像水一样流动。",
+      "options": [
+        {
+          "label": "解读（50% 成功）",
+          "desc": "一半几率获得 4 枚印记，一半几率失去 4 点生命（生命不足时不会致死）",
+          "chance": 0.5,
+          "success": {
+            "marks": 4
+          },
+          "fail": {
+            "hp": -4
+          },
+          "result": "你读懂了碑文，获得 4 枚印记。",
+          "result_fail": "碑文刺入脑海——你失去 4 点生命。"
+        },
+        {
+          "label": "砸碎",
+          "desc": "获得 8 金币",
+          "result": "碑身裂开，底座里滚出 8 枚金币。",
+          "effects": {
+            "gold": 8
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "不触碰流动的文字",
+          "result": "你决定不触碰这些流动的文字。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "key": "bounty_note",
+      "name": "悬赏告示",
+      "text": "墙上钉着一张未撕干净的悬赏告示，字迹潦草。",
+      "options": [
+        {
+          "label": "撕下",
+          "desc": "获得 12 金币，但告示后的机关擦伤你 4 点生命",
+          "result": "金币到手，告示后的机关也在你手臂上留下一道血痕。",
+          "effects": {
+            "gold": 12,
+            "hp": -4
+          }
+        },
+        {
+          "label": "追查（60% 成功）",
+          "desc": "六成几率获得 18 金币，四成几率失去 6 金币",
+          "chance": 0.6,
+          "success": {
+            "gold": 18
+          },
+          "fail": {
+            "gold": -6
+          },
+          "result": "你顺着线索找到了藏匿的赏金——18 金币到手。",
+          "result_fail": "线索是假的，你白跑一趟还赔了 6 金币。"
+        },
+        {
+          "label": "离开",
+          "desc": "不理会这张告示",
+          "result": "你撕下告示的一角当作纪念，继续前行。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "key": "veteran_relic",
+      "name": "老兵遗物",
+      "text": "一位独臂老兵把一枚徽章放在石头上，静静看着你。",
+      "options": [
+        {
+          "label": "收下",
+          "desc": "获得一件随机遗物，但失去 4 点生命",
+          "result": "老兵把徽章塞进你手里，顺手在你肩上留下一道血口——你得到了一件遗物。",
+          "effects": {
+            "relic": true,
+            "hp": -4
+          }
+        },
+        {
+          "label": "拿走金币",
+          "desc": "获得 12 金币",
+          "result": "老兵叹了口气，把 12 枚金币推到你面前。",
+          "effects": {
+            "gold": 12
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "不拿老兵的东西",
+          "result": "你向老兵点头致意，继续前行。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "key": "abyss_echo",
+      "name": "深渊回响",
+      "text": "深渊的低语顺着岩壁爬来，像有人在叫你的名字。",
+      "options": [
+        {
+          "label": "倾听（50% 成功）",
+          "desc": "一半几率获得一张随机秘卷，一半几率失去 2 枚印记",
+          "chance": 0.5,
+          "success": {
+            "card": true
+          },
+          "fail": {
+            "marks": -2
+          },
+          "result": "低语化作一卷秘卷落入你手中。",
+          "result_fail": "低语撕裂了你的意志——你失去 2 枚印记。"
+        },
+        {
+          "label": "屏蔽",
+          "desc": "获得 4 金币",
+          "result": "你捂住耳朵继续走，脚下踢到 4 枚金币。",
+          "effects": {
+            "gold": 4
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "快步穿过这片区域",
+          "result": "你加快脚步，低语渐渐被甩在身后。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "key": "thorn_gate",
+      "name": "荆棘之门",
+      "text": "一道挂满荆棘的铁门挡住去路，门后隐约传来金属的碰撞声。",
+      "options": [
+        {
+          "label": "硬闯",
+          "desc": "失去 8 点生命，获得 16 金币",
+          "result": "你扯开荆棘冲进门，带着一身伤口捡起门后的 16 枚金币。",
+          "effects": {
+            "hp": -8,
+            "gold": 16
+          }
+        },
+        {
+          "label": "金币开路",
+          "desc": "花费 10 金币，获得 3 枚印记",
+          "result": "守门人收了金币，扔给你 3 枚印记并让开了路。",
+          "effects": {
+            "gold": -10,
+            "marks": 3
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "另寻别的道路",
+          "result": "你沿着铁门外的岔路绕了过去。",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "key": "campfire",
+      "name": "篝火休息",
+      "text": "路边有一堆还在燃烧的篝火，旁边整齐地摆着木柴。",
+      "options": [
+        {
+          "label": "烤火",
+          "desc": "回复 8 点生命",
+          "result": "火光烘暖了身体，你回复了 8 点生命。",
+          "effects": {
+            "hp": 8
+          }
+        },
+        {
+          "label": "整理行囊",
+          "desc": "花费 6 金币，获得一张随机秘卷",
+          "result": "你把行囊翻了个底朝天，整理出一卷秘卷。",
+          "effects": {
+            "gold": -6,
+            "card": true
+          }
+        },
+        {
+          "label": "离开",
+          "desc": "继续赶路",
+          "result": "你向篝火添了根柴，继续赶路。",
+          "effects": {}
+        }
+      ]
+    }
+  ],
+  "shop": {
+    "relic_cost": 18,
+    "card_cost": 12,
+    "heal_cost": 10,
+    "heal_amp": 1
   }
 }

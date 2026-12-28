@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"迷雾宝箱","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"一只宝箱悬在浓雾中，箱缝间透出物件的微光。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"打开（70% 成功）","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"七成几率获得一件随机遗物，失败则失去 8 点生命（生命不足时不会致死）"}}]
+tellraw @s [{"text":"        七成几率获得一件随机遗物，失败则失去 8 点生命（生命不足时不会致死）","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"点燃迷雾","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 5 金币，获得 2 枚印记"}}]
+tellraw @s [{"text":"        失去 5 金币，获得 2 枚印记","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"离开","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"不去碰悬在雾里的东西"}}]
+tellraw @s [{"text":"        不去碰悬在雾里的东西","color":"gray"}]

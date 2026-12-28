@@ -45,6 +45,7 @@ scoreboard players operation #t1 ab_tmp *= #run ab_lv2
 scoreboard players operation #run ab_maxhp += #t1 ab_tmp
 execute if score #run ab_syn1 matches 1 run scoreboard players add #run ab_maxhp 4
 execute if score #run ab_syn3 matches 1 run scoreboard players add #run ab_maxhp 4
+execute if score #run ab_relic5 matches 1 run scoreboard players add #run ab_maxhp 4
 scoreboard players set #t2 ab_tmp 0
 scoreboard players operation #t2 ab_tmp = #run ab_maxhp
 scoreboard players remove #t2 ab_tmp 20
@@ -56,16 +57,19 @@ execute if score #t2 ab_tmp matches 3 run effect give @s minecraft:health_boost 
 execute if score #t2 ab_tmp matches 4 run effect give @s minecraft:health_boost infinite 3 true
 execute if score #t2 ab_tmp matches 5 run effect give @s minecraft:health_boost infinite 4 true
 execute if score #t2 ab_tmp matches 6 run effect give @s minecraft:health_boost infinite 5 true
+execute if score #t2 ab_tmp matches 7 run effect give @s minecraft:health_boost infinite 6 true
 scoreboard players set #t1 ab_tmp 0
 scoreboard players operation #t1 ab_tmp += #run ab_lv1
 scoreboard players operation #t1 ab_tmp += #run ab_lv17
 execute if score #run ab_syn1 matches 1 run scoreboard players add #t1 ab_tmp 1
+execute if score #run ab_relic4 matches 1 run scoreboard players add #t1 ab_tmp 1
 execute if score #t1 ab_tmp matches 1 run effect give @s minecraft:strength infinite 0 true
 execute if score #t1 ab_tmp matches 2 run effect give @s minecraft:strength infinite 1 true
 execute if score #t1 ab_tmp matches 3 run effect give @s minecraft:strength infinite 2 true
 execute if score #t1 ab_tmp matches 4 run effect give @s minecraft:strength infinite 3 true
 execute if score #t1 ab_tmp matches 5 run effect give @s minecraft:strength infinite 4 true
 execute if score #t1 ab_tmp matches 6 run effect give @s minecraft:strength infinite 5 true
+execute if score #t1 ab_tmp matches 7 run effect give @s minecraft:strength infinite 6 true
 execute if score #run ab_lv3 matches 1 run effect give @s minecraft:resistance infinite 0 true
 execute if score #run ab_lv3 matches 2 run effect give @s minecraft:resistance infinite 1 true
 execute if score #run ab_lv4 matches 1 run effect give @s minecraft:speed infinite 0 true

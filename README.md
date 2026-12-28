@@ -5,12 +5,12 @@
 
 ## 当前主线：悬赏深渊 · Bounty Abyss
 
-**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领与每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
+**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（血战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前版本：**V2 · 构筑的裂变**（`2.0.0`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前版本：**V3 · 奇遇与遗物**（`3.0.0`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v2.0.0.zip`
-- 版本记录：[docs/versions/v2.md](docs/versions/v2.md) · [V1](docs/versions/v1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md)
 
 ## 历史作品（Day 1）：每日悬赏令
 
@@ -33,6 +33,20 @@
 
 > 证据边界写在项目 README §8 与架构笔记 §5；不要把它当成"真实客户端实测"。
 
+### 验收结果（2026-12-28 · Bounty Abyss V3）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 生成器与离线不变量（含 1 万局地图模拟） | `tests/test_build.py` → **222 PASS / 0 FAIL**；581 函数 / 69 谓词 / 653 文件 | PASS |
+| V3 实机场景（Carpet 假人 + RCON） | `tests/e2e_v3.py` → **106 PASS / 0 FAIL**（岔路/事件/遗物/商店全路径） | PASS |
+| V2 场景回归 | `tests/e2e_v2.py` → **48 PASS / 0 FAIL** | PASS |
+| 整局流程回归（含岔路/事件/商店） | `tests/e2e_rcon.py` → **44 PASS / 25 步**，印记 363 → 392 | PASS |
+| 发布包 | `dist/bounty-abyss-v3.0.0.zip`，653 条目，249,868 字节 | PASS |
+| 真实客户端自动化原型（Mineflayer） | 离线登录/聊天/标题/音效 PASS；actionbar HUD 与真实战斗击杀归因 FAIL，未复测 V3 | **部分验证** |
+| 真人手感、时长与按钮/界面观感 | 未做真人试玩 | **未验证** |
+
+> 证据与复现命令见 [docs/versions/v3.md](docs/versions/v3.md) §4 与 [docs/research/2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md)。
+
 ## 仓库地图
 
 ```
@@ -47,9 +61,12 @@ Mcproj/
 │  ├─ research/2026-12-27-ecosystem.md                  生态调研：版本基线/知识库/分领域项目
 │  ├─ research/2026-12-27-datapack-12201-notes.md       1.20.1 数据包机制核验与待测清单
 │  ├─ research/2026-12-27-prior-collection-inventory.md 旧合集 87 项目只读清点报告
+│  ├─ research/2026-12-28-client-e2e.md                 真实客户端 E2E 选型与 Mineflayer 1.20.1 原型
 │  ├─ architecture/2026-12-27-datapack-notes.md         数据包架构笔记（本项目为例）
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
+├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
+├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
 └─ .gitignore                   屏蔽 .tools（本机测试服/下载物）等
@@ -79,6 +96,8 @@ Mcproj/
 Set-Location D:\Workspace\Mcproj
 $env:PYTHONIOENCODING='utf-8'
 python -m unittest discover -s projects\bounty-board\tests -p 'test_build.py' -v
+python projects\bounty-abyss\tools\build.py
+python projects\bounty-abyss\tests\test_build.py
 ```
 
 实机回归自行准备 1.20.1 服务端（Fabric + Carpet 或原版；RCON 开启）并把数据包放进世界，然后：
@@ -91,8 +110,8 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 ## 待办（滚动）
 
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
-- [ ] Day 2：数据包/地图方向下一件作品（候选：世界生成数据包、结构与 NBT 工具、地图部件）
-- [ ] 真实客户端/真实战斗验收（MCC 或 Mineflayer）；先补 `minecraft-data` 目标版本核对
+- [x] Day 2：Bounty Abyss V3（岔路/事件/遗物/商店）+ 真实客户端 E2E 原型（部分验证，见 daily/2026-12-28.md）
+- [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
 - [ ] 把每日 E2E 服务端启停封装成脚本（Java 17 路径、RCON 密码走环境变量）
 - [ ] 首周合并：研究结论归并、清理 `docs/research` 中的过时链接与待核验项
@@ -103,6 +122,7 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
+| [2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md) | 真实客户端 E2E 选型、Mineflayer 1.20.1 原型与能力实测（登录/聊天/标题/音效 PASS） | 已验证部分能力；actionbar HUD 与战斗归因未过 |
 | [2026-12-27-ecosystem.md](docs/research/2026-12-27-ecosystem.md) | 版本基线、公共知识库/工具、整合包/数据包/地图/插件/光影/材质等分领域跟踪 | 已复核（子代理 ecosystem-scout） |
 | [2026-12-27-datapack-12201-notes.md](docs/research/2026-12-27-datapack-12201-notes.md) | 1.20.1 数据包格式、命令版本、random_chance、统计、RCON 限制与待测清单 | 已复核（子代理 dp-verifier） |
 | [2026-12-27-prior-collection-inventory.md](docs/research/2026-12-27-prior-collection-inventory.md) | 旧合集 87 项目清点、Top10 知识底座、吸收/保留/不迁移建议 | 已复核（子代理 legacy-inventory） |

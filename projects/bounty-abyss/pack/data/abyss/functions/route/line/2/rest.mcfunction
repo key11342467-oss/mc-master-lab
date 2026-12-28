@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"【休整】","color":"green","bold":true},{"text":"余烬营地","color":"green","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"走这条路：余烬营地"}}]
+tellraw @s [{"text":"        在篝火旁喘息片刻，回复 8 点生命。","color":"gray"},{"text":"  奖励：","color":"dark_gray"},{"text":"回复 8 生命","color":"yellow"}]

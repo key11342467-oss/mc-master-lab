@@ -38,6 +38,7 @@ scoreboard players operation #cd ab_tmp -= #t1 ab_tmp
 execute if score #run ab_syn2 matches 1 run scoreboard players add #dmg ab_tmp 1
 execute if score #run ab_syn2 matches 1 run scoreboard players add #rad ab_tmp 1
 execute if score #run ab_syn2 matches 1 run scoreboard players remove #cd ab_tmp 10
+execute if score #run ab_relic3 matches 1 run scoreboard players remove #cd ab_tmp 10
 execute if score #dmg ab_tmp matches 11.. run scoreboard players set #dmg ab_tmp 10
 execute if score #dmg ab_tmp matches ..0 run scoreboard players set #dmg ab_tmp 1
 execute if score #rad ab_tmp matches 7.. run scoreboard players set #rad ab_tmp 6

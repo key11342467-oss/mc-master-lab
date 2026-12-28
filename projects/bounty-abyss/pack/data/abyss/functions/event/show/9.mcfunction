@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"老兵遗物","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"一位独臂老兵把一枚徽章放在石头上，静静看着你。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"收下","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"获得一件随机遗物，但失去 4 点生命"}}]
+tellraw @s [{"text":"        获得一件随机遗物，但失去 4 点生命","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"拿走金币","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 12 金币"}}]
+tellraw @s [{"text":"        获得 12 金币","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"离开","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"不拿老兵的东西"}}]
+tellraw @s [{"text":"        不拿老兵的东西","color":"gray"}]

@@ -5,6 +5,7 @@ execute if score #run ab_act matches 2 run title @s title [{"text":"第二幕 ·
 execute if score #run ab_act matches 2 run title @s subtitle [{"text":"火会熄灭，灰烬记得每一次灼烧。","color":"gray"}]
 execute if score #run ab_act matches 3 run title @s title [{"text":"第三幕 · 永夜王座","color":"gold","bold":true}]
 execute if score #run ab_act matches 3 run title @s subtitle [{"text":"王座之下，所有名字都只剩回声。","color":"gray"}]
+execute if score #run ab_relic6 matches 1 run scoreboard players add @s ab_gold 6
 scoreboard players set #run ab_bphase 0
 scoreboard players set #run ab_phx 0
 scoreboard players set #run ab_newact 0

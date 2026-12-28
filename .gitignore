@@ -4,3 +4,4 @@
 *.pyc
 *.log
 rcon.secret
+tools/bot-e2e/node_modules/

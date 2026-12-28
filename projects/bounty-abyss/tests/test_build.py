@@ -37,8 +37,8 @@ def main() -> int:
     skills = {s["id"]: s for s in game["skills"]}
     classes = {c["id"]: c for c in game["classes"]}
 
-    check(game["release"] == "V2" and game["version"] == "2.0.0" and game["pack_format"] == 15,
-          "V2 release metadata and pack_format 15")
+    check(game["release"] == "V3" and game["version"] == "3.0.0" and game["pack_format"] == 15,
+          "V3 release metadata and pack_format 15")
     check(len(cards) == len(game["cards"]) == 28, f"28 unique cards (got {len(cards)})")
     check(all(c["max_level"] >= 1 for c in game["cards"]), "every card has max_level >= 1")
     check(all(c["key"] and c["desc"] for c in game["cards"]), "every card has a key and description")
@@ -103,6 +103,46 @@ def main() -> int:
     check(game["player"]["heal_cost"] == 20 and game["player"]["reroll_cost"] == 5,
           "heal 20 / reroll 5 economy constants")
 
+    # ---- V3: forks (routes), events, relics, shop ----
+    relics = game.get("relics", [])
+    check(len(relics) == 8 and [r["id"] for r in relics] == list(range(1, 9)),
+          f"8 relics with ids 1..8 (got {len(relics)})")
+    check(all(relic.get("key") and relic.get("name") and relic.get("desc") and relic.get("effects")
+              for relic in relics), "every relic has key/name/desc/effects")
+    relic_effects = set()
+    for relic in relics:
+        relic_effects |= set(relic["effects"].keys())
+    check({"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp", "act_gold",
+           "reroll_discount", "kill_heal"} <= relic_effects, "all 8 relic effect kinds are used")
+    nodes = sorted(game["routes"]["nodes"], key=lambda n: n["id"])
+    check(game["routes"]["slots"] == 3 and game["routes"]["attempts"] >= 1,
+          "routes: 3 slots, positive attempts")
+    check([n["id"] for n in nodes] == [1, 2, 3, 4, 5] and
+          {n["id"]: n["key"] for n in nodes} == {1: "fight", 2: "elite", 3: "rest", 4: "event", 5: "shop"},
+          "5 route nodes: fight / elite / rest / event / shop")
+    check(all(n["weight"] > 0 and n["color"] and n["desc"] for n in nodes), "route nodes have weight/color/desc")
+    for n in nodes:
+        if n["key"] in ("fight", "elite"):
+            for act in range(1, 4):
+                spawns = n["waves"].get(str(act), [])
+                check(len(spawns) >= 1 and all(s["enemy"] in bestiary for s in spawns),
+                      f"route {n['key']} act {act} spawns resolve in bestiary")
+    events = sorted(game.get("events", []), key=lambda e: e["id"])
+    check(len(events) == 12 and [e["id"] for e in events] == list(range(1, 13)),
+          f"12 events with ids 1..12 (got {len(events)})")
+    check(len({e["key"] for e in events}) == 12, "event keys are unique")
+    for e in events:
+        check(2 <= len(e["options"]) <= 3 and any("chance" not in o for o in e["options"]),
+              f"event {e['key']} has 2-3 options and at least one deterministic option")
+        for o in e["options"]:
+            ok = "chance" in o and all(k in o for k in ("success", "fail", "result", "result_fail")) \
+                 or "chance" not in o and all(k in o for k in ("effects", "result"))
+            check(bool(ok) and "label" in o and "desc" in o, f"event {e['key']} option shape is valid")
+    shop = game.get("shop", {})
+    check(all(isinstance(shop.get(k), int) and shop[k] >= 0
+              for k in ("relic_cost", "card_cost", "heal_cost", "heal_amp")),
+          "shop has relic/card/heal costs and heal_amp")
+
     files = mod.build_pack(game)
     funcs = [k for k in files if k.endswith(".mcfunction")]
     preds = [k for k in files if k.endswith(".json") and "/predicates/" in k]
@@ -114,14 +154,29 @@ def main() -> int:
                      "skill/cast.mcfunction", "skill/use/1.mcfunction", "skill/1/strike/4/4.mcfunction",
                      "skill/1/strike/10/6.mcfunction", "skill/1/strike/12/6.mcfunction",
                      "skill/1/special/14/6.mcfunction", "skill/1/venom2/6.mcfunction", "run/cleared.mcfunction",
+                     "run/cleared_main.mcfunction", "run/open_fork.mcfunction",
+                     "route/roll.mcfunction", "route/show.mcfunction", "route/enter_fight.mcfunction",
+                     "route/enter_elite.mcfunction", "route/enter_rest.mcfunction", "route/enter_event.mcfunction",
+                     "route/enter_shop.mcfunction", "route/cleared.mcfunction", "route/complete.mcfunction",
+                     "route/wave/1/1.mcfunction", "route/wave/2/3.mcfunction",
+                     "event/roll.mcfunction", "event/show.mcfunction", "event/pick1.mcfunction",
+                     "event/choose1.mcfunction", "event/opt/2/1.mcfunction", "event/opt/2/1/s.mcfunction",
+                     "event/opt/2/1/f.mcfunction", "event/show/1.mcfunction",
+                     "shop/show.mcfunction", "shop/buy1.mcfunction", "shop/buy2.mcfunction",
+                     "shop/buy3.mcfunction", "shop/leave.mcfunction", "run/leave.mcfunction",
+                     "relic/grant_random.mcfunction", "relic/obtain/1.mcfunction",
+                     "reward/card_random.mcfunction", "reward/card_try.mcfunction",
                      "spawn/a1s2.mcfunction", "spawn/a1s2/v1.mcfunction", "spawn/a1s2/v2.mcfunction"):
         check(f"data/abyss/functions/{required}" in files, f"generated function {required}")
-    for required_pred in ("spawn/1/2/v1.json", "spawn/2/2/v1.json", "spawn/3/2/v1.json", "clear/scavenger/3.json"):
+    for required_pred in ("spawn/1/2/v1.json", "spawn/2/2/v1.json", "spawn/3/2/v1.json", "clear/scavenger/3.json",
+                          "relic/start/1.json", "route/node/fight.json", "route/node/elite.json",
+                          "route/node/rest.json", "route/node/event.json",
+                          "event/r/1.json", "event/r/11.json", "event/2/1.json"):
         check(f"data/abyss/predicates/{required_pred}" in files, f"generated predicate {required_pred}")
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
     check("minecraft:phantom" in variant2 and "minecraft:ravager" in variant2, "act 3 stage 2 variant 2 is wired")
-    check(len(funcs) >= 300 and len(preds) >= 35,
-          f"generated V2 pack size looks complete ({len(funcs)} funcs, {len(preds)} preds)")
+    check(len(funcs) >= 500 and len(preds) >= 60,
+          f"generated V3 pack size looks complete ({len(funcs)} funcs, {len(preds)} preds)")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))
@@ -136,12 +191,60 @@ def main() -> int:
     check("ab_enemy" in tick and "run/on_kills" in tick and "run/cleared" in tick,
           "tick_fighting counts tagged enemies and routes kills/clear")
     cleared = files["data/abyss/functions/run/cleared.mcfunction"]
-    check("clear/scavenger/1" in cleared and "run/next_stage" in cleared, "cleared uses scavenger predicates and advances stages")
+    check("route/cleared" in cleared and "run/cleared_main" in cleared,
+          "run/cleared dispatches fork clears and main stage clears")
+    cleared_main = files["data/abyss/functions/run/cleared_main.mcfunction"]
+    check("clear/scavenger/1" in cleared_main and "run/next_stage" in cleared_main,
+          "cleared_main uses scavenger predicates and advances stages")
+    check("run/open_fork" in cleared_main, "stage 2 clear opens the fork instead of drafting directly")
+    check("ab_relic1" in cleared_main and "ab_relic2" in cleared_main,
+          "cleared_main wires relic heal and relic gold")
     wave = files["data/abyss/functions/run/wave_start.mcfunction"]
     check("ab_lv9" in wave and "ab_lv20" in wave and "ab_lv26" in wave, "wave_start wires guard, war_drum and arrow_cache")
 
+    route_cleared = files["data/abyss/functions/route/cleared.mcfunction"]
+    check("relic/grant_random" in route_cleared and "route/complete" in route_cleared,
+          "route/cleared grants elite relics and completes the fork")
+    route_show = files["data/abyss/functions/route/show.mcfunction"]
+    check("route/line/1/" in route_show and "#offer2 ab_tmp" in route_show and "#offer3 ab_tmp" in route_show,
+          "route/show renders all three fork slots")
+    for slot in range(1, 4):
+        pick = files[f"data/abyss/functions/run/pick{slot}.mcfunction"]
+        check(f"route/pick{slot}" in pick and f"event/pick{slot}" in pick,
+              f"run/pick{slot} routes to fork and event picks")
+    event_pick = files["data/abyss/functions/event/pick1.mcfunction"]
+    check("event/choose1" in event_pick and "这里没有这个选项" in event_pick,
+          "event picks validate the option before choosing")
+    opt21 = files["data/abyss/functions/event/opt/2/1.mcfunction"]
+    check("abyss:event/2/1" in opt21 and "event/opt/2/1/s" in opt21 and "event/opt/2/1/f" in opt21,
+          "chance events branch into success/fail functions")
+    shop_show = files["data/abyss/functions/shop/show.mcfunction"]
+    check("ab_bought1" in shop_show and "ab_bought2" in shop_show and "ab_bought3" in shop_show
+          and "ab_leave" in shop_show, "shop/show renders three offers and the leave button")
+    shop_buy1 = files["data/abyss/functions/shop/buy1.mcfunction"]
+    check("shop/buy1_do" in shop_buy1 and "ab_gold matches 18.." in shop_buy1,
+          "shop/buy1 charges 18 gold and guards insufficient funds")
+    relic_grant = files["data/abyss/functions/relic/grant_random.mcfunction"]
+    check("ab_relic1" in relic_grant and "ab_relic8" in relic_grant and "relic/obtain/1" in relic_grant,
+          "relic/grant_random wraps around all 8 relics")
+    for rid in range(1, 9):
+        obtain = files[f"data/abyss/functions/relic/obtain/{rid}.mcfunction"]
+        check(f"ab_relic{rid} 1" in obtain and "run/effects" in obtain,
+              f"relic {rid} obtain sets its flag and refreshes effects")
+    run_effects = files["data/abyss/functions/run/effects.mcfunction"]
+    check("ab_relic5" in run_effects or "ab_relic4" in run_effects,
+          "run/effects reads relic max_hp/strength effects")
+    act_intro = files["data/abyss/functions/run/act_intro.mcfunction"]
+    check("ab_relic6" in act_intro, "run/act_intro grants the act_gold relic (merchant seal)")
+    cooldown = files["data/abyss/functions/skill/use/1.mcfunction"]
+    check("ab_relic3" in cooldown, "skill/use applies the cooldown relic (echo bell)")
+    deck_show = files["data/abyss/functions/run/deck_show.mcfunction"]
+    check("◆ 遗物 ◆" in deck_show, "deck view lists relics")
+
     load = files["data/abyss/functions/load.mcfunction"]
-    for objective in ("ab_gold", "ab_marks", "ab_heal_used", "ab_offer1", "ab_tmp", "ab_phase"):
+    for objective in ("ab_gold", "ab_marks", "ab_heal_used", "ab_offer1", "ab_tmp", "ab_phase",
+                      "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave",
+                      "ab_node", "ab_event", "ab_relic1", "ab_relic8", "ab_bought1", "ab_bought3"):
         check(f"scoreboard objectives add {objective} " in load, f"load creates objective {objective}")
 
     bad_exec = re.compile(r"if score \S+ \S+ [<>]=? -?\d+")
@@ -155,6 +258,23 @@ def main() -> int:
     check(not syntax_bad, f"no literal-score comparisons in generated execute commands ({len(syntax_bad)} hits)")
     if syntax_bad:
         print("\n".join(syntax_bad[:10]))
+
+    # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
+    sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")
+    sim_mod = importlib.util.module_from_spec(sim_spec)
+    assert sim_spec.loader is not None
+    sim_spec.loader.exec_module(sim_mod)
+    try:
+        stats = sim_mod.simulate(game, 10000, 20261228)
+        check(stats["runs"] == 10000 and stats["forks"] == 30000, "map sim: 10,000 runs / 30,000 forks generated")
+        check(stats["distinct_fork_orders"] == 60, f"map sim: 60 distinct fork orderings (got {stats['distinct_fork_orders']})")
+        check(all(c > 0 for c in stats["node_counts"].values()), "map sim: every route node reachable")
+        check(all(c > 0 for c in stats["event_counts"].values()), "map sim: every event reachable")
+        check(all(c > 0 for c in stats["relic_counts"].values()), "map sim: every relic reachable")
+        check(all(0 < s < 0.32 for s in stats["node_share"].values()),
+              "map sim: node weights stay in a sane band (no dead-end weighting)")
+    except AssertionError as exc:
+        check(False, f"map sim failed: {exc}")
 
     print(f"BUILD: {len(funcs)} functions, {len(preds)} predicates, {len(files)} files")
     print("RESULT:", "PASS" if not FAILS else f"FAIL ({len(FAILS)})")

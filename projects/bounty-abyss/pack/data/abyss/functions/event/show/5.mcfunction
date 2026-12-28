@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"受伤的冒险者","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"一名冒险者靠着岩壁，腿上缠着被血浸透的布条。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"救治","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"花费 8 金币，获得 3 枚印记"}}]
+tellraw @s [{"text":"        花费 8 金币，获得 3 枚印记","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"搜刮","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 12 金币，但失去 4 点生命"}}]
+tellraw @s [{"text":"        获得 12 金币，但失去 4 点生命","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"无视","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"从他身边走过，没有回头"}}]
+tellraw @s [{"text":"        从他身边走过，没有回头","color":"gray"}]

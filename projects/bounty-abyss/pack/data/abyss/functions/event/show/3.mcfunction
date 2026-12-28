@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"赌徒骰子","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"一个蒙面赌徒在路边摇着骰子：“押多少，全看你的运气。”","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"押 10 金","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"一半几率赢得 20 金，一半几率失去 10 金（金币不足时不会扣成负数）"}}]
+tellraw @s [{"text":"        一半几率赢得 20 金，一半几率失去 10 金（金币不足时不会扣成负数）","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"押 5 金","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"一半几率赢得 10 金，一半几率失去 5 金（金币不足时不会扣成负数）"}}]
+tellraw @s [{"text":"        一半几率赢得 10 金，一半几率失去 5 金（金币不足时不会扣成负数）","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"不赌","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"看穿他的把戏，转身离开"}}]
+tellraw @s [{"text":"        看穿他的把戏，转身离开","color":"gray"}]

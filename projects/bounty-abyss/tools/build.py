@@ -45,7 +45,8 @@ TAG_INFO = {
     "hunt": {"label": "猎手", "color": "green"},
 }
 
-TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy", "ab_reroll", "ab_deck"]
+TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy",
+            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
@@ -54,6 +55,9 @@ STATE_OBJECTIVES = [
     "ab_alive_prev", "ab_enemies", "ab_run_marks", "ab_gold_total", "ab_phx",
     "ab_heal_used", "ab_tag_fury", "ab_tag_shock", "ab_tag_guard", "ab_tag_hunt",
     "ab_syn1", "ab_syn2", "ab_syn3", "ab_syn4",
+    "ab_node", "ab_event", "ab_relic1", "ab_relic2", "ab_relic3", "ab_relic4",
+    "ab_relic5", "ab_relic6", "ab_relic7", "ab_relic8",
+    "ab_bought1", "ab_bought2", "ab_bought3",
 ]
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
@@ -237,7 +241,8 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
 def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "classes",
-                "skills", "cards", "draft", "bestiary", "acts", "bosses"):
+                "skills", "cards", "draft", "bestiary", "acts", "bosses",
+                "relics", "routes", "events", "shop"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -411,6 +416,107 @@ def validate_config(game: dict) -> None:
         _require(len(set(fixed)) == len(fixed), "start_fixed card ids must be unique")
         _require(all(cid in ids for cid in fixed), "start_fixed references unknown card id")
 
+    validate_v3(game)
+
+
+V3_RELIC_EFFECTS = {"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp",
+                    "act_gold", "reroll_discount", "kill_heal"}
+V3_NODE_KEYS = {1: "fight", 2: "elite", 3: "rest", 4: "event", 5: "shop"}
+V3_NODE_REWARDS = {"gold", "marks", "relic", "heal_amp"}
+V3_CHAT_COLORS = {"red", "blue", "green", "yellow", "purple", "pink", "white", "gold", "aqua",
+                  "light_purple", "gray", "dark_gray", "dark_green", "dark_aqua", "dark_red",
+                  "dark_purple", "dark_blue", "black"}
+V3_EVENT_FX = {"gold", "hp", "marks", "relic", "card"}
+
+
+def _validate_event_fx(event_key: str, fx: dict) -> None:
+    _require(isinstance(fx, dict), f"event {event_key} effects must be an object")
+    for k, v in fx.items():
+        _require(k in V3_EVENT_FX, f"event {event_key} bad effect {k}")
+        if k in ("relic", "card"):
+            _require(v is True, f"event {event_key} {k} must be true")
+        elif k == "hp":
+            _require(isinstance(v, int) and not isinstance(v, bool) and v != 0 and (v < 0 or v % 4 == 0),
+                     f"event {event_key} bad hp {v}")
+        else:
+            _require(isinstance(v, int) and not isinstance(v, bool) and v != 0,
+                     f"event {event_key} bad {k} {v}")
+
+
+def validate_v3(game: dict) -> None:
+    relics = game["relics"]
+    _require(len(relics) == 8, "V3 defines exactly 8 relics")
+    _require([r["id"] for r in relics] == list(range(1, 9)), "relic ids must be 1..8 in order")
+    _require(len({r["key"] for r in relics}) == 8, "duplicate relic keys")
+    for r in relics:
+        for key in ("id", "key", "name", "desc", "effects"):
+            _require(key in r, f"relic {r.get('id')} missing {key}")
+        _require(re.fullmatch(r"[a-z0-9_]+", r["key"]) is not None, f"bad relic key {r['key']}")
+        _require(isinstance(r["effects"], dict) and r["effects"], f"relic {r['key']} needs effects")
+        for k, v in r["effects"].items():
+            _require(k in V3_RELIC_EFFECTS, f"relic {r['key']} bad effect {k}")
+            if k == "kill_heal":
+                _require(isinstance(v, dict) and isinstance(v.get("every"), int) and v["every"] >= 1
+                         and isinstance(v.get("heal_amp"), int) and v["heal_amp"] >= 0,
+                         f"relic {r['key']} bad kill_heal")
+            else:
+                _require(isinstance(v, (int, float)) and v >= 0, f"relic {r['key']} bad effect value {k}")
+    routes = game["routes"]
+    _require(routes.get("slots") == 3, "route fork shows 3 choices")
+    _require(isinstance(routes.get("attempts"), int) and routes["attempts"] >= 1, "routes.attempts must be >= 1")
+    nodes = routes.get("nodes", [])
+    _require([n["id"] for n in nodes] == [1, 2, 3, 4, 5], "route nodes must be ids 1..5 in order")
+    for n in nodes:
+        for key in ("id", "key", "name", "label", "color", "desc", "weight", "reward"):
+            _require(key in n, f"route node {n.get('id')} missing {key}")
+        _require(n["key"] == V3_NODE_KEYS[n["id"]], f"route node {n['id']} must be key {V3_NODE_KEYS[n['id']]}")
+        _require(n["color"] in V3_CHAT_COLORS, f"route node {n['id']} bad color")
+        _require(isinstance(n["weight"], (int, float)) and n["weight"] > 0, f"route node {n['id']} bad weight")
+        _require(isinstance(n["reward"], dict), f"route node {n['id']} reward must be object")
+        for k, v in n["reward"].items():
+            _require(k in V3_NODE_REWARDS, f"route node {n['id']} bad reward {k}")
+            if k == "relic":
+                _require(isinstance(v, bool), f"route node {n['id']} relic reward must be bool")
+            else:
+                _require(isinstance(v, int) and v >= 0, f"route node {n['id']} bad reward value {k}")
+        if n["key"] in ("fight", "elite"):
+            waves = n.get("waves", {})
+            _require(set(waves.keys()) == {str(a) for a in range(1, game["max_acts"] + 1)},
+                     f"route node {n['key']} needs waves for every act")
+            for spawns in waves.values():
+                _require(isinstance(spawns, list) and spawns, f"route node {n['key']} wave must not be empty")
+                for spawn in spawns:
+                    _require(spawn.get("enemy") in game["bestiary"],
+                             f"route node {n['key']} unknown enemy {spawn.get('enemy')}")
+                    _require(int(spawn.get("count", 1)) >= 1, "route spawn count must be >= 1")
+    events = game["events"]
+    _require(len(events) == 12, "V3 defines exactly 12 events")
+    _require([e["id"] for e in events] == list(range(1, 13)), "event ids must be 1..12 in order")
+    _require(len({e["key"] for e in events}) == 12, "duplicate event keys")
+    for e in events:
+        for key in ("id", "key", "name", "text", "options"):
+            _require(key in e, f"event {e.get('id')} missing {key}")
+        _require(re.fullmatch(r"[a-z0-9_]+", e["key"]) is not None, f"bad event key {e['key']}")
+        _require(2 <= len(e["options"]) <= 3, f"event {e['key']} needs 2-3 options")
+        for o in e["options"]:
+            for key in ("label", "desc"):
+                _require(key in o, f"event {e['key']} option missing {key}")
+            if "chance" in o:
+                _require(isinstance(o["chance"], (int, float)) and 0 < o["chance"] < 1,
+                         f"event {e['key']} bad chance")
+                for key in ("success", "fail", "result", "result_fail"):
+                    _require(key in o, f"event {e['key']} chance option missing {key}")
+                _validate_event_fx(e["key"], o["success"])
+                _validate_event_fx(e["key"], o["fail"])
+            else:
+                for key in ("effects", "result"):
+                    _require(key in o, f"event {e['key']} option missing {key}")
+                _validate_event_fx(e["key"], o["effects"])
+    shop = game["shop"]
+    for key in ("relic_cost", "card_cost", "heal_cost", "heal_amp"):
+        _require(key in shop, f"shop missing {key}")
+        _require(isinstance(shop[key], int) and shop[key] >= 0, f"shop {key} bad value")
+
 
 def card_pools(game: dict) -> dict[int, list[dict]]:
     pools: dict[int, list[dict]] = {1: [], 2: [], 3: []}
@@ -477,6 +583,13 @@ class Builder:
         self.synergy_by_id = {s["id"]: s for s in self.synergies}
         self.synergy_index = {s["id"]: i for i, s in enumerate(self.synergies, start=1)}
         self.affixes = game.get("affixes", {})
+        self.relics = sorted(game.get("relics", []), key=lambda r: r["id"])
+        self.relic_by_id = {r["id"]: r for r in self.relics}
+        self.routes = game.get("routes", {"slots": 3, "attempts": 8, "nodes": []})
+        self.route_nodes = sorted(self.routes.get("nodes", []), key=lambda n: n["id"])
+        self.node_by_id = {n["id"]: n for n in self.route_nodes}
+        self.events = sorted(game.get("events", []), key=lambda e: e["id"])
+        self.shop = game.get("shop", {})
         self.stage_names = self._stage_names()
 
     def arrow_entry(self) -> dict | None:
@@ -792,8 +905,11 @@ class Builder:
             ]
         for _, cond, val in self.active_synergy_flags("max_hp"):
             lines.append(f"execute {cond} run scoreboard players add #run ab_maxhp {int(val)}")
+        for _, cond, val in self.relics_with("max_hp"):
+            lines.append(f"execute {cond} run scoreboard players add #run ab_maxhp {int(val)}")
         max_bonus = 4 * (self.card_by_id[2]["max_level"] if 2 in self.card_by_id else 0)
         max_bonus += sum(int(v) for _, _, v in self.active_synergy_flags("max_hp"))
+        max_bonus += sum(int(v) for _, _, v in self.relics_with("max_hp"))
         max_units = max(0, max_bonus // 4)
         if max_units > 0:
             lines += [
@@ -814,9 +930,12 @@ class Builder:
             strength_lines.append("scoreboard players operation #t1 ab_tmp += #run ab_lv17")
         for _, cond, val in self.active_synergy_flags("strength"):
             strength_lines.append(f"execute {cond} run scoreboard players add #t1 ab_tmp {int(val)}")
+        for _, cond, val in self.relics_with("strength"):
+            strength_lines.append(f"execute {cond} run scoreboard players add #t1 ab_tmp {int(val)}")
         max_strength = (self.card_by_id[1]["max_level"] if 1 in self.card_by_id else 0)
         max_strength += (self.card_by_id[17]["max_level"] if 17 in self.card_by_id else 0)
         max_strength += sum(int(v) for _, _, v in self.active_synergy_flags("strength"))
+        max_strength += sum(int(v) for _, _, v in self.relics_with("strength"))
         for total in range(1, max_strength + 1):
             strength_lines.append(
                 f"execute if score #t1 ab_tmp matches {total} run effect give @s minecraft:strength infinite {total - 1} true")
@@ -920,6 +1039,8 @@ class Builder:
             # battle trance (card 19): short speed burst on every kill
             "execute if score #run ab_lv19 matches 1 run effect give @s minecraft:speed 3 0 true",
             "execute if score #run ab_lv19 matches 2 run effect give @s minecraft:speed 4 1 true",
+            *[f"execute if score #run ab_relic{r['id']} matches 1 run function abyss:relic/kill_heal_{r['id']}"
+              for r in self.relics if "kill_heal" in r.get("effects", {})],
         )
         p.fn(
             "run/blood_tick",
@@ -1002,7 +1123,7 @@ class Builder:
             "player/welcome",
             "# first-join welcome with clickable buttons",
             tellraw("@s", text("◆ 欢迎来到悬赏深渊 ◆", "gold", bold=True)),
-            tellraw("@s", text("肉鸽试炼：3 幕 × 3 阶段，28 张秘卷、4 大流派与 4 种协同，挑战 3 个首领。", "gray")),
+            tellraw("@s", text("肉鸽试炼：3 幕 × 3 阶段，28 张秘卷、4 大流派、8 件遗物与 12 场奇遇，挑战 3 个首领。", "gray")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
                     text("   "),
@@ -1028,6 +1149,11 @@ class Builder:
                 trig_lines.append("execute if score @s ab_reroll matches 1.. run function abyss:run/reroll_request")
             elif t == "ab_deck":
                 trig_lines.append("execute if score @s ab_deck matches 1.. run function abyss:run/deck")
+            elif t in ("ab_shop1", "ab_shop2", "ab_shop3"):
+                slot = t[-1]
+                trig_lines.append(f"execute if score @s {t} matches 1.. run function abyss:shop/buy{slot}")
+            elif t == "ab_leave":
+                trig_lines.append("execute if score @s ab_leave matches 1.. run function abyss:run/leave")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1119,8 +1245,8 @@ class Builder:
         help_lines = [
             "# lobby/help",
             tellraw("@s", text("◆ 悬赏深渊 · 玩法 ◆", "gold", bold=True)),
-            tellraw("@s", text("1. 一局 3 幕，每幕 2 个普通阶段 + 1 个首领；清空敌人后立刻 3 选 1 抽秘卷（共 28 张，分普通/稀有/史诗）。", "white")),
-            tellraw("@s", text("2. 点击聊天栏按钮，或输入 /trigger ab_pick1 set 1（/pick2、/pick3 同理）选择秘卷。", "white")),
+            tellraw("@s", text("1. 一局 3 幕，每幕 2 个普通阶段 + 1 个首领；清空敌人后立刻 3 选 1 抽秘卷（共 28 张，分普通/稀有/史诗）；清空第 2 波后会出现三条岔路。", "white")),
+            tellraw("@s", text("2. 点击聊天栏按钮，或输入 /trigger ab_pick1 set 1（/pick2、/pick3 同理）选择秘卷、岔路或事件选项。", "white")),
             tellraw("@s", text(f"3. 抽秘卷时可 /trigger ab_reroll set 1 花 {self.player.get('reroll_cost', 5)} 金币重抽；首领战后的秘卷奖励中可 /trigger ab_buy set 1 花 {self.player['heal_cost']} 金币回复 8 生命（每幕一次）；/trigger ab_abandon set 1 放弃。", "white")),
             tellraw("@s", text("4. 进入试炼场会发放补给包；你原本的物品不会被收走，但带入神装会削弱挑战性。", "gray")),
             tellraw("@s", text("5. 钓鱼竿是主动技能【余震】：战斗中右键释放，基础 4 伤 / 4 格 / 5 秒，秘卷可升级但封顶 10 伤 / 6 格 / 3 秒。", "aqua")),
@@ -1128,6 +1254,7 @@ class Builder:
             tellraw("@s", text("7. 死亡或放弃会结束本局，已获得的深渊印记保留。印记显示在右侧栏。", "white")),
             tellraw("@s", text("8. 秘卷带【狂怒】【余震】【壁垒】【猎手】标签；同流派累计层数达到门槛自动激活协同。输入 /trigger ab_deck set 1 可随时查看构筑与协同进度。", "aqua")),
             tellraw("@s", text("9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生），战利品与强度随词缀变化。", "gold")),
+            tellraw("@s", text("10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 8 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。", "gold")),
             tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。", "red")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
@@ -1432,6 +1559,17 @@ class Builder:
                 text("  " + card["desc"], "gray"),
             ]
             deck.append(f"execute if score #run ab_lv{cid} matches 1.. run " + tellraw("@s", *parts))
+        deck.append(tellraw("@s", text("◆ 遗物 ◆", "light_purple", bold=True)))
+        deck.append("scoreboard players set #t3 ab_tmp 0")
+        for relic in self.relics:
+            deck.append(f"execute if score #run ab_relic{relic['id']} matches 1 run scoreboard players set #t3 ab_tmp 1")
+        deck.append("execute if score #t3 ab_tmp matches 0 run "
+                    + tellraw("@s", text("  （暂无遗物：岔路事件、精英与商人可获得）", "dark_gray")))
+        for relic in self.relics:
+            deck.append(f"execute if score #run ab_relic{relic['id']} matches 1 run "
+                        + tellraw("@s",
+                                  text("  ✦ ", "light_purple"), text(relic["name"], "light_purple", bold=True),
+                                  text(" — " + relic["desc"], "gray")))
         deck.append(tellraw("@s", text("提示：流派层数按秘卷等级累加；达到门槛立即生效。", "dark_gray")))
         p.fn("run/deck_show", *deck)
 
@@ -1440,12 +1578,17 @@ class Builder:
             p.fn(
                 f"run/pick{s}",
                 "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
-                "execute if entity @s[tag=ab_owner] unless score #run ab_phase matches 2 run "
-                + tellraw("@s", text("现在没有在选择秘卷。", "gray")),
+                "execute if entity @s[tag=ab_owner] unless score #run ab_phase matches 2..4 run "
+                + tellraw("@s", text("现在没有可以选择的选项。", "gray")),
                 f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #offer{s} ab_tmp matches 0 run "
                 + tellraw("@s", text("这个选项是空的，请选择其他秘卷。", "yellow")),
                 f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #offer{s} ab_tmp matches 1.. "
                 f"run function abyss:run/take_offer{s}",
+                # phase 4 must be evaluated before phase 3: picking an event route flips
+                # the phase to 4 inside route/pick, and executing the phase-4 line afterwards
+                # would auto-pick event option 1 in the same trigger call.
+                f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 4 run function abyss:event/pick{s}",
+                f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 3 run function abyss:route/pick{s}",
             )
             p.fn(
                 f"run/take_offer{s}",
@@ -1457,21 +1600,27 @@ class Builder:
             )
 
         rcost = int(self.player.get("reroll_cost", 5))
+        reroll_setup = [f"scoreboard players set #t1 ab_tmp {rcost}"]
+        for _, cond, val in self.relics_with("reroll_discount"):
+            reroll_setup.append(f"execute {cond} run scoreboard players remove #t1 ab_tmp {int(val)}")
+        reroll_setup.append("execute if score #t1 ab_tmp matches ..0 run scoreboard players set #t1 ab_tmp 0")
         p.fn(
             "run/reroll_request",
+            *reroll_setup,
             "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
             "execute if entity @s[tag=ab_owner] unless score #run ab_phase matches 2 run "
             + tellraw("@s", text("现在没有在选择秘卷，无法重抽。", "gray")),
             "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 0 run "
             + tellraw("@s", text("起始秘卷固定，不可重抽；之后每波都可以重抽。", "yellow")),
-            f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
-            f"if score @s ab_gold matches ..{rcost - 1} run " + tellraw("@s", text(f"金币不足，重抽需要 {rcost} 金。", "yellow")),
-            f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
-            f"if score @s ab_gold matches {rcost}.. run function abyss:run/reroll_do",
+            "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
+            "if score @s ab_gold < #t1 ab_tmp run "
+            + tellraw("@s", text("金币不足，重抽需要 ", "yellow"), sc("#t1", "ab_tmp"), text(" 金。", "yellow")),
+            "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
+            "if score @s ab_gold >= #t1 ab_tmp run function abyss:run/reroll_do",
         )
         p.fn(
             "run/reroll_do",
-            f"scoreboard players remove @s ab_gold {rcost}",
+            "scoreboard players operation @s ab_gold -= #t1 ab_tmp",
             "function abyss:draft/roll",
             "function abyss:draft/show",
             "playsound minecraft:ui.button.click master @s ~ ~ ~ 0.7 1.2",
@@ -1495,7 +1644,10 @@ class Builder:
             p.fn("run/act_intro",
                  f"execute if score #run ab_act matches {act['id']} run "
                  + title("@s", "subtitle", text(act["subtitle"], "gray")))
+        act_gold_lines = [f"execute {cond} run scoreboard players add @s ab_gold {int(val)}"
+                          for _, cond, val in self.relics_with("act_gold")]
         p.fn("run/act_intro",
+             *act_gold_lines,
              "scoreboard players set #run ab_bphase 0",
              "scoreboard players set #run ab_phx 0",
              "scoreboard players set #run ab_newact 0",
@@ -1623,6 +1775,8 @@ class Builder:
                 if effs.get("skill_cooldown"):
                     use.append(f"execute if score #run ab_syn{i} matches 1 run "
                                f"scoreboard players remove #cd ab_tmp {int(effs['skill_cooldown'])}")
+            for _, cond, val in self.relics_with("skill_cooldown"):
+                use.append(f"execute {cond} run scoreboard players remove #cd ab_tmp {int(val)}")
             use += [
                 f"execute if score #dmg ab_tmp matches {cap_damage + 1}.. run scoreboard players set #dmg ab_tmp {cap_damage}",
                 "execute if score #dmg ab_tmp matches ..0 run scoreboard players set #dmg ab_tmp 1",
@@ -1728,6 +1882,8 @@ class Builder:
         # hunt_instinct (synergy): extra gold per cleared wave
         for _, cond, val in self.active_synergy_flags("wave_gold"):
             lines.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
+        for _, cond, val in self.relics_with("wave_gold"):
+            lines.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
         # scavenger (card 25): one roll per clear, +4 gold and +4 arrows on success
         if 25 in self.card_by_id:
             lines.append("scoreboard players set #scav ab_tmp 0")
@@ -1819,6 +1975,9 @@ class Builder:
         for _, cond, val in self.active_synergy_flags("wave_heal"):
             for _ in range(int(val)):
                 lines.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
+        for _, cond, val in self.relics_with("wave_heal"):
+            for _ in range(int(val)):
+                lines.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
         lines += [
             "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.5 0.5 0.5 0.02 6 normal",
             tellraw("@s",
@@ -1834,10 +1993,13 @@ class Builder:
         # advance stage / act only if still phase 1
         lines += [
             "execute if score #run ab_phase matches 1 if score #run ab_stage matches 1 run function abyss:run/next_stage",
-            "execute if score #run ab_phase matches 1 if score #run ab_stage matches 2 run function abyss:run/next_stage",
+            "execute if score #run ab_phase matches 1 if score #run ab_stage matches 2 run function abyss:run/open_fork",
             "execute if score #run ab_phase matches 1 if score #run ab_stage matches 3 run function abyss:run/next_act",
         ]
-        p.fn("run/cleared", *lines)
+        p.fn("run/cleared_main", *lines)
+        p.fn("run/cleared",
+             "execute if score #run ab_node matches 1..2 run function abyss:route/cleared",
+             "execute if score #run ab_phase matches 1 run function abyss:run/cleared_main")
         p.fn("run/next_stage",
              "scoreboard players add #run ab_stage 1",
              "scoreboard players set #run ab_dmode 1",
@@ -1924,6 +2086,578 @@ class Builder:
             "function abyss:run/reset_scores",
             "execute store result score @s ab_vita run data get entity @s Health 1",
         )
+
+    # ----- V3: relics / forks / events / shop
+
+    def relic_cond(self, relic_id: int) -> str:
+        return f"if score #run ab_relic{relic_id} matches 1"
+
+    def relics_with(self, effect_key: str) -> list[tuple[dict, str, float]]:
+        """Return [(relic, cond, value)] for relics that carry effect_key."""
+        out = []
+        for relic in self.relics:
+            val = relic.get("effects", {}).get(effect_key)
+            if val:
+                out.append((relic, self.relic_cond(relic["id"]), float(val)))
+        return out
+
+    def _event_fx_lines(self, fx: dict) -> list[str]:
+        """Translate an event effect dict into commands (bounded, never lethal)."""
+        lines: list[str] = []
+        gold = int(fx.get("gold", 0))
+        if gold > 0:
+            lines.append(f"scoreboard players add @s ab_gold {gold}")
+        elif gold < 0:
+            lines.append(f"scoreboard players remove @s ab_gold {-gold}")
+            lines.append("execute if score @s ab_gold matches ..0 run scoreboard players set @s ab_gold 0")
+        hp = int(fx.get("hp", 0))
+        if hp > 0:
+            lines.append(f"effect give @s minecraft:instant_health 1 {hp // 4 - 1} true")
+        elif hp < 0:
+            lines += [
+                "scoreboard players set #h ab_tmp 0",
+                "execute store result score #h ab_tmp run data get entity @s Health 1",
+                f"execute if score #h ab_tmp matches {-hp + 1}.. run damage @s {-hp} minecraft:magic",
+            ]
+        marks = int(fx.get("marks", 0))
+        if marks > 0:
+            lines.append(f"scoreboard players add #run ab_run_marks {marks}")
+        elif marks < 0:
+            lines.append(f"scoreboard players remove #run ab_run_marks {-marks}")
+            lines.append("execute if score #run ab_run_marks matches ..0 run scoreboard players set #run ab_run_marks 0")
+        if fx.get("relic"):
+            lines.append("function abyss:relic/grant_random")
+            lines.append("execute if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10")
+        if fx.get("card"):
+            lines.append("function abyss:reward/card_random")
+            lines.append("execute if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 8")
+        if not lines:
+            lines.append("# no effect")
+        return lines
+
+    def build_relics(self) -> None:
+        p = self.pack
+        relics = self.relics
+        n = len(relics)
+        lines = ["scoreboard players set #ok ab_tmp 0"]
+        for idx, chance in conditional_chances([1.0] * n):
+            if chance is None:
+                lines.append(f"execute if score #t3 ab_tmp matches 0 run scoreboard players set #t3 ab_tmp {idx}")
+            else:
+                pred = f"relic/start/{idx}"
+                self.pred_file(pred, chance)
+                lines.append(f"execute if score #t3 ab_tmp matches 0 if predicate abyss:{pred} "
+                             f"run scoreboard players set #t3 ab_tmp {idx}")
+        for k in range(n):
+            lines.append("scoreboard players operation #t1 ab_tmp = #t3 ab_tmp")
+            if k:
+                lines.append(f"scoreboard players add #t1 ab_tmp {k}")
+            lines.append(f"execute if score #t1 ab_tmp matches {n + 1}.. run scoreboard players remove #t1 ab_tmp {n}")
+            for relic in relics:
+                rid = relic["id"]
+                lines.append(
+                    f"execute if score #ok ab_tmp matches 0 if score #t1 ab_tmp matches {rid} "
+                    f"if score #run ab_relic{rid} matches 0 run function abyss:relic/obtain/{rid}")
+        p.fn("relic/grant_random", *lines)
+        for relic in relics:
+            rid = relic["id"]
+            p.fn(
+                f"relic/obtain/{rid}",
+                f"scoreboard players set #run ab_relic{rid} 1",
+                "scoreboard players set #ok ab_tmp 1",
+                tellraw("@s", text("✦ 获得遗物：", "light_purple", bold=True),
+                        text(relic["name"], "light_purple", bold=True),
+                        text(" — " + relic["desc"], "gray")),
+                "function abyss:run/effects",
+                "playsound minecraft:item.totem.use master @s ~ ~ ~ 0.5 1.2",
+            )
+        for relic in relics:
+            kh = relic.get("effects", {}).get("kill_heal")
+            if not kh:
+                continue
+            rid = relic["id"]
+            p.fn(
+                f"relic/kill_heal_{rid}",
+                "scoreboard players operation #t1 ab_tmp = #run ab_kills",
+                f"scoreboard players set #t2 ab_tmp {int(kh['every'])}",
+                "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+                f"execute if score #t1 ab_tmp matches 0 run effect give @s minecraft:instant_health 1 {int(kh['heal_amp'])} true",
+            )
+
+    def build_routes(self) -> None:
+        p = self.pack
+        nodes = self.route_nodes
+        slots = int(self.routes.get("slots", 3))
+        attempts = int(self.routes.get("attempts", 8))
+        abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
+        deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数、协同与遗物")
+
+        def reward_text(node: dict) -> str:
+            reward = node.get("reward", {})
+            parts = []
+            if reward.get("gold"):
+                parts.append(f"金币 +{reward['gold']}")
+            if reward.get("marks"):
+                parts.append(f"印记 +{reward['marks']}")
+            if reward.get("relic"):
+                parts.append("遗物 +1")
+            if reward.get("heal_amp"):
+                parts.append(f"回复 {4 * (int(reward['heal_amp']) + 1)} 生命")
+            return " · ".join(parts) if parts else "无额外奖励"
+
+        p.fn(
+            "run/open_fork",
+            "scoreboard players set #run ab_phase 3",
+            "scoreboard players set #run ab_dmode 1",
+            "function abyss:draft/clear_offers",
+            "function abyss:route/roll",
+            "function abyss:route/show",
+            "title @s times 5 40 10",
+            title("@s", "title", text("岔路", "gold", bold=True)),
+            title("@s", "subtitle", text("三条道路在雾中浮现", "gray")),
+            "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.6 1.3",
+        )
+        roll = ["scoreboard players set #node ab_tmp 0"]
+        for idx, chance in conditional_chances([float(n["weight"]) for n in nodes]):
+            node = nodes[idx - 1]
+            if chance is None:
+                roll.append(f"execute if score #node ab_tmp matches 0 run scoreboard players set #node ab_tmp {node['id']}")
+            else:
+                pred = f"route/node/{node['key']}"
+                self.pred_file(pred, chance)
+                roll.append(f"execute if score #node ab_tmp matches 0 if predicate abyss:{pred} "
+                            f"run scoreboard players set #node ab_tmp {node['id']}")
+        roll.append(f"execute if score #node ab_tmp matches 0 run scoreboard players set #node ab_tmp {nodes[0]['id']}")
+        p.fn("route/roll_node", *roll)
+        p.fn("route/roll",
+             "scoreboard players set #node ab_tmp 0",
+             *[f"function abyss:route/roll_slot{s}" for s in range(1, slots + 1)])
+        for s in range(1, slots + 1):
+            slot_lines = [f"scoreboard players set #offer{s} ab_tmp 0"]
+            for _ in range(attempts):
+                slot_lines.append(f"execute if score #offer{s} ab_tmp matches 0 run function abyss:route/try/{s}")
+            slot_lines.append(f"execute if score #offer{s} ab_tmp matches 0 run function abyss:route/fallback/{s}")
+            p.fn(f"route/roll_slot{s}", *slot_lines)
+            try_lines = [
+                "function abyss:route/roll_node",
+                "scoreboard players set #ok ab_tmp 1",
+                "execute if score #node ab_tmp matches 0 run scoreboard players set #ok ab_tmp 0",
+            ]
+            for j in range(1, slots + 1):
+                try_lines.append(
+                    f"execute if score #offer{j} ab_tmp matches 1.. if score #node ab_tmp = #offer{j} ab_tmp "
+                    f"run scoreboard players set #ok ab_tmp 0")
+            try_lines.append(
+                f"execute if score #ok ab_tmp matches 1 run scoreboard players operation #offer{s} ab_tmp = #node ab_tmp")
+            p.fn(f"route/try/{s}", *try_lines)
+            fb_lines = []
+            for node in nodes:
+                others = " ".join(f"unless score #offer{j} ab_tmp matches {node['id']}" for j in range(1, slots + 1))
+                fb_lines.append(
+                    f"execute if score #offer{s} ab_tmp matches 0 {others} "
+                    f"run scoreboard players set #offer{s} ab_tmp {node['id']}")
+            p.fn(f"route/fallback/{s}", *fb_lines)
+        show = [
+            "execute store result score @s ab_vita run data get entity @s Health 1",
+            tellraw("@s",
+                    text("◆ ", "gold"), text("岔路", "gold", bold=True), text(" ◆  ", "gold"),
+                    text("金币 ", "gray"), sc("@s", "ab_gold"),
+                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
+                    text("   第 ", "gray"), sc("#run", "ab_act"), text(" 幕 · 第 ", "gray"), sc("#run", "ab_stage"),
+                    text(" 阶段", "gray")),
+            tellraw("@s", text("清空第 2 波后出现三条岔路——选一条，随后进入首领战。", "gray")),
+        ]
+        for s in range(1, slots + 1):
+            for node in nodes:
+                show.append(f"execute if score #offer{s} ab_tmp matches {node['id']} run "
+                            f"function abyss:route/line/{s}/{node['key']}")
+        show.append(tellraw("@s", text("点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路：", "yellow")))
+        show.append(tellraw("@s", text("可选：", "dark_gray"), abandon_btn, text("   "), deck_btn))
+        p.fn("route/show", *show)
+        for s in range(1, slots + 1):
+            for node in nodes:
+                p.fn(
+                    f"route/line/{s}/{node['key']}",
+                    tellraw("@s",
+                            text("  [ ", "dark_gray"), text(str(s), "yellow", bold=True), text(" ] ", "dark_gray"),
+                            text("【" + node["label"] + "】", node["color"], bold=True),
+                            text(node["name"], node["color"], bold=True),
+                            text("   "),
+                            click("[ 选择 ]", "green", f"/trigger ab_pick{s} set 1", f"走这条路：{node['name']}")),
+                    tellraw("@s", text("        " + node["desc"], "gray"),
+                            text("  奖励：", "dark_gray"), text(reward_text(node), "yellow")),
+                )
+            p.fn(
+                f"route/pick{s}",
+                f"execute if score #offer{s} ab_tmp matches 0 run "
+                + tellraw("@s", text("这条路是空的，请选择其他道路。", "yellow")),
+                f"execute if score #run ab_phase matches 3 if score #offer{s} ab_tmp matches 1.. "
+                f"run function abyss:route/take{s}",
+            )
+            p.fn(f"route/take{s}",
+                 f"scoreboard players operation #run ab_node = #offer{s} ab_tmp",
+                 "function abyss:route/enter")
+        p.fn("route/enter",
+             *[f"execute if score #run ab_node matches {node['id']} run function abyss:route/enter_{node['key']}"
+               for node in nodes])
+        for nid, wave_no, title_text, tell_text, sound in (
+                (1, 1, "岔路 · 血战", "血战开始——清空敌人后继续前行。", "entity.zombie.ambient"),
+                (2, 2, "岔路 · 精英伏击", "精英现身——击败它以获得遗物。", "entity.wither.spawn")):
+            key = self.node_by_id[nid]["key"]
+            p.fn(
+                f"route/enter_{key}",
+                "function abyss:draft/clear_offers",
+                "scoreboard players set #run ab_phase 1",
+                "function abyss:run/wave_start",
+                f"function abyss:route/wave/{wave_no}",
+                "title @s times 5 40 10",
+                title("@s", "title", text(title_text, "gold", bold=True)),
+                title("@s", "subtitle", text(tell_text, "red")),
+                tellraw("@s", text("[岔路] ", "gold", bold=True), text(tell_text, "gold")),
+                f"playsound minecraft:{sound} master @s ~ ~ ~ 0.6 0.8",
+            )
+        rest = self.node_by_id[3]
+        rest_amp = int(rest.get("reward", {}).get("heal_amp", 0))
+        rest_hp = 4 * (rest_amp + 1) if rest_amp else 0
+        p.fn(
+            "route/enter_rest",
+            "function abyss:draft/clear_offers",
+            *([f"effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
+            "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal",
+            "playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
+            tellraw("@s", text("[岔路] ", "gold", bold=True),
+                    text(f"你在余烬营地休整，回复 {rest_hp} 点生命。" if rest_amp else "你在余烬营地休整了片刻。", "green")),
+            "function abyss:route/complete",
+        )
+        p.fn(
+            "route/enter_event",
+            "function abyss:draft/clear_offers",
+            "scoreboard players set #run ab_phase 4",
+            "function abyss:event/roll",
+            "function abyss:event/show",
+            "title @s times 5 40 10",
+            title("@s", "title", text("奇遇", "gold", bold=True)),
+            title("@s", "subtitle", text("命运的分岔", "gray")),
+            "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.5 1.6",
+        )
+        p.fn(
+            "route/enter_shop",
+            "function abyss:draft/clear_offers",
+            "scoreboard players set #run ab_phase 5",
+            "scoreboard players set #run ab_bought1 0",
+            "scoreboard players set #run ab_bought2 0",
+            "scoreboard players set #run ab_bought3 0",
+            "function abyss:shop/show",
+            "title @s times 5 40 10",
+            title("@s", "title", text("流浪商人", "aqua", bold=True)),
+            title("@s", "subtitle", text("用金币换取力量", "gray")),
+            "playsound minecraft:entity.villager.ambient master @s ~ ~ ~ 0.7 1.0",
+        )
+        p.fn(
+            "route/complete",
+            "function abyss:draft/clear_offers",
+            "scoreboard players set #run ab_stage 3",
+            "scoreboard players set #run ab_node 0",
+            "scoreboard players set #run ab_event 0",
+            "scoreboard players set #run ab_dmode 1",
+            "function abyss:run/open_draft",
+        )
+        for nid in (1, 2):
+            node = self.node_by_id[nid]
+            disp = []
+            for act in range(1, self.max_acts + 1):
+                disp.append(f"execute if score #run ab_act matches {act} run function abyss:route/wave/{nid}/{act}")
+                spawn_lines = []
+                pi = 0
+                for group in node["waves"][str(act)]:
+                    sl, pi = self.spawn_group_lines(group, pi)
+                    spawn_lines += sl
+                p.fn(f"route/wave/{nid}/{act}", *spawn_lines)
+            p.fn(f"route/wave/{nid}", *disp)
+        cl = [
+            "scoreboard players set #gold ab_tmp 0",
+            "scoreboard players set #marks ab_tmp 0",
+        ]
+        for nid in (1, 2):
+            reward = self.node_by_id[nid].get("reward", {})
+            cl.append(f"execute if score #run ab_node matches {nid} run scoreboard players set #gold ab_tmp {int(reward.get('gold', 0))}")
+            cl.append(f"execute if score #run ab_node matches {nid} run scoreboard players set #marks ab_tmp {int(reward.get('marks', 0))}")
+        if 7 in self.card_by_id:
+            cl += [
+                "scoreboard players set #t1 ab_tmp 2",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_lv7",
+                "scoreboard players operation #gold ab_tmp += #t1 ab_tmp",
+            ]
+        for _, cond, val in self.active_synergy_flags("wave_gold"):
+            cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
+        for _, cond, val in self.relics_with("wave_gold"):
+            cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
+        cl.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
+        cl += [
+            "scoreboard players operation @s ab_gold += #gold ab_tmp",
+            "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
+            "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
+        ]
+        for _, cond, val in self.relics_with("wave_heal"):
+            for _ in range(int(val)):
+                cl.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
+        if self.node_by_id[2].get("reward", {}).get("relic"):
+            cl += [
+                "execute if score #run ab_node matches 2 run function abyss:relic/grant_random",
+                "execute if score #run ab_node matches 2 if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10",
+                "execute if score #run ab_node matches 2 if score #ok ab_tmp matches 0 run "
+                + tellraw("@s", text("[岔路] ", "gold", bold=True), text("遗物已集齐，改为获得 10 金币。", "yellow")),
+            ]
+        cl += [
+            "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.5 0.5 0.5 0.02 6 normal",
+            tellraw("@s",
+                    text("[岔路] ", "gold", bold=True), text("岔路肃清！", "green"),
+                    text("  金币 +", "gray"), sc("#gold", "ab_tmp"),
+                    text("  印记 +", "gray"), sc("#marks", "ab_tmp")),
+            "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
+            "function abyss:route/complete",
+        ]
+        p.fn("route/cleared", *cl)
+
+    def build_events(self) -> None:
+        p = self.pack
+        events = self.events
+        n = len(events)
+        slots = int(self.routes.get("slots", 3))
+        abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
+        deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数、协同与遗物")
+        roll = ["scoreboard players set #run ab_event 0"]
+        for idx, chance in conditional_chances([1.0] * n):
+            ev = events[idx - 1]
+            if chance is None:
+                roll.append(f"execute if score #run ab_event matches 0 run scoreboard players set #run ab_event {ev['id']}")
+            else:
+                pred = f"event/r/{idx}"
+                self.pred_file(pred, chance)
+                roll.append(f"execute if score #run ab_event matches 0 if predicate abyss:{pred} "
+                            f"run scoreboard players set #run ab_event {ev['id']}")
+        p.fn("event/roll", *roll)
+        show = [
+            "execute store result score @s ab_vita run data get entity @s Health 1",
+            tellraw("@s",
+                    text("◆ ", "gold"), text("奇遇", "gold", bold=True), text(" ◆  ", "gold"),
+                    text("金币 ", "gray"), sc("@s", "ab_gold"),
+                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
+            *[f"execute if score #run ab_event matches {ev['id']} run function abyss:event/show/{ev['id']}" for ev in events],
+            tellraw("@s", text("点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择：", "yellow")),
+            tellraw("@s", text("可选：", "dark_gray"), abandon_btn, text("   "), deck_btn),
+        ]
+        p.fn("event/show", *show)
+        for ev in events:
+            eid = ev["id"]
+            ev_lines = [
+                tellraw("@s", text("【", "gold"), text(ev["name"], "gold", bold=True), text("】", "gold")),
+                tellraw("@s", text(ev["text"], "white")),
+            ]
+            for s, opt in enumerate(ev["options"], start=1):
+                ev_lines.append(tellraw(
+                    "@s",
+                    text("  [ ", "dark_gray"), text(str(s), "yellow", bold=True), text(" ] ", "dark_gray"),
+                    text(opt["label"], "aqua", bold=True),
+                    text("   "),
+                    click("[ 选择 ]", "green", f"/trigger ab_pick{s} set 1", opt["desc"]),
+                ))
+                ev_lines.append(tellraw("@s", text("        " + opt["desc"], "gray")))
+            p.fn(f"event/show/{eid}", *ev_lines)
+        for s in range(1, slots + 1):
+            lines = ["scoreboard players set #ok ab_tmp 0"]
+            for ev in events:
+                if s <= len(ev["options"]):
+                    lines.append(f"execute if score #run ab_event matches {ev['id']} run scoreboard players set #ok ab_tmp 1")
+            lines.append("execute if score #ok ab_tmp matches 0 run " + tellraw("@s", text("这里没有这个选项。", "yellow")))
+            lines.append(f"execute if score #ok ab_tmp matches 1 run function abyss:event/choose{s}")
+            p.fn(f"event/pick{s}", *lines)
+            choose = []
+            for ev in events:
+                if s <= len(ev["options"]):
+                    choose.append(f"execute if score #run ab_event matches {ev['id']} run function abyss:event/opt/{ev['id']}/{s}")
+            choose.append("function abyss:route/complete")
+            p.fn(f"event/choose{s}", *choose)
+        for ev in events:
+            eid = ev["id"]
+            for s, opt in enumerate(ev["options"], start=1):
+                if "chance" in opt:
+                    pred = f"event/{eid}/{s}"
+                    self.pred_file(pred, float(opt["chance"]))
+                    p.fn(f"event/opt/{eid}/{s}",
+                         "scoreboard players set #ok ab_tmp 0",
+                         f"execute if predicate abyss:{pred} run scoreboard players set #ok ab_tmp 1",
+                         f"execute if score #ok ab_tmp matches 1 run function abyss:event/opt/{eid}/{s}/s",
+                         f"execute if score #ok ab_tmp matches 0 run function abyss:event/opt/{eid}/{s}/f")
+                    p.fn(f"event/opt/{eid}/{s}/s",
+                         f"function abyss:event/fx/{eid}/{s}/s",
+                         tellraw("@s", text(opt["result"], "green")))
+                    p.fn(f"event/opt/{eid}/{s}/f",
+                         f"function abyss:event/fx/{eid}/{s}/f",
+                         tellraw("@s", text(opt["result_fail"], "yellow")))
+                    p.fn(f"event/fx/{eid}/{s}/s", *self._event_fx_lines(opt["success"]))
+                    p.fn(f"event/fx/{eid}/{s}/f", *self._event_fx_lines(opt["fail"]))
+                else:
+                    p.fn(f"event/opt/{eid}/{s}",
+                         f"function abyss:event/fx/{eid}/{s}",
+                         tellraw("@s", text(opt["result"], "green")))
+                    p.fn(f"event/fx/{eid}/{s}", *self._event_fx_lines(opt["effects"]))
+        # reward/card_random helpers shared by events and the shop
+        p.fn("reward/card_random",
+             "scoreboard players set #ok ab_tmp 0",
+             "execute if score #ok ab_tmp matches 0 run function abyss:reward/card_try",
+             "execute if score #ok ab_tmp matches 0 run function abyss:reward/card_try",
+             "execute if score #ok ab_tmp matches 0 run function abyss:reward/card_try",
+             "function abyss:draft/clear_offers")
+        p.fn("reward/card_try",
+             "function abyss:draft/roll",
+             *[f"function abyss:reward/try_offer{s}" for s in range(1, slots + 1)])
+        for s in range(1, slots + 1):
+            p.fn(f"reward/try_offer{s}",
+                 f"execute if score #ok ab_tmp matches 0 run scoreboard players operation #card ab_tmp = #offer{s} ab_tmp",
+                 "execute if score #ok ab_tmp matches 0 run function abyss:shop/check_card",
+                 "execute if score #ok ab_tmp matches 1 run function abyss:draft/apply",
+                 "execute if score #ok ab_tmp matches 1 run function abyss:draft/picked",
+                 "execute if score #ok ab_tmp matches 1 run scoreboard players set #ok ab_tmp 2")
+
+    def build_shop(self) -> None:
+        p = self.pack
+        relics = self.relics
+        rcost = int(self.shop["relic_cost"])
+        ccost = int(self.shop["card_cost"])
+        hcost = int(self.shop["heal_cost"])
+        hamp = int(self.shop["heal_amp"])
+        hhp = 4 * (hamp + 1)
+        abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
+        deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数、协同与遗物")
+        # eligibility check for a single card (no duplicate-offer exclusion)
+        chk = ["scoreboard players set #ok ab_tmp 0"]
+        for card in self.cards:
+            cid = card["id"]
+            cond = f"if score #card ab_tmp matches {cid} if score #run ab_lv{cid} matches ..{card['max_level'] - 1}"
+            if card.get("class", 0):
+                cond += f" if score #run ab_class matches {card['class']}"
+            chk.append(f"execute {cond} run scoreboard players set #ok ab_tmp 1")
+        p.fn("shop/check_card", *chk)
+        show = [
+            "execute store result score @s ab_vita run data get entity @s Health 1",
+            "scoreboard players set #t3 ab_tmp 0",
+            *[f"execute if score #run ab_relic{r['id']} matches 1 run scoreboard players add #t3 ab_tmp 1" for r in relics],
+            "scoreboard players set #t2 ab_tmp 1",
+            *[f"execute if score #run ab_relic{r['id']} matches 0 run scoreboard players set #t2 ab_tmp 0" for r in relics],
+            tellraw("@s",
+                    text("◆ ", "aqua"), text("流浪商人", "aqua", bold=True), text(" ◆  ", "aqua"),
+                    text("金币 ", "gray"), sc("@s", "ab_gold"),
+                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
+            tellraw("@s", text("用金币换取力量（每项限购一次）：", "gray")),
+            "execute if score #run ab_bought1 matches 1.. run " + tellraw(
+                "@s", text("  [ 1 ] ", "dark_gray"), text("遗物盲盒", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
+            "execute if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 1 run " + tellraw(
+                "@s", text("  [ 1 ] ", "dark_gray"), text("遗物盲盒", "dark_gray", bold=True), text("  — 遗物已集齐", "dark_gray")),
+            "execute if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 run " + tellraw(
+                "@s",
+                text("  [ ", "dark_gray"), text("1", "yellow", bold=True), text(" ] ", "dark_gray"),
+                text("遗物盲盒", "light_purple", bold=True),
+                text(f"  随机获得一件未拥有的遗物（{rcost} 金）", "gray"), text("   "),
+                click(f"[ 购买 · {rcost} 金 ]", "green", "/trigger ab_shop1 set 1", "随机获得一件未拥有的遗物")),
+            "execute if score #run ab_bought2 matches 1.. run " + tellraw(
+                "@s", text("  [ 2 ] ", "dark_gray"), text("秘卷残页", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
+            "execute if score #run ab_bought2 matches 0 run " + tellraw(
+                "@s",
+                text("  [ ", "dark_gray"), text("2", "yellow", bold=True), text(" ] ", "dark_gray"),
+                text("秘卷残页", "aqua", bold=True),
+                text(f"  随机获得并升级一张可用秘卷（{ccost} 金）", "gray"), text("   "),
+                click(f"[ 购买 · {ccost} 金 ]", "green", "/trigger ab_shop2 set 1", "随机获得并升级一张可用秘卷")),
+            "execute if score #run ab_bought3 matches 1.. run " + tellraw(
+                "@s", text("  [ 3 ] ", "dark_gray"), text("疗伤药膏", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
+            "execute if score #run ab_bought3 matches 0 run " + tellraw(
+                "@s",
+                text("  [ ", "dark_gray"), text("3", "yellow", bold=True), text(" ] ", "dark_gray"),
+                text("疗伤药膏", "green", bold=True),
+                text(f"  回复 {hhp} 点生命（{hcost} 金）", "gray"), text("   "),
+                click(f"[ 购买 · {hcost} 金 ]", "green", "/trigger ab_shop3 set 1", f"花费 {hcost} 金币回复 {hhp} 点生命")),
+            tellraw("@s", text("已拥有遗物（", "gray"), sc("#t3", "ab_tmp"), text(f"/{len(relics)}）：", "gray")),
+            "execute if score #t3 ab_tmp matches 0 run " + tellraw("@s", text("  （暂无遗物）", "dark_gray")),
+            *[f"execute if score #run ab_relic{r['id']} matches 1 run " + tellraw(
+                "@s", text("  ✦ ", "light_purple"), text(r["name"], "light_purple", bold=True),
+                text(" — " + r["desc"], "gray")) for r in relics],
+            tellraw("@s", text("可选：", "dark_gray"),
+                    click("[ 离开商店 ]", "yellow", "/trigger ab_leave set 1", "离开商店，准备首领战"),
+                    text("   "), abandon_btn, text("   "), deck_btn),
+        ]
+        p.fn("shop/show", *show)
+        owner = "if entity @s[tag=ab_owner]"
+        p.fn(
+            "shop/buy1",
+            "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
+            f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 1 run "
+            + tellraw("@s", text("遗物盲盒已经售出了。", "yellow")),
+            "scoreboard players set #t2 ab_tmp 1",
+            *[f"execute if score #run ab_relic{r['id']} matches 0 run scoreboard players set #t2 ab_tmp 0" for r in relics],
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 1 run "
+            + tellraw("@s", text("遗物已集齐，商人没有可卖的遗物了。", "gray")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 "
+            f"if score @s ab_gold matches ..{rcost - 1} run "
+            + tellraw("@s", text(f"金币不足，遗物盲盒需要 {rcost} 金。", "yellow")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 "
+            f"if score @s ab_gold matches {rcost}.. run function abyss:shop/buy1_do",
+        )
+        p.fn("shop/buy1_do",
+             f"scoreboard players remove @s ab_gold {rcost}",
+             "scoreboard players set #run ab_bought1 1",
+             "function abyss:relic/grant_random",
+             "function abyss:shop/show",
+             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2")
+        p.fn(
+            "shop/buy2",
+            "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
+            f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought2 matches 1 run "
+            + tellraw("@s", text("秘卷残页已经售出了。", "yellow")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought2 matches 0 "
+            f"if score @s ab_gold matches ..{ccost - 1} run "
+            + tellraw("@s", text(f"金币不足，秘卷残页需要 {ccost} 金。", "yellow")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought2 matches 0 "
+            f"if score @s ab_gold matches {ccost}.. run function abyss:shop/buy2_do",
+        )
+        p.fn("shop/buy2_do",
+             "function abyss:reward/card_random",
+             f"execute if score #ok ab_tmp matches 1.. run scoreboard players remove @s ab_gold {ccost}",
+             "execute if score #ok ab_tmp matches 1.. run scoreboard players set #run ab_bought2 1",
+             "execute if score #ok ab_tmp matches 0 run "
+             + tellraw("@s", text("没有可用的秘卷（可能都已满级），金币未扣。", "yellow")),
+             "function abyss:shop/show")
+        p.fn(
+            "shop/buy3",
+            "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
+            f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought3 matches 1 run "
+            + tellraw("@s", text("疗伤药膏已经售出了。", "yellow")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought3 matches 0 "
+            f"if score @s ab_gold matches ..{hcost - 1} run "
+            + tellraw("@s", text(f"金币不足，疗伤药膏需要 {hcost} 金。", "yellow")),
+            f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought3 matches 0 "
+            f"if score @s ab_gold matches {hcost}.. run function abyss:shop/buy3_do",
+        )
+        p.fn("shop/buy3_do",
+             "scoreboard players set #h ab_tmp 0",
+             "execute store result score #h ab_tmp run data get entity @s Health 1",
+             "execute if score #h ab_tmp >= #run ab_maxhp run " + tellraw("@s", text("生命已满，无需治疗。", "gray")),
+             f"execute if score #h ab_tmp < #run ab_maxhp run scoreboard players remove @s ab_gold {hcost}",
+             "execute if score #h ab_tmp < #run ab_maxhp run scoreboard players set #run ab_bought3 1",
+             f"execute if score #h ab_tmp < #run ab_maxhp run effect give @s minecraft:instant_health 1 {hamp} true",
+             "execute if score #h ab_tmp < #run ab_maxhp run playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
+             f"execute if score #h ab_tmp < #run ab_maxhp run "
+             + tellraw("@s", text(f"花费 {hcost} 金币，回复 {hhp} 点生命。", "green")),
+             "function abyss:shop/show")
+        p.fn("shop/leave",
+             "function abyss:route/complete",
+             tellraw("@s", text("[商店] ", "aqua", bold=True), text("你带着货物离开了流浪商人。", "gray")))
+        p.fn("run/leave",
+             "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
+             f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+             f"execute {owner} if score #run ab_phase matches 5 run function abyss:shop/leave")
 
     # ----- spawning / bosses
 
@@ -2119,6 +2853,10 @@ class Builder:
         self.build_draft()
         self.build_advance_and_skills()
         self.build_cleared_and_finish()
+        self.build_relics()
+        self.build_routes()
+        self.build_events()
+        self.build_shop()
         self.build_spawns()
         return self.pack
 

@@ -36,4 +36,23 @@ execute if score #run ab_lv25 matches 1.. run tellraw @s [{"text":"[猎手]","co
 execute if score #run ab_lv26 matches 1.. run tellraw @s [{"text":"[猎手]","color":"green"},{"text":"  箭匣","color":"white","bold":true},{"text":"  Lv.","color":"gray"},{"score":{"name":"#run","objective":"ab_lv26"}},{"text":"/2","color":"dark_gray"},{"text":"  每波开始时获得 4 支箭 / 级。","color":"gray"}]
 execute if score #run ab_lv27 matches 1.. run tellraw @s [{"text":"[猎手]","color":"green"},{"text":"  屠兽者","color":"light_purple","bold":true},{"text":"  Lv.","color":"gray"},{"score":{"name":"#run","objective":"ab_lv27"}},{"text":"/1","color":"dark_gray"},{"text":"  余震对精英与首领额外造成 2 点伤害。","color":"gray"}]
 execute if score #run ab_lv28 matches 1.. run tellraw @s [{"text":"[壁垒]","color":"gold"},{"text":"  重整旗鼓","color":"aqua","bold":true},{"text":"  Lv.","color":"gray"},{"score":{"name":"#run","objective":"ab_lv28"}},{"text":"/2","color":"dark_gray"},{"text":"  每波清空时若生命不高于一半，回复 4 点生命；2 级回复 8 点。","color":"gray"}]
+tellraw @s [{"text":"◆ 遗物 ◆","color":"light_purple","bold":true}]
+scoreboard players set #t3 ab_tmp 0
+execute if score #run ab_relic1 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic2 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic3 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic4 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic5 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic6 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic7 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #run ab_relic8 matches 1 run scoreboard players set #t3 ab_tmp 1
+execute if score #t3 ab_tmp matches 0 run tellraw @s [{"text":"  （暂无遗物：岔路事件、精英与商人可获得）","color":"dark_gray"}]
+execute if score #run ab_relic1 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"血石护符","color":"light_purple","bold":true},{"text":" — 每波清空后回复 4 点生命","color":"gray"}]
+execute if score #run ab_relic2 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"金币磁石","color":"light_purple","bold":true},{"text":" — 每波清空额外获得 3 金币","color":"gray"}]
+execute if score #run ab_relic3 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"回响铃铛","color":"light_purple","bold":true},{"text":" — 主动技能冷却缩短 10 tick","color":"gray"}]
+execute if score #run ab_relic4 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"战旗残片","color":"light_purple","bold":true},{"text":" — 战斗中获得力量 I","color":"gray"}]
+execute if score #run ab_relic5 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"巨人心脏","color":"light_purple","bold":true},{"text":" — 最大生命 +4","color":"gray"}]
+execute if score #run ab_relic6 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"商人的印章","color":"light_purple","bold":true},{"text":" — 进入新的一幕时获得 6 金币","color":"gray"}]
+execute if score #run ab_relic7 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"幸运硬币","color":"light_purple","bold":true},{"text":" — 重抽费用减少 2 金币","color":"gray"}]
+execute if score #run ab_relic8 matches 1 run tellraw @s [{"text":"  ✦ ","color":"light_purple"},{"text":"猎手图腾","color":"light_purple","bold":true},{"text":" — 每击杀 8 个敌人回复 4 点生命","color":"gray"}]
 tellraw @s [{"text":"提示：流派层数按秘卷等级累加；达到门槛立即生效。","color":"dark_gray"}]

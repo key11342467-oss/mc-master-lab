@@ -1,0 +1,1 @@
+{"name":"bot-e2e","version":"0.1.0","private":true,"description":"Real-client E2E harness for Bounty Abyss (Minecraft Java 1.20.1, offline mode) using mineflayer.","type":"module","scripts":{"e2e":"node bot-e2e.mjs"},"engines":{"node":">=18"},"dependencies":{"mineflayer":"4.39.1"}}

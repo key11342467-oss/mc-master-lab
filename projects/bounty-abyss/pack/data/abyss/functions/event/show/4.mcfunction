@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"神秘祭坛","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"石制祭坛上刻满看不懂的符文，中央凹槽泛着紫光。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"献祭鲜血","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 8 点生命，获得一张随机秘卷"}}]
+tellraw @s [{"text":"        失去 8 点生命，获得一张随机秘卷","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"祈祷","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 6 金币，获得 2 枚印记"}}]
+tellraw @s [{"text":"        失去 6 金币，获得 2 枚印记","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"离开","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"不想惊动祭坛里的东西"}}]
+tellraw @s [{"text":"        不想惊动祭坛里的东西","color":"gray"}]

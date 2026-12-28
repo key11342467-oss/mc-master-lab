@@ -1,6 +1,6 @@
 # 路线图与运转规则
 
-> 更新：2026-12-27 · 基线：Day 1（Bounty Board）完成，首个 7 天周期进行中  
+> 更新：2026-12-28 · 基线：Day 2（Bounty Abyss V3 + 客户端 E2E 原型）完成，首个 7 天周期进行中  
 > 规则来源：用户任务"每天至少做一个东西；每七天合并一次；用子代理提速提质；用 SuperAgent 插件 + git 托管"。
 
 ## 1. 节奏与验收
@@ -35,6 +35,8 @@
 | 2026-12-27 | 架构 | 数据包架构笔记 | 主代理整理 | [docs/architecture/2026-12-27-datapack-notes.md](architecture/2026-12-27-datapack-notes.md) |
 | 2026-12-27 | 自动化 | GitHub Actions CI（离线单测 + 打包） | 首次远端运行 `success`（run 52076677604，2026-12-27T07:43:25Z） | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
 | 2026-12-27 | 托管 | SuperAgent 切到本仓库 | source:github rev4、policy rev2、executor rev3；state 显示 repository 为本仓库、runtime/github ready；**Issue→worker 流程未实测** | [daily/2026-12-27.md](../daily/2026-12-27.md) §8 |
+| 2026-12-28 | 数据包 | 悬赏深渊 V3 · 奇遇与遗物（岔路/12 事件/8 遗物/商店） | 离线 222、V3 E2E 106、V2 回归 48、整局 44/25 步全 PASS；真人未验 | [projects/bounty-abyss](../projects/bounty-abyss/README.md)、[v3.md](versions/v3.md) |
+| 2026-12-28 | 研究/原型 | 真实客户端 E2E 选型与 Mineflayer 1.20.1 原型 | 离线登录/聊天/标题/音效 PASS；actionbar HUD、真实战斗击杀归因 FAIL（未复测 V3） | [docs/research/2026-12-28-client-e2e.md](research/2026-12-28-client-e2e.md) |
 
 ## 3. 研究方向（滚动）
 
@@ -42,14 +44,14 @@
 
 | 方向 | 已做 | 下一步候选 | 成功判据示例 |
 |---|---|---|---|
-| 数据包/命令 | Bounty Board（玩家状态、随机、统计、假人 E2E） | 世界生成数据包、结构/战利品/进度联动、命令宏与 26.x 能力对比 | 1.20.1 实机 E2E + 一个可安装 zip |
+| 数据包/命令 | Bounty Board（玩家状态、随机、统计、假人 E2E）；Bounty Abyss V1–V3（构筑/岔路/事件/遗物/商店） | 世界生成数据包、结构/战利品/进度联动、命令宏与 26.x 能力对比 | 1.20.1 实机 E2E + 一个可安装 zip |
 | Mod / 加载器 | 仅用 Fabric/Carpet 测试 | 一个最小 Fabric Mod（实体/事件/配置屏幕）；研究 26.x 未混淆构建与 Java 25 | 可构建 jar、进游戏冒烟测试 |
 | 插件/服务端 | 无 | Paper 插件：悬赏/统计/区域保护；比较数据包 vs 插件的能力边界 | 服务器启动加载、命令验收 |
 | 地图/建筑/结构 | 无 | 用结构方块/NBT 工具做可玩的小地图；研究旧合集建筑工具链 | 固定种子可复现、截图 + 加载验证 |
 | 整合包/服务端运维 | Fabric 测试服 | 可复现的 1.20.1 内容服脚本（Java 17 路径、RCON、备份、mod 版本锁定） | 一条命令起服、健康检查通过 |
 | 红石/特性/生电 | 无 | 1.20.1 特性/更新顺序实验笔记；与 26.x 对比 | 可复现实验存档/命令 + 视频/截图说明 |
 | 光影/材质 | 无 | 1.20.1 最小资源包/材质包；记录 pack_format 与安装方式 | 游戏内加载、截图验证 |
-| 协议/自动化测试 | RCON 客户端 | MCC/Mineflayer 真实客户端测试；协议版本数据核对 | 真实登录、移动、攻击、收到事件日志 |
+| 协议/自动化测试 | RCON 客户端；Mineflayer 1.20.1 原型（登录/聊天/标题/音效 PASS，actionbar HUD 与真实战斗击杀归因 FAIL） | 修复 Mineflayer 攻击链路与 actionbar 解析、用 V3 复跑；协议版本数据核对 | 真实登录、移动、攻击、收到事件日志 |
 
 > 方向选择的依据：生态调研显示"工具链先上 26.x、内容 Mod 与整合包多在 1.20.1/1.21.1"，所以同时跟踪最新工具基线与内容基线；当前测试基础设施锁定 1.20.1（Java 17、Fabric 0.20.1、Carpet 1.4.112），每日产出优先能复用它。
 

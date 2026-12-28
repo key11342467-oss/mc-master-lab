@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"【事件】","color":"light_purple","bold":true},{"text":"命运岔口","color":"light_purple","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"走这条路：命运岔口"}}]
+tellraw @s [{"text":"        一段未知的遭遇在等着你。","color":"gray"},{"text":"  奖励：","color":"dark_gray"},{"text":"无额外奖励","color":"yellow"}]
