@@ -233,13 +233,20 @@ def main() -> int:
         else:
             with zipfile.ZipFile(io.BytesIO(ship_bytes)) as zs, zipfile.ZipFile(io.BytesIO(bytes_a)) as zf:
                 ship_names, fresh_names = zs.namelist(), zf.namelist()
-                content_same = ship_names == fresh_names and all(
-                    zs.read(n) == zf.read(n) for n in fresh_names
-                )
+                diff_entries = [n for n in fresh_names
+                                if n not in ship_names or zs.read(n) != zf.read(n)]
+                only_ship = [n for n in ship_names if n not in fresh_names]
+                content_same = ship_names == fresh_names and not diff_entries
                 ship_meta = [(i.filename, i.date_time, i.external_attr, i.compress_type, i.create_system)
                              for i in zs.infolist()]
                 fresh_meta = [(i.filename, i.date_time, i.external_attr, i.compress_type, i.create_system)
                               for i in zf.infolist()]
+                meta_diff = [(a, b) for a, b in zip(ship_meta, fresh_meta) if a != b]
+                if not content_same or ship_meta != fresh_meta:
+                    print(f"DIAG only_ship={only_ship[:5]} diff_entries={diff_entries[:8]} "
+                          f"n_diff={len(diff_entries)} meta_diff={meta_diff[:3]} "
+                          f"ship_manifest={sha256(zs.read(MANIFEST_ENTRY))[:16]} "
+                          f"fresh_manifest={sha256(zf.read(MANIFEST_ENTRY))[:16]}")
             check(content_same and ship_meta == fresh_meta,
                   "shipped slice zip matches a fresh rebuild entry-for-entry (names, raw bytes, zip metadata)")
             if same_platform:
