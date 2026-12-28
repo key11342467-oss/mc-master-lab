@@ -12,7 +12,7 @@ Covers:
   * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
-    apart from content digests — deflate/gzip streams vary by zlib toolchain)
+    apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
   * zip: testzip None, no duplicate entries, fixed entry metadata
   * layout: README.md, slice-manifest.json, datapack/<all pack files>, resourcepack/
   * datapack entry count == pack file count; every entry byte-equal; no extras,
@@ -260,11 +260,21 @@ def main() -> int:
                     sm = json.loads(zs.read(MANIFEST_ENTRY))
                     fm = json.loads(zf.read(MANIFEST_ENTRY))
                     sm_sha, fm_sha = sm.pop("sha256", {}), fm.pop("sha256", {})
+                    sm_bytes, fm_bytes = sm.pop("bytes", {}), fm.pop("bytes", {})
                     mdiff = {k: (sm.get(k), fm.get(k)) for k in set(sm) | set(fm)
                              if sm.get(k) != fm.get(k) or type(sm.get(k)) is not type(fm.get(k))}
-                    mdiff["sha256_same_values"] = sum(1 for k in sm_sha if sm_sha.get(k) == fm_sha.get(k))
-                    mdiff["sha256_keys"] = (sorted(sm_sha), sorted(fm_sha))
-                    manifest_ok = sm == fm and set(sm_sha) == set(fm_sha)
+                    mdiff["bytes"] = (sm_bytes, fm_bytes)
+                    # Toolchain-independent manifest facts: everything except the
+                    # content digests and the size/digest aggregates that include
+                    # the gzip streams of the .nbt rooms (those may differ by zlib).
+                    manifest_ok = (
+                        sm == fm
+                        and set(sm_sha) == set(fm_sha)
+                        and sm_bytes.get("readme") == fm_bytes.get("readme")
+                        and sm_bytes.get("resourcepack") == fm_bytes.get("resourcepack")
+                        and sm_sha.get("readme") == fm_sha.get("readme")
+                        and sm_sha.get("resourcepack") == fm_sha.get("resourcepack")
+                    )
                 except (KeyError, ValueError, UnicodeDecodeError) as exc:
                     mdiff = f"EXC {type(exc).__name__}: {exc}"
                     manifest_ok = False
@@ -278,7 +288,7 @@ def main() -> int:
             else:
                 check(content_ok and meta_ok,
                       f"shipped slice content == fresh rebuild under a different toolchain: entries/metadata equal; "
-                      f"non-NBT entries byte-equal; {len(nbt)} NBT entries gzip-decompress-equal; manifest equal apart from content digests "
+                      f"non-NBT entries byte-equal; {len(nbt)} NBT entries gzip-decompress-equal; manifest equal apart from NBT-derived digests/sizes "
                       f"(shipped Windows-built {len(ship_bytes)} B, runner {sys.platform} Python {sys.version.split()[0]} {len(bytes_a)} B; "
                       f"deflate/gzip streams differ by zlib toolchain, semantics identical)")
 
