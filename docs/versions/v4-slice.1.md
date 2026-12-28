@@ -57,7 +57,9 @@
 | 切片打包确定性、结构、manifest、README 字符串、失败路径、防污染 | `tests/test_slice.py` → 54 PASS / 0 FAIL（本地 Windows；CI Linux 同 54 项通过，跨工具链按语义校验，见下） | PASS（离线） |
 | 跨工具链复现：同内容不同 zlib | Windows 构建 zip 1,034,094 B / `c9682006…`；Linux CI 重建 1,033,208 B / `d50adb9b…`；条目/元数据/非 NBT 条目字节/NBT 解压后字节一致，manifest 仅 NBT 派生的摘要与大小不同（.nbt 的 gzip 流跨 zlib 版本字节不同）；同平台（Windows）仍要求字节一致 | PASS（语义一致，已写入 test_slice） |
 | 既有构建与内容不变量 | `test_build.py` 277 PASS / 0 FAIL；`BUILD: 615 functions, 69 predicates, 687 files` | PASS（离线） |
-| 资源包文件 / zip / 字体映射 / 音频 | `test_resources.py` 39 PASS；资源包 707,984 B / 20 条 | PASS（离线） |
+| 资源包文件 / zip / 字体映射 / 音频 | `test_resources.py` 40 PASS；资源包 707,984 B / 20 条 | PASS（离线） |
+| 自动通关脚本离线（M1-5） | `node --check tools/bot-e2e/m1_playthrough.mjs` rc 0；`--dump-rooms` 10 房/20 门；`tests/test_e2e_v4.py` **152 PASS / 0 FAIL**；`E2E_V4_SKIP_ENV=1 python tools/e2e_v4.py --dry-check` rc 0 | PASS（离线） |
+| M1-5 实机：bot 走门通关第一幕（事件+商店+Boss） | 未跑（等客户端退出窗口；`.tools/wait_and_run_v4.py` 守望，结果落 `tests/evidence/v4-e2e-playthrough.txt`） | **未验证** |
 | 10 间房模板生成与校验 | `gen_world.py --check` → `10/10 rooms OK` | PASS（离线） |
 | 游戏内安装：数据包加载、`<world>/resources.zip` 生效 | 未在游戏内跑（用户客户端在跑，按红线未启动服务端） | **未验证** |
 | 首次放置 10 间房（2-3 秒）/ 渲染 / 走门切房 / 岔路→目标房 / 首领房 | 同上；M1-2 旧实机记录早于 M1-3/M1-4，当前构建未复验 | **未验证** |

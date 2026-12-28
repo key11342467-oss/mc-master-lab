@@ -7,7 +7,7 @@
 
 ## 当前指针
 
-- **下一步**：① 等 `m1-e2e-b`（M1-5 自动通关脚本 + e2e_v4.py + 单测）与 `b1-stele`（卷二 B1 碑文生成器 + lint）落盘、审查、跑测试、提交；② 实机窗口（用户客户端退出/内存够）一次性跑：`m1-e2e` 走门通关（覆盖事件/商店/Boss）+ M1-4 实机验证（HUD/引导/图标/音频/10 房/走门）→ 截图/TPS → ③ M1-6 定稿：tag `v4.0.0-slice.1` + push + v4-slice.1.md 定稿；④ 写入 nightly/daily 2026-12-29 与 worklog
+- **下一步**：① **实机窗口**（等用户客户端 java PID 5500 退出；空闲内存 ≥1.2GB 时后台守望脚本 `.tools/wait_and_run_v4.py` 自动执行 `e2e_v4.py --attempts 3`，日志 `.tools/e2e_v4_run.log`）；成功后看 `projects/bounty-abyss/tests/evidence/v4-e2e-playthrough.txt` 的 RESULT/覆盖 6 项；② M1-6 定稿：tag `v4.0.0-slice.1` + push + v4-slice.1.md 定稿 + README/versions 索引；③ 写 nightly/daily 2026-12-29 与 worklog；④ 若实机窗口久不开：先启 B2（营地碑林）离线部分 + 把 B1 报告 18 条双读法送用户/人工抽样
 - **状态**（2026-12-29 01:0x）：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1 离线、M1-2 实机 PASS**；**M1-3/M1-4 离线 PASS**（10 房 10/10、资源包 20 条目 707,984 B、test_resources 40 PASS、test_build PASS、615 funcs/69 preds/687 files）；**M1-6 打包离线 PASS**（dist zip 700 条目 1,034,094 B c9682006…e8f；test_slice 54 PASS）；**CI 已修复并全绿**（`3ae9474`→`77e3c51`→…：datapack zip 验证显式 `--out`、新增 V4 步骤；test_slice 跨工具链按语义比对：Windows 同平台仍要求字节一致，Linux CI 允许 NBT gzip 流/deflate 流差异，条目/元数据/非 NBT 字节/NBT 解压后/manifest 非 NBT 摘要必须一致；run 52342512377 success）；README 与 docs/versions/README 已加切片入口；**实机未验证**——用户客户端 java PID 5500 在跑（约 7.2GB，空闲 2.6GB），按红线未起测试服；无测试服运行；`m1-e2e-b`/`b1-stele` 运行中（均已有文件落盘：textlint.py 已写）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
@@ -89,13 +89,13 @@
 
 ## 卷二 · 里侧（碑名系统，核心创意，目标 2–3 天）
 
-- [ ] **B1 战记碑生成器（规则版）**：输入 run log，输出 3 候选 → lint → 选最短且覆盖。200 次模拟零违规 + 双读法人工抽样。落点 `projects/bounty-abyss/tools/stele.py`。
-- [ ] **B2 营地碑林**：每局结束生成碑文并持久保存（最近 12 块）；营地中央实体碑，右键可读；实测跨局、跨重进存档仍在。
+- [x] **B1 战记碑生成器（规则版）**：**离线 PASS（2026-12-29 01:38，commit 2d79686）**——`tools/stele.py`（2483 行，六步规则生成 + 23 类/80 意象/960 态文 + 白碑 4 + 兜底 4）、`tools/textlint.py`（562 行；硬规则 7 类 + 警告 3 类）、`tests/test_stele.py` **282 PASS**、`--simulate 200 --seed 20261229` → 600/600 lint 过/0 违规/不变量全 OK（white 8 / fallback 12，chosen 154/200 唯一）；`docs/research/2026-12-29-b1-stele.md`（含 18 条双读法抽样，**待人工抽样复核**）。未验证：双读法语义级自动判定、接真实 e2e 事件流、重复率 23% 偏高（已知局限）。
+- [ ] **B2 营地碑林**：每局结束生成碑文并持久保存（最近 12 块）；营地中央实体碑，右键可读；实测跨局、跨重进存档仍在。**设计提示（B1 已交付可接）**：`stele.generate(run_log)` 输入为 run_log dict；游戏侧结束时可先写一份 `run_log` 到记分板/存储（如 `ab_lastrun_*` 或 storage `abyss:runlog`），B2 再读回；`prior_steles` 决定碑龄/主语态权重。
 - [ ] **B3 世界三回响**：措辞回响（下局首房出现上一碑的实词）/ 存在转向（一个游荡生物的节律变化）/ 路径记痕（岔路大厅地面裂纹）——只做这三件。
 - [ ] **B4 空白动词层**：每房间 5 触点（摸 / 听 / 等 / 说 / 读），首触才生成那层文本；HUD「已触 x/5」；重复触只给短变体。测试覆盖 5 触点。
 - [ ] **B5 确认协议**：聊天栏输入归纳词（JSON 词簇）→ 不做任何确认；下次「等」触发该房翻面（里侧特性）。至少 9 房可翻。
 - [ ] **B6 里侧特性**：三幕 × 三区各一条翻面（视觉 / 灯光 / 方块替换），每局最多翻 2 个。
-- [ ] **B7 文本 lint**：`tools/textlint.py` 检查比喻词、「不是X是Y」、顿悟句式、解释词、游戏术语、禁词表、字数；游戏文本全过；接入 CI。
+- [ ] **B7 文本 lint**：`tools/textlint.py` 检查比喻词、「不是X是Y」、顿悟句式、解释词、游戏术语、禁词表、字数；游戏文本全过；接入 CI。**进展**：lint 引擎与 CLI 已在 B1 交付（`tools/textlint.py`，硬规则 7 类 + 警告 3 类，`--kind narrative` 供里侧长文本）；**待办**：扫游戏内全部文案（事件/商店/碑文/UI）、修复、接 CI。
 - [ ] **B8 裂缝回廊**：岔路未选的节点记入裂缝，下一幕第一间房前出现「裂缝事件」（借用其难度或宝藏）；测试覆盖。
 - [ ] **B9 存在型精英**：每幕 1 个（借光者 / 未完成的婚礼 / 折叠者），按节律换姿态，可安抚（不杀）得遗物；测试可走通。
 - [ ] **B10 投词祭坛（延后可选）**：读碑掉词 + 祭坛投词改世界（桥 / 水 / 路）；B1–B9 全绿且有余力才做。
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-29 01:3x：**M1-5 离线 PASS + B1 离线 PASS**：`m1-e2e-b` 交付 `tools/bot-e2e/m1_playthrough.mjs`（~1000 行走门 bot）、`tools/e2e_v4.py`（~640 行驱动：环境门禁/部署/起停探针服/RCON 只读旁证/覆盖判定/证据）、`tests/test_e2e_v4.py` **152 PASS**、`docs/research/2026-12-29-m1-e2e-playthrough.md`（commit `a378c91`）；`b1-stele` 交付 `tools/stele.py`、`tools/textlint.py`、`tests/test_stele.py` **282 PASS**、sim/evidence、`docs/research/2026-12-29-b1-stele.md`（commit `2d79686`）。实机（M1-4/M1-5）未验证：用户客户端 PID 5500 仍在 → 已启动后台守望`.tools/wait_and_run_v4.py`（客户端退出且内存≥1.2GB 时自动跑 e2e_v4 --attempts 3，日志 `.tools/e2e_v4_run.log`）；tip 仍写 V3（切片以 manifest 标记 4.0.0-slice.1，banner/侧栏按实际文本匹配）
 - 2026-12-29 01:0x：**CI 转绿**：修 `.github/workflows/ci.yml`（旧步骤 `glob(dist/bounty-abyss-v*.zip)[-1]` 误选 v4 切片 zip → 显式 `package.py --out dist-check/...`；新增 V4 步骤 gen_world --check + test_resources + make_slice --out dist-check + test_slice）；`test_slice.py` 跨工具链：同平台仍要字节一致，Linux CI 上条目/元数据/非 NBT 字节/NBT 解压后相等/manifest 非 NBT 摘要必须一致（Windows 构建的 .nbt gzip 流与 deflate 流和 Linux Python 3.12/3.14 不同，内容语义一致）；run 52342512377 success；README + docs/versions/README 加切片入口；`docs/versions/v4-slice.1.md` 待 M1-5 结果后定稿。子代理 `m1-e2e-b`/`b1-stele` 进行中（textlint.py 已落盘；m1-e2e-b 已核对门坐标与 admin/reset 清场方案）
 - 2026-12-29 00:3x：**M1-6 打包离线 PASS**：`tools/make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目 1,034,094 B，sha256 c9682006…e8f，确定性）；`tests/test_slice.py` 54 PASS；`docs/versions/v4-slice.1.md` 草稿；commit `3361cfb` 已推送。M1-5 `e2e_v4` 首个子代理异常退出无产物 → 起 `m1-e2e-b` 重做（离线编码+单测，禁止起 Java）。实机（M1-4/M1-5）等 25567 探针服窗口。
 - 2026-12-29 00:2x：**M1-3/M1-4 离线 PASS**：子代理 m1-assets（10 图标/1 BGM/5 SFX，`test_resources.py` 39 PASS）与 m1-art-rooms（gen_world.py 10 房重做，`--check` 10/10 OK）交付；主会话把 HUD 六行侧栏、60 秒引导、图标字体、SFX、BGM 循环接入 `build.py` 并改 BGM 为 music 频道，重建 615 funcs/69 preds/687 files，`test_build.py` PASS；用户客户端运行中未起测试服，实机未验证 → 下一步 M1-4 实机验证
