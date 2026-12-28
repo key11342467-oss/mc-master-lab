@@ -1,6 +1,6 @@
 # V4 切片 1 · 世界化（4.0.0-slice.1）
 
-> 状态：**草稿**（未打 tag、未推送；实机验收后由主会话定稿）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
+> 状态：**待实机验收**（离线检查与 CI 全绿；实机窗口后定稿并打 `v4.0.0-slice.1` tag）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
 > 发布包：`projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目，1,034,094 字节，sha256 `c9682006…4e8f`）
 > 定位：在 V4 正式版（游侠 / 深渊扰动）之前，先交付 **M1 世界化切片**：V3 规则完整保留，把「10 间房 + 走门 + 岔路大厅 + 美术 + HUD」落进一包可试玩内容。**不是 V4 正式版，也不含新职业/新卡牌/新首领。**
 
@@ -39,7 +39,7 @@
 - 开局 60 秒（`ab_guide <= 1200` tick）按阶段在动作栏追加提示：左键攻击·右键鱼竿放技能 / 点击聊天里的 [ 选择 ] / 选一条岔路 / 做出选择 / 买完点 [ 离开商店 ] / 走进铁栅门 →。
 - BGM 仅第一幕循环（进入第 2 幕停止）；HUD 与界面沿用上述图标/音效。
 
-**离线回归**：`test_build.py` 277 PASS / 0 FAIL（`BUILD: 615 functions, 69 predicates, 687 files`）；`test_resources.py` 39 PASS；`gen_world.py --check` 10/10；`test_slice.py` 54 PASS（见 §4）。
+**离线回归**：`test_build.py` 277 PASS / 0 FAIL（`BUILD: 615 functions, 69 predicates, 687 files`）；`test_resources.py` 40 PASS；`gen_world.py --check` 10/10；`test_slice.py` 54 PASS（见 §4）。
 
 ## 3. 安装
 
@@ -53,7 +53,9 @@
 
 | 项目 | 实测 / 依据 | 结论 |
 |---|---|---|
-| 切片打包确定性、结构、manifest、README 字符串、失败路径、防污染 | `tests/test_slice.py` → 54 PASS / 0 FAIL（`m1-slice-offline.txt`） | PASS（离线） |
+| CI 离线 job（GitHub Actions，Linux） | run `52342512377`：test_build + datapack zip 校验 + gen_world --check + test_resources + make_slice + test_slice 全绿 | **PASS**（00:59Z） |
+| 切片打包确定性、结构、manifest、README 字符串、失败路径、防污染 | `tests/test_slice.py` → 54 PASS / 0 FAIL（本地 Windows；CI Linux 同 54 项通过，跨工具链按语义校验，见下） | PASS（离线） |
+| 跨工具链复现：同内容不同 zlib | Windows 构建 zip 1,034,094 B / `c9682006…`；Linux CI 重建 1,033,208 B / `d50adb9b…`；条目/元数据/非 NBT 条目字节/NBT 解压后字节一致，manifest 仅 NBT 派生的摘要与大小不同（.nbt 的 gzip 流跨 zlib 版本字节不同）；同平台（Windows）仍要求字节一致 | PASS（语义一致，已写入 test_slice） |
 | 既有构建与内容不变量 | `test_build.py` 277 PASS / 0 FAIL；`BUILD: 615 functions, 69 predicates, 687 files` | PASS（离线） |
 | 资源包文件 / zip / 字体映射 / 音频 | `test_resources.py` 39 PASS；资源包 707,984 B / 20 条 | PASS（离线） |
 | 10 间房模板生成与校验 | `gen_world.py --check` → `10/10 rooms OK` | PASS（离线） |
@@ -71,7 +73,8 @@
 - 资源包必须放 `<world>/resources.zip` 才生效；不装时数据包仍应可加载（未在游戏内验证），但没有图标/BGM/音效。
 - 首次放置约 2-3 秒（估算）；期间传送/重登可能造成房间或门标记不完整（未验证，建议重开一局）。
 - 同一时间只允许一名玩家挑战；`/trigger ab_start` 进行中不会重开，需先 `/trigger ab_abandon set 1`。
-- 不含 M1-5 `e2e_v4`、V4 新职业/扰动、第二/三幕美术、最终平衡；模组/光影/其他资源包/服务端核心兼容性未验证。
+- 不含 V4 新职业/扰动、第二/三幕美术、最终平衡；模组/光影/其他资源包/服务端核心兼容性未验证。
+- M1-5 自动通关脚本（`tools/e2e_v4.py`、`tools/bot-e2e/m1_playthrough.mjs`）是**仓库内的验收工具**，不随发布 zip 分发；M1-4/M1-5 的实机结果以 `tests/evidence/` 记录为准。
 
 ## 6. 下一步
 

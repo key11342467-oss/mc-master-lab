@@ -2,10 +2,21 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike。** 不再满世界找怪：进入悬赏竞技场，一局 15–20 分钟，逐幕闯过 3 个主题、9 场战斗与 3 个首领，在 28 张秘卷里做构筑，把每局赚到的「深渊印记」永久存下来。
 
-- 当前版本：**V3 奇遇与遗物**（`3.0.0`）
+- 当前稳定版本：**V3 奇遇与遗物**（`3.0.0`）
 - 发布包：`dist/bounty-abyss-v3.0.0.zip`（放进 `<存档>/datapacks/` 即可）
-- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md)
+- **V4 世界化切片 1（预览，`4.0.0-slice.1`）**：`dist/bounty-abyss-v4.0.0-slice.1.zip` — 十间真 3D 房间、铁栅门推进、侧边栏 HUD、10 个自绘图标与图标字体、1 首 BGM 与 5 个音效；试玩与限制见 [docs/versions/v4-slice.1.md](../../docs/versions/v4-slice.1.md)
+- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 1](../../docs/versions/v4-slice.1.md)
 - V1–V6 路线与进度：[docs/versions/README.md](../../docs/versions/README.md)
+
+## V4 世界化切片 1 试玩（预览）
+
+切片 1 把 V3 的三幕循环搬进了真实世界：**十间 3D 房间**（营地 / 入口 / 战斗 ×2 / 精英 / 余烬营地 / 命运岔口 / 流浪商人 / 分岔厅 / 首领房），清空房间后**穿过铁栅门**前进；侧边栏常驻 HUD（六行）、`bounty_abyss:` 音效与 1 首 BGM、10 个程序化像素图标与独立图标字体。规则、卡牌、敌人、事件、遗物与 V3 完全相同（内容冻结），只有第一幕有专门的世界美术。
+
+1. 解压 `dist/bounty-abyss-v4.0.0-slice.1.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
+2. 把 `datapack/` 里的内容放进存档的 `<世界>/datapacks/bounty_abyss/`；把 `resourcepack/BountyAbyssResources.zip` 复制成 `<世界>/resources.zip`。
+3. 用 1.20.1 进世界，聊天栏点「开始挑战」或 `/trigger ab_start set 1`；首次开始会在远处自动放置十间房并传送，**等 2–3 秒**。
+4. 清光房间里的敌人，等聊天栏提示「前路已开」，再走进**铁栅门 / 裂隙**进入下一间；岔路、事件、商店与抽秘卷照旧用聊天栏按钮或 `/trigger`。
+5. 已知限制：只有第一幕、没有游侠与碑名系统；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；**尚未真人试玩**。细节与验证状态见 [docs/versions/v4-slice.1.md](../../docs/versions/v4-slice.1.md)。
 
 ## 一分钟上手
 
@@ -115,4 +126,4 @@ projects/bounty-abyss/
 
 ---
 
-V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 将按设计评审加入第二职业（游侠）、首领进化、全局扰动与更多词缀；路线见 [docs/versions/README.md](../../docs/versions/README.md)。
+V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 1 已可试玩**（先看 [docs/versions/v4-slice.1.md](../../docs/versions/v4-slice.1.md)），之后是卷二「碑名系统」、卷三「九室与游侠」与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。

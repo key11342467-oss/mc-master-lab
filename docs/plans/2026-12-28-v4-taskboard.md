@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：**M1-5 `e2e_v4` 实机**（Mineflayer 自动走完第一幕并覆盖事件/商店/Boss）+ **M1-4 实机验证**（HUD/引导/图标/音频/10 房/走门）；两者共用一次 25567 探针服窗口（等用户客户端退出/内存够）→ 通过后 M1-6 tag `v4.0.0-slice.1` + push
-- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1 离线 PASS、M1-2 实机 PASS**（e2e_v3 117 PASS、e2e_v2 48 PASS、e2e_rcon 27 步 PASS）；**M1-3/M1-4 离线 PASS（2026-12-29 00:2x）**：10 房美术重写（gen_world.py 1681 行，中心地标、`--check` 10/10 OK）、10 图标/1 BGM/5 SFX 资源包（20 条目 707,984 B，`test_resources.py` 39 PASS）、HUD 六行+60 秒引导+图标+SFX+BGM 已接入 build.py（615 funcs/69 preds/687 files，`test_build.py` PASS，BGM 走 music 频道）；**实机未验证**——用户客户端 java PID 5500 在跑（约 7.2GB，空闲 3.6GB），按红线未起测试服；无测试服运行
+- **下一步**：① 等 `m1-e2e-b`（M1-5 自动通关脚本 + e2e_v4.py + 单测）与 `b1-stele`（卷二 B1 碑文生成器 + lint）落盘、审查、跑测试、提交；② 实机窗口（用户客户端退出/内存够）一次性跑：`m1-e2e` 走门通关（覆盖事件/商店/Boss）+ M1-4 实机验证（HUD/引导/图标/音频/10 房/走门）→ 截图/TPS → ③ M1-6 定稿：tag `v4.0.0-slice.1` + push + v4-slice.1.md 定稿；④ 写入 nightly/daily 2026-12-29 与 worklog
+- **状态**（2026-12-29 01:0x）：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1 离线、M1-2 实机 PASS**；**M1-3/M1-4 离线 PASS**（10 房 10/10、资源包 20 条目 707,984 B、test_resources 40 PASS、test_build PASS、615 funcs/69 preds/687 files）；**M1-6 打包离线 PASS**（dist zip 700 条目 1,034,094 B c9682006…e8f；test_slice 54 PASS）；**CI 已修复并全绿**（`3ae9474`→`77e3c51`→…：datapack zip 验证显式 `--out`、新增 V4 步骤；test_slice 跨工具链按语义比对：Windows 同平台仍要求字节一致，Linux CI 允许 NBT gzip 流/deflate 流差异，条目/元数据/非 NBT 字节/NBT 解压后/manifest 非 NBT 摘要必须一致；run 52342512377 success）；README 与 docs/versions/README 已加切片入口；**实机未验证**——用户客户端 java PID 5500 在跑（约 7.2GB，空闲 2.6GB），按红线未起测试服；无测试服运行；`m1-e2e-b`/`b1-stele` 运行中（均已有文件落盘：textlint.py 已写）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-29 01:0x：**CI 转绿**：修 `.github/workflows/ci.yml`（旧步骤 `glob(dist/bounty-abyss-v*.zip)[-1]` 误选 v4 切片 zip → 显式 `package.py --out dist-check/...`；新增 V4 步骤 gen_world --check + test_resources + make_slice --out dist-check + test_slice）；`test_slice.py` 跨工具链：同平台仍要字节一致，Linux CI 上条目/元数据/非 NBT 字节/NBT 解压后相等/manifest 非 NBT 摘要必须一致（Windows 构建的 .nbt gzip 流与 deflate 流和 Linux Python 3.12/3.14 不同，内容语义一致）；run 52342512377 success；README + docs/versions/README 加切片入口；`docs/versions/v4-slice.1.md` 待 M1-5 结果后定稿。子代理 `m1-e2e-b`/`b1-stele` 进行中（textlint.py 已落盘；m1-e2e-b 已核对门坐标与 admin/reset 清场方案）
 - 2026-12-29 00:3x：**M1-6 打包离线 PASS**：`tools/make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目 1,034,094 B，sha256 c9682006…e8f，确定性）；`tests/test_slice.py` 54 PASS；`docs/versions/v4-slice.1.md` 草稿；commit `3361cfb` 已推送。M1-5 `e2e_v4` 首个子代理异常退出无产物 → 起 `m1-e2e-b` 重做（离线编码+单测，禁止起 Java）。实机（M1-4/M1-5）等 25567 探针服窗口。
 - 2026-12-29 00:2x：**M1-3/M1-4 离线 PASS**：子代理 m1-assets（10 图标/1 BGM/5 SFX，`test_resources.py` 39 PASS）与 m1-art-rooms（gen_world.py 10 房重做，`--check` 10/10 OK）交付；主会话把 HUD 六行侧栏、60 秒引导、图标字体、SFX、BGM 循环接入 `build.py` 并改 BGM 为 music 频道，重建 615 funcs/69 preds/687 files，`test_build.py` PASS；用户客户端运行中未起测试服，实机未验证 → 下一步 M1-4 实机验证
 - 2026-12-28 23:5x：**M1-2 实机 PASS**：修世界重生点（10/13/16 网格，避开柱与蜘蛛碰撞箱）后重建包并 `reload`，在 25567 探针服复跑 `e2e_v2.py` 48 PASS、`e2e_v3.py` 117 PASS、`e2e_rcon.py` 27 步 PASS；`test_build.py` PASS（600 funcs/69 preds/672 files）→ 下一步 M1-3
