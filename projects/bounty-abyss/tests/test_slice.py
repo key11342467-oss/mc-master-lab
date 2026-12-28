@@ -255,17 +255,23 @@ def main() -> int:
                               for i in zf.infolist()]
                 meta_ok = ship_meta == fresh_meta
                 manifest_ok = False
+                mdiff = "?"
                 try:
                     sm = json.loads(zs.read(MANIFEST_ENTRY))
                     fm = json.loads(zf.read(MANIFEST_ENTRY))
                     sm_sha, fm_sha = sm.pop("sha256", {}), fm.pop("sha256", {})
+                    mdiff = {k: (sm.get(k), fm.get(k)) for k in set(sm) | set(fm)
+                             if sm.get(k) != fm.get(k) or type(sm.get(k)) is not type(fm.get(k))}
+                    mdiff["sha256_same_values"] = sum(1 for k in sm_sha if sm_sha.get(k) == fm_sha.get(k))
+                    mdiff["sha256_keys"] = (sorted(sm_sha), sorted(fm_sha))
                     manifest_ok = sm == fm and set(sm_sha) == set(fm_sha)
-                except (KeyError, ValueError, UnicodeDecodeError):
+                except (KeyError, ValueError, UnicodeDecodeError) as exc:
+                    mdiff = f"EXC {type(exc).__name__}: {exc}"
                     manifest_ok = False
                 content_ok = names_ok and not other and nbt_ok and manifest_ok
                 print(f"shipped-vs-fresh: entries_diff={len(diff_entries)} "
                       f"(nbt={len(nbt)} decompress-equal={nbt_ok}, other={other[:3]}) "
-                      f"names_ok={names_ok} meta_ok={meta_ok} manifest_ok={manifest_ok}")
+                      f"names_ok={names_ok} meta_ok={meta_ok} manifest_ok={manifest_ok} mdiff={mdiff}")
             if same_platform:
                 check(False, "shipped slice zip is byte-identical to a same-platform rebuild "
                              "(bytes changed even though content matched; see shipped-vs-fresh line)")
