@@ -98,6 +98,16 @@ bossbar set abyss:boss color purple
 bossbar set abyss:boss style notched_20
 bossbar set abyss:boss max 100
 execute in minecraft:overworld run forceload add 1984 1984 2015 2015
+execute in minecraft:overworld run forceload add 1856 2080 1887 2111
+execute in minecraft:overworld run forceload add 1904 2080 1935 2111
+execute in minecraft:overworld run forceload add 1952 2080 1983 2111
+execute in minecraft:overworld run forceload add 2000 2080 2031 2111
+execute in minecraft:overworld run forceload add 2048 2080 2079 2111
+execute in minecraft:overworld run forceload add 2048 2032 2079 2063
+execute in minecraft:overworld run forceload add 2048 1984 2079 2015
+execute in minecraft:overworld run forceload add 2048 1936 2079 1967
+execute in minecraft:overworld run forceload add 2048 1888 2079 1919
+execute in minecraft:overworld run forceload add 2096 1888 2127 1919
 function abyss:arena/ensure
 scoreboard players add #run ab_phase 0
 scoreboard players add #run ab_act 0

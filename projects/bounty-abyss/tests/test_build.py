@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -258,6 +259,31 @@ def main() -> int:
     check(not syntax_bad, f"no literal-score comparisons in generated execute commands ({len(syntax_bad)} hits)")
     if syntax_bad:
         print("\n".join(syntax_bad[:10]))
+
+    # ---- V4 M1-1: world rooms (10 templates, chunk-aligned layout, forceload, setup) ----
+    world = game.get("world", {})
+    rooms = world.get("rooms", {})
+    check(len(rooms) == 10 and all(isinstance(v, list) and len(v) == 3 and all(isinstance(c, int) for c in v)
+                                   for v in rooms.values()),
+          "world defines 10 rooms with integer origins")
+    check(all(x % 16 == 0 and z % 16 == 0 for x, _, z in rooms.values()),
+          "world room origins are chunk-aligned")
+    check(all(origin[1] == world.get("floor_y") for origin in rooms.values()),
+          "world rooms share floor_y")
+    world_load = files["data/abyss/functions/load.mcfunction"]
+    check(sum(1 for line in world_load.splitlines() if "forceload add" in line) >= 11,
+          "load forceloads arena + 10 rooms")
+    setup = files.get("data/abyss/functions/world/setup.mcfunction", "")
+    check(sum(1 for line in setup.splitlines() if line.startswith("place template abyss:rooms/")) == 10,
+          "world/setup places all 10 room templates")
+    gen_world_mod = mod.gen_world
+    with tempfile.TemporaryDirectory() as td:
+        written = gen_world_mod.write_rooms(Path(td))
+        nbt_files = sorted(p.name for p in Path(td).glob("*.nbt"))
+        check(len(written) == 10 and nbt_files == sorted(f"{n}.nbt" for n in gen_world_mod.ROOM_ORDER),
+              "gen_world writes 10 deterministic NBT rooms")
+    check(sorted(rooms) == sorted(gen_world_mod.ROOM_ORDER),
+          "world rooms match gen_world.ROOM_ORDER")
 
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")

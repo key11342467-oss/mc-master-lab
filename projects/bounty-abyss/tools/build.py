@@ -14,6 +14,11 @@ import shutil
 import sys
 from pathlib import Path
 
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+import gen_world  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
 
@@ -240,8 +245,8 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
 
 def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
-                "pack_format", "max_acts", "stages_per_act", "player", "arena", "classes",
-                "skills", "cards", "draft", "bestiary", "acts", "bosses",
+                "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
+                "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
                 "relics", "routes", "events", "shop"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
@@ -516,6 +521,11 @@ def validate_v3(game: dict) -> None:
     for key in ("relic_cost", "card_cost", "heal_cost", "heal_amp"):
         _require(key in shop, f"shop missing {key}")
         _require(isinstance(shop[key], int) and shop[key] >= 0, f"shop {key} bad value")
+    # V4 world: 10 chunk-aligned first-act rooms (M1-1)
+    world = game["world"]
+    _require(isinstance(world, dict), "world must be an object")
+    for problem in gen_world.validate_world_config(world):
+        _require(False, f"world: {problem}")
 
 
 def card_pools(game: dict) -> dict[int, list[dict]]:
@@ -765,6 +775,14 @@ class Builder:
         fl = self.arena["forceload"]
         p.fn("load", "execute in minecraft:overworld run forceload add "
                      f"{fl['x1']} {fl['z1']} {fl['x2']} {fl['z2']}")
+        world = self.game["world"]
+        sx, _sy, sz = world["room_size"]
+        for name, origin in world["rooms"].items():
+            x, z = origin[0], origin[2]
+            x2 = ((x + sx - 1) >> 4) * 16 + 15
+            z2 = ((z + sz - 1) >> 4) * 16 + 15
+            p.fn("load", "execute in minecraft:overworld run forceload add "
+                         f"{x} {z} {x2} {z2}")
         p.fn("load", "function abyss:arena/ensure")
         # zero-init #run state without clobbering a run that is active across /reload
         for obj in STATE_OBJECTIVES:
@@ -2659,6 +2677,17 @@ class Builder:
              f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
              f"execute {owner} if score #run ab_phase matches 5 run function abyss:shop/leave")
 
+    # ----- world layout (M1-1)
+
+    def build_world(self) -> None:
+        p = self.pack
+        world = self.game["world"]
+        lines = ["# Place the 10 first-act rooms (operator command; safe to re-run)."]
+        for name, origin in world["rooms"].items():
+            x, y, z = origin
+            lines.append(f"place template abyss:rooms/{name} {x} {y} {z}")
+        p.fn("world/setup", *lines)
+
     # ----- spawning / bosses
 
     def build_spawns(self) -> None:
@@ -2857,6 +2886,7 @@ class Builder:
         self.build_routes()
         self.build_events()
         self.build_shop()
+        self.build_world()
         self.build_spawns()
         return self.pack
 
@@ -2884,6 +2914,7 @@ def write_pack(game: dict, out_dir: Path | None = None) -> Path:
         target = out_dir / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8", newline="\n")
+    gen_world.write_rooms(out_dir / "data" / NS / "structures" / "rooms")
     return out_dir
 
 
@@ -2899,7 +2930,7 @@ def main() -> int:
     print(f"built {game['title']} {game['release']} v{game['version']} -> {out}")
     print(f"functions={sum(1 for k in files if k.endswith('.mcfunction'))} "
           f"predicates={sum(1 for k in files if k.endswith('.json') and '/predicates/' in k)} "
-          f"files={len(files)}")
+          f"rooms={len(gen_world.ROOM_ORDER)} files={len(files)}")
     return 0
 
 

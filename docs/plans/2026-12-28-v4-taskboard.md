@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：**M1-1 房间模板生成器**（`tools/gen_world.py` 生成 10 个房间结构 + `build.py` 接入），按卷一推进第一幕切片
-- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**（M0-1/2/3/4/5 PASS 各有未验证项、M0-6 PASS 含辅助、M0-7 报告已写，Gate 满足）；S4 顺带完成；25567/25577 已释放，无测试服运行（java 仅剩用户客户端）
+- **下一步**：**M1-2 房间切换**（`ab_phase 6` + 门/`interaction`/踏板 → tp 到目标房间 → 开波；`run/start` 进 entrance、阶段 1→combat_a、阶段 2→combat_b、第 2 波后进 fork 大厅、路线进各房、Boss 进 boss 房；保留 `/trigger ab_pick*` 兜底；同步 `spawn/current` 相对出生点；V3 全部 E2E 回归 + 实机首验 `/place template`）
+- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口** + **M1-1 离线 PASS**（`tools/gen_world.py`、`game.json.world`、`pack/data/abyss/structures/rooms/` 10 个 nbt、`world/setup`、forceload；离线 229 PASS / 0 FAIL；报告 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内放置未验证）；25567/25577 空闲，无测试服运行（java 仅剩用户客户端）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -76,7 +76,7 @@
 
 ## 卷一 · 第一轮回（M1 第一幕可玩切片，目标 1–2 天）
 
-- [ ] **M1-1 世界化坐标**：营地 + 第一幕 7 个房间（入口 / 战斗 ×2 / 精英 / 休整 / 事件 / 商店）+ 岔路大厅 + Boss 房；模板生成脚本 `tools/gen_world.py`；`forceload`。
+- [x] **M1-1 世界化坐标**：营地 + 第一幕 7 个房间（入口 / 战斗 ×2 / 精英 / 休整 / 事件 / 商店）+ 岔路大厅 + Boss 房；模板生成脚本 `tools/gen_world.py`；`forceload`。**离线 PASS**：`python projects\bounty-abyss\tools\build.py` → 582 funcs/69 preds/10 rooms/654 files；`test_build.py` → 229 PASS/0 FAIL（含 forceload ≥11、world/setup 10 条 place template、10 个确定性 nbt）；证据 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内 `/place template` 未验证。
 - [ ] **M1-2 房间切换**：新阶段 `ab_phase 6`（走进门 / `interaction` / 踏板触发）→ tp 到下一房 → 开波；保留 `/trigger ab_pick*` 兜底；V3 的 E2E 全部回归通过。
 - [ ] **M1-3 首幕美术**：8–10 个房间模板 + 10 个图标 + 1 首 BGM + 5 个 SFX。
 - [ ] **M1-4 HUD + 60 秒引导**：走 → 打 → 选门 → 选牌 → Boss，全程无文字教学。
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-28 23:36：**M1-1 离线 PASS**：`tools/gen_world.py` 生成 10 个 27×8×27 房间模板（营地/入口/战斗×2/精英/休整/事件/商店/岔路/Boss，均自带地板墙顶+铁栅门，自检不变量）；`game.json.world` 10 个区块对齐原点；`build.py` 接入 forceload 与 `world/setup`；`test_build.py` 229 PASS / 0 FAIL；报告 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内放置与 V3 E2E 回归未验证（M1-2 首验）→ 下一步 M1-2
 - 2026-12-28 夜：**M0 收口**：M0-6 自动化客户端 PASS（含辅助：40.14 s 走通第一幕；纯客户端 FAIL 于行刑回廊）；M0-7 总报告写成；S4 顺带 PASS（run3 5/5）；无测试服运行、25567/25577 已释放 → 下一步 M1-1。
 - 2026-12-28 夜：M0-4 展示实体探针 PASS（子代理 m0-display：22 项判据 + 1 项 UNVERIFIED「真实客户端右键触发」；30 混合展示实体 20.00 TPS 无告警）；探针服已停端口已释放；m0-bot 接着跑 M0-6。
 - 2026-12-28 夜：M0-5 侧栏 HUD 实机 PASS（9/9：5 行稳定、标题可改、§色码假玩家名可做标签；Mineflayer 协议层验证，画面观感未验证）；25567 探针服运行中（m0-display M0-4 在用）。
