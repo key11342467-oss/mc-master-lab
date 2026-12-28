@@ -1,80 +1,109 @@
 # M1-5：V4 切片第一幕 E2E 通关（Mineflayer 机器人 + 离线单测）
 
-状态：**离线编码与离线单测已完成；实机（Java 探针服 + bot 走完第一幕）未验证**，待主代理在 25567 探针服上执行。
-日期：2026-12-29 · 负责人：m1-e2e-b（重做） · 约束：本轮未启动 Java、未 commit/push、未改 build/pack/game.json/gen_world/任务板。
+状态：**部分验证 —— 自动通关不稳定**。离线单测 PASS；实机 6 轮 20 次 attempt 仅 1 次通关（2026-12-29 03:16），其余多轮在战斗房/Boss 战败；`--attempts 5` 的稳定通关**未验证**。
+日期：2026-12-29 · 负责人：m1-e2e-b（重做） · 约束：未改 game.json / gen_world.py / 任务板；未 commit/push（由主代理提交）；HUD 侧边栏修复经主代理同意改了 `build.py` 的 holder() 并重建 pack。
 
 ## 1. 目标与判据
 
 - 判据（M1-5）：Mineflayer bot 在 V4 切片第一幕内自动完成：起始选秘卷 → 两场战斗 → 岔路 → **事件房**、**商店房**（买 ≥1 件或明确记录金币不足）→ Boss → 看到 Act2 奖励标题「首领已陨落」；全程不靠 RCON 传送/触发（bot 只走铁栅门 + 自己发 `/trigger`），并留证据；另有离线单测。
-- 覆盖判定（`e2e_v4.py::evaluate_coverage`，纯函数）：`goal_reached` ≥1 且证据含「首领已陨落」（隐含击杀 Boss）＋ `event` 房到达＋`shop` 房到达＋（`shop_buy bought=true` 或「金币不足」记录）＋ boss 房到达/goal；缺一 FAIL。
-- 多 attempt 覆盖：3 个 offer 随机不重复，单次第一幕可能只含事件或只含商店 → 默认 `--attempts 3`，路线偏好依次 `event / shop / any`；满足覆盖即提前停。
+- 覆盖判定（`e2e_v4.py::evaluate_coverage`，纯函数，6 项缺一 FAIL）：`goal_reached` ≥1；证据文本/标题含「首领已陨落」；到达 boss 房（或 goal）；到达 event 房；到达 shop 房；`shop_buy bought=true` 或记录「金币不足」。
+- 多 attempt：3 个岔路 offer 随机不重复，单次第一幕可能没有事件/商店 → 默认 `--attempts 5`（1=event、2=shop、3 起按已覆盖情况自适应：缺 event→event、缺 shop→shop、都有→any），覆盖满足即提前停。
+- 防作弊：驱动 RCON 白名单只读 `scoreboard players get`/`list`/`data get`/`datapack list`/`time query`，写仅 `stop`、`reload`、`function abyss:admin/reset`、地面物品 kill、`tellraw` 提示；`tp/teleport/trigger/scoreboard set|add/...` 一律拒绝。bot 只发玩家可用命令；`ab_start` 由 bot 的 `--auto-start` 自己发。
 
-## 2. 交付物
+## 2. 交付物与文件
 
 | 文件 | 说明 |
 |---|---|
-| `D:\Workspace\Mcproj\tools\bot-e2e\m1_playthrough.mjs` | 机器人（复制/改编 m0；约 1000 行）；`tools/bot-e2e` 下运行，复用同目录 mineflayer 4.39.1 |
-| `D:\Workspace\Mcproj\projects\bounty-abyss\tools\e2e_v4.py` | 驱动（约 640 行）：环境门禁、部署、起停探针服、RCON 旁证、覆盖判定、证据 |
-| `D:\Workspace\Mcproj\projects\bounty-abyss\tests\test_e2e_v4.py` | 离线单测（约 450 行，无 Java/无网络） |
+| `D:\Workspace\Mcproj\tools\bot-e2e\m1_playthrough.mjs` | 机器人（约 2300 行；复制/改编 m0）；`tools/bot-e2e` 下运行，复用同目录 mineflayer 4.39.1 |
+| `D:\Workspace\Mcproj\projects\bounty-abyss\tools\e2e_v4.py` | 驱动（约 1500 行）：环境门禁、部署、起停探针服、RCON 旁证、覆盖判定、证据 |
+| `D:\Workspace\Mcproj\projects\bounty-abyss\tests\test_e2e_v4.py` | 离线单测（约 790 行，无 Java/无网络；175 项） |
 | `D:\Workspace\Mcproj\docs\research\2026-12-29-m1-e2e-playthrough.md` | 本报告 |
-| `projects/bounty-abyss/tests/evidence/v4-e2e-playthrough.txt` 等 | 仅实机运行产生（当前**不存在**，属未验证项） |
+| `projects/bounty-abyss/tests/evidence/v4-e2e-playthrough.txt` ＋ `v4-e2e-attempt{1..5}*.jsonl`/`-rcon.jsonl`/`-bot.log`、`v4-e2e-server.log` | 实机证据（当前为 04:02 轮，**FAIL** 轮） |
+| `projects/bounty-abyss/tools/build.py` + `pack/.../hud/*.mcfunction` | HUD holder 修复（见 §3.4；非本轮原定范围，经主代理同意） |
 
-注：任务书原写 `projects/bounty-abyss/tools/bot-e2e/`，经主代理更正与仓库现状核对，bot 实际放仓库根 `tools/bot-e2e/`（node_modules 所在），未再建 shim。
+注：任务书原写 `projects/bounty-abyss/tools/bot-e2e/`，经主代理更正，bot 实际放仓库根 `tools/bot-e2e/`（node_modules 所在），未建 shim。
 
 ## 3. 设计
 
 ### 3.1 bot 状态机（`m1_playthrough.mjs`）
 
-- 连接：离线 1.20.1，用户名参数化；`--auto-start` 在 spawn+900ms 后自己发 `/trigger ab_start set 1`（失败重试 2 次，12s 未进入则 `start_failed`/exit 1）。退出码：goal=0、连接/启动失败=1、坏参数=2、失败「深渊吞没了你」=3、超时=4。
-- 房间/门表：`ROOM_DEFS`（10 房原点，与 `game.json world.rooms` 一致）＋ `GATE_OFFSETS`（n=`[13.5,1.5]`、s=`[13.5,25.5]`、w=`[1.5,13.5]`、e=`[25.5,13.5]`）→ 20 门；`--dump-rooms` 导出 JSON（离线，供单测对照）。房半径 13.5、站立 y=252。
-- 走门：监听 title「前路已开」/ subtitle「铁栅门已开启」「穿过大厅去找那扇门」/ actionbar 含「铁栅门」/ 聊天「走向任意一道铁栅门」→ `wantWalk`。按当前坐标找最近房（|dx|,|dz|≤13.5）→ 选最近门 → `bot.lookAt` + forward/sprint；门距 ≤1.8 记 `walk_gate`，≤1.4 停；坐标跳到另一房（>6 格或最近房变化）记 `teleport` 并结束 walk。服务端 `gate_tick` 在 phase 6 对任意 `ab_gate` 1.8 格内触发 `room/travel`，所以**不需要知道 ab_next / 目标门**，走最近门即可。
-- 卡住恢复：1.2s 位移 <0.45 格 → `walk_stuck`，跳 + 侧移 200ms；累计 2 次且离门 >4 → 先回房中心（`walk_door via_center`）；累计 5 次且多门 → 换下一扇门（`switch_gate`）；到门 1.5s 未传送 → 判定 `gate_reached_no_teleport` 继续重试。战斗接近/攻击逻辑与走门用旗标隔离（walk 模式只由 `wantWalk` 打开），战斗目标 14 格内会暂缓走门（`walk_deferred`），Boss 房不触发走门。
-- 岔路：解析 offer 行 `[ N ] 【事件】命运岔口 …`（tag 5 类 + 名称兜底），`--route-prefer event|shop|any` → 事件优先、商店次之、否则 1；`[ 选择 ]` 出现 320ms 后发 `/trigger ab_pickN set 1`，记 `route_pick`；1.8s 无提示则 `fork_timeout` 选 1。
-- 事件：title「奇遇」/「◆ 奇遇 ◆」→ 等 `[ 选择 ]` → 按 `--event-pick`（默认 1）发 `ab_pickN`，记 `event_pick`；3s 无提示兜底选 1。
-- 商店：title「流浪商人」/聊天「流浪商人」「遗物盲盒」「离开商店」→ `startShop`：等 1.5s → 按 `--shop-buy`（默认 1，只买 1 件）依次尝试 `ab_shop1`（18 金）/`ab_shop2`（12 金）/`ab_shop3`（10 金）；金币取自侧边栏 HUD，已知不足则不触发并记 `shop_buy bought=false reason=insufficient_gold`，聊天「金币不足，…需要 N 金」亦记事件不重试；每件等 1.5s 用金币/遗物/生命差推断 `bought`；最后等 1.2s 发 `/trigger ab_leave set 1`，记 `shop_leave` + 聊天确认 `shop_left_confirm`。
-- 战斗：每 50ms tick，最近敌对目标；走近 + `bot.attack`（600ms 间隔、2.9 格）；鱼竿技能（动态找钓鱼竿槽位，2 次 `activateItem`）；HP≤10 吃金苹果；`fight_start`/`kill`/`clear`。死亡 4.5s 未收到失败标题 → `defeat`（death_fallback）。
-- 目标/失败：文本含「首领已陨落」或「第二幕 · 余烬回廊」→ `goal_reached`（含 evidence、title/subtitle、visited、gold、kills、hud_lines、sounds_custom），linger 6s 后 exit 0；「深渊吞没了你」/「悬赏结算」→ `defeat`，linger 后 exit 3；硬超时 `--timeout`（ms；<1000 按秒兼容 m0）→ exit 4。
-- 事件流：JSONL 每行 `{t, attempt, type, ...}`；含 ready/login/spawn/message/title/actionbar/walk_start/walk_door/walk_gate/walk_stuck/walk_teleport…/teleport/shop_*/event_pick/route_pick/fight_start/clear/goal_reached/defeat/timeout/shutdown/summary 等；`summary` 汇总击杀、到访房间、路线/事件/商店记录、金币、HUD、音效、actionbar 采样。
-- M1-4 协议层顺带证据：① 侧边栏 HUD（scoreboard 事件 + 500ms 轮询；记录实际标题与实际行；当前 pack 的 `ab_hud` 显示名是「悬赏深渊」，**不是**「悬赏深渊 · HUD」；行含 阶段/生命/金币/印记/遗物/连杀）；② 原始 `sound_effect`/`entity_sound_effect` 包，统计 `bounty_abyss:*` 自定义音效（bgm_act1、sfx_*）；③ title/subtitle；④ 前 60s actionbar 去重采样。协议层收到 ≠ 真机听到/看到，**听感与资源包加载未验证**。
+- 连接/启动：离线 1.20.1；spawn+900ms 后 `--auto-start` 自己发 `/trigger ab_start set 1`（重试 2 次，12s 未进入则 `start_failed`/exit 1）。退出码：goal=0、连接/启动失败=1、坏参数=2、失败=3、超时=4；`--timeout` 毫秒（<1000 按秒兼容 m0）。
+- 房间/门表：`ROOM_DEFS`（10 房原点＝`game.json world.rooms`）＋ `GATE_OFFSETS`（n=`[13.5,1.5]`、s=`[13.5,25.5]`、w=`[1.5,13.5]`、e=`[25.5,13.5]`）→ 20 门；`--dump-rooms` 导出 JSON 供单测对照。房半径 13.5、站立 y=252。
+- 走门：title「前路已开」/subtitle「铁栅门已开启」/actionbar 含「铁栅门」/聊天「走向任意一道铁栅门」→ `wantWalk`；按坐标找最近房→最近门，`bot.lookAt`+forward/sprint，门距 ≤1.8 记 `walk_gate`、≤1.4 停；坐标跳房记 `teleport`。卡住：1.2s 位移 <0.45 → 跳+侧移，累计回中心/换门。战斗目标 14 格内暂缓走门；Boss 房不走门。
+- 岔路与合法重开：解析 `[ N ] 【…】名称` offer；按 `--route-prefer event→shop→any`（另有 fight/elite/rest 可选）选；偏好节点不在 3 个 offer 中时，bot 用**游戏内合法机制** `/trigger ab_abandon set 1` 弃局（识别「已离开深渊」，不算 defeat）→ 重新 `ab_start`，最多 `--fork-restarts 4` 次；记 `fork_abandon`/`run_restart`。`any` 直接选 1；无 `[ 选择 ]` 时 1.8s 兜底。
+- 秘卷选择（smart draft）：解析 `[ N ] 名称 · 稀有度`；`CARD_PRIORITY` 狂怒 > 铁皮 > 不死鸟之羽 > 坚壁 > 圣泉 > 饮血者 > 血契 > 战鼓 > …；`--draft-policy smart|fixed`（fixed 用 `--pick`）。
+- 事件：`--event-pick` 默认 1；`--event-smart 1`（默认）按事件名做稳健选择：血泉→1、篝火休息→(HP<20?1:2)、神秘祭坛→(HP≥17?1:2)、老兵遗物→(HP≥16?1:2)、受伤的冒险者→(HP≥16?2:1)、失落宝箱→1、迷雾宝箱→(HP≥16?1:2)、石碑低语→2、悬赏告示→(HP≥16?1:2)、深渊回响→1、荆棘之门→(HP≥18?1:2)、赌徒骰子→(金币≥10?1:2)。
+- 商店：`--shop-buy` 最多买 N 件（默认 1）：优先疗伤药膏（HP≤15 且 ≥10 金）→ 遗物盲盒（≥18 金）→ 秘卷残页（≥12 金）；每件前等 1.5s，按 HUD 金币预判不足则跳过并记 `insufficient_gold`；聊天「金币不足」/「已经售出」/已买行均识别；最后等 1.2s 发 `ab_leave`，记 `shop_leave`+`shop_left_confirm`。
+- 战斗（kite melee）：50ms tick；目标=最近敌对（Boss 房 ravager 加权优先，但击杀计入前先判 `!state.dead`，修掉“死亡瞬间误记 kill”与传送到下一房误记）；`bot.attack` 间隔 380ms、钳制 2.9 格；打完立刻后撤（普通 380ms / 近身≤2 或低血 500ms / Boss 800ms、Boss 低血 600ms，并朝房中心偏置）；鱼竿技能 4 格 AoE（含精英/Boss，冷却 4.7s 重试）；金苹果策略：入口/战斗房一保底（HP≤10），战斗房二允许 2 个（`apples≥2 && HP≤16` / `apples≤1 && HP≤13`，安全条件 `meleeNear≤2 || HP≤8`），Boss 开场（HP≤18、apples≥2）与 HP≤15 时吃；**不**在战斗房门口站桩吃（实测站桩 1.6s 被 4 怪集火秒杀）。
+- 目标/失败：文本含「首领已陨落」/「第二幕 · 余烬回廊」→ `goal_reached`（evidence、title/subtitle、visited、gold、kills、hud_lines、sounds_custom）；「深渊吞没了你」/「悬赏结算」→ `defeat`（弃局中不算）；死亡 4.5s 兜底。失败 linger 后 exit 3；超时 exit 4。
+- JSONL/汇总：ready/login/spawn/message/title/actionbar/hud/sound/shop_*/event_pick/route_pick/fork_abandon/run_restart/draft_offer/pick/fight_start/kill/clear/heal_*/skill_cast/walk_*/teleport/goal_reached/defeat/timeout/shutdown/summary 等。
+- M1-4 协议层顺带证据：① 侧边栏 HUD：监听原始 `scoreboard_objective/scoreboard_display_objective/scoreboard_score` + 插件 scoreboard，解析 阶段/生命/金币/印记/遗物/连杀 6 行（含 `reset *` 的 `scoreName:""` 删除包处理）；② 原始 `sound_effect`/`entity_sound_effect`/`named_sound_effect`，统计 `bounty_abyss:*`；③ title/subtitle；④ 前 60s actionbar 去重采样。协议层收到 ≠ 真机听到/看到，**听感与资源包加载未验证**。
 
 ### 3.2 驱动（`e2e_v4.py`）
 
-- 环境门禁：25567/25577 必须空闲；`tasklist` 列 java.exe（其它 java 进程 → 报错）与 javaw.exe（≥900MB 疑客户端 → 报错；`--allow-other-java` 降级 warn）；**不杀任何进程**；路径/pack/世界/jar 检查。`--dry-check` 只检查并打印计划（`E2E_V4_SKIP_ENV=1` 跳过端口/进程检查、返回 0，供离线单测）。
-- 部署：`pack/` → 活动世界 `datapacks/bounty_abyss`（`server.properties` 的 `level-name`，当前 `bounty-demo-v3-world-20261228`）＋ `world-probe/datapacks/bounty_abyss`；`assets/resourcepack/BountyAbyssResources.zip` → 两世界的 `resources.zip`；`--no-deploy` 可跳过。
-- 起服：`java -Xmx1G -XX:MaxMetaspaceSize=256M -XX:+UseG1GC -jar fabric-server-launch.jar nogui`（cwd `.tools/probe-server`）；等 RCON 25577、`Done (`、启动 banner；再 RCON `reload` 并等**新的**加载 banner（证明加载的是刚部署的包；未重打时回退为「启动 banner + `datapack list enabled` 含 bounty_abyss」）。banner 正则 `Bounty Abyss[^\r\n]*loaded`（pack 文案仍是 V3）。
-- 每 attempt：`function abyss:admin/reset`（官方 abandon + 清怪/清锚点 + reset_scores + bossbar）+ 清地面掉落物 + 校验 `#run ab_phase==0`；失败回退**重启服务端**；唯一用户名（`AbyssM1Bot`、`…A2`、`…A3`），避免离线 `ab_owner` 残留卡住 `/trigger ab_start`。bot 跑在 `tools/bot-e2e` cwd；驱动每 0.8s 读 RCON `ab_phase/ab_act/ab_stage/ab_next/ab_node/ab_event/ab_dmode/ab_gold/ab_marks/ab_relic1..8/ab_bought1..3` 落旁证 JSONL；goal/defeat/timeout 出现时（bot linger 还在线）即 `admin/reset` 清场，不等 bot 退出。全部 attempt 后汇总覆盖，满足即提前停。
-- 可选 assist（默认开，`--no-assist` 关）：仅当 RCON 显示 phase 6 且 ≥9s 无走门事件，或 phase 5 且 ≥12s 无商店事件时，发 `tellraw <bot> "[驱动] 前路已开…"/"请离开商店。"` 聊天提示（bot 识别 `[驱动]` 前缀后重试/离开）；**绝不 `tp`/`trigger`**。
-- 防作弊：所有 RCON 命令经 `rcon_command_allowed()` 白名单：读 `scoreboard players get`/`list`/`data get`/`datapack list`/`time query`；写仅 `stop`、`reload`、`function abyss:admin/reset`、地面物品 kill、`tellraw` 提示；`tp/teleport/trigger/scoreboard ... set|add|operation/give/effect/setblock/summon/fill/gamemode/bossbar/title/playsound/...` 与其它 `function` 一律拒绝并抛错。bot 自身不读分数、不发 RCON，只发玩家可用命令。
-- 证据：`tests/evidence/v4-e2e-playthrough.txt`（命令、环境、部署、attempt 计划、覆盖 PASS/FAIL、每 attempt 事件时间线/title/actionbar/HUD/音效/RCON 状态变化、服务端 `Can't keep up`/TPS 估计/启动耗时、清理与端口释放、防作弊声明、未验证项、`RESULT: PASS/FAIL`）；JSONL 复制为 `v4-e2e-attemptN.jsonl`、`v4-e2e-attemptN-rcon.jsonl`，日志 `v4-e2e-attemptN-bot.log`、`v4-e2e-server.log`。`try/finally` 里 `stop` 服务端、等退出、校验端口释放；失败也保留日志（`.tools/bot-e2e-play/v4/` + 证据目录）。
+- 环境门禁：25567/25577 空闲；列 java.exe 与 javaw.exe（大内存疑客户端）→ 报错退出，不杀进程；`--allow-other-java` 降级 warn；`--dry-check` 打印计划（`E2E_V4_SKIP_ENV=1` 跳过端口/进程检查返回 0）。
+- 部署/起服：`pack/` → 活动世界 `datapacks/bounty_abyss`＋`world-probe/datapacks/bounty_abyss`；`assets/resourcepack/BountyAbyssResources.zip` → 两世界 `resources.zip`；`java -Xmx1G -XX:MaxMetaspaceSize=256M -XX:+UseG1GC -jar fabric-server-launch.jar nogui`（cwd `.tools/probe-server`）；等 RCON、`Done (`、banner，再 `reload` 等新 banner。
+- 每 attempt：`function abyss:admin/reset` + 清地面物品 + 校验 `phase==0`；唯一用户名（`AbyssM1Bot`、`…A2`…`…A5`）；每 0.8s RCON 读 `ab_phase/ab_act/ab_stage/ab_next/ab_node/ab_event/ab_dmode/ab_gold/ab_marks/ab_relic*/ab_bought*` 落旁证；goal/defeat 出现即 `admin/reset` 清场。
+- assist（默认开，`--no-assist` 关）：仅 phase 6 走门停滞 >9s 或 phase 5 商店停滞 >12s 时发 `tellraw`「[驱动] …」提示；绝不 tp/trigger。
+- 证据：`v4-e2e-playthrough.txt` 含命令、环境、部署、attempt 时间线（title/actionbar/HUD/音效/战斗/走门/商店/路线/RCON 状态变化）、覆盖 6 项、服务端 `Can't keep up`/TPS、`Failed to load function` 检查、防作弊声明、清理与端口释放、`RESULT: PASS/FAIL`；JSONL 复制到 `tests/evidence/v4-e2e-*`；`try/finally` 停服并校验端口释放。
+
+### 3.3 稳定性调优记录
+
+- 03:16 首轮 PASS（`--attempts 3`）：a1 event 54.6s 战败；a2 shop **71.3s goal**（标题「首领已陨落」，6 项覆盖全 PASS）；a3 未跑。**该轮证据随后被 03:22 轮覆盖、无副本**（只在本对话摘要中留有数字）。
+- 03:22–03:55 连续 4 轮 0 通关：战斗房二 4 怪集火（15 HP/2s）+ 金苹果只有 2 个 + 秘卷随机（缺铁皮/不死鸟/力量 II 时 Boss 战败）；曾引入“门口预吃苹果”，实测反而站桩 1.6s 被秒（a2 HP 17.4→2.4），已回退为战斗房内 2 苹果策略（04:08 落盘的 `m1_playthrough.mjs`，**尚未实机复跑**）。
+- 岔路重开：event/shop 在 3 offer 中出现概率约 60%，缺时弃局重开（每次 ~20–35s）；04:02 轮 a1 第 2 次进入岔路才拿到 event；a5 缺 shop 重开后战败。
+- 自适应 attempt：04:02 轮生效（a3 any→shop、a4 event→shop），默认 `--attempts 5`；本轮 5 局全灭。
+
+### 3.4 HUD 侧边栏根因（顺带修复 M1-4 缺陷）
+
+- 现象：服务端日志 `Failed to load function abyss:hud/{hp,gold,kills,relics,marks,stage}`，侧边栏无行。
+- 根因（RCON 实测）：1.20.1 `scoreboard players set` 的假玩家名**不能含空格**（`"§c生命 §f0"` 解析失败：`Expected whitespace to end one argument`）；**引号也会被当作名字一部分**（`"§c生命§f0"` 存成带引号名字，侧边栏显示 `"生命20"`）。旧 `build.py` 用 `holder()=json.dumps(...)` 生成带空格带引号的 `"§c生命 §f0"` → 6 个 HUD 函数全部加载失败。
+- 修复：`holder()` 改为直接返回无空格裸名（加 `ValueError` 守卫），重建 pack（仅 6 个 hud 文件变化）。修复后 04:02 轮 `failed_load=0`，bot 抓到 6 行：`['第1幕·3阶段', '生命2', '金币15', '印记18', '遗物0/8', '连杀7']`（标题「悬赏深渊」）。侧边栏真实渲染/资源包加载仍未真机目视验证。
 
 ## 4. 离线验证结果（真实输出摘要）
 
 ```
-$ node --check tools/bot-e2e/m1_playthrough.mjs                 -> rc 0（无输出）
-$ node tools/bot-e2e/m1_playthrough.mjs --dump-rooms            -> rc 0；10 rooms / 20 gates，room_y=252，room_half=13.5
-$ node ... --route-prefer bogus / --pick 9 / 22 字符用户名       -> rc 2（stderr 指出参数）
-$ E2E_V4_SKIP_ENV=1 python projects\bounty-abyss\tools\e2e_v4.py --dry-check
-  ... attempts: AbyssM1Bot(event) / AbyssM1BotA2(shop) / AbyssM1BotA3(any)
-  DRY-CHECK: OK (environment checks skipped)                    -> rc 0
-$ python -m py_compile projects\bounty-abyss\tools\e2e_v4.py    -> rc 0
-$ python projects\bounty-abyss\tests\test_e2e_v4.py             -> PASS: 152  FAIL: 0  RESULT: PASS（rc 0）
+$ node --check tools/bot-e2e/m1_playthrough.mjs                -> rc 0（无输出）
+$ node tools/bot-e2e/m1_playthrough.mjs --dump-rooms           -> rc 0；10 rooms / 20 gates（room_y=252, room_half=13.5）
+$ node ... --route-prefer bogus / --pick 9 / 22 字符用户名      -> rc 2
+$ python -m py_compile projects/bounty-abyss/tools/e2e_v4.py   -> rc 0
+$ E2E_V4_SKIP_ENV=1 python projects\bounty-abyss\tools\e2e_v4.py --dry-check -> rc 0（DRY-CHECK: OK (environment checks skipped)）
+$ python projects\bounty-abyss\tests\test_e2e_v4.py            -> PASS: 175  FAIL: 0  RESULT: PASS（rc 0）
 ```
 
-单测覆盖：`node --check`/`--help`/坏参数/关键逻辑标记；`--dump-rooms` 与 `game.json`、`gen_world.py`（AST 解析 `ROOM_ORDER`/`GATES`/`ROOM_PILLARS`/`ROOM_SIZE`）、pack `world/setup.mcfunction` 20 个 `ab_gate` marker、`room/enter/0..9` tp 坐标四方一致；门通道不被柱子阻挡；`e2e_v4.py` 语法/CLI/计划/命令；覆盖函数正反样例（缺 goal、缺 Act2 标题、缺事件、缺商店、到店未买、金币不足、仅 goal、多 attempt 并集、空列表）；RCON 白名单（12 允许 + 21 拒绝）；服务端日志 TPS/`Can't keep up`；环境检查（端口占用、java.exe、大/小 javaw、`--allow-other-java`、缺 Java/bot）；`--dry-check` 进程内（环境失败 rc 2 / 空闲 rc 0 / skip 开关）与子进程（`--once --route-prefer shop --no-assist`、`--attempts 2`、`--help`）；证据目录与报告。
+单测覆盖：`node --check`/`--help`/坏参数/关键逻辑标记（走门/岔路弃局重开/秘卷优先级/事件/商店/战斗/目标文本）；`--dump-rooms` 与 `game.json`、`gen_world.py`（AST 解析 `ROOM_ORDER`/`GATES`/`ROOM_PILLARS`/`ROOM_SIZE`）、pack `world/setup.mcfunction` 的 20 个 `ab_gate` marker、`room/enter/0..9` tp 坐标四方一致；门通道不被柱子阻挡；HUD 6 个函数无引号无空格（holder 修复回归）；`e2e_v4.py` 语法/CLI/默认 attempts=5/自适应计划/命令；覆盖函数正反样例（缺 goal、缺 Act2 标题、缺事件、缺商店、到店未买、金币不足、仅 goal、多 attempt 并集、空列表、`failed_functions`）；RCON 白名单（允许/拒绝样例）；服务端日志 TPS/`Can't keep up`/`Failed to load`；环境检查（端口占用、java.exe、大/小 javaw、`--allow-other-java`、缺 Java/bot）；`--dry-check` 进程内与子进程；证据目录/报告（60–130 行、关键节/词）。
 
-## 5. 实机状态（未验证）
+## 5. 实机结果（客观记录）
 
-- **未验证**：本轮禁止启动 Java，未连接 25567 探针服，未跑过真实 bot 走门/战斗/商店/事件。以下均为运行时待确认项：mineflayer 输入控制（forward/sprint/jump）在服务端移动是否足够贴近门、`walk_gate`→`teleport` 时序、聊天气泡/标题文本与匹配（`[ 选择 ]`、`金币不足`、`[驱动]`）、音效包字段解析、HUD sidebar 事件、真实耗时与 TPS、`reload` 是否重打 banner。
-- 预期执行（主代理，仓库根）：`python projects\bounty-abyss\tools\e2e_v4.py --attempts 3`（脚本自行起停探针服；需 25567/25577 空闲、无其它 java/大内存 javaw；在 `projects/bounty-abyss` 下则为 `python tools/e2e_v4.py --attempts 3`）。先 `--dry-check` 看计划；可 `--once` 冒烟。
-- 预计：起服+reload 约 30–60s；单 attempt 约 90–180s（两场战斗+走 4–6 次门+事件/商店 3–5s）；1–3 次 attempt，总约 3–8 分钟；满足覆盖即提前停。
-- 观察点：`tests/evidence/v4-e2e-playthrough.txt` 的 `RESULT`、覆盖 6 项、每 attempt 的 teleport/walk_gate/route_pick/event_pick/shop_buy、RCON phase 变化、`Can't keep up` 计数。
+| 轮次 | 时间 | 命令 | 结果 | 摘要 |
+|---|---|---|---|---|
+| R3 | 03:16 | `--attempts 3` | **PASS**（1/3 通关） | a1 event 54.6s 战败；a2 shop 71.3s **goal**（6 项覆盖全 PASS）；a3 跳过；**证据无副本** |
+| R4 | 03:22 | `--attempts 3` | FAIL（0/3） | a1 23.6s；a2 135.2s（弃局 2 次→商店→Boss 战败）；a3 38.5s；缺 goal/event |
+| R5 | 03:33 | `--attempts 3` | FAIL（0/3） | 全灭战斗房；缺 goal/event/shop |
+| R6 | 03:48 | `--attempts 3` | FAIL（0/3） | a2 54.1s、a3 51.3s 到 Boss 战败（Boss 剩 ~12 HP、0 苹果）；缺 goal/event |
+| R7 | 03:55 | `--attempts 3` | FAIL（0/3） | 金苹果保底 + 门口预吃导致战斗房连死；Boss 战败；缺 goal/event/shop |
+| R8 | 04:02 | `--attempts 5` | **FAIL**（0/5） | a1 event 85.8s 到 Boss（Boss 战败，战斗房二剩 0.4 HP）；a2–a4 25–33s 战斗房战败；a5 63s 弃局重开后战败 |
 
-## 6. 风险与回退
+- 04:02 轮证据（当前 `tests/evidence/v4-e2e-*`，83.5KB 报告＋5 组 JSONL）：覆盖 `goal_reached` FAIL、Act2 标题 FAIL、event 房 PASS、boss 房 PASS、shop 房 FAIL、购买/金币不足 PASS → `COVERAGE: FAIL` / `RESULT: FAIL`；服务端 `Can't keep up` 0 次、TPS 估计 20.0、WARN 10/ERROR 0、`Failed to load function` 0；HUD 6 行、`bounty_abyss:*` 自定义音效（bgm_act1、sfx_card_pick、sfx_hit、sfx_coin、sfx_relic 等）协议层均收到。
+- 结论：**自动通关不稳定，部分验证** —— 判据“自动走完第一幕（含事件/商店/Boss→Act2）”在 03:16 单轮达成过一次，但随后 5 轮 0 通关，`--attempts 5` 稳定通关未达成；在拿到稳定结果前不应宣称 M1-5 通过。
 
-- **bot 卡在门边**：先看 JSONL 的 `walk_start/walk_gate/walk_stuck/walk_cancel/teleport`：`walk_gate` 出现但无 `teleport` → 可能是门距/服务端 phase 不是 6 或坐标偏差，RCON 查 `#run ab_phase`、`#run ab_next` 与 bot 坐标（`data get entity <bot> Pos`，只读）；`walk_stuck` 连续 → 中心点/换门逻辑会介入，仍未过可加 `--route-prefer any` 或迁就多 attempt。门 marker 本身不可见属正常（服务端 marker，无实体贴图）；不要用 `tp` 绕过（违反判据）。
-- **覆盖缺事件/商店**：换 attempt（`--route-prefer event` / `shop`）；3 个 offer 不重复，3 次仍缺可 `--attempts 5`；若某次商店 18 金不足（上一节点非战斗），`shop_buy reason=insufficient_gold` 也算覆盖证据；`--shop-buy 2` 可在金币够时多买一件（默认 1）。
-- **服务占用/内存**：门禁检测到 java.exe 或 ≥900MB javaw 会直接报错退出；不会杀进程。确有需要可 `--allow-other-java`（仅降级告警，内存风险自负）。停服后端口未释放会记为 driver error 并使证据 FAIL。
-- **残留状态**：每次 attempt 前 `admin/reset` + 校验 phase=0；失败回退整服重启；用户名唯一避免旧 `ab_owner` 阻塞；地面掉落物单独清理。
-- **包版本文案**：`load.mcfunction` 的 banner 仍写「Bounty Abyss V3 loaded」、侧边栏标题为「悬赏深渊」（与任务描述「悬赏深渊 · HUD」不一致）；驱动/单测按实际文本匹配并在此记录，不改 pack（任务禁止）。
-- **bot 死亡/失败**：`defeat` exit 3 → 该 attempt 失败，继续下一次 attempt；`--no-assist` 可排除驱动提示干扰定位 bot 自身问题；实机若 `start_failed`，查 `ab_start` 是否被残留 `ab_owner` 挡住（enforce reset）。
-- **回退**：若 bot 走门在真机完全不可用，保底方案是主代理用 RCON 只读确认 phase 后手工走近门验证一次（非自动化、不计入 M1-5 判据），再调 bot 的门距/朝向；离线单测与证据脚本不受影响。
+## 6. 未验证项
+
+- 稳定通关（单轮 `--attempts 5` 内 goal＋6 项覆盖全部满足）：**未验证**（04:02 轮 FAIL）。
+- 03:16 PASS 证据副本：**缺失**（被后续轮覆盖；仅对话摘要保留数字，未伪造重建）。
+- 04:08 回退“门口预吃”、恢复战斗房 2 苹果策略的 `m1_playthrough.mjs`：**尚未实机复跑**（离线 `node --check` 与单测 PASS）。
+- 真机听感/资源包渲染（音效可听、HUD 外观、字体图标）、`Can't keep up` 长时间表现：未验证（仅协议层与 04:02 轮服务端日志）。
+- Boss 战平衡（力量 II 无苹果时 Boss 剩 ~12 HP、40 HP 狂暴召 2 只 24 HP 干尸）与随机秘卷运气对通关率的影响：待下一轮调优。
+
+## 7. 风险与回退
+
+- **Boss 战败**（当前主因）：`狂怒` 只有 1 级（力量 I）时 80 HP 打不动；优先凑 力量 II/铁皮/不死鸟，Boss 开场与 HP≤15 留 1 苹果，狂暴后集火 Boss 不杀干尸；若仍差 1–2 刀可提高 `--attempts`（5→8）或下一轮加弓箭远程开怪。
+- **战斗房二连死**：4 怪同帧压上；保持“战斗房内吃 2 苹果、不站桩预吃、蜘蛛优先、打完即退”的策略；若仍连死，下一轮改“进门先跑位拉散 + 技能起手”。
+- **覆盖缺 event/shop**：依赖岔路随机（约 60%）与弃局重开（≤4 次）；缺时自适应切 event/shop；仍缺可 `--attempts 8`。弃局重开属游戏内机制（`/trigger ab_abandon`），不违反“无 RCON 传送/触发”。
+- **bot 卡门**：查 JSONL `walk_gate/walk_stuck/teleport` 与 RCON `ab_phase/ab_next`、bot 坐标（`data get entity <bot> Pos`，只读）；门 marker 不可见属正常；不要用 tp 绕过（违反判据）。
+- **服务占用/残留**：门禁遇其它 java/大 javaw 报错退出不杀进程；每 attempt `admin/reset`+校验 phase=0，失败重启用唯一用户名；停服后端口未释放会记 driver error 并使证据 FAIL。
+- **证据保留**：R3 的 PASS 证据因后续覆盖丢失；建议 PASS 时自动另存 `v4-e2e-playthrough-pass.txt`（本轮未加，列入下一轮）。**回退**：若自动通关仍不稳定，M1-5 只能按“部分验证”记录；可人工 RCON 只读旁证 + 手工走门演示（不计自动通关判据），离线单测与覆盖判定脚本独立可用。
+
+## 8. 本轮改动清单（主树）
+
+`tools/bot-e2e/m1_playthrough.mjs`；`projects/bounty-abyss/tools/build.py`＋`pack/.../hud/{gold,hp,kills,marks,relics,stage}.mcfunction`；`projects/bounty-abyss/tools/e2e_v4.py`；`projects/bounty-abyss/tests/test_e2e_v4.py`；`docs/research/2026-12-29-m1-e2e-playthrough.md`；新增 `projects/bounty-abyss/tests/evidence/v4-e2e-*`（04:02 轮 FAIL 证据）。

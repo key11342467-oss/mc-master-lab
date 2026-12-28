@@ -3,10 +3,21 @@
  * m1_playthrough.mjs — M1-5: Mineflayer bot auto-plays the V4 slice, Act 1 (offline 1.20.1).
  *
  * A deliberately "player-like" client: it only uses what a human can use — chat commands
- * (/trigger ab_start, ab_pick1/2/3, ab_shop1/2/3, ab_leave), WASD/sprint/jump, attacks and
- * right-click rod skill. It does NOT read server state and does NOT teleport. Movement between
- * rooms goes through the iron-gate markers (the server teleports the player when a gate is
- * touched: room/gate_tick.mcfunction, distance=..1.8).
+ * (/trigger ab_start, ab_pick1/2/3, ab_shop1/2/3, ab_leave, ab_abandon), WASD/sprint/jump,
+ * attacks and right-click rod skill. It does NOT read server state and does NOT teleport.
+ * Movement between rooms goes through the iron-gate markers (the server teleports the player
+ * when a gate is touched: room/gate_tick.mcfunction, distance=..1.8).
+ *
+ * Round 2 (survival + coverage, after real-machine attempt 1 died in boss enrage):
+ *   - combat: focus-fire target lock, effective-HP target scoring, kiting (back off after each
+ *     swing / drift toward room centre near walls), strafe vs skeletons, safe golden-apple timing
+ *     (only at >= 4.6 blocks from melee unless retreating; pre-eat before the boss at HP<=18);
+ *   - drafts: smart priority (狂怒 > 坚壁 > 铁皮 > 不死鸟之羽 > 圣泉 > ...), --pick as fallback;
+ *   - events: per-event rules (heal/gold/card choice by current HP and gold);
+ *   - shop: one smart purchase (heal when HP<=15, else relic >=18g, else card >=12g) up to --shop-buy;
+ *   - fork coverage: when the preferred node (event/shop) is not offered, the bot legally sends
+ *     /trigger ab_abandon set 1, waits for "已离开深渊", then /trigger ab_start set 1 again
+ *     (same attempt, same username; rooms visited accumulate) up to --fork-restarts times.
  *
  * Usage (see --help):
  *   node m1_playthrough.mjs --host 127.0.0.1 --port 25567 --username AbyssM1Bot --version 1.20.1 \
@@ -102,8 +113,61 @@ const NAME_KIND = [
 ];
 const KIND_BY_TAG = { 战斗: 'fight', 精英: 'elite', 休整: 'rest', 事件: 'event', 商店: 'shop' };
 
+// Smart draft policy (survival first): higher in this list = picked earlier.
+// Card ids are pack/data/abyss/functions/card/1..28: 1狂怒 2坚壁 3铁皮 4疾风 5余震铭文 6圣泉 7聚宝
+// 8饮血者 9不动如山 10深渊契约 11不死鸟之羽 12共鸣核心 13连杀 14精算师 15箭袋 16余震专精 17血契
+// 18背水一战 19战意沸腾 20战鼓 21回响核心 22过载核心 23淬毒余波 24玻璃大炮 25拾荒者 26箭匣
+// 27屠兽者 28重整旗鼓.
+// Priority for the "smart" draft policy. Fist damage = 1 + 3 per Strength level, so 狂怒 (+1
+// Strength) is the single biggest DPS jump (4 -> 7 -> 10 dmg); 铁皮 (resistance) is the
+// biggest survival jump for the boss (7 -> ~4.2 -> ~2.27 per hit with 2 stacks). 不死鸟之羽
+// (once-per-act +16 effective HP), 血契 (permanent +1 Strength for 2g/clear), 战鼓 (Strength I
+// for 8s at wave start), 坚壁 (+4 max HP / level), 圣泉 (+4 HP per clear) round out the boss kit.
+const CARD_PRIORITY = [
+  '狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮血者', '血契', '战鼓', '不动如山', '余震铭文', '疾风',
+  '战意沸腾', '背水一战', '重整旗鼓', '屠兽者', '共鸣核心', '余震专精', '回响核心',
+  '过载核心', '连杀', '精算师', '聚宝', '拾荒者', '箭袋', '箭匣', '玻璃大炮', '淬毒余波', '深渊契约',
+];
+const CARD_RANK = Object.fromEntries(CARD_PRIORITY.map((n, i) => [n, i]));
+
+// Per-event choice rules (verified against pack event/show/1..12): pick the option that keeps the
+// run alive, then funds the shop / cards. Falls back to --event-pick when the event name is unknown.
+const EVENT_PICKS = {
+  血泉: (hp) => (hp < 20 ? 1 : 3),                          // 1=heal 8 (-5g, free if broke); 3=leave
+  篝火休息: (hp, gold) => (hp < 20 ? 1 : (gold >= 6 ? 2 : 3)), // 1=heal 8; 2=6g -> card; 3=leave
+  神秘祭坛: (hp, gold) => (hp >= 17 ? 1 : (gold >= 6 ? 2 : 3)), // 1=-8HP -> card; 2=-6g -> 2 marks
+  老兵遗物: (hp) => (hp >= 16 ? 1 : 2),                    // 1=relic -4HP; 2=+12g
+  受伤的冒险者: (hp, gold) => (hp >= 18 ? 2 : (gold >= 8 ? 1 : 3)), // 2=+12g -4HP; 1=8g -> 3 marks
+  失落宝箱: (hp) => (hp >= 17 ? 1 : (hp >= 13 ? 2 : 3)),   // 1=60% 15g+mark / 40% -4HP; 2=-4HP +8g
+  迷雾宝箱: (hp, gold) => (hp >= 18 ? 1 : (gold >= 5 ? 2 : 3)), // 1=70% relic / 30% -8HP; 2=-5g -> 2 marks
+  石碑低语: (hp) => (hp >= 16 ? 1 : 2),                    // 1=50% 4 marks / 50% -4HP; 2=+8g
+  悬赏告示: (hp, gold) => (hp >= 17 ? 1 : (gold >= 6 ? 2 : 3)), // 1=+12g -4HP; 2=60% +18g / 40% -6g
+  深渊回响: (hp, gold, marks) => (marks >= 3 ? 1 : 2),     // 1=50% card / 50% -2 marks; 2=+4g
+  荆棘之门: (hp, gold) => (hp >= 18 ? 1 : (gold >= 10 ? 2 : 3)), // 1=-8HP +16g; 2=10g -> 3 marks
+  赌徒骰子: (hp, gold) => (gold >= 5 ? 2 : 3),             // 2=5g stake: 50% +10g / 50% -5g (+2.5 EV)
+};
+function eventPickFor(name, hp, gold, fallback, marks = 0) {
+  const rule = EVENT_PICKS[name];
+  if (rule) {
+    try {
+      const v = Number(rule(hp ?? 20, gold ?? 0, marks ?? 0));
+      if ([1, 2, 3].includes(v)) return { slot: v, policy: 'smart', reason: `event_${name}` };
+    } catch { /* fall through */ }
+  }
+  return { slot: fallback, policy: 'fallback', reason: name ? `event_unknown_${name}` : 'event_unknown' };
+}
+function parseEventName(text) {
+  const m = text.match(/^【\s*([^】]{1,14}?)\s*】/);
+  return m ? m[1] : null;
+}
+function parseDraftOffer(text) {
+  const m = text.match(/\[\s*([123])\s*\]\s*([^\s·•]{1,10}?)\s*[·•]\s*(普通|稀有|史诗)/);
+  return m ? { slot: Number(m[1]), name: m[2], rarity: m[3] } : null;
+}
+
 const SOUND_PACKETS = new Set(['sound_effect', 'entity_sound_effect', 'named_sound_effect']);
 const ACTIONBAR_PACKETS = new Set(['action_bar', 'set_action_bar_text']);
+const RAW_SB_PACKETS = new Set(['scoreboard_objective', 'scoreboard_score', 'scoreboard_display_objective']);
 
 const HELP = `
 m1_playthrough.mjs — M1-5 V4 Act-1 auto-playthrough bot (Mineflayer 4.x, offline 1.20.1)
@@ -114,20 +178,24 @@ Options:
   --username <name>      bot username, <=16 chars (default AbyssM1Bot)
   --version <ver>        protocol version (default 1.20.1)
   --auto-start           send /trigger ab_start set 1 after spawn (default off: wait for stdin "start")
-  --pick <1|2|3>         draft choice (default 1)
-  --event-pick <1|2|3>   event choice (default 1)
-  --route-prefer <event|shop|any>  fork preference (default event: event > shop > slot 1)
-  --shop-buy <0..3>      max shop items to buy: 1=遗物盲盒 only (default 1), 2=+秘卷残页, 3=+疗伤药膏, 0=none
+  --pick <1|2|3>         fallback draft choice when no known card is offered (default 1)
+  --draft-policy <smart|fixed>  smart = pick highest-priority survival card (default smart); fixed = --pick
+  --event-pick <1|2|3>   fallback event choice when the event name is unknown (default 1)
+  --route-prefer <event|shop|any|fight|elite|rest>  fork preference (default event: event > shop > slot 1;
+                         if the preferred node is not offered the bot legally abandons + restarts the run)
+  --fork-restarts <0..10>  max legal abandon+restart rerolls per attempt to hunt the preferred fork node
+                         (default 4; 0 = accept any offer)
+  --shop-buy <0..3>      max shop items to buy: 1 = best single item (default 1), 2/3 = up to N items, 0 = none
   --timeout <ms>         hard runtime limit in ms (default 240000; values <1000 are treated as seconds, m0 compat)
   --max-runtime-ms <ms>  alias for --timeout in ms
   --attempt <n>          attempt number stamped on every JSONL event/summary (default 1)
   --linger <sec>         stay online after goal/defeat for driver cleanup (default 6)
   --log <path>           append JSONL events to this file (stdout always mirrors JSONL)
-  --swing-ms <ms>        attack interval (default 600)
+  --swing-ms <ms>        attack interval (default 550)
   --radius <blocks>      attack reach (default 2.9)
   --stop-dist <blocks>   stop approaching target at this distance (default 1.7)
   --aggro <blocks>       target search radius (default 28)
-  --heal-at <hp>         eat golden apple at or below this health (default 10)
+  --heal-at <hp>         eat golden apple at or below this health (default 15)
   --no-skill             never cast the fishing-rod skill
   --no-heal              never eat golden apples
   --dump-rooms           print the room/gate table as JSON and exit (offline, no network)
@@ -140,20 +208,33 @@ when within 1.8 blocks of any ab_gate marker; the bot detects the room change fr
 coordinates and records a "teleport" event. Stuck (1.2s, <0.6 blocks moved) -> jump + strafe,
 then via-centre, then alternate gate. No pathfinder / no RCON / no reading of server scores.
 
+Combat: focus fire (locks the current target while it lives; closes on the lowest effective-HP
+mob first, ravagers last), kites: retreats for ~0.3-0.45s after each swing and drifts toward the
+room centre when near a wall, strafes against skeletons, and eats golden apples only when safe
+(>= 4.6 blocks from any melee mob) or while retreating; pre-eats before the boss at HP <= 18.
+The rod skill is cast whenever non-ravager mobs are within 4 blocks (it hits everything soft).
+
 Route/event/shop:
   - fork ("岔路"): parse offer lines "[ 1 ] 【事件】命运岔口 [ 选择 ]" and pick by --route-prefer.
-  - event ("奇遇"): pick --event-pick when the "[ 选择 ]" prompt arrives.
-  - shop ("流浪商人"): wait 1.5s -> /trigger ab_shop1 set 1 -> wait 1.5s -> (ab_shop2/3 only if
-    --shop-buy allows and HUD gold is enough) -> wait -> /trigger ab_leave set 1. Insufficient gold
-    is recorded, never retried.
-  - drafts: pick --pick.
+    If the preferred node (event/shop/fight/elite/rest) is not offered and --fork-restarts remains,
+    the bot uses the in-game abandon: /trigger ab_abandon set 1 -> title "已离开深渊" -> wait ->
+    /trigger ab_start set 1 (new run from the entrance, same attempt/username, rooms accumulate).
+  - event ("奇遇"): read the 【event name】 line and choose by a survival/gold rule (血泉 heal,
+    篝火休息 rest, 神秘祭坛/老兵遗物/迷雾宝箱 relic when HP is high, 石碑低语 safe gold, ...);
+    unknown events fall back to --event-pick.
+  - shop ("流浪商人"): wait 1.5s -> buy up to --shop-buy items (smart: heal when HP<=15, else
+    relic >= 18g, else card >= 12g) -> wait -> /trigger ab_leave set 1. Insufficient gold is
+    recorded, never retried. Shop triggers: ab_shop1 (遗物盲盒 18g), ab_shop2 (秘卷残页 12g),
+    ab_shop3 (疗伤药膏 10g), ab_leave (离开商店).
+  - drafts: smart card priority 狂怒 > 坚壁 > 铁皮 > 不死鸟之羽 > 圣泉 > ... ; fallback --pick.
   - driver assist hints via tellraw "[驱动] ..." (gate / leave shop) are honored; the driver logs them.
 
 Events (JSONL, one object per line, every record has t/attempt/type):
   ready login spawn message title actionbar walk_start walk_door walk_gate walk_stuck walk_cancel
-  walk_deferred teleport fight_start kill clear pick route_pick event_pick fork_open event_open
-  shop_enter shop_buy shop_insufficient shop_leave shop_left_confirm goal_reached defeat timeout
-  shutdown summary (plus status/sound/hud/assist/start_* diagnostics).
+  walk_deferred teleport fight_start kill clear pick draft_offer route_pick event_pick fork_open
+  fork_abandon fork_timeout event_open run_restart start_sent shop_enter shop_buy shop_insufficient
+  shop_leave shop_left_confirm goal_reached defeat timeout shutdown summary
+  (plus status/sound/hud/assist/start_*/heal_*/combat_jump diagnostics).
 `;
 
 // ---------------------------------------------------------------------------------------------
@@ -163,8 +244,9 @@ function parseArgs(argv) {
   const cfg = {
     host: '127.0.0.1', port: 25567, username: 'AbyssM1Bot', version: '1.20.1',
     timeoutMs: 240000, log: null, attempt: 1, autoStart: false, pick: 1, eventPick: 1,
-    routePrefer: 'event', shopBuy: 1, linger: 6, swingMs: 600, radius: 2.9, stopDist: 1.7,
-    aggro: 28, healAt: 10, skill: true, heal: true, dumpRooms: false, help: false,
+    routePrefer: 'event', shopBuy: 1, linger: 6, swingMs: 380, radius: 2.9, stopDist: 1.7,
+    aggro: 28, healAt: 15, skill: true, heal: true, dumpRooms: false, help: false,
+    forkRestarts: 4, draftPolicy: 'smart',
   };
   const need = (i, name) => {
     if (i + 1 >= argv.length) throw new Error(`missing value for ${name}`);
@@ -187,8 +269,14 @@ function parseArgs(argv) {
       case '--event-pick': cfg.eventPick = intIn(need(i, a), a, 1, 3); i++; break;
       case '--route-prefer': {
         const v = need(i, a);
-        if (!['event', 'shop', 'any'].includes(v)) throw new Error(`${a} must be event|shop|any (got ${v})`);
+        if (!['event', 'shop', 'any', 'fight', 'elite', 'rest'].includes(v)) throw new Error(`${a} must be event|shop|any|fight|elite|rest (got ${v})`);
         cfg.routePrefer = v; i++; break;
+      }
+      case '--fork-restarts': cfg.forkRestarts = intIn(need(i, a), a, 0, 10); i++; break;
+      case '--draft-policy': {
+        const v = need(i, a);
+        if (!['smart', 'fixed'].includes(v)) throw new Error(`${a} must be smart|fixed (got ${v})`);
+        cfg.draftPolicy = v; i++; break;
       }
       case '--shop-buy': cfg.shopBuy = intIn(need(i, a), a, 0, 3); i++; break;
       case '--attempt': cfg.attempt = intIn(need(i, a), a, 1, 999); i++; break;
@@ -282,7 +370,7 @@ const state = {
   exiting: false, exitCode: null,
   goal: false, defeat: false, dead: false,
   startAt: 0, startRetries: 0, lastStartRetryAt: 0, started: false, pendingStart: false,
-  goalAt: 0, defeatAt: 0, goalEvidence: null, defeatEvidence: null,
+  goalAt: 0, defeatAt: 0, goalEvidence: null, defeatEvidence: null, minHealth: 20,
   spawnedOnce: false, roomInitialized: false, room: null,
   visited: new Set(), roomTrail: [],
   kills: 0, targetId: null, lastTargetId: null, lastTargetName: null, fighting: false,
@@ -291,10 +379,18 @@ const state = {
   lastTitle: '', lastSubtitle: '', titles: [], messages: 0, actionbars: 0, lastActionbar: null,
   actionbarSamples: [],
   fork: { active: false, offers: new Map(), openedAt: 0, timer: null },
-  event: { active: false, openedAt: 0, timer: null },
+  event: { active: false, openedAt: 0, timer: null, name: '' },
+  draft: { active: false, offers: new Map(), openedAt: 0 },
+  draftPicks: [],
+  combat: {
+    retreatUntil: 0, strafeDir: 1, nextStrafeAt: 0, eatPending: false, eatPendingAt: 0,
+    bossIntroUntil: 0, applesEaten: 0, combatJumps: 0, retreats: 0, lastPos: null, progressAt: 0,
+  },
+  forkRestarts: 0, forkAbandons: [], runStarts: 0,
+  abandoning: false, abandonAt: 0, abandonReason: '', restartAt: 0,
   shop: {
-    seq: false, active: false, enteredAt: 0, lastLeaveAt: 0, forceLeave: false,
-    inflight: null, buys: [], leaves: 0, insufficientMsgs: 0, enterCount: 0,
+    seq: false, active: false, enteredAt: 0, lastLeaveAt: 0, forceLeave: false, policy: 'smart',
+    inflight: null, buys: [], boughtSlots: new Set(), leaves: 0, insufficientMsgs: 0, enterCount: 0,
   },
   routePicks: [], eventPicks: [], pickCount: 0, lastPick: { kind: '', slot: 0, at: 0 },
   pickTimers: { draft: null, route: null, event: null },
@@ -367,9 +463,34 @@ function hostiles(maxDist = 40) {
   return out;
 }
 function countHostiles(maxDist = 40) { return hostiles(maxDist).length; }
+// combat targeting: focus fire — lock the current target while it lives, otherwise close on the
+// lowest effective-HP mob first (ranged mobs are slightly deprioritised; ravagers are last).
+const RANGED = new Set(['skeleton', 'stray', 'bogged', 'pillager', 'witch', 'blaze', 'ghast', 'evoker', 'phantom', 'shulker', 'guardian', 'elder_guardian', 'wither']);
+const MELEE = new Set(['zombie', 'husk', 'drowned', 'zombie_villager', 'spider', 'cave_spider', 'ravager', 'vindicator', 'hoglin', 'zoglin', 'piglin_brute', 'wither_skeleton', 'silverfish', 'endermite', 'vex', 'slime', 'magma_cube', 'creeper', 'iron_golem', 'wolf', 'ender_dragon']);
+const DEFAULT_HP = { zombie: 20, husk: 24, drowned: 20, skeleton: 16, stray: 20, spider: 14, cave_spider: 12, magma_cube: 16, slime: 16, ravager: 80, witch: 26, pillager: 24, vindicator: 24, evoker: 24 };
+function combatThreats(maxDist = 12) { return hostiles(maxDist).filter((h) => MELEE.has(h.e.name) || RANGED.has(h.e.name)); }
+function nearestMeleeDist() {
+  const hs = combatThreats(13).filter((h) => MELEE.has(h.e.name));
+  return hs.length ? hs[0].d : Infinity;
+}
+function targetScore(h) {
+  const e = h.e;
+  const hp = Number.isFinite(e.health) ? e.health : (DEFAULT_HP[e.name] ?? 20);
+  let s = h.d + hp * 0.18;
+  if (RANGED.has(e.name)) s += 3.2;
+  if (e.name === 'ravager') s -= 30; // boss room: burn the ravager; ignore the enrage husks
+  if (e.name === 'zombie' || e.name === 'husk' || e.name === 'drowned' || e.name === 'zombie_villager') s -= 0.4;
+  return s;
+}
 function pickTarget() {
   const hs = hostiles(Math.max(64, cfg.aggro));
-  return hs.length ? hs[0].e : null;
+  if (!hs.length) return null;
+  if (state.targetId != null) {
+    const cur = hs.find((x) => x.e.id === state.targetId);
+    if (cur && cur.d <= 15) return cur.e;
+  }
+  hs.sort((a, b) => targetScore(a) - targetScore(b));
+  return hs[0].e;
 }
 function inventorySummary() {
   try {
@@ -377,6 +498,13 @@ function inventorySummary() {
   } catch { return []; }
 }
 /** Returns a hotbar index 0..8 for the first matching item, or -1. */
+function countItem(name) {
+  try {
+    if (!bot?.inventory) return 0;
+    const names = name === 'golden_apple' ? ['golden_apple', 'enchanted_golden_apple'] : [name];
+    return bot.inventory.items().filter((i) => names.includes(i.name)).reduce((n, i) => n + (i.count || 0), 0);
+  } catch { return 0; }
+}
 function findHotbarSlot(name) {
   if (!bot?.inventory) return -1;
   try {
@@ -442,21 +570,108 @@ function topN(obj, n) {
   return Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => ({ name: k, count: v }));
 }
 
+// ---- raw sidebar tracker (independent of mineflayer's scoreboard plugin) ---------------------
+// M1-4 evidence: the sidebar is updated by `scoreboard players set` on fake players. Tracking the
+// 1.20.1 scoreboard packets ourselves keeps HUD lines/gold reliable even if the plugin's item
+// accessors throw or lag behind the HUD update burst.
+const RAW_SB = { objs: new Map(), sidebarName: null, packets: 0 };
+function noteRawSidebar(packetName, data) {
+  try {
+    if (packetName === 'scoreboard_objective') {
+      RAW_SB.packets++;
+      const dt = data.displayText ?? data.displayName ?? '';
+      if (data.action === 0) RAW_SB.objs.set(data.name, { title: dt, items: new Map() });
+      else if (data.action === 1) RAW_SB.objs.delete(data.name);
+      else if (data.action === 2) { const o = RAW_SB.objs.get(data.name); if (o) o.title = dt || o.title; }
+      scheduleHudCapture();
+    } else if (packetName === 'scoreboard_score') {
+      RAW_SB.packets++;
+      if (data.action === 1) {
+        // 1.20.1 "scoreboard players reset * <obj>" sends per-holder removals with scoreName: "" —
+        // remove the item from every tracked objective (or the named one when scoreName is set).
+        if (data.scoreName && RAW_SB.objs.has(data.scoreName)) RAW_SB.objs.get(data.scoreName).items.delete(data.itemName);
+        else for (const o of RAW_SB.objs.values()) o.items.delete(data.itemName);
+        scheduleHudCapture();
+        return;
+      }
+      const o = RAW_SB.objs.get(data.scoreName);
+      if (o) {
+        o.items.set(data.itemName, data.value);
+        scheduleHudCapture();
+      }
+    } else if (packetName === 'scoreboard_display_objective') {
+      RAW_SB.packets++;
+      if (data.position === 1) RAW_SB.sidebarName = data.name;
+      else if (RAW_SB.sidebarName === data.name) RAW_SB.sidebarName = null;
+      scheduleHudCapture();
+    }
+  } catch { /* ignore */ }
+}
+// Flatten a chat component / JSON string / plain text into bare display text (for raw HUD packets).
+function chatText(raw) {
+  try {
+    if (raw == null) return '';
+    let v = raw;
+    if (typeof v === 'string') {
+      const t = v.trim();
+      if (t.startsWith('{') || t.startsWith('[')) {
+        try { v = JSON.parse(t); } catch { return clean(t); }
+      } else {
+        return clean(t);
+      }
+    }
+    if (typeof v === 'string') return clean(v);
+    if (Array.isArray(v)) return v.map(chatText).join('');
+    if (typeof v === 'object') {
+      let s = typeof v.text === 'string' ? v.text : '';
+      if (Array.isArray(v.extra)) s += v.extra.map(chatText).join('');
+      return s;
+    }
+    return clean(String(v));
+  } catch { return ''; }
+}
+function rawSidebar() {
+  try {
+    const o = RAW_SB.sidebarName ? RAW_SB.objs.get(RAW_SB.sidebarName) : null;
+    if (!o) return null;
+    const items = [...o.items.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    return { title: chatText(o.title), lines: items.map((n) => clean(n)).filter(Boolean) };
+  } catch { return null; }
+}
+
 function scheduleHudCapture() {
   if (state.hudTimer || state.exiting) return;
   state.hudTimer = setTimeout(() => { state.hudTimer = null; captureHud(); }, 70);
 }
 function captureHud(force = false) {
   const sb = bot?.scoreboard?.sidebar;
-  if (!sb) return;
+  const raw = rawSidebar();
   let title = '';
   let lines = [];
-  try { title = clean(sb.title?.toString?.() ?? sb.title ?? ''); } catch { /* ignore */ }
-  try {
-    const items = Array.isArray(sb.items) ? sb.items : (sb.items ? Object.values(sb.items) : []);
-    const sorted = [...items].sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0));
-    lines = sorted.map((it) => clean(it?.displayName?.toString?.() ?? it?.name ?? '')).filter(Boolean);
-  } catch { /* ignore */ }
+  if (raw && (raw.title || raw.lines.length)) {
+    title = raw.title;
+    lines = raw.lines;
+    // raw packet title field may differ across protocol builds; fall back to the plugin title
+    if (!title && sb) { try { title = clean(sb.title?.toString?.() ?? sb.title ?? ''); } catch { /* ignore */ } }
+  } else if (sb) {
+    try { title = clean(sb.title?.toString?.() ?? sb.title ?? ''); } catch { /* ignore */ }
+    try {
+      const items = Array.isArray(sb.items) ? sb.items : (sb.items ? Object.values(sb.items) : []);
+      const sorted = [...items].sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0));
+      const out = [];
+      for (const it of sorted) {
+        try {
+          // 1.20.1: the fake-player name IS the rendered line (§-coded); displayName may throw.
+          let disp = clean(it?.name ?? '');
+          if (!disp) disp = clean(it?.displayName?.toString?.() ?? '');
+          if (disp) out.push(disp);
+        } catch { /* skip one bad item, keep the rest */ }
+      }
+      lines = out;
+    } catch { /* ignore */ }
+  } else {
+    return;
+  }
   if (title && title.includes('悬赏深渊')) state.started = true;
   const key = lines.join('|');
   if (!force && key === state.hudLastLinesKey && title === state.hud.title) return;
@@ -554,6 +769,7 @@ function openEvent(reason) {
   const e = state.event;
   if (e.active) return;
   e.active = true;
+  e.name = '';
   e.openedAt = Date.now();
   clearTimeout(e.timer);
   e.timer = setTimeout(() => {
@@ -569,55 +785,118 @@ function decideRoute() {
   const offers = [...state.fork.offers.values()].sort((a, b) => a.slot - b.slot);
   const byTag = offers.map((o) => ({ ...o, kind: KIND_BY_TAG[o.tag] || 'unknown' }));
   const pref = cfg.routePrefer;
+  const findKind = (k) => byTag.find((o) => o.kind === k) || null;
   let pick = null;
-  let reason = 'fallback_slot1';
-  if (pref === 'event' || pref === 'shop') {
-    pick = byTag.find((o) => o.kind === pref) || null;
+  let reason = '';
+  if (pref === 'any') {
+    // any = easiest first: rest (+8 HP, no fight) → fight → event/shop → elite; last resort slot 1
+    for (const k of ['rest', 'fight', 'event', 'shop', 'elite']) {
+      const cand = findKind(k);
+      if (cand) { pick = cand; reason = `prefer_any_${k}`; break; }
+    }
+    if (!pick) { pick = byTag.find((o) => o.slot === 1) || byTag[0] || null; reason = 'prefer_any_slot1'; }
+  } else {
+    pick = findKind(pref);
     if (pick) reason = `prefer_${pref}`;
     else {
-      const other = pref === 'event' ? 'shop' : 'event';
-      pick = byTag.find((o) => o.kind === other) || null;
-      if (pick) reason = `fallback_${other}`;
+      // secondary preference: event <-> shop, then slot 1
+      const secondary = pref === 'shop' ? ['event'] : ['shop', 'event'];
+      for (const k of secondary) {
+        const cand = findKind(k);
+        if (cand) { pick = cand; reason = `fallback_${k}`; break; }
+      }
+      if (!pick) { pick = byTag.find((o) => o.slot === 1) || byTag[0] || null; reason = 'fallback_slot1'; }
     }
   }
-  if (!pick) {
-    pick = byTag.find((o) => o.slot === 1) || byTag[0] || null;
-    reason = pref === 'any' ? 'prefer_any_slot1' : 'fallback_slot1';
-  }
+  const preferredAvailable = pref === 'any' ? true : !!findKind(pref);
+  // legal reroll only when all 3 offers are known and the preferred node is absent
+  const canAbandon = pref !== 'any' && offers.length >= 3 && !preferredAvailable && state.forkRestarts < cfg.forkRestarts;
   return {
     slot: pick?.slot ?? 1, tag: pick?.tag ?? null, name: pick?.name ?? null, kind: pick?.kind ?? null,
-    reason, prefer: pref,
+    reason, prefer: pref, preferred_available: preferredAvailable, can_abandon: canAbandon,
+    offers_known: offers.length, fork_restarts: state.forkRestarts, max_fork_restarts: cfg.forkRestarts,
     offers: byTag.map((o) => ({ slot: o.slot, tag: o.tag, kind: o.kind, name: o.name })),
   };
 }
+function chooseDraft() {
+  const offers = [...state.draft.offers.values()].sort((a, b) => a.slot - b.slot);
+  if (cfg.draftPolicy === 'smart' && offers.length) {
+    let best = null;
+    for (const o of offers) {
+      const rank = CARD_RANK[o.name];
+      if (rank == null) continue;
+      if (!best || rank < best.rank) best = { ...o, rank };
+    }
+    if (best) return { slot: best.slot, card: best.name, rarity: best.rarity, policy: 'smart', reason: 'priority', offers };
+  }
+  const fallback = offers.find((o) => o.slot === cfg.pick) || offers[0] || null;
+  return {
+    slot: fallback?.slot ?? cfg.pick, card: fallback?.name ?? null, rarity: fallback?.rarity ?? null,
+    policy: 'fallback', reason: offers.length ? 'pick_arg' : 'no_offers', offers,
+  };
+}
 function doPick(kind, source, promptText) {
-  if (state.mode !== 'running' || state.goal || state.defeat || state.exiting) return;
+  if (state.mode !== 'running' || state.goal || state.defeat || state.exiting || state.abandoning) return;
   const now = Date.now();
   if (state.lastPick.kind === kind && now - state.lastPick.at < 1200) return;
   let slot = 1;
   let extra = {};
   if (kind === 'draft') {
-    slot = cfg.pick;
-    extra = { option: slot, prompt: promptText.slice(0, 140) };
+    const d = chooseDraft();
+    slot = d.slot;
+    extra = { option: slot, card: d.card, rarity: d.rarity, policy: d.policy, reason: d.reason, offers: d.offers, prompt: promptText.slice(0, 140) };
   } else if (kind === 'event') {
-    slot = cfg.eventPick;
-    extra = { option: slot, prompt: promptText.slice(0, 140) };
+    const hp = state.hud.hp ?? (Number.isFinite(bot?.health) ? Math.round(bot.health) : 20);
+    const gold = state.hud.gold ?? 0;
+    const d = eventPickFor(state.event.name, hp, gold, cfg.eventPick, state.hud.marks ?? 0);
+    slot = d.slot;
+    extra = { option: slot, event: state.event.name || null, policy: d.policy, reason: d.reason, hp, gold, marks: state.hud.marks ?? null, prompt: promptText.slice(0, 140) };
   } else {
     const d = decideRoute();
     slot = d.slot;
     extra = { ...d, prompt: promptText.slice(0, 140) };
+    if (d.can_abandon && state.room?.name !== 'boss' && state.room?.name !== 'camp') {
+      // legal reroll: abandon through the in-game trigger (never RCON), then restart from the entrance
+      state.fork.active = false;
+      clearTimeout(state.fork.timer);
+      state.fork.timer = null;
+      state.forkRestarts++;
+      state.lastPick = { kind: 'route', slot: 0, at: now };
+      state.abandoning = true;
+      state.abandonAt = now;
+      state.abandonReason = `fork_no_${cfg.routePrefer}`;
+      state.restartAt = now + 1500;
+      const rec = {
+        at_ms: now - state.bornAt, prefer: cfg.routePrefer, reason: state.abandonReason,
+        offers: d.offers, restart_no: state.forkRestarts, max_restarts: cfg.forkRestarts,
+        room: state.room?.name ?? null, position: posObj(bot?.entity?.position),
+        health: bot?.health ?? null, gold: state.hud.gold,
+      };
+      state.forkAbandons.push(rec);
+      emit('fork_abandon', rec);
+      sendChat('/trigger ab_abandon set 1', 'fork_abandon');
+      return;
+    }
   }
   state.lastPick = { kind, slot, at: now };
   const pos = posObj(bot?.entity?.position);
   const room = state.room?.name ?? null;
   if (kind === 'draft') {
     state.pickCount++;
-    emit('pick', { option: slot, kind: 'draft', source, prompt: promptText.slice(0, 140), room, position: pos });
+    state.draft.active = false;
+    state.draft.offers = new Map();
+    state.draftPicks.push({ slot, card: extra.card, rarity: extra.rarity, policy: extra.policy, at_ms: now - state.bornAt });
+    emit('pick', { ...extra, slot, kind: 'draft', source, room, position: pos, card: extra.card });
   } else if (kind === 'event') {
-    const rec = { option: slot, source, prompt: promptText.slice(0, 140), room, position: pos, recent_titles: recentTexts(8) };
+    const rec = {
+      option: slot, source, prompt: promptText.slice(0, 140), room, position: pos,
+      event: state.event.name || null, policy: extra.policy, reason: extra.reason,
+      hp: extra.hp, gold: extra.gold, recent_titles: recentTexts(8),
+    };
     state.eventPicks.push(rec);
     emit('event_pick', rec);
     state.event.active = false;
+    state.event.name = '';
     clearTimeout(state.event.timer);
     state.event.timer = null;
   } else {
@@ -629,6 +908,31 @@ function doPick(kind, source, promptText) {
     state.fork.timer = null;
   }
   sendChat(`/trigger ab_pick${slot} set 1`, kind);
+}
+function restartRun() {
+  if (!state.abandoning) { state.restartAt = 0; return; }
+  state.restartAt = 0;
+  if (state.goal || state.defeat || state.exiting || state.mode !== 'running') { state.abandoning = false; return; }
+  state.abandoning = false;
+  state.abandonReason = '';
+  state.started = false;
+  state.startAt = Date.now();
+  state.startRetries = 0;
+  state.lastStartRetryAt = 0;
+  state.lastPick = { kind: '', slot: 0, at: 0 };
+  for (const k of Object.keys(state.pickTimers)) { clearTimeout(state.pickTimers[k]); state.pickTimers[k] = null; }
+  clearTimeout(state.fork.timer); state.fork.timer = null; state.fork.active = false; state.fork.offers = new Map();
+  clearTimeout(state.event.timer); state.event.timer = null; state.event.active = false; state.event.name = '';
+  state.draft.active = false; state.draft.offers = new Map();
+  state.walk.active = false; state.walk.wanted = false;
+  state.fighting = false; state.targetId = null;
+  state.combat.retreatUntil = 0; state.combat.eatPending = false; state.combat.bossIntroUntil = 0;
+  emit('run_restart', {
+    reason: 'fork_reroll', run: state.runStarts + 1, fork_restarts: state.forkRestarts,
+    room: state.room?.name ?? null, position: posObj(bot?.entity?.position),
+    health: bot?.health ?? null, gold: state.hud.gold,
+  });
+  sendStart('restart');
 }
 
 // ---- shop sequence ---------------------------------------------------------------------------
@@ -649,43 +953,58 @@ function sendShopLeave(via) {
   });
   sendChat('/trigger ab_leave set 1', via || 'shop');
 }
+function resolveShopBuy(inf, bought, reason, message) {
+  const s = state.shop;
+  if (!inf || inf.resolved) return false;
+  inf.resolved = true;
+  if (s.inflight === inf) s.inflight = null;
+  emit('shop_buy', {
+    slot: inf.slot, item: inf.item, cost: inf.cost, sent: true, bought, reason,
+    gold_before: inf.goldBefore, gold_after: state.hud.gold,
+    message: message ?? null, position: posObj(bot?.entity?.position),
+  });
+  s.buys.push({ slot: inf.slot, item: inf.item, bought, sent: true, reason });
+  return true;
+}
 function noteShopMessage(text) {
   const s = state.shop;
   if (!s.seq && !s.active) return;
-  let m = text.match(/金币不足[，,]?\s*(\S+?)\s*需要\s*(\d+)\s*金/);
+  if (text.includes('你带着货物离开了流浪商人')) {
+    emit('shop_left_confirm', { gold: state.hud.gold, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
+    return;
+  }
+  const inf = s.inflight && !s.inflight.resolved ? s.inflight : null;
+  const m = text.match(/金币不足[，,]?\s*(\S+?)\s*需要\s*(\d+)\s*金/);
   if (m) {
     s.insufficientMsgs++;
-    if (s.inflight && !s.inflight.resolved) {
-      const inf = s.inflight;
-      inf.resolved = true;
-      s.inflight = null;
-      emit('shop_buy', {
-        slot: inf.slot, item: inf.item, cost: inf.cost, sent: true, bought: false,
-        reason: 'insufficient_gold', gold_before: inf.goldBefore, gold_after: state.hud.gold,
-        message: text, position: posObj(bot?.entity?.position),
-      });
-      s.buys.push({ slot: inf.slot, item: inf.item, bought: false, sent: true, reason: 'insufficient_gold' });
-    } else {
-      emit('shop_insufficient', { message: text, gold: state.hud.gold, room: state.room?.name ?? null });
-    }
+    if (inf) resolveShopBuy(inf, false, 'insufficient_gold', text);
+    else emit('shop_insufficient', { message: text, gold: state.hud.gold, room: state.room?.name ?? null });
     return;
   }
   if (/(已经售出了|已售出)/.test(text)) {
-    if (s.inflight && !s.inflight.resolved) {
-      const inf = s.inflight;
-      inf.resolved = true;
-      s.inflight = null;
-      emit('shop_buy', {
-        slot: inf.slot, item: inf.item, cost: inf.cost, sent: true, bought: false, reason: 'sold_out',
-        gold_before: inf.goldBefore, gold_after: state.hud.gold, message: text,
-      });
-      s.buys.push({ slot: inf.slot, item: inf.item, bought: false, sent: true, reason: 'sold_out' });
-    }
+    // The refreshed listing after a SUCCESSFUL buy also says "已售出" — do not finalize here;
+    // the grant line / gold delta / timeout decides. Remember it for the timeout fallback only.
+    if (inf) inf.soldOut = true;
     return;
   }
-  if (text.includes('你带着货物离开了流浪商人')) {
-    emit('shop_left_confirm', { gold: state.hud.gold, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
+  if (inf) {
+    if (/获得遗物/.test(text)) { resolveShopBuy(inf, true, 'relic_granted', text); return; }
+    if (/(获得秘卷|获得残页|获得卡牌|获得新秘卷)/.test(text)) { resolveShopBuy(inf, true, 'card_granted', text); return; }
+    if (/(已拥有该遗物|遗物.*已满|遗物栏已满)/.test(text)) { resolveShopBuy(inf, false, 'relics_full', text); return; }
+    if (/(生命已满|无需治疗)/.test(text)) { resolveShopBuy(inf, false, 'full_hp', text); return; }
+    if (inf.slot === 3 && /(回复\s*\d+\s*点生命|花费\s*\d+\s*金币)/.test(text)) { resolveShopBuy(inf, true, 'healed', text); return; }
+    if (inf.slot === 2 && /花费\s*\d+\s*金币|获得新秘卷|已加入牌组/.test(text)) { resolveShopBuy(inf, true, 'card_bought', text); return; }
   }
+}
+function chooseShopItem(gold, hp, boughtSlots) {
+  // smart purchase: heal when hurt, then relic (18g), then card (12g), then heal as a last resort
+  const can = (slot) => !boughtSlots.has(slot) && (gold == null || gold >= SHOP_ITEMS[slot].cost);
+  const hurt = hp != null && hp <= 15;
+  if (hurt && can(3)) return 3;
+  if (can(1)) return 1;
+  if (can(2)) return 2;
+  if (hp != null && hp < 20 && can(3)) return 3;
+  return 0;
 }
 async function runShop(reason) {
   const s = state.shop;
@@ -695,61 +1014,69 @@ async function runShop(reason) {
   s.forceLeave = false;
   s.enteredAt = Date.now();
   s.enterCount++;
+  s.boughtSlots = new Set();
   const arriveRoom = roomAt(bot?.entity?.position)?.name ?? null;
   emit('shop_enter', {
-    reason, room: arriveRoom, gold: state.hud.gold, shop_buy: cfg.shopBuy,
-    position: posObj(bot?.entity?.position),
+    reason, room: arriveRoom, gold: state.hud.gold, hp: state.hud.hp ?? (Number.isFinite(bot?.health) ? Math.round(bot.health) : null),
+    shop_buy: cfg.shopBuy, policy: s.policy, position: posObj(bot?.entity?.position),
   });
   try {
     await sleep(1500);
-    const slots = cfg.shopBuy <= 0 ? [] : [1, 2, 3].slice(0, Math.min(3, cfg.shopBuy));
-    if (slots.length === 0) {
-      emit('shop_buy', { slot: 0, item: null, cost: 0, sent: false, bought: false, reason: 'shop_buy_0', gold_before: state.hud.gold, gold_after: state.hud.gold, position: posObj(bot?.entity?.position) });
+    captureHud();
+    const maxItems = cfg.shopBuy <= 0 ? 0 : Math.min(3, cfg.shopBuy);
+    if (maxItems === 0) {
+      emit('shop_buy', { slot: 0, item: null, cost: 0, sent: false, bought: false, reason: 'shop_buy_0', gold_before: state.hud.gold, gold_after: state.hud.gold, policy: s.policy, position: posObj(bot?.entity?.position) });
     }
-    for (const slot of slots) {
-      if (state.goal || state.defeat || state.exiting) break;
-      if (s.forceLeave) break;
-      const item = SHOP_ITEMS[slot];
+    for (let n = 0; n < maxItems; n++) {
+      if (state.goal || state.defeat || state.exiting || s.forceLeave) break;
+      captureHud();
+      await sleep(80);
       const goldBefore = state.hud.gold;
-      const relicsBefore = state.hud.relics;
+      const relicBefore = state.hud.relics;
       const hpBefore = state.hud.hp;
+      const hpNow = hpBefore ?? (Number.isFinite(bot?.health) ? Math.round(bot.health) : null);
+      const slot = chooseShopItem(goldBefore, hpNow, s.boughtSlots);
+      if (!slot) break;
+      const item = SHOP_ITEMS[slot];
+      s.boughtSlots.add(slot);
       if (goldBefore != null && goldBefore < item.cost) {
         emit('shop_buy', {
           slot, item: item.name, cost: item.cost, sent: false, bought: false, reason: 'insufficient_gold',
-          gold_before: goldBefore, gold_after: goldBefore, hud_relics_before: relicsBefore, hud_relics_after: relicsBefore,
-          note: 'HUD gold below cost; trigger not sent', position: posObj(bot?.entity?.position),
+          gold_before: goldBefore, gold_after: goldBefore, hud_relics_before: relicBefore, hud_relics_after: relicBefore,
+          policy: s.policy, note: 'HUD gold below cost; trigger not sent', position: posObj(bot?.entity?.position),
         });
         s.buys.push({ slot, item: item.name, cost: item.cost, bought: false, sent: false, reason: 'insufficient_gold', goldBefore, goldAfter: goldBefore });
         continue;
       }
-      s.inflight = { slot, item: item.name, cost: item.cost, goldBefore, relicsBefore, hpBefore, at: Date.now(), resolved: false };
+      s.inflight = { slot, item: item.name, cost: item.cost, goldBefore, relicsBefore: relicBefore, hpBefore, at: Date.now(), resolved: false };
       sendChat(`/trigger ${item.trigger} set 1`, 'shop');
       await sleep(1500);
       if (s.inflight && !s.inflight.resolved && s.inflight.slot === slot && s.inflight.at === state.shop.inflight?.at) {
-        // no explicit server message arrived within 1.5s; infer from HUD
         const inf = s.inflight;
         inf.resolved = true;
         s.inflight = null;
+        captureHud();
         const goldAfter = state.hud.gold;
         const relicsAfter = state.hud.relics;
         const hpAfter = state.hud.hp;
         const goldSpent = goldBefore != null && goldAfter != null ? goldBefore - goldAfter : null;
-        const relicGained = relicsBefore != null && relicsAfter != null ? relicsAfter - relicsBefore : null;
+        const relicGained = relicBefore != null && relicsAfter != null ? relicsAfter - relicBefore : null;
         const hpGained = hpBefore != null && hpAfter != null ? hpAfter - hpBefore : null;
         let bought = null;
-        let reason = 'unconfirmed';
-        if (goldSpent != null && goldSpent >= item.cost) { bought = true; reason = 'gold_spent'; }
-        else if (slot === 1 && relicGained != null && relicGained >= 1) { bought = true; reason = 'relic_gained'; }
-        else if (slot === 3 && hpGained != null && hpGained >= 1) { bought = true; reason = 'hp_gained'; }
-        else if (goldSpent === 0) { bought = false; reason = 'no_gold_change'; }
+        let why = 'unconfirmed';
+        if (slot === 1 && relicGained != null && relicGained >= 1) { bought = true; why = 'relic_gained'; }
+        else if (goldSpent != null && goldSpent >= item.cost) { bought = true; why = 'gold_spent'; }
+        else if (slot === 3 && hpGained != null && hpGained >= 1) { bought = true; why = 'hp_gained'; }
+        else if (inf.soldOut) { bought = false; why = 'sold_out'; }
+        else if (goldSpent === 0) { bought = false; why = 'no_gold_change'; }
         emit('shop_buy', {
-          slot, item: item.name, cost: item.cost, sent: true, bought, reason,
+          slot, item: item.name, cost: item.cost, sent: true, bought, reason: why,
           gold_before: goldBefore, gold_after: goldAfter,
-          hud_relics_before: relicsBefore, hud_relics_after: relicsAfter,
-          hud_hp_before: hpBefore, hud_hp_after: hpAfter,
+          hud_relics_before: relicBefore, hud_relics_after: relicsAfter,
+          hud_hp_before: hpBefore, hud_hp_after: hpAfter, policy: s.policy,
           note: 'inferred from HUD after server message timeout', position: posObj(bot?.entity?.position),
         });
-        s.buys.push({ slot, item: item.name, cost: item.cost, bought, sent: true, reason, goldBefore, goldAfter });
+        s.buys.push({ slot, item: item.name, cost: item.cost, bought, sent: true, reason: why, goldBefore, goldAfter });
       }
     }
     await sleep(s.forceLeave ? 300 : 1200);
@@ -1024,6 +1351,14 @@ function handleServerText(rawText, source) {
   const text = clean(rawText);
   if (!text) return;
   if (state.goal || state.defeat || state.exiting) return;
+  // during a legal abandon+restart reroll: the settlement texts ("悬赏结算", "已离开深渊") are not a defeat
+  if (state.abandoning) {
+    if (text.includes('已离开深渊')) {
+      state.restartAt = Math.min(state.restartAt || Infinity, Date.now() + 1200);
+      emit('abandon_title', { text, source, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
+    }
+    return;
+  }
   if (text.includes('首领已陨落') || text.includes('第二幕 · 余烬回廊') || text.includes('第二幕·余烬回廊')) { onGoal(text, source); return; }
   if (text.includes('深渊吞没了你') || text.includes('悬赏结算')) { onDefeat(text, source); return; }
   if (text.includes('[驱动]')) { handleAssist(text); return; }
@@ -1031,6 +1366,20 @@ function handleServerText(rawText, source) {
 
   // shop side messages (only while a shop sequence is active)
   if (state.shop.seq || state.shop.active) noteShopMessage(text);
+
+  // event name line "【血泉】" and draft card lines "[ 1 ] 狂怒 · 普通 ..."
+  if (state.event.active || state.room?.name === 'event') {
+    const evName = parseEventName(text);
+    if (evName) { state.event.name = evName; emit('event_name', { event: evName, room: state.room?.name ?? null }); }
+  }
+  const dOff = parseDraftOffer(text);
+  if (dOff) {
+    if (!state.draft.active) { state.draft.active = true; state.draft.offers = new Map(); state.draft.openedAt = Date.now(); }
+    if (!state.draft.offers.has(dOff.slot)) {
+      state.draft.offers.set(dOff.slot, dOff);
+      emit('draft_offer', { slot: dOff.slot, name: dOff.name, rarity: dOff.rarity, room: state.room?.name ?? null });
+    }
+  }
 
   // prompts: draft / fork / event
   notePrompt(text, source);
@@ -1041,7 +1390,12 @@ function handleServerText(rawText, source) {
   // titles / openers
   if (source === 'title:title' || source === 'title:subtitle') {
     if (text === '悬赏深渊') state.started = true;
-    if (text === '前路已开') state.started = true;
+    if (text === '前路已开') {
+      state.started = true;
+      state.draft.active = false;
+      state.draft.offers = new Map();
+      state.combat.bossIntroUntil = 0;
+    }
     if (text === '岔路' || text.includes('三条道路在雾中浮现')) openFork(source);
     if (text === '奇遇' || text.includes('命运的分岔')) openEvent(source);
     if (text === '流浪商人' || text.includes('用金币换取力量')) startShop(source);
@@ -1070,6 +1424,10 @@ function onGoal(text, source) {
   state.mode = 'goal';
   state.goalAt = Date.now();
   state.goalEvidence = text;
+  state.draft.active = false;
+  state.draft.offers = new Map();
+  state.abandoning = false;
+  state.restartAt = 0;
   clearTimeout(state.deathTimer);
   clearTimeout(state.fork.timer);
   clearTimeout(state.event.timer);
@@ -1083,6 +1441,10 @@ function onGoal(text, source) {
     position: posObj(bot?.entity?.position), health: bot?.health ?? null, gold: state.hud.gold,
     kills: state.kills, route_picks: state.routePicks.length, event_picks: state.eventPicks.length,
     shop_buys: state.shop.buys.length, shop_bought: state.shop.buys.filter((b) => b.bought === true).length,
+    fork_restarts: state.forkRestarts, run_starts: state.runStarts,
+    draft_cards: state.draftPicks.map((p) => p.card).filter(Boolean),
+    min_health: round2(state.minHealth),
+    combat: { apples_eaten: state.combat.applesEaten, retreats: state.combat.retreats },
     hud_lines: state.hud.lines, sounds_custom: state.sounds.custom,
   });
   const lingerMs = Math.max(1000, cfg.linger * 1000);
@@ -1095,6 +1457,8 @@ function onDefeat(text, source) {
   state.mode = 'defeat';
   state.defeatAt = Date.now();
   state.defeatEvidence = text;
+  state.draft.active = false;
+  state.draft.offers = new Map();
   clearTimeout(state.deathTimer);
   clearTimeout(state.fork.timer);
   clearTimeout(state.event.timer);
@@ -1107,6 +1471,10 @@ function onDefeat(text, source) {
     room: state.room?.name ?? null, visited: [...state.visited],
     position: posObj(bot?.entity?.position), health: bot?.health ?? null, gold: state.hud.gold,
     kills: state.kills, route_picks: state.routePicks, event_picks: state.eventPicks, shop_buys: state.shop.buys,
+    fork_restarts: state.forkRestarts, run_starts: state.runStarts,
+    draft_cards: state.draftPicks.map((p) => p.card).filter(Boolean),
+    min_health: round2(state.minHealth),
+    combat: { apples_eaten: state.combat.applesEaten, retreats: state.combat.retreats, combat_jumps: state.combat.combatJumps },
   });
   const lingerMs = Math.max(1000, Math.min(cfg.linger, 3) * 1000);
   clearTimeout(state.lingerTimer);
@@ -1117,13 +1485,15 @@ function onDefeat(text, source) {
 function combatTick() {
   if (!bot?.entity) return;
   if (state.mode !== 'running' || state.goal || state.defeat || state.exiting || state.dead) return;
+  if (state.abandoning) { setMove(false); return; }
 
-  // kill accounting: a tracked target disappeared from entities
-  if (state.lastTargetId != null && !bot.entities[state.lastTargetId]) {
+  // kill accounting: a tracked target disappeared from entities (never count the death burst)
+  if (!state.dead && state.lastTargetId != null && !bot.entities[state.lastTargetId]) {
     state.kills++;
     emit('kill', { kills: state.kills, target_name: state.lastTargetName, room: state.room?.name ?? null, position: posObj(bot.entity.position), health: bot.health });
     state.lastTargetId = null;
     state.lastTargetName = null;
+    state.targetId = null;
   }
 
   const target = pickTarget();
@@ -1139,8 +1509,9 @@ function combatTick() {
     if (!state.walk.active) setMove(false);
     return;
   }
-  if (state.walk.active) return; // walk loop owns movement; hostile check in walkTick cancels walk
-  if (state.eating || state.skillBusy) { setMove(false); return; }
+  if (state.walk.active) return; // walk loop owns movement; walkTick cancels walk when hostiles are near
+  if (!Number.isFinite(bot.health)) return;
+  if (bot.health < state.minHealth) state.minHealth = bot.health;
 
   state.targetId = target.id;
   state.lastTargetId = target.id;
@@ -1153,53 +1524,152 @@ function combatTick() {
     });
   }
   const p = bot.entity.position;
+  const room = roomAt(p);
+  const cx = room?.cx ?? p.x;
+  const cz = room?.cz ?? p.z;
   const tp = target.position;
   const dist = Math.hypot(tp.x - p.x, tp.z - p.z);
   const now = Date.now();
-  if (dist > 0.01 && now - state.lastAimAt > 120) {
-    state.lastAimAt = now;
-    const h = Math.max(0.4, (target.height ?? 1.8) * 0.7);
-    try { bot.lookAt(bot.entity.position.offset(tp.x - p.x, (tp.y + h) - p.y, tp.z - p.z), true); } catch { /* ignore */ }
+  const c = state.combat;
+  const nm = nearestMeleeDist();
+
+  // --- golden apple timing: eat when it is safe, keep the last apple for the boss, pre-eat before boss ---
+  if (cfg.heal && !state.eating && !state.skillBusy && findHotbarSlot('golden_apple') >= 0) {
+    const boss = state.room?.name === 'boss';
+    const apples = countItem('golden_apple');
+    const meleeNear = combatThreats(4.6).filter((h) => MELEE.has(h.e.name)).length;
+    // boss intro: top up before the ravager closes in
+    if (boss && c.bossIntroUntil && now < c.bossIntroUntil && now >= state.nextHealAt && apples >= 2 && bot.health <= 18 && nm >= 4.2) {
+      c.bossIntroUntil = 0;
+      eatGolden();
+    } else if (boss && now >= state.nextHealAt && bot.health <= 15) {
+      // boss: eat as soon as a hit could kill us (ravager hits ~2.3-2.9, husks 5) — keep 1 apple in reserve
+      eatGolden();
+    } else if (!boss && now >= state.nextHealAt) {
+      const roomName = state.room?.name || '';
+      const safe = meleeNear <= 2 || bot.health <= 8;
+      if (roomName === 'combat_a' || roomName === 'entrance') {
+        // stage 1 is light: keep the apples for the 4-mob stage-2 wave and the boss
+        if (apples >= 1 && bot.health <= 10 && (meleeNear <= 1 || bot.health <= 6)) eatGolden();
+      } else if (apples >= 2 && bot.health <= 16 && safe) {
+        // stage 2 / route fights: both apples are allowed here — standing 1.6s to eat at the door is
+        // what gets you killed by the 4-mob alpha strike (tried: pre-eat at entry died in 2s)
+        eatGolden();
+      } else if (apples <= 1 && bot.health <= 13 && safe) {
+        eatGolden();
+      }
+    }
   }
-  const wantMove = dist > cfg.stopDist;
-  setMove(wantMove, { sprint: dist > 4.5 });
-  if (wantMove) {
-    if (!state.combatLastPos || Math.hypot(p.x - state.combatLastPos.x, p.z - state.combatLastPos.z) > 0.5) {
-      state.combatLastPos = { x: p.x, z: p.z };
-      state.combatProgressAt = now;
-    } else if (now - (state.combatProgressAt || now) > 1200) {
-      state.combatProgressAt = now;
-      jumpFor(380);
-      emit('combat_jump', { target: target.name, distance: round2(dist), position: posObj(p) });
+
+  // --- movement: kite (retreat after each swing / toward room centre near walls), else approach --
+  const maxAxis = Math.max(Math.abs(p.x - cx), Math.abs(p.z - cz));
+  const wallW = Math.min(2.4, Math.max(0, (maxAxis - 6.8) / 2.2));
+  let mode = 'hold';
+  if (state.eating) mode = 'retreat';
+  else if (now < c.retreatUntil) mode = 'retreat';
+  else if (dist > 2.3) mode = 'approach';
+  if (mode !== 'hold') {
+    const ux = (tp.x - p.x) / (dist || 1);
+    const uz = (tp.z - p.z) / (dist || 1);
+    let dx;
+    let dz;
+    if (mode === 'approach') {
+      dx = ux; dz = uz;
+    } else {
+      dx = -ux; dz = -uz;
+      if (wallW > 0) {
+        const vx = cx - p.x, vz = cz - p.z;
+        const vd = Math.hypot(vx, vz) || 1;
+        dx += (vx / vd) * wallW * 1.7;
+        dz += (vz / vd) * wallW * 1.7;
+      }
+    }
+    // strafe against ranged mobs while not eating
+    const rangedNear = combatThreats(13).find((h) => RANGED.has(h.e.name));
+    if (rangedNear && !state.eating) {
+      if (now >= c.nextStrafeAt) { c.nextStrafeAt = now + 520; c.strafeDir = -c.strafeDir; }
+      dx += -uz * c.strafeDir * 0.75;
+      dz += ux * c.strafeDir * 0.75;
+    }
+    const dl = Math.hypot(dx, dz);
+    if (dl > 0.05) {
+      dx /= dl; dz /= dl;
+      ctrl('forward', true);
+      ctrl('sprint', true);
+      if (now - state.lastAimAt > 110) {
+        state.lastAimAt = now;
+        try { bot.lookAt(bot.entity.position.offset(dx * 3, (ROOM_Y + 1.5) - p.y, dz * 3), true); } catch { /* ignore */ }
+      }
+      if (mode === 'retreat') {
+        if (!c.lastPos || Math.hypot(p.x - c.lastPos.x, p.z - c.lastPos.z) > 0.3 || now - (c.progressAt || 0) > 1000) {
+          if (c.lastPos && Math.hypot(p.x - c.lastPos.x, p.z - c.lastPos.z) <= 0.3 && now - (c.progressAt || 0) > 1000) {
+            c.progressAt = now; c.lastPos = { x: p.x, z: p.z };
+            c.combatJumps++;
+            jumpFor(360);
+            emit('combat_jump', { mode, target: target.name, distance: round2(dist), position: posObj(p) });
+          } else {
+            c.progressAt = now; c.lastPos = { x: p.x, z: p.z };
+          }
+        }
+      } else {
+        if (!c.lastPos || Math.hypot(p.x - c.lastPos.x, p.z - c.lastPos.z) > 0.5) {
+          c.lastPos = { x: p.x, z: p.z }; c.progressAt = now;
+        } else if (now - (c.progressAt || now) > 1200) {
+          c.progressAt = now; c.combatJumps++;
+          jumpFor(380);
+          emit('combat_jump', { mode, target: target.name, distance: round2(dist), position: posObj(p) });
+        }
+      }
+    } else {
+      ctrl('forward', false);
+      ctrl('sprint', false);
     }
   } else {
-    state.combatProgressAt = now;
-    state.combatLastPos = { x: p.x, z: p.z };
+    ctrl('forward', false);
+    ctrl('sprint', false);
+    c.lastPos = { x: p.x, z: p.z };
+    c.progressAt = now;
+    if (now - state.lastAimAt > 140) {
+      state.lastAimAt = now;
+      const h = Math.max(0.4, (target.height ?? 1.8) * 0.7);
+      try { bot.lookAt(bot.entity.position.offset(tp.x - p.x, (tp.y + h) - p.y, tp.z - p.z), true); } catch { /* ignore */ }
+    }
   }
-  // melee
+
+  // melee swing + short back-off (kiting)
   if (dist <= cfg.radius && now >= state.nextSwingAt) {
     state.nextSwingAt = now + cfg.swingMs;
     try { bot.attack(target); state.swings++; } catch { /* ignore */ }
+    const near = combatThreats(4.2).filter((h) => MELEE.has(h.e.name)).length;
+    const bossRoom = state.room?.name === 'boss';
+    const apples = countItem('golden_apple');
+    // boss room: kite wider when low or out of apples (the ravager hits for ~7)
+    let retreatMs;
+    if (bossRoom) retreatMs = (bot.health <= 9 || apples === 0) ? 800 : 600;
+    else retreatMs = (near >= 2 || bot.health <= 12) ? 380 : 220;
+    c.retreatUntil = now + retreatMs;
+    c.retreats++;
   }
-  // rod skill (right click)
-  if (cfg.skill && dist <= 3.8 && now >= state.nextSkillAt && findHotbarSlot('fishing_rod') >= 0 && !state.skillBusy) castSkill(target);
-  // golden apple
-  if (cfg.heal && bot.health <= cfg.healAt && now >= state.nextHealAt && !state.eating && findHotbarSlot('golden_apple') >= 0) eatGolden();
+  // rod skill (right click): 4-block radius; normal strike hits non-elite/non-boss mobs, while
+  // skill/1/special also hits elites and the ravager — so cast whenever any hostile is in range.
+  if (cfg.skill && !state.eating && bot.health > 9 && now >= state.nextSkillAt && !state.skillBusy && findHotbarSlot('fishing_rod') >= 0) {
+    const nearMobs = hostiles(4.0);
+    if (nearMobs.length) castSkill(nearMobs[0].e);
+  }
 }
 async function castSkill(target) {
   if (state.skillBusy || state.eating || state.exiting) return;
   const slot = findHotbarSlot('fishing_rod');
   if (slot < 0) return;
   state.skillBusy = true;
-  state.nextSkillAt = Date.now() + 2600;
-  setMove(false);
+  state.nextSkillAt = Date.now() + 4700; // server cooldown is 100 ticks (5s): one real cast per ~4.7s, no wasted stops
   try {
     await bot.setQuickBarSlot(slot);
-    emit('skill_cast', { target: target?.name ?? null, health: bot.health, slot });
+    emit('skill_cast', { target: target?.name ?? null, health: bot.health, slot, position: posObj(bot?.entity?.position), room: state.room?.name ?? null });
     bot.activateItem();
-    await sleep(200);
+    await sleep(170);
     bot.activateItem();
-    await sleep(120);
+    await sleep(90);
     await bot.setQuickBarSlot(0);
   } catch (e) {
     emit('skill_error', { error: String(e?.message || e) });
@@ -1211,13 +1681,14 @@ async function eatGolden() {
   const slot = findHotbarSlot('golden_apple');
   if (slot < 0) return;
   state.eating = true;
-  state.nextHealAt = Date.now() + 1800;
-  setMove(false);
+  state.nextHealAt = Date.now() + 2000;
+  state.combat.applesEaten++;
+  state.combat.retreatUntil = Math.max(state.combat.retreatUntil, Date.now() + 900);
   try {
     await bot.setQuickBarSlot(slot);
-    emit('heal_start', { health: bot.health, slot });
+    emit('heal_start', { health: bot.health, slot, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
     await bot.consume();
-    emit('heal_done', { health: bot.health });
+    emit('heal_done', { health: bot.health, position: posObj(bot?.entity?.position) });
   } catch (e) {
     emit('heal_error', { error: String(e?.message || e), health: bot.health });
   }
@@ -1239,6 +1710,8 @@ function walkTick() {
   if (state.roomInitialized && curId !== oldId) {
     const old = state.room;
     state.room = room;
+    state.roomEnteredAt = now;
+    state.combat.roomEnteredAt = now; state.combat.preEaten = false;
     if (room) {
       state.visited.add(room.name);
       if (state.roomTrail[state.roomTrail.length - 1] !== room.name) state.roomTrail.push(room.name);
@@ -1257,12 +1730,23 @@ function walkTick() {
       state.walk.gateReachedAt = 0;
       endWalk('teleport', { to: room?.name ?? null });
     }
+    // room changed: any tracked target belonged to the old room; do not count it as a kill
+    state.lastTargetId = null;
+    state.lastTargetName = null;
+    state.targetId = null;
+    if (room?.name === 'boss') {
+      state.combat.bossIntroUntil = now + 6000;
+      emit('boss_intro', { health: bot?.health ?? null, gold: state.hud.gold, position: posObj(p) });
+    }
     if (room) state.walk.wanted = false;
   }
-  if (room && state.mode === 'running' && room.name !== 'camp') state.started = true;
+  if (room && state.mode === 'running' && room.name !== 'camp' && !state.abandoning) state.started = true;
+
+  // legal abandon+restart reroll (fork hunting): the settlement arrived / grace elapsed -> ab_start
+  if (state.abandoning && state.restartAt && now >= state.restartAt) { restartRun(); return; }
 
   // start retry / failure
-  if (state.mode === 'running' && state.startAt && !state.started) {
+  if (state.mode === 'running' && state.startAt && !state.started && !state.abandoning) {
     const dt = now - state.startAt;
     if (dt > 2800 && state.startRetries < 2 && now - state.lastStartRetryAt > 2400) {
       state.startRetries++;
@@ -1287,6 +1771,8 @@ function walkTick() {
       gold: state.hud.gold, target: state.targetId, fighting: state.fighting, walk: state.walk.active,
       kills: state.kills, picks: state.pickCount, routes: state.routePicks.length,
       events: state.eventPicks.length, shop: state.shop.seq, hud_title: state.hud.title,
+      run: state.runStarts, fork_restarts: state.forkRestarts, eating: state.eating,
+      min_health: round2(state.minHealth),
     });
   }
 
@@ -1302,7 +1788,7 @@ function walkTick() {
     state.walk.wanted = false;
   }
   // deferred / assisted walk start
-  if (state.walk.wanted && !state.walk.active && state.mode === 'running' && !state.goal && !state.defeat) {
+  if (state.walk.wanted && !state.walk.active && state.mode === 'running' && !state.goal && !state.defeat && !state.abandoning) {
     if (room && room.name === 'boss') {
       state.walk.wanted = false;
     } else if (room && countHostiles(14) === 0) {
@@ -1345,8 +1831,19 @@ function buildSummary(code, reason) {
     route_picks: state.routePicks,
     event_picks: state.eventPicks,
     draft_picks: state.pickCount,
+    draft_cards: state.draftPicks,
+    draft_policy: cfg.draftPolicy,
+    fork_restarts: state.forkRestarts,
+    fork_abandons: state.forkAbandons,
+    run_starts: state.runStarts,
+    min_health: round2(state.minHealth),
+    combat: {
+      apples_eaten: state.combat.applesEaten, retreats: state.combat.retreats,
+      combat_jumps: state.combat.combatJumps,
+    },
     shop: {
       entered: state.shop.enterCount,
+      policy: 'smart',
       buys: state.shop.buys,
       bought_count: boughtList.length,
       bought: boughtList.map((b) => ({ slot: b.slot, item: b.item })),
@@ -1448,6 +1945,7 @@ try {
   bot._client.on('packet', (data, meta) => {
     if (!meta || !meta.name) return;
     if (SOUND_PACKETS.has(meta.name)) { noteSound(meta.name, data); return; }
+    if (RAW_SB_PACKETS.has(meta.name)) { noteRawSidebar(meta.name, data); return; }
     if (ACTIONBAR_PACKETS.has(meta.name)) {
       let raw = data?.text ?? data?.message ?? data?.content ?? '';
       if (raw && typeof raw === 'object') raw = JSON.stringify(raw);
@@ -1516,7 +2014,8 @@ function onReady() {
 function sendStart(via) {
   if (state.started || state.exiting) return;
   if (!state.startAt) state.startAt = Date.now();
-  emit('start_sent', { via, attempt: cfg.attempt, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
+  state.runStarts++;
+  emit('start_sent', { via, attempt: cfg.attempt, run: state.runStarts, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
   sendChat('/trigger ab_start set 1', via);
 }
 bot.on('title', (rawText, kind) => {

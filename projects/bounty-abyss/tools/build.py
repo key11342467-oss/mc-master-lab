@@ -3045,7 +3045,13 @@ class Builder:
              f"playsound {SND['bgm_act1']} music @s ~ ~ ~ 1.0 1.0 1.0")
 
         def holder(value: str) -> str:
-            return json.dumps(value, ensure_ascii=False)
+            # 1.20.1 score-holder fake names: Brigadier cannot parse a quoted name that
+            # contains a space ("Expected whitespace to end one argument"), and quotes are
+            # stored literally ("生命20" shows the quotes on the sidebar). All HUD labels
+            # below are space-free, so emit the bare name.
+            if any(ch.isspace() or ch == '"' for ch in value):
+                raise ValueError(f"HUD holder name must not contain spaces/quotes: {value!r}")
+            return value
 
         relics = self.relics
         upd = [
@@ -3070,31 +3076,31 @@ class Builder:
             for s in range(1, self.stages + 1):
                 stage_lines.append(
                     f"execute if score #run ab_act matches {a} if score #run ab_stage matches {s} run "
-                    f"scoreboard players set {holder(f'§7第 §f{a}§7幕·§f{s}§7阶段')} ab_hud 9")
+                    f"scoreboard players set {holder(f'§7第§f{a}§7幕·§f{s}§7阶段')} ab_hud 9")
         p.fn("hud/stage", *stage_lines)
 
-        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命 §f{v}')} ab_hud 8"
+        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命§f{v}')} ab_hud 8"
                     for v in range(0, 80)]
-        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命 §f80+')} ab_hud 8")
+        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命§f80+')} ab_hud 8")
         p.fn("hud/hp", *hp_lines)
 
-        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币 §f{v}')} ab_hud 7"
+        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币§f{v}')} ab_hud 7"
                       for v in range(0, 200)]
-        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币 §f200+')} ab_hud 7")
+        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币§f200+')} ab_hud 7")
         p.fn("hud/gold", *gold_lines)
 
-        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记 §f{v}')} ab_hud 6"
+        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记§f{v}')} ab_hud 6"
                       for v in range(0, 100)]
-        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记 §f100+')} ab_hud 6")
+        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记§f100+')} ab_hud 6")
         p.fn("hud/marks", *mark_lines)
 
-        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物 §f{c}/{len(relics)}')} ab_hud 5"
+        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物§f{c}/{len(relics)}')} ab_hud 5"
                        for c in range(0, len(relics) + 1)]
         p.fn("hud/relics", *relic_lines)
 
-        kill_lines = [f"execute if score #run ab_kills matches {v} run scoreboard players set {holder(f'§a连杀 §f{v}')} ab_hud 4"
+        kill_lines = [f"execute if score #run ab_kills matches {v} run scoreboard players set {holder(f'§a连杀§f{v}')} ab_hud 4"
                       for v in range(0, 100)]
-        kill_lines.append(f"execute if score #run ab_kills matches 100.. run scoreboard players set {holder('§a连杀 §f100+')} ab_hud 4")
+        kill_lines.append(f"execute if score #run ab_kills matches 100.. run scoreboard players set {holder('§a连杀§f100+')} ab_hud 4")
         p.fn("hud/kills", *kill_lines)
 
     def build_all(self) -> Pack:

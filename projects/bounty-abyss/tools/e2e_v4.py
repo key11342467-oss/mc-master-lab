@@ -11,13 +11,20 @@ What it does
    "Done (", datapack banner, then RCON `reload` and waits for a fresh load banner.
 4. Runs tools/bot-e2e/m1_playthrough.mjs (auto-start, unique username per attempt) while
    polling RCON read-only state (phase/act/stage/node/event/gold/relics/bought) as side evidence.
+   Bot round 2: focus-fire + kiting, safe golden-apple timing, smart draft/event/shop picks, and
+   when the preferred fork node (event/shop) is not offered it legally rerolls by sending
+   /trigger ab_abandon set 1 + /trigger ab_start set 1 through its own chat (in-game mechanic;
+   up to 4 rerolls per attempt; rooms visited accumulate within the attempt).
    RCON is only used for: state reads, the official cleanup `function abyss:admin/reset`
    (abandon + kill enemies + reset scores; never moves the player or advances the flow),
    item-drop cleanup, `reload`, `stop`, and optional driver chat hints (`tellraw ... [驱动]`).
    There is NO RCON tp/trigger/start/give: the bot walks through gates and triggers itself.
 5. Coverage across attempts: goal_reached with Act-2 title "首领已陨落" (which implies the boss
    was killed), event room >= 1, shop room >= 1 with a purchase or a recorded "金币不足".
-   Attempts prefer routes: 1=event, 2=shop, 3=any (override with --route-prefer).
+   Attempts prefer routes: 1=event, 2=shop, 3+=any; for attempt >= 3 (when --route-prefer is not
+forced) the driver re-checks coverage and routes the next attempt to the still-missing node
+(event first, then shop, else any) — event/shop nodes must be visited, goal may come from any
+attempt. Default is 5 attempts (override with --once / --attempts N / --route-prefer).
 6. Evidence: tests/evidence/v4-e2e-playthrough.txt + v4-e2e-attempt*.jsonl + server/bot logs.
    `--dry-check` prints the plan; E2E_V4_SKIP_ENV=1 skips env checks for offline unit tests.
 
@@ -62,8 +69,8 @@ RCON_HOST = "127.0.0.1"
 RCON_PORT = 25577
 DEFAULT_RCON_PASSWORD = "probe_local_20261227"
 JVM_ARGS = ["-Xmx1G", "-XX:MaxMetaspaceSize=256M", "-XX:+UseG1GC", "-jar", SERVER_JAR, "nogui"]
-ATTEMPT_ROUTE_SEQUENCE = ["event", "shop", "any"]
-DEFAULT_ATTEMPTS = 3
+ATTEMPT_ROUTE_SEQUENCE = ["event", "shop", "any", "event", "shop"]
+DEFAULT_ATTEMPTS = 5
 DEFAULT_BOT_TIMEOUT_MS = 240000
 SKIP_ENV_VAR = "E2E_V4_SKIP_ENV"
 EVIDENCE_TXT_NAME = "v4-e2e-playthrough.txt"
@@ -201,8 +208,10 @@ def parse_args(argv=None):
             "  E2E_V4_SKIP_ENV=1 python projects/bounty-abyss/tools/e2e_v4.py --dry-check   (offline unit tests)\n"
         ),
     )
-    p.add_argument("--once", action="store_true", help="run exactly one attempt (default: 3 attempts)")
-    p.add_argument("--attempts", type=int, default=None, help="number of attempts (default 3; mutually exclusive with --once)")
+    p.add_argument("--once", action="store_true", help="run exactly one attempt (default: 5 attempts)")
+    p.add_argument("--attempts", type=int, default=None,
+                   help="number of attempts (default 5; mutually exclusive with --once); attempts>=3 adaptively "
+                        "re-route to a still-missing event/shop node when --route-prefer is not forced")
     p.add_argument("--route-prefer", choices=["event", "shop", "any"], default=None,
                    help="force route preference for every attempt (default sequence: event, shop, any)")
     p.add_argument("--no-assist", action="store_true",
@@ -212,7 +221,7 @@ def parse_args(argv=None):
     p.add_argument("--pick", type=int, choices=[1, 2, 3], default=1, help="draft pick passed to the bot (default 1)")
     p.add_argument("--event-pick", type=int, choices=[1, 2, 3], default=1, help="event pick passed to the bot (default 1)")
     p.add_argument("--shop-buy", type=int, choices=[0, 1, 2, 3], default=1,
-                   help="max shop items the bot may buy, 1=遗物盲盒 only (default 1)")
+                   help="max shop items the bot may buy (smart: heal when HP<=15, else relic >=18g, else card >=12g; default 1)")
     p.add_argument("--bot-timeout-ms", type=int, default=DEFAULT_BOT_TIMEOUT_MS, help="bot hard timeout in ms (default 240000)")
     p.add_argument("--username", default="AbyssM1Bot", help="base bot username; later attempts append A2/A3... to stay unique")
     p.add_argument("--no-deploy", action="store_true", help="skip copying pack/ and resourcepack (reuse already deployed world)")
@@ -468,6 +477,7 @@ def check_server_log(text: str) -> dict:
         "tps_min_estimate": tps_min,
         "startup_s": startup_s,
         "banner": banner.group(0) if banner else None,
+        "failed_functions": re.findall(r"Failed to load function (\S+)", text),
         "warns": len(re.findall(r"\bWARN\b", text)),
         "errors": len(re.findall(r"\bERROR\b", text)),
         "reloads": text.count("Reloading!"),
@@ -1062,8 +1072,16 @@ class Driver:
             elif t == "route_pick":
                 offs = ",".join(f"{o.get('slot')}:{o.get('kind')}" for o in (e.get("offers") or []))
                 tl.append(f"{rel} route_pick slot={e.get('slot')} kind={e.get('kind')} name={e.get('name')} reason={e.get('reason')} offers=[{offs}] prefer={e.get('prefer')}")
+            elif t == "fork_abandon":
+                offs = ",".join(f"{o.get('slot')}:{o.get('kind')}" for o in (e.get("offers") or []))
+                tl.append(f"{rel} fork_abandon prefer={e.get('prefer')} offers=[{offs}] restart_no={e.get('restart_no')}/{e.get('max_restarts')} hp={e.get('health')} gold={e.get('gold')}")
+            elif t == "run_restart":
+                tl.append(f"{rel} run_restart run={e.get('run')} fork_restarts={e.get('fork_restarts')} hp={e.get('health')} gold={e.get('gold')} room={e.get('room')}")
+            elif t == "pick":
+                names = ",".join(str(o.get("name")) for o in (e.get("offers") or []))
+                tl.append(f"{rel} pick slot={e.get('slot')} card={e.get('card')} rarity={e.get('rarity')} policy={e.get('policy')} reason={e.get('reason')} offers=[{names}]")
             elif t == "event_pick":
-                tl.append(f"{rel} event_pick option={e.get('option')} room={e.get('room')} prompt={str(e.get('prompt',''))[:60]!r}")
+                tl.append(f"{rel} event_pick option={e.get('option')} event={e.get('event')} policy={e.get('policy')} reason={e.get('reason')} hp={e.get('hp')} gold={e.get('gold')} room={e.get('room')} prompt={str(e.get('prompt',''))[:60]!r}")
             elif t == "shop_enter":
                 tl.append(f"{rel} shop_enter gold={e.get('gold')} shop_buy={e.get('shop_buy')} reason={e.get('reason')}")
             elif t == "shop_buy":
@@ -1082,7 +1100,7 @@ class Driver:
                 tl.append(f"{rel} defeat evidence={str(e.get('evidence',''))[:80]!r} room={e.get('room')} hp={e.get('health')}")
             elif t == "timeout":
                 tl.append(f"{rel} timeout room={e.get('room')} pos={e.get('position')}")
-            elif t in ("start_retry", "start_failed", "kicked", "error", "death", "combat_jump", "walk_end", "walk_deferred", "assist", "fork_timeout", "event_timeout"):
+            elif t in ("start_retry", "start_failed", "kicked", "error", "death", "combat_jump", "walk_end", "walk_deferred", "assist", "fork_timeout", "event_timeout", "heal_start", "heal_done", "heal_error", "kill", "boss_intro", "abandon_title"):
                 tl.append(f"{rel} {t} " + json.dumps({k: v for k, v in e.items() if k not in ("t", "attempt", "type")}, ensure_ascii=False)[:180])
         # cap noisy entries
         cap = 70
@@ -1211,6 +1229,12 @@ class Driver:
         lines.append(f"- startup: Done in {log_checks.get('startup_s')}s; datapack banner: {log_checks.get('banner')!r}; reloads(Reloading!)={log_checks.get('reloads')}")
         lines.append(f"- Can't keep up warnings: {log_checks.get('cant_keep_up')}; max behind: {log_checks.get('max_behind_ms')}ms / {log_checks.get('max_behind_ticks')} ticks; TPS min estimate: {log_checks.get('tps_min_estimate')}")
         lines.append(f"- WARN lines: {log_checks.get('warns')}; ERROR lines: {log_checks.get('errors')}")
+        failed_fns = log_checks.get("failed_functions") or []
+        lines.append(f"- Failed-to-load functions: {len(failed_fns)}" + (f" — {', '.join(failed_fns[:12])}" if failed_fns else ""))
+        if any(fn.startswith("abyss:hud/") for fn in failed_fns):
+            lines.append("  [WARN] abyss:hud/* failed to load → sidebar HUD lines cannot be shown; inspect server log ('Expected whitespace to end one argument' usually means a fake-player name contains a space or literal quotes).")
+        elif not failed_fns:
+            lines.append("  [PASS] no 'Failed to load function' in the server log (datapack functions all loaded; HUD/sidebar available).")
         if log_checks.get("cant_keep_up"):
             lines.append("  [WARN] server lagged during the run; see server log for details (bot may still be OK).")
         else:
@@ -1226,11 +1250,14 @@ class Driver:
         lines.append("")
         lines.append("## 8. Anti-cheat statement")
         lines.append("- RCON commands used by the driver: read-only score/list/data/datapack queries; `function abyss:admin/reset` (official abandon + kill enemies/anchors + reset scores + bossbar reset, used only between/after attempts); ground-item cleanup; `reload`; `stop`; optional `tellraw <bot> [驱动] ...` hints (disabled with --no-assist).")
-        lines.append("- NO RCON tp / trigger / start / give / scoreboard set / effect / setblock was sent; the bot sent its own /trigger ab_start, ab_pick*, ab_shop*, ab_leave via chat and walked through gate markers; room transitions were detected from the bot's own coordinates.")
+        lines.append("- NO RCON tp / trigger / start / give / scoreboard set / effect / setblock was sent; the bot sent its own /trigger ab_start, ab_pick*, ab_shop*, ab_leave and (for fork rerolls) /trigger ab_abandon + /trigger ab_start via chat; it walked through gate markers; room transitions were detected from the bot's own coordinates.")
+        lines.append("- Fork reroll is a legal in-game mechanic: when the preferred node (event/shop) is absent from the 3 random fork offers, the bot abandons via /trigger ab_abandon set 1, waits for the settlement ('已离开深渊'), then /trigger ab_start set 1; up to 4 rerolls per attempt, rooms visited accumulate (fork_abandon / run_restart events). Coverage still requires the final goal plus an actual event/shop visit and purchase; no RCON was used for this.")
         lines.append("- RCON writes are allow-listed by rcon_command_allowed(); forbidden commands raise before sending.")
         lines.append("")
         lines.append("## 9. Unverified / notes")
         lines.append("- Real client perception (bgm/sfx audibility, resourcepack rendering, HUD on screen) is NOT verified here: sounds/HUD are protocol-layer captures (raw sound_effect packets + sidebar snapshots) only.")
+        lines.append("- HUD sidebar capture: bot merges raw scoreboard_objective/scoreboard_display_objective/scoreboard_score packets with mineflayer's scoreboard plugin; `scoreboard players reset * <obj>` removals arrive as scoreboard_score with action=1 and empty scoreName, which the bot applies to every tracked objective, so stale entries (e.g. from earlier manual probes) are cleared on each `hud/sidebar_update`.")
+        lines.append("- HUD root cause (fixed 2026-12-29 in build.py, not in this driver): 1.20.1 score-holder arguments cannot contain spaces, and surrounding quotes are stored as part of the fake-player name; the old HUD generator emitted `\"§c生命 §f0\"`, so abyss:hud/* failed to load and the sidebar stayed empty. Current pack emits unquoted space-less names; this run's server log shows failed_load=0 and the bot captured the 6 sidebar lines.")
         lines.append("- Real-machine run status: this evidence file is produced only by an actual `python projects/bounty-abyss/tools/e2e_v4.py --attempts 3` run; offline unit tests (test_e2e_v4.py) do not start Java or connect to a server.")
         lines.append("")
         lines.append(f"RESULT: {'PASS' if overall_ok else 'FAIL'}")
@@ -1296,14 +1323,25 @@ class Driver:
             else:
                 self.T("  --no-deploy: 跳过部署（复用现有 datapack）")
             self.start_server()
-            for item in self.plan:
+            for idx, planned in enumerate(self.plan):
+                item = dict(planned)
+                if args.route_prefer is None and idx >= 2:
+                    # Adaptive: never burn an attempt on a route whose coverage is already done while the
+                    # other node is still missing; once both are covered, "any" (rest first) is the safest
+                    # goal attempt.
+                    cov_now = evaluate_coverage([e for a in self.attempts for e in a["events"]])
+                    want = "any" if (cov_now["event_node"] and cov_now["shop_node"]) else ("event" if not cov_now["event_node"] else "shop")
+                    if want != item["route_prefer"]:
+                        self.T(f"  [adaptive-route] attempt {idx + 1}: {item['route_prefer']} -> {want} "
+                               f"(covered: event={cov_now['event_node']} shop={cov_now['shop_node']})")
+                        item["route_prefer"] = want
                 res = self.run_attempt(item)
                 self.attempts.append(res)
                 cov = evaluate_coverage([e for a in self.attempts for e in a["events"]])
                 if cov["ok"]:
                     self.T("  覆盖已满足，停止后续 attempt")
                     break
-                if item is not self.plan[-1]:
+                if idx < len(self.plan) - 1:
                     self.T("  覆盖未满足，准备下一次 attempt ...")
             rc = 0
         except Exception as e:  # noqa: BLE001
@@ -1375,6 +1413,7 @@ def dry_check(args, plan) -> int:
     print(f"- MC {MC_HOST}:{MC_PORT}; RCON password from server.properties / RCON_PASSWORD env")
     print("")
     print("## attempts plan")
+    print("- adaptive (attempt>=3, no forced --route-prefer): re-route to missing event then shop node, else any")
     for it in plan:
         jsonl = WORK_DIR / f"{args.evidence_prefix}-attempt{it['attempt']}.jsonl"
         print(f"- attempt {it['attempt']}: username={it['username']} route-prefer={it['route_prefer']}")
@@ -1385,12 +1424,14 @@ def dry_check(args, plan) -> int:
     print("- pre-attempt: RCON `function abyss:admin/reset` + ground-item cleanup; verify `#run ab_phase` == 0 (else restart server)")
     print("- on goal/defeat/timeout (bot linger): RCON `function abyss:admin/reset` (official abandon + kill enemies/anchors + reset scores)")
     print("- between attempts: unique username per attempt (A2/A3 suffix); verification failure falls back to full server restart")
+    print("- fork reroll: the bot itself sends /trigger ab_abandon set 1 + /trigger ab_start set 1 via chat when the preferred node (event/shop) is not offered (max 4 per attempt); the driver never sends those; rooms visited accumulate within the attempt")
     print("- end: RCON `stop`, wait exit, verify ports 25567/25577 released; copy logs/jsonl to tests/evidence")
     print("- assist: " + ("DISABLED (--no-assist)" if args.no_assist else "enabled: tellraw '[驱动] ...' hints only when RCON shows phase 6/5 not progressing; never tp/trigger"))
     print("- allowed RCON writes: stop, reload, function abyss:admin/reset, ground-item kill, tellraw hints; everything else allow-listed read-only; tp/trigger/start/give rejected by rcon_command_allowed()")
     print("")
     print(f"## coverage criteria")
     print("- goal_reached >= 1 + title '首领已陨落' (Act1 boss -> Act2); event room >= 1; shop room >= 1 with bought >= 1 or 金币不足 recorded; boss room / goal")
+    print("- attempts: default 5 (1=event, 2=shop, 3+=adaptive: missing event -> shop -> any); bot = kite melee combat (retreat after each swing, boss longer), boss-reserved apples (2 allowed in stage-2, last one kept for boss unless HP<=13), defensive draft priority 狂怒/铁皮/不死鸟/坚壁/圣泉/饮血者, smart event/shop picks, legal fork reroll (max 4)")
     print("")
     if errors:
         print("DRY-CHECK: FAIL (environment)")

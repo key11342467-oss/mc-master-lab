@@ -194,10 +194,49 @@ def main() -> int:
         ("JSONL 事件名", ["ready", "login", "spawn", "message", "title", "actionbar", "walk_start", "walk_door",
                        "walk_gate", "teleport", "shop_buy", "shop_leave", "event_pick", "route_pick", "fight_start",
                        "clear", "goal_reached", "defeat", "timeout", "shutdown", "summary"]),
+        ("R2 战斗/智能选牌/事件/商店", ["CARD_RANK", "狂怒", "坚壁", "铁皮", "不动如山", "圣泉", "饮血者", "不死鸟之羽",
+                              "战鼓", "重整旗鼓", "EVENT_PICKS", "血泉", "篝火休息", "失落宝箱", "赌徒骰子", "神秘祭坛",
+                              "受伤的冒险者", "迷雾宝箱", "石碑低语", "悬赏告示", "老兵遗物", "深渊回响", "荆棘之门",
+                              "healAt", "eatPending", "retreatUntil", "combat_jump", "bossIntroUntil", "draft_offer",
+                              "draft_cards", "chooseDraft", "chooseShopItem", "insufficient", "kite", "focus"]),
+        ("R2 岔路合法重开 (abandon+restart)", ["fork_abandon", "ab_abandon", "已离开深渊", "run_restart", "restartRun",
+                                    "abandoning", "abandon_title", "fork-restarts", "draft-policy", "fork_restarts",
+                                    "reroll", "abandon"]),
+        ("R3 HUD raw 采集 (reset* 删除包/JSON 标题)", ["chatText", "RAW_SB", "noteRawSidebar", "scoreboard_score",
+                                    "action === 1", "displayText", "scoreName", "reset *"]),
+        ("R4 战斗/回血/选牌微调 + HUD holder 修复", ["boss room: burn the ravager", "do not count it as a kill",
+                                    "meleeNear", "apples <= 1 && bot.health <= 13", "bot.health <= 15",
+                                    "apples >= 2 && bot.health <= 16", "apples >= 1 && bot.health <= 10",
+                                    "preEaten", "prefer_any_", "swingMs: 380", "nextSkillAt = Date.now() + 4700",
+                                    "'狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮血者'"]),
     ]
     for name, tokens in marker_groups:
         missing = [t for t in tokens if t not in bot_src]
         check(not missing, f"m1 关键逻辑标记[{name}]" + (f" 缺失: {missing}" if missing else ""))
+
+    # ---- R4: HUD holder fix (build.py -> bare space-free fake names) + rebuilt pack ----
+    build_src = (TOOLS / "build.py").read_text(encoding="utf-8")
+    holder_body = build_src.split("def holder(value: str) -> str:", 1)[-1].split("relics = self.relics", 1)[0]
+    check("return value" in holder_body and "HUD holder name must not contain spaces/quotes" in holder_body
+          and "json.dumps" not in holder_body, "build.py holder() 返回裸名（无引号/无空格，禁止 json.dumps）")
+    hud_dir = PACK / "data" / "abyss" / "functions" / "hud"
+    hud_files = sorted(hud_dir.glob("*.mcfunction"))
+    hud_names = {f.name for f in hud_files}
+    check(len(hud_files) == 7 and {"hp.mcfunction", "gold.mcfunction", "stage.mcfunction", "marks.mcfunction",
+                                   "relics.mcfunction", "kills.mcfunction", "sidebar_update.mcfunction"} <= hud_names,
+          f"pack hud 函数 7 个（6 行 + sidebar_update）(实际 {len(hud_files)}: {sorted(hud_names)})")
+    check(bool(hud_files) and all('"' not in f.read_text(encoding="utf-8") for f in hud_files),
+          "pack hud/*.mcfunction 不含引号假名（1.20.1 引号会原样存储；带空格则整文件加载失败）")
+    hp_txt = (hud_dir / "hp.mcfunction").read_text(encoding="utf-8") if (hud_dir / "hp.mcfunction").is_file() else ""
+    check("scoreboard players set §c生命§f0 ab_hud 8" in hp_txt and "scoreboard players set §c生命§f80+ ab_hud 8" in hp_txt,
+          "pack hud/hp 裸名 §c生命§f0 / §c生命§f80+")
+    hp_names = re.findall(r"scoreboard players set (\S+) ab_hud", hp_txt)
+    check(len(hp_names) == 81 and all(" " not in n and '"' not in n for n in hp_names),
+          f"pack hud/hp 81 个假名均无空格/引号 (实际 {len(hp_names)})")
+    stage_txt = (hud_dir / "stage.mcfunction").read_text(encoding="utf-8") if (hud_dir / "stage.mcfunction").is_file() else ""
+    check("§7第§f1§7幕·§f1§7阶段" in stage_txt, "pack hud/stage 裸名 §7第§f1§7幕·§f1§7阶段")
+    relics_txt = (hud_dir / "relics.mcfunction").read_text(encoding="utf-8") if (hud_dir / "relics.mcfunction").is_file() else ""
+    check("§9遗物§f0/8" in relics_txt and "§9遗物§f8/8" in relics_txt, "pack hud/relics 裸名 §9遗物§f0/8..§9遗物§f8/8")
 
     # =========================================================================================
     section("2. Layout consistency: bot rooms/gates vs game.json vs pack markers vs gen_world vs room/enter")
@@ -317,6 +356,7 @@ def main() -> int:
         "--attempts", "v4-e2e-playthrough.txt", "Can't keep up", "tellraw", "v4-e2e-attempt",
         "resources.zip", "bounty_abyss", "datapack list", "reload", "port_open", "list_java_processes",
         "admin/reset", "RconSession", "build_attempt_plan", "bot_command", "toolbox",
+        "fork_abandon", "run_restart", "fork reroll", "kite", "adaptive-route", "DEFAULT_ATTEMPTS = 5",
     ]
     driver_markers.remove("toolbox")
     miss = [t for t in driver_markers if t not in e2e_src]
@@ -343,7 +383,9 @@ def main() -> int:
     check(e2e.EVIDENCE_DIR == EVIDENCE_DIR, f"EVIDENCE_DIR == projects/bounty-abyss/tests/evidence")
     check(e2e.EVIDENCE_TXT_NAME == "v4-e2e-playthrough.txt", "证据文件名 v4-e2e-playthrough.txt")
     check(e2e.BOT_SCRIPT == BOT and e2e.BOT_DIR == BOT_DIR, "driver bot 路径 == tools/bot-e2e/m1_playthrough.mjs")
-    check(e2e.ATTEMPT_ROUTE_SEQUENCE == ["event", "shop", "any"], f"默认路线偏好序列 event→shop→any (实际 {e2e.ATTEMPT_ROUTE_SEQUENCE})")
+    check(e2e.ATTEMPT_ROUTE_SEQUENCE == ["event", "shop", "any", "event", "shop"],
+          f"默认路线偏好序列 event→shop→any→event→shop (实际 {e2e.ATTEMPT_ROUTE_SEQUENCE})")
+    check(e2e.DEFAULT_ATTEMPTS == 5, f"默认尝试次数 5 (实际 {e2e.DEFAULT_ATTEMPTS})")
     check(e2e.SKIP_ENV_VAR == "E2E_V4_SKIP_ENV", "跳过环境检查开关 E2E_V4_SKIP_ENV")
     check(e2e.WORK_DIR.parts[-1] == "v4" and ".tools" in e2e.WORK_DIR.parts, f"work dir 位于 .tools 下: {e2e.WORK_DIR}")
 
@@ -365,13 +407,15 @@ def main() -> int:
           and args.no_assist is False and args.pick == 1 and args.event_pick == 1 and args.shop_buy == 1
           and args.bot_timeout_ms == 240000 and args.username == "AbyssM1Bot",
           "默认参数: pick=1 event-pick=1 shop-buy=1 timeout=240000 username=AbyssM1Bot")
-    check(e2e.resolve_attempts(args) == 3, "默认 --attempts=3")
+    check(e2e.resolve_attempts(args) == 5, "默认 --attempts=5")
     plan = e2e.build_attempt_plan(args)
-    check([p["attempt"] for p in plan] == [1, 2, 3], "默认 plan = attempt 1..3")
-    check([p["route_prefer"] for p in plan] == ["event", "shop", "any"], "默认 plan 路线: event / shop / any")
+    check([p["attempt"] for p in plan] == [1, 2, 3, 4, 5], "默认 plan = attempt 1..5")
+    check([p["route_prefer"] for p in plan] == ["event", "shop", "any", "event", "shop"],
+          "默认 plan 路线: event / shop / any / event / shop（attempt>=3 运行时按覆盖自适应改道）")
     users = [p["username"] for p in plan]
-    check(users == ["AbyssM1Bot", "AbyssM1BotA2", "AbyssM1BotA3"], f"每 attempt 唯一用户名: {users}")
-    check(len(set(users)) == 3 and all(len(u) <= 16 for u in users), "用户名唯一且 ≤16 字符（避免离线 ab_owner 残留互撞）")
+    check(users == ["AbyssM1Bot", "AbyssM1BotA2", "AbyssM1BotA3", "AbyssM1BotA4", "AbyssM1BotA5"],
+          f"每 attempt 唯一用户名: {users}")
+    check(len(set(users)) == 5 and all(len(u) <= 16 for u in users), "用户名唯一且 ≤16 字符（避免离线 ab_owner 残留互撞）")
 
     a_once = e2e.parse_args(["--once", "--dry-check"])
     check(e2e.resolve_attempts(a_once) == 1 and len(e2e.build_attempt_plan(a_once)) == 1, "--once -> 1 次 attempt")
@@ -385,7 +429,7 @@ def main() -> int:
     a_opt = e2e.parse_args(["--pick", "2", "--event-pick", "3", "--shop-buy", "2", "--bot-timeout-ms", "123456", "--username", "BotX", "--dry-check"])
     check(a_opt.pick == 2 and a_opt.event_pick == 3 and a_opt.shop_buy == 2 and a_opt.bot_timeout_ms == 123456 and a_opt.username == "BotX", "自定义 pick/event-pick/shop-buy/timeout/username 解析")
     p_long = e2e.build_attempt_plan(e2e.parse_args(["--username", "Abcdefghijkl", "--dry-check"]))
-    check(len(set(p["username"] for p in p_long)) == 3 and all(len(p["username"]) <= 16 for p in p_long),
+    check(len(set(p["username"] for p in p_long)) == 5 and all(len(p["username"]) <= 16 for p in p_long),
           f"12 字符用户名 + 后缀仍 ≤16 且唯一: {[p['username'] for p in p_long]}")
 
     expect_exit2(lambda: e2e.parse_args(["--once", "--attempts", "2"]), "--once + --attempts 互斥")
@@ -406,6 +450,28 @@ def main() -> int:
     check(not cmd_bad, "bot_command 含全部约定参数" + (f" 缺: {cmd_bad}" if cmd_bad else ""))
     check("v4-e2e-attempt1.jsonl" in joined and "--route-prefer shop" not in joined, "bot_command: --log 指向 attempt JSONL，route 匹配该 attempt")
     check("ab_start" not in joined and "rcon" not in joined.lower(), "bot_command 不含 RCON/服务器内部命令（bot 自己 --auto-start）")
+
+    # ---- round-2 bot CLI: smart combat / draft / event / shop / legal fork reroll ---------------
+    r2 = run_node([str(BOT), "--help"])
+    h2 = (r2.stdout or "") + (r2.stderr or "")
+    need2 = ["--fork-restarts", "--draft-policy", "--heal-at", "abandon", "reroll", "kite"]
+    miss2 = [t for t in need2 if t not in h2]
+    check(r2.returncode == 0 and not miss2, "R2: m1 --help 列出 合法重开/智能选牌/战斗参数" + (f" 缺: {miss2}" if miss2 else ""))
+    r2 = run_node([str(BOT), "--dump-rooms", "--route-prefer", "rest", "--fork-restarts", "2",
+                   "--draft-policy", "fixed", "--heal-at", "14"])
+    try:
+        d2 = json.loads(r2.stdout or "")
+    except Exception:  # noqa: BLE001
+        d2 = None
+    check(r2.returncode == 0 and isinstance(d2, dict) and len(d2.get("rooms") or []) == 10,
+          f"R2: m1 接受 --route-prefer rest / --fork-restarts / --draft-policy / --heal-at 并可 --dump-rooms (rc={r2.returncode})")
+    for bad_args, label in [
+        (["--fork-restarts", "99"], "--fork-restarts 越界"),
+        (["--draft-policy", "bogus"], "--draft-policy 非法"),
+        (["--heal-at", "0"], "--heal-at 越界"),
+    ]:
+        rb = run_node([str(BOT), *bad_args])
+        check(rb.returncode == 2, f"R2: m1 {label} -> exit 2 (rc={rb.returncode})")
 
     # =========================================================================================
     section("5. Coverage pure function (evaluate_coverage): all-required + goal/Act-2 title")
@@ -491,6 +557,27 @@ def main() -> int:
     c = e2e.evaluate_coverage(e1 + e2)
     check(c["ok"] and c["attempts"] == [1, 2] and "shop" in c["rooms"], "多 attempt 并集：attempt1 事件+goal，attempt2 商店 -> PASS")
 
+    # round-2: a legal fork reroll (abandon + restart via chat) is invisible to coverage; event/shop/goal still required
+    r1 = [ev("teleport", **{"from": "camp", "to": "entrance"}, attempt=1),
+          ev("fork_abandon", prefer="event", offers=[{"slot": 1, "kind": "rest"}], restart_no=1, attempt=1),
+          ev("abandon_title", text="已离开深渊", attempt=1),
+          ev("run_restart", run=2, fork_restarts=1, attempt=1),
+          ev("teleport", **{"from": "camp", "to": "event"}, attempt=1),
+          ev("event_pick", option=1, event="血泉", attempt=1),
+          ev("teleport", **{"from": "event", "to": "boss"}, attempt=1),
+          ev("defeat", evidence="深渊吞没了你", attempt=1), ev("summary", outcome="defeat", attempt=1)]
+    r2 = [ev("teleport", **{"from": "camp", "to": "shop"}, attempt=2),
+          ev("shop_buy", slot=1, item="遗物盲盒", sent=True, bought=True, reason="gold_spent", attempt=2),
+          ev("teleport", **{"from": "shop", "to": "boss"}, attempt=2),
+          ev("goal_reached", evidence="首领已陨落", title="首领已陨落", visited=["event", "shop", "boss"], attempt=2),
+          ev("title", kind="title", text="首领已陨落", attempt=2), ev("summary", outcome="goal", attempt=2)]
+    c = e2e.evaluate_coverage(r1 + r2)
+    check(c["ok"] and c["attempts"] == [1, 2] and {"boss", "event", "shop", "entrance"} <= set(c["rooms"]),
+          f"R2: attempt1 合法重开+事件+阵亡、attempt2 商店+goal -> 覆盖 PASS (rooms={c['rooms']}, missing={c['missing']})")
+    c = e2e.evaluate_coverage(r1)
+    check((not c["ok"]) and "goal_reached" in c["missing"] and "shop_node" in c["missing"] and c["event_node"] is True,
+          f"R2: 只有事件+阵亡/重开 -> 仍缺 goal 与商店 (missing={c['missing']})")
+
     # =========================================================================================
     section("6. RCON anti-cheat allow-list (rcon_command_allowed)")
     allow_cases = [
@@ -556,8 +643,18 @@ def main() -> int:
     check(c["cant_keep_up"] == 2 and c["max_behind_ms"] == 4050 and c["max_behind_ticks"] == 81 and c["tps_min_estimate"] < 20.0,
           f"卡顿日志: count=2 max={c['max_behind_ms']}ms/{c['max_behind_ticks']}t tps_min≈{c['tps_min_estimate']}")
     check(re.search(r"Can't keep up", e2e_src) is not None and "tps_min_estimate" in e2e_src, "driver 解析 Can't keep up 并在证据中给出 TPS 估计")
+    fail_log = clean_log + (
+        "[03:04:18] [main/ERROR]: Failed to load function abyss:hud/hp\n"
+        "[03:04:18] [main/ERROR]: Failed to load function abyss:hud/gold\n"
+    )
+    c = e2e.check_server_log(fail_log)
+    check(c["failed_functions"] == ["abyss:hud/hp", "abyss:hud/gold"], f"Failed to load function 解析: {c['failed_functions']}")
+    check(c["errors"] == 2, f"失败函数计入 ERROR 行数: {c['errors']}")
+    check(e2e.check_server_log(clean_log)["failed_functions"] == [], "干净日志 failed_functions=[]")
+    check("failed_functions" in e2e_src and "Failed to load function" in e2e_src and "abyss:hud/" in e2e_src,
+          "driver 解析 Failed to load function 并在证据/日志检查里标注 HUD 失败")
     c = e2e.check_server_log("")
-    check(c["cant_keep_up"] == 0 and c["startup_s"] is None and c["banner"] is None, "空日志容错")
+    check(c["cant_keep_up"] == 0 and c["startup_s"] is None and c["banner"] is None and c["failed_functions"] == [], "空日志容错")
 
     # =========================================================================================
     section("8. Environment checks (injected ports/java lists; no real processes touched)")
