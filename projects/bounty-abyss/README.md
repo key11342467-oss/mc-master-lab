@@ -107,7 +107,7 @@
 | 判据 | 实测 | 结论 |
 |---|---|---|
 | 离线不变量 + 碑林接线 | `test_build.py` **278 PASS**；`test_stele.py` **282 PASS**；`test_stele_pool.py` PASS（9/9 节）；`test_stele_ingame.py` **456 PASS**；`test_resources.py` PASS；`gen_world.py --check` 10/10 | PASS |
-| 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,083 B，sha256 `8052ee84…92b5f9`）；`test_slice.py` **54 PASS / 0 FAIL** | PASS |
+| 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,052 B，sha256 `391e8eb5…00e40e`）；`test_slice.py` **54 PASS / 0 FAIL** | PASS |
 | B2 碑林实机（Fabric 1.20.1 + Carpet + Mineflayer bot，RCON 驱动） | `tools/e2e_b2.py`：**91 PASS / 0 FAIL**（03:47）：胜/败/放弃/静默四种刻碑、回绕、读碑、越界/空槽、重启持久、干净停服 | PASS |
 | 自动通关 `e2e_v4.py`（M1-5） | 首轮 03:16 PASS（attempt 2 通关、覆盖 6/6）；03:55 复跑 3 局全灭 → 稳定性待调优 | **部分验证（不稳定）** |
 | HUD | 假玩家名修复后 `failed_load=0`，bot 捕获 6 行侧栏（03:16） | PASS（协议层） |

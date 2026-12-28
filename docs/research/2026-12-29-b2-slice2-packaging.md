@@ -18,18 +18,19 @@
 
 ```
 python projects/bounty-abyss/tools/make_slice.py
-packaged 770 entries (datapack=767, resourcepack=1, readme=1, manifest=1), 1104083 bytes
-sha256: 8052ee844bed08bb98b66efdb595b70c3df467063eefdb8d44cefcd23492b5f9
+packaged 770 entries (datapack=767, resourcepack=1, readme=1, manifest=1), 1104052 bytes
+sha256: 391e8eb5fbe79f17769364188f8e8620a73418e89022eb89299a0970b600e40e
 out: .../dist/bounty-abyss-v4.0.0-slice.2.zip
 ```
 
 - datapack 767 文件 = `build.py` 自报 757 文件 + 10 个房间 `.nbt`（`gen_world.py` 产物，build 不计入 files 计数）。
-- 相比切片 1（700 条目 / 1,034,094 B）：+70 条目、+69,989 B，全部来自 B2 的函数/谓词/进度与 pack 变更。
+- 相比切片 1（700 条目 / 1,034,094 B）：+70 条目、+69,958 B，全部来自 B2 的函数/谓词/进度与 pack 变更。
 - 两次连续构建字节一致（`test_slice.py` 校验）；`slice-manifest.json` 内 `slice=v4.0.0-slice.2`、`version=4.0.0-slice.2`、`name=V4 世界化切片 2 · 碑林`，`base` 仍是 `game.json` 的 `release V3 / 3.0.0 / pack_format 15`（切片身份只体现在包/清单/文档，游戏加载仍为 V3 规则）。
+- **重建记录**：首次打包（03:55）sha 为 `8052ee84…`；随后把 worktree 的 HUD 对齐 main 的修复（`build.py` `holder()` 裸名、无引号无空格；`pack/data/abyss/functions/hud/*` 重建）→ 切片包重建为 `391e8eb5…`，旧 sha 作废。切片 2 因此与 main 的 HUD 修复一致（侧栏不再带引号）。
 
 ## 3. 校验
 
-`python projects/bounty-abyss/tests/test_slice.py` → **54 PASS / 0 FAIL**（`SLICE: bounty-abyss-v4.0.0-slice.2.zip | 1104083 B | 770 entries`）。覆盖：两次构建字节一致、zip 条目/元数据、layout、datapack 条目与 pack 逐字节一致、资源包 20 条目 707,984 B、README 必需串（含 B2）、manifest 重算、旧 zip 未动、错误路径。
+`python projects/bounty-abyss/tests/test_slice.py` → **54 PASS / 0 FAIL**（`SLICE: bounty-abyss-v4.0.0-slice.2.zip | 1104052 B | 770 entries`）。覆盖：两次构建字节一致、zip 条目/元数据、layout、datapack 条目与 pack 逐字节一致、资源包 20 条目 707,984 B、README 必需串（含 B2）、manifest 重算、旧 zip 未动、错误路径。
 
 ## 4. 兼容/注意
 

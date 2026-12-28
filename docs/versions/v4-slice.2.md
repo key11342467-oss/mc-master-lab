@@ -1,7 +1,7 @@
 # V4 切片 2 · 碑林（4.0.0-slice.2）
 
 > 状态：**已验证并发布**（离线 + 探针服自动 E2E 全绿；`v4.0.0-slice.2` tag 随本次收口打上）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
-> 发布包：`projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,083 字节，sha256 `8052ee844bed08bb98b66efdb595b70c3df467063eefdb8d44cefcd23492b5f9`）
+> 发布包：`projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,052 字节，sha256 `391e8eb5fbe79f17769364188f8e8620a73418e89022eb89299a0970b600e40e`）
 > 定位：切片 1 解决了「把一局搬进十间 3D 房间」；切片 2 补上**局与局之间的世界记忆**——每局结束（胜、败、放弃、或中途离开）都在营地碑林刻下一块战记碑。仍是 V4 预览，**不是 V4 正式版**（不含游侠、九室、B3+ 碑名系统与最终平衡）。
 
 ## 1. 相比切片 1 的增量
@@ -27,7 +27,7 @@
 
 ## 3. 碑文从哪来（材料 → 桶）
 
-语料由 `tools/stele_pool.py`（确定性，seed 20261229）生成 `tools/stele_pool.json`：**60 桶 87 条**（white 4 / death×3 各 2 / abandon×3 各 2 / boss 3 / avoid×12 各 1 / event×12 各 2 / relic×8 各 1–3 / shop 2 / elite 2 / rest 2 / fight 2），每条 ≤17 字、1–2 行。另有 B1 生成器 `tools/stele.py` 的 4 条白碑模板与 27 条模板直出（relic/部分事件）；`textlint.py` 守文风底线（禁比喻、禁「不是 X 是 Y」、禁顿悟、禁解释、禁游戏术语）。
+语料由 `tools/stele_pool.py`（确定性，seed 20261229）生成 `tools/stele_pool.json`：**60 桶 87 条**（white 4 / death×3 各 2 / abandon×3 各 2 / boss 3 / avoid×12 各 1 / event×12 各 2 / relic×8 各 1–3 / shop 2 / elite 2 / rest 2 / fight 2），每条 ≤17 字、1–2 行。可达性：65 条可被 B1 生成器 `stele.generate` 复现（含 5 条 relic 首件），22 条为模板直出（white 1 + event 2 + relic 19），数据包内全部使用。`textlint.py` 守文风底线（禁比喻、禁「不是 X 是 Y」、禁顿悟、禁解释、禁游戏术语）。
 
 | 局面留下的材料 | 石碑 |
 |---|---|
@@ -47,7 +47,7 @@
 - `game.json` 新增顶层 `stele`（12 槽位坐标/朝向、文本位置与缩放、题名/正文格式、11 类题名、10 条提示文案）。
 - 新增 `ab_stele`（分数 + 碑位）、`ab_tmp`（随机/读碑临时）；新增战斗状态：`ab_quiet, ab_orphan, ab_relic_cnt, ab_last_relic, ab_bought, ab_visit_fight, ab_visit_elite, ab_visit_rest, ab_avoid_ev, ab_choose_ev, ab_choose_opt, ab_choose_br`。
 - 新函数 63 个：`stele/` 15 个顶层（`carve, choose, notify, paint_all, paint_late, paint_late2, paint_ready, quiet, quiet_greet, quiet_pick, quiet_tick, read_adv, read_newest, read_request, read_show`）+ `paint/1..12` + `read/1..12` + `roll/<bucket>` 24 个；谓词 6 个（`stele/pick/{n}/{i}` 的 1/n 概率）；进度 `abyss:stele_read`（12 个 `player_interacted_with_entity` 条件，`rewards.function = stele/read_adv`，读后自动 revoke，可重复触发）。
-- `world/setup` 追加：12 组碑身方块（y=252/253/254）+ 12 个 `interaction` 命中箱 + 12 个 `text_display`（题名/正文/单行共 178 个 summon 分支）。
+- `world/setup` 追加：12 组碑身方块（y=252/253/254）+ 12 个 `interaction` 命中箱 + 调用 `stele/paint_all`；重绘的 summon 分支共 178 条（题名/正文/单行，分布在 `paint/*` 中）。
 - 追踪接入：`relic/obtain`、`route/arrive_{fight,elite,rest}`、`event/opt`（回避与事件落定）、`shop/buy1_do`/`buy2_do`；`finish/{victory,defeat,abandon}` 在 `run/cleanup` 前 `stele/carve`、随后 `stele/notify`；`run/start` 重置 `ab_quiet`/`ab_orphan`；`player/tick` 增加静默宽限与 `quiet_greet`；`load` 增加初始化、静默补刻与 `ab_paint_wait` 标志；`tick` 增加四角 interaction 判据与 `stele/paint_ready`。
 - 统计：**678 函数（+63）、75 谓词（+6）、757 文件（+70）**（build.py 自报；不含 10 个房间 nbt 时 pack 共 767 文件）。
 
@@ -73,7 +73,7 @@ B2 实机 E2E 重启后校验了「重进世界后展示实体数 == 新状态�
 | 判据 | 实测 | 结论 |
 |---|---|---|
 | 离线：生成器 + 不变量 + 语料 + 数据包接线 | `test_build.py` **278 PASS / 0 FAIL**；`test_resources.py` PASS；`test_stele.py` **282 PASS**；`test_stele_pool.py` PASS（9/9 节）；`test_stele_ingame.py` **456 PASS**；`gen_world.py --check` 10/10 | PASS |
-| 切片包确定性与结构 | `make_slice.py` → 770 条目 1,104,083 B `8052ee84…92b5f9`；`test_slice.py` **54 PASS / 0 FAIL**（两次构建字节一致、manifest/README/条目校验、旧 zip 未动） | PASS |
+| 切片包确定性与结构 | `make_slice.py` → 770 条目 1,104,052 B `391e8eb5…00e40e`；`test_slice.py` **54 PASS / 0 FAIL**（两次构建字节一致、manifest/README/条目校验、旧 zip 未动） | PASS |
 | **B2 碑林实机 E2E**（探针服 Fabric 1.20.1 + Carpet + 真实 bot） | `tools/e2e_b2.py`：**91 PASS / 0 FAIL**（03:47），日志见 §6 | PASS |
 | 静默刻碑 | 断线约 10.2 秒（200 tick）后重进 → `第 4 碑 · 无字`，tick 清零、`quiet_greet` 清理并提示 | PASS |
 | 持久化 | 停服重启后 `#st1..4`/`ab_head`/`ab_last_stele` 与碑文一致；展示实体 8 个、命中箱 12 个；回绕后旧槽被覆盖、其余不动 | PASS |

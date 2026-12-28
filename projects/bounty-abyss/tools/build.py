@@ -3121,7 +3121,13 @@ class Builder:
              f"playsound {SND['bgm_act1']} music @s ~ ~ ~ 1.0 1.0 1.0")
 
         def holder(value: str) -> str:
-            return json.dumps(value, ensure_ascii=False)
+            # 1.20.1 score-holder fake names: Brigadier cannot parse a quoted name that
+            # contains a space ("Expected whitespace to end one argument"), and quotes are
+            # stored literally ("生命20" shows the quotes on the sidebar). All HUD labels
+            # below are space-free, so emit the bare name.
+            if any(ch.isspace() or ch == '"' for ch in value):
+                raise ValueError(f"HUD holder name must not contain spaces/quotes: {value!r}")
+            return value
 
         relics = self.relics
         upd = [
