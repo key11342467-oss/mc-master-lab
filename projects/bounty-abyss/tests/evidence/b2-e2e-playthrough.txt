@@ -2,7 +2,7 @@
 
 - 时间：2026-12-29 03:47:57（Asia/Shanghai）
 - 环境：worktree `D:\Workspace\Mcproj-b2` 分支 `v4-b2-camp-stele`；探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/聊天/断线重连）
-- 版本：git HEAD ``（见证据目录；数据包 757 files，函数 678，含 B2 新增 63 函数/6 谓词/1 进度）
+- 版本：工作树 = e86ada2（B2 提交；见证据目录；数据包 757 files，函数 678，含 B2 新增 63 函数/6 谓词/1 进度）
 - 结果：**91 PASS / 0 FAIL / 91 项**（exit=0）
 
 ## 判据与结果

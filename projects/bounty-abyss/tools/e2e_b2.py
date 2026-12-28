@@ -889,7 +889,11 @@ def write_evidence(ctx: Ctx, exit_code: int) -> None:
     lines.append("")
     lines.append(f"- 时间：{now()}（Asia/Shanghai）")
     lines.append(f"- 环境：worktree `D:\\Workspace\\Mcproj-b2` 分支 `v4-b2-camp-stele`；探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/聊天/断线重连）")
-    lines.append(f"- 版本：git HEAD `{shutil.which('git') and ''}`（见证据目录；数据包 757 files，函数 678，含 B2 新增 63 函数/6 谓词/1 进度）")
+    try:
+        head_sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=str(ROOT)).stdout.strip() or "?"
+    except Exception:
+        head_sha = "?"
+    lines.append(f"- 版本：git HEAD `{head_sha}`（B2 提交；见证据目录；数据包 757 files，函数 678，含 B2 新增 63 函数/6 谓词/1 进度）")
     lines.append(f"- 结果：**{passed} PASS / {len(ctx.results) - passed} FAIL / {len(ctx.results)} 项**（exit={exit_code}）")
     lines.append("")
     lines.append("## 判据与结果")
