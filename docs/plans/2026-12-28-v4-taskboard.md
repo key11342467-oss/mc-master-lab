@@ -7,7 +7,7 @@
 
 ## 当前指针
 
-- **下一步**：验收 M0-3 / M0-4 产物；M0-2 已离线 PASS、游戏内未验证（待真人客户端/后续实机回填）；随后 M0-5
+- **下一步**：验收 M0-4 产物（m0-display 子代理运行中）；M0-2 / M0-3 离线 PASS、游戏内均未验证；随后 M0-5 / M0-6
 - **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；已清场（关闭 25567 遗留测试服 pid 4236 与 `auto_run_v3` 常驻监听 pid 9576；空闲内存观察值 2.7GB → 4.3GB）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
@@ -64,7 +64,7 @@
 
 - [x] **M0-1 结构模板**：PASS（2026-12-28 子代理 m0-structure；离线自检 + 实机 `place template abyss:probe_room 100 100 100`，13 项抽查全过，脏方块覆盖后二次放置还原，800 格全量比对 `Test passed, count: 800`）。产物：`projects/bounty-abyss/tools/gen_structures.py`、`pack/data/abyss/structures/probe_room.nbt`（2210 B gzip，DataVersion 3465）、`docs/research/2026-12-28-m0-structure-probe.md`。遗留：`build.py write_pack` 会 rmtree pack/，M1 需把结构生成接入构建；`/reload` 热加载结构、非空 entities、方块实体 nbt 未验。测后已停服。
 - [x] **M0-2 资源包**：离线 **PASS**（2026-12-28；headless 因沙箱阻塞只落静态文件，主会话补跑 `python projects/bounty-abyss/tools/resourcepack_probe.py` → `SUMMARY 8/8 PASS`：10 个 16×16 图标、图标表 80×32、2 张物品贴图、`font/default.json` bitmap（U+E000..U+E009，grid 2x5）、`custom_model_data` overrides [1,2]、`resources.zip` 18 条目 / 7164 B / testzip=None / missing=[]，sha256 `8e1ed255…fd1ac4`）。**游戏内 `world/resources.zip` 自动加载与重进存档生效：未验证**（未启客户端），降级方案 `resourcepacks/` 或服务端 `resource-pack` URL 已写入报告。产物：`projects/bounty-abyss/tools/resourcepack_probe.py`、`projects/bounty-abyss/assets/resourcepack-probe/`（含 `resources.zip`、`validation.txt`）、`docs/research/2026-12-29-m0-resourcepack-probe.md`。
-- [ ] **M0-3 声音**：numpy + soundfile 合成 5 首循环 OGG BGM + 10 个 SFX。判据：`/playsound` 能播、循环无接缝、切歌不卡。
+- [x] **M0-3 声音**：离线 **PASS**（子代理 m0-audio，2026-12-28；5/5 BGM：41.1–53.3 s 立体声、峰值 0.8259–0.8755、首尾 10 ms 能量差 0.18–2.19 dB、接缝跳变 0.0160–0.0351；10/10 SFX PASS；同 seed 解码 PCM 15/15 maxdiff=0；首轮 4/5 BGM FAIL 后加 0.1875 拍圆周位移修复）。产物：`projects/bounty-abyss/tools/synth_audio.py`、`projects/bounty-abyss/assets/audio-probe/`（15 OGG + 2 检查文件，3,616,483 B）、`docs/research/2026-12-28-m0-audio-probe.md`。**游戏内 `/playsound` 播放与循环听感：未验证**；sounds.json 无官方 loop 字段（数据包只能按 tick 重触发，非样本级无缝）；复现需 `python -m pip install --target "%TEMP%\m0-audio-deps" soundfile`。
 - [ ] **M0-4 展示实体**：`item_display` / `text_display` / `interaction` 做门、祭坛、商品。判据：20 个展示实体的场景日志无 `Can't keep up`，点击或踏板能触发命令。
 - [ ] **M0-5 侧栏 HUD**：scoreboard display 5 行（阶段 / 金币 / 印记 / 遗物 / 连杀）。判据：5 行稳定、无闪烁、`displayname` 可改。
 - [ ] **M0-6 自动化客户端**：Mineflayer 1.20.1 离线服登录 / 读聊天 / `/trigger` / 截图。判据：脚本自动走通一次第一幕。
@@ -151,5 +151,6 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-28 夜：M0-3 音频离线 PASS（子代理 m0-audio，15 OGG 3.45MB；游戏内未验证）；M0-2 已推送（commit 536964a）。
 - 2026-12-28 夜：M0-2 离线 PASS（8/8，主会话补跑；游戏内未验证）；headless 需设 DSH_PERMISSION_MODE=danger-full-access 的坑已记入规则。
 - 2026-12-28 夜：清场（关 25567 遗留测试服 pid 4236 + `auto_run_v3` 监听 pid 9576；空闲内存 2.7GB → 4.3GB）；读《碑名》五卷与 DSH 崩溃/卡顿档案；写成本任务板 → 下一步 M0-1。
