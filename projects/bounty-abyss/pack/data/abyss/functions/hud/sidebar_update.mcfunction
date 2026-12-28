@@ -15,3 +15,4 @@ function abyss:hud/gold
 function abyss:hud/marks
 function abyss:hud/relics
 function abyss:hud/kills
+function abyss:hud/verb

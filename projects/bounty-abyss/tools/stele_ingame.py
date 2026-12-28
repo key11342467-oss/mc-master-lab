@@ -6,7 +6,7 @@
 - `abyss:stele/*`：选碑（roll / choose / quiet_pick）、刻碑（carve）、重绘（paint_ready /
   paint_all / paint/K）、读碑（read_request / read/K / read_show / read_newest）、
   提示（notify / quiet_greet）；
-- `data/abyss/advancements/stele_read.json`：右键碑身 interaction 触发读碑（12 条 criteria）；
+- `data/abyss/advancements/stele_read_{1..12}.json`：右键碑身 interaction 触发读碑（每块碑一个单 criterion 进度，奖励调 `read/{K}` 后撤销；12 条 criteria 合在一个进度里时奖励函数永不触发，探针实测后拆开）；
 - `world/setup` 追加行：12 座碑身方块 + interaction 命中箱 + 重绘调用。
 
 设计要点（详见 docs/research/2026-12-29-b2-stele-grove.md）：
@@ -575,27 +575,35 @@ def _read_newest_lines(stele: dict, ns: str) -> list[str]:
     return lines
 
 
+def _adv_id(slot: int) -> str:
+    return f"abyss:stele_read_{slot}"
+
+
 def _read_adv_lines(ns: str) -> list[str]:
-    lines = ["# 右键碑身 interaction 的进度奖励：按命中的槽位读碑，随后撤销进度以便再次触发"]
+    lines = ["# 右键碑身 interaction 的进度奖励：12 个单 criterion 进度各自完成后按槽位读碑，再撤销该进度以便再次触发"]
     for slot in range(1, SLOT_COUNT + 1):
-        lines.append(f"execute as @s[advancements={{abyss:stele_read={{stele_{slot}=true}}}}] run function {ns}:stele/read/{slot}")
-    lines.append("advancement revoke @s only abyss:stele_read")
+        lines.append(f"execute as @s[advancements={{{_adv_id(slot)}={{c=true}}}}] run function {ns}:stele/read/{slot}")
+    for slot in range(1, SLOT_COUNT + 1):
+        lines.append(f"advancement revoke @s only {_adv_id(slot)}")
     return lines
 
 
-def advancement_body() -> dict:
-    criteria = {}
-    for slot in range(1, SLOT_COUNT + 1):
-        criteria[f"stele_{slot}"] = {
-            "trigger": "minecraft:player_interacted_with_entity",
-            "conditions": {
-                "entity": {
-                    "type": "minecraft:interaction",
-                    "nbt": f'{{Tags:["ab_stele_int_{slot}"]}}',
+def advancement_body(slot: int) -> dict:
+    """单块碑（slot）的单 criterion 进度；奖励统一走 stele/read_adv 分派。"""
+    return {
+        "criteria": {
+            "c": {
+                "trigger": "minecraft:player_interacted_with_entity",
+                "conditions": {
+                    "entity": {
+                        "type": "minecraft:interaction",
+                        "nbt": f'{{Tags:["ab_stele_int_{slot}"]}}',
+                    },
                 },
-            },
-        }
-    return {"criteria": criteria, "rewards": {"function": f"{NS}:stele/read_adv"}}
+            }
+        },
+        "rewards": {"function": f"{NS}:stele/read_adv"},
+    }
 
 
 def _notify_lines(stele: dict) -> list[str]:
@@ -724,5 +732,6 @@ def build(pack: Any, game: dict, root: Path | str = DEFAULT_ROOT) -> dict:
 
     # --- 提示 + 进度
     pack.fn("stele/notify", *_notify_lines(stele))
-    pack.data_file("advancements/stele_read.json", advancement_body())
+    for slot in range(1, SLOT_COUNT + 1):
+        pack.data_file(f"advancements/stele_read_{slot}.json", advancement_body(slot))
     return pool

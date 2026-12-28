@@ -70,6 +70,7 @@ scoreboard objectives add ab_stele dummy
 scoreboard objectives add ab_head dummy
 scoreboard objectives add ab_last_stele dummy
 scoreboard objectives add ab_echo dummy
+scoreboard objectives add ab_vflag dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_start trigger
@@ -86,6 +87,7 @@ scoreboard objectives add ab_shop2 trigger
 scoreboard objectives add ab_shop3 trigger
 scoreboard objectives add ab_leave trigger
 scoreboard objectives add ab_read trigger
+scoreboard objectives add ab_verb trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -248,4 +250,62 @@ scoreboard players add #echo_crack ab_echo 0
 scoreboard players add #echo_w_t ab_echo 0
 scoreboard players add #echo_w_pos ab_echo 0
 scoreboard players add #echo_period ab_echo 0
+scoreboard players add #v1m ab_vflag 0
+scoreboard players add #v1l ab_vflag 0
+scoreboard players add #v1s ab_vflag 0
+scoreboard players add #v1r ab_vflag 0
+scoreboard players add #v1w ab_vflag 0
+scoreboard players add #v1c ab_vflag 0
+scoreboard players add #v2m ab_vflag 0
+scoreboard players add #v2l ab_vflag 0
+scoreboard players add #v2s ab_vflag 0
+scoreboard players add #v2r ab_vflag 0
+scoreboard players add #v2w ab_vflag 0
+scoreboard players add #v2c ab_vflag 0
+scoreboard players add #v3m ab_vflag 0
+scoreboard players add #v3l ab_vflag 0
+scoreboard players add #v3s ab_vflag 0
+scoreboard players add #v3r ab_vflag 0
+scoreboard players add #v3w ab_vflag 0
+scoreboard players add #v3c ab_vflag 0
+scoreboard players add #v4m ab_vflag 0
+scoreboard players add #v4l ab_vflag 0
+scoreboard players add #v4s ab_vflag 0
+scoreboard players add #v4r ab_vflag 0
+scoreboard players add #v4w ab_vflag 0
+scoreboard players add #v4c ab_vflag 0
+scoreboard players add #v5m ab_vflag 0
+scoreboard players add #v5l ab_vflag 0
+scoreboard players add #v5s ab_vflag 0
+scoreboard players add #v5r ab_vflag 0
+scoreboard players add #v5w ab_vflag 0
+scoreboard players add #v5c ab_vflag 0
+scoreboard players add #v6m ab_vflag 0
+scoreboard players add #v6l ab_vflag 0
+scoreboard players add #v6s ab_vflag 0
+scoreboard players add #v6r ab_vflag 0
+scoreboard players add #v6w ab_vflag 0
+scoreboard players add #v6c ab_vflag 0
+scoreboard players add #v7m ab_vflag 0
+scoreboard players add #v7l ab_vflag 0
+scoreboard players add #v7s ab_vflag 0
+scoreboard players add #v7r ab_vflag 0
+scoreboard players add #v7w ab_vflag 0
+scoreboard players add #v7c ab_vflag 0
+scoreboard players add #v8m ab_vflag 0
+scoreboard players add #v8l ab_vflag 0
+scoreboard players add #v8s ab_vflag 0
+scoreboard players add #v8r ab_vflag 0
+scoreboard players add #v8w ab_vflag 0
+scoreboard players add #v8c ab_vflag 0
+scoreboard players add #v9m ab_vflag 0
+scoreboard players add #v9l ab_vflag 0
+scoreboard players add #v9s ab_vflag 0
+scoreboard players add #v9r ab_vflag 0
+scoreboard players add #v9w ab_vflag 0
+scoreboard players add #v9c ab_vflag 0
+scoreboard players add #v_first ab_vflag 0
+scoreboard players add #v_wait ab_vflag 0
+scoreboard players add #v_onpad ab_vflag 0
+scoreboard players add #v_show ab_vflag 0
 say 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1

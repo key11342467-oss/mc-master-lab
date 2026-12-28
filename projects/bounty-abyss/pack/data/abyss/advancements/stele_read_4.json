@@ -1,0 +1,1 @@
+{"criteria":{"c":{"trigger":"minecraft:player_interacted_with_entity","conditions":{"entity":{"type":"minecraft:interaction","nbt":"{Tags:[\"ab_stele_int_4\"]}"}}}},"rewards":{"function":"abyss:stele/read_adv"}}

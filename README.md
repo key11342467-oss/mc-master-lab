@@ -7,10 +7,10 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（血战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 3 · 回响**（`4.0.0-slice.3`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 4 · 动词层**（`4.0.0-slice.4`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.3.zip`（V4 切片 3 预览；切片 2 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.4.zip`（V4 切片 4 预览；切片 1–3 zip 保留）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -74,6 +74,20 @@
 
 > 证据与复现见 [docs/versions/v4-slice.3.md](docs/versions/v4-slice.3.md) §5；B3 实机日志 `projects/bounty-abyss/tests/evidence/b3-e2e-*`；研究/实现报告 `docs/research/2026-12-29-b3-echo.md`、实词表 `docs/research/2026-12-29-b3-echo-words.md`；切片 3 说明见 [docs/versions/v4-slice.3.md](docs/versions/v4-slice.3.md)。
 
+### 验收结果（2026-12-29 · V4 世界化切片 4 · 动词层）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线：构建 + 文本 + 动词层接线 + 回归 | `test_build.py` PASS（`BUILD: 743 functions, 75 predicates, 869 files`）；`test_verb_texts.py` **9/9 节 2104/2104**；`test_verb_ingame.py` **118 PASS**；`test_stele_ingame.py` 456；`test_echo_ingame.py` 149；`test_e2e_v4.py` 175；`test_e2e_b4.py --final` 178；`test_slice.py` 54；`gen_world.py --check` 10/10 | PASS |
+| B4 动词层实机（Fabric 1.20.1 + Carpet + Mineflayer + RCON） | `tools/e2e_b4.py`：**89 PASS / 0 FAIL**（A–I 九组 + 部署/启停共 89 项；含真实右键 D3（mineflayer `use_entity` → `player_interacted_with_entity` → 单 criterion 进度 `abyss:verb_touch_m_6` → `touch/6/m`）；4 次刻碑（放弃/静默/终章/未竟）+ 4 道裂纹） | PASS |
+| B2 回归（B4 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL | PASS |
+| B3 回归（B4 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | PASS |
+| 切片 4 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.4.zip`（882 条目，1,170,835 B，sha256 `318d4d92…eccfd4`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1–3 zip 未被改动 | PASS |
+| 真人观感 / 真人鼠标右键 / 多人 | 未做（浮字大小位置、滑石等待手感、HUD 第 7 行观感、真人鼠标右键/踩踏、多人并发；协议层真实右键 D3 已过） | **未验证** |
+| `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定），切片 4 未重跑；`test_e2e_v4.py` 175 PASS 仍在 | **部分验证（不稳定）** |
+
+> 证据与复现见 [docs/versions/v4-slice.4.md](docs/versions/v4-slice.4.md) §5；B4 实机日志 `projects/bounty-abyss/tests/evidence/b4-e2e-*`；研究/实现报告 `docs/research/2026-12-29-b4-verb.md`、文本 `docs/research/2026-12-29-b4-verb-texts.md`、实机 `docs/research/2026-12-29-b4-verb-e2e.md`。
+
 ## 仓库地图
 
 ```
@@ -94,7 +108,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
-├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文引擎 + B2 营地碑林 + 切片 2）
+├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + 切片 2–4）
 ├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
@@ -141,9 +155,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 - [x] Day 2：Bounty Abyss V3（岔路/事件/遗物/商店）+ 真实客户端 E2E 原型（部分验证，见 daily/2026-12-28.md）
 - [x] Day 3：V4 切片 2 · 碑林（M1 收口 + B1 碑文引擎 + B2 营地碑林；B2 实机 91 项；见 daily/2026-12-29.md）
 - [x] Day 3 追加：V4 切片 3 · 回响（B3 世界三回响：实词浮字 / 游荡的灯 / 岔路裂纹；e2e_b3 106 项 + B2 回归 91 项；切片 3 已发布；见 daily/2026-12-29.md §10）
+- [x] Day 3 追加：V4 切片 4 · 动词层（B4 九室五动词：摸 / 听 / 等 / 说 / 读；45 组 90 条文本；HUD「已触 x/5」；e2e_b4 89 项 + B2/B3 回归；切片 4 已发布；见 daily/2026-12-29.md §11）
 - [ ] `e2e_v4` 自动通关调稳：6 轮 20 次仅 1 次通关（03:16；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5），bot 生存 RNG → 防御向抽牌/走位/尝试次数，稳定后再作为回归
-- [ ] 真人验收：真机右键碑身、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹观感、BGM 听感、B1 18 条双读法人工抽样
-- [ ] V4 后续：B4 动词层 → B5 确认协议 → B6 里侧特性 → B7 lint 全量接入 → B8/B9 → 卷三九室与游侠
+- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样
+- [ ] V4 后续：B5 确认协议 → B6 里侧特性 → B7 lint 全量接入 → B8/B9 → 卷三九室与游侠
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
@@ -156,6 +171,11 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
+| [2026-12-29-b4-verb-e2e.md](docs/research/2026-12-29-b4-verb-e2e.md) | B4 动词层实机：89 项 E2E、收敛过程、与 B2/B3 回归、未验证项 | 子代理 b4-e2e 实测 + 主代理复核 | 已复核（主代理重跑/独立判读）；真人未验 |
+| [2026-12-29-b4-verb.md](docs/research/2026-12-29-b4-verb.md) | B4 空白动词层：五动词 × 九室锚点、首触/重复触、等 50/80 tick、HUD、兜底、实现与验收 | 主代理自写；离线 118 + 实机 89 项 |
+| [2026-12-29-b4-verb-texts.md](docs/research/2026-12-29-b4-verb-texts.md) | B4 文本：45 组 90 条（首触 2 行 + 重复短句）、lint、撞句、首字分布 | 子代理 b4-texts 交付；主代理复核 2104/2104 断言 |
+| [2026-12-29-b3-echo-words.md](docs/research/2026-12-29-b3-echo-words.md) | B3 实词表：87 条碑文 → 83 实词 + 4 无字、2–4 字连续子串、distinct 53 | 子代理 b3-words 交付；645 断言 + 主代理独立复算 |
+| [2026-12-29-b3-echo.md](docs/research/2026-12-29-b3-echo.md) | B3 世界三回响：措辞回响 / 游荡的灯节律 / 岔路裂纹、e2e 106 项、发现与修复 | 子代理 b3-e2e 实测 + 主代理复核 |
 | [2026-12-29-b2-stele-grove.md](docs/research/2026-12-29-b2-stele-grove.md) | B2 营地碑林：材料→碑文、12 槽位与实体、重绘时序、实机 91 项、发现与修复 | 已复核（主代理实测 91 项）；真人右键/观感未验 |
 | [2026-12-29-b2-stele-pool.md](docs/research/2026-12-29-b2-stele-pool.md) | B2 语料库：60 桶 87 条、可达性（65 可达 / 22 模板直出）、字数与抽样 | 子代理 b2-pool 交付；独立复算一致 |
 | [2026-12-29-b1-stele.md](docs/research/2026-12-29-b1-stele.md) | B1 战记碑生成器（六步规则 + lint + 200 局模拟）、18 条双读法抽样 | 独立复核 282 项；双读法待人工抽样 |

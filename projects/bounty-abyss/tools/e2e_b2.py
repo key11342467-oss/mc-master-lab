@@ -4,7 +4,7 @@
 验证 B2「营地碑林」在真实 1.20.1 服务端上的行为（不是离线单测的复述）：
   1. 部署 B2 数据包（worktree 的 pack）到探针服，启动、banner、datapack 加载；
   2. 真实玩家（mineflayer）用 `/trigger ab_start set 1` 开局 → world/setup 摆 12 座碑身 +
-     12 个 interaction 命中箱 + 清空碑文；
+     12 个碑林 interaction 命中箱（B4 起 world/setup 共 48 个 interaction）+ 清空碑文；
   3. 胜利（RCON 调 `abyss:finish/victory` 模拟终局，B2 之外的战斗流程不在本测试范围）→
      槽 1 刻碑（boss 桶）、题名/正文/位置正确、notify 到玩家聊天栏、碑刻后清场回营；
   4. 真实玩家 `/trigger ab_read set 1 / 13 / 2 / 99` 读碑（题名、正文、空碑提示、越界提示）；
@@ -580,7 +580,8 @@ def run(ctx: Ctx) -> int:
         body_ok = all(ctx.spawn_ok(k) for k in range(1, 13))
         ctx.check(body_ok, "world/setup 摆放 12 座碑身（抛光深板岩 + 錾制深板岩 + 灯笼）")
         ints = ctx.count_entities("type=minecraft:interaction")
-        ctx.check(ints == 12, "world/setup 召唤 12 个 interaction 命中箱", f"count={ints}")
+        # B4 起 world/setup 还召唤 36 个动词层触石 interaction（9 房 × 4）；碑林仍是 12 个（下两行 tag 断言逐个核对）。
+        ctx.check(ints == 48, "world/setup 召唤 48 个 interaction（12 个碑林命中箱 + 36 个动词层触石）", f"count={ints}")
         tags_ok = all(ctx.exists(f"@e[type=minecraft:interaction,tag=ab_stele_int_{k}]") for k in range(1, 13))
         ctx.check(tags_ok, "12 个命中箱 tag 精确为 ab_stele_int_1..12")
         geo_ok = True
@@ -635,14 +636,14 @@ def run(ctx: Ctx) -> int:
         grant_probe = None
         try:
             ctx.reset_bot_cursor()
-            ctx.rcon(f"advancement grant {USERNAME} only abyss:stele_read", kind="probe")
+            ctx.rcon(f"advancement grant {USERNAME} only abyss:stele_read_1", kind="probe")
             ev_g = ctx.wait_chat("【第 1 碑 · 终章】", 2.5)
             grant_probe = ev_g is not None
-            ctx.rcon(f"advancement revoke {USERNAME} only abyss:stele_read", kind="probe")
+            ctx.rcon(f"advancement revoke {USERNAME} only abyss:stele_read_1", kind="probe")
         except Exception as e:  # noqa: BLE001
             ctx.note(f"advancement grant 探针异常: {e}")
         ctx.note(
-            "advancement reward 探针（/advancement grant only abyss:stele_read）："
+            "advancement reward 探针（/advancement grant only abyss:stele_read_1 → read_adv → read/1）："
             + ("触发了读碑输出 → rewards.function 链路可用（真实右键仍需真人客户端验证）" if grant_probe
                else "未触发读碑输出（/advancement grant 可能不执行 rewards；右键链路保持未验证）")
         )
@@ -759,7 +760,7 @@ def run(ctx: Ctx) -> int:
         ctx.check(ok_restart and restart_count == n4,
                   f"重启后（区块载入后 paint_ready 重绘）碑文展示实体 = {n4}", f"count={restart_count}")
         ints = ctx.count_entities("type=minecraft:interaction")
-        ctx.check(ints == 12, "重启后 12 个 interaction 命中箱持久", f"count={ints}")
+        ctx.check(ints == 48, "重启后 interaction 命中箱持久（12 碑 + 36 触石 = 48）", f"count={ints}")
         same = True
         for k in range(1, 5):
             raw = ctx.slot_text(k)

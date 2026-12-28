@@ -8,12 +8,12 @@
   - 配置校验：真实 game.json["stele"] 通过；负向变异（槽位数/重名坐标/facing/高度/
     模板缺 {slot}/消息缺失/help 过长/缺桶/文本含引号/行拼接不符）必须报错；
   - 生成物：stele/* 函数 31 + roll 24 + paint 12 + read 12 共 67 个 stele 文件与
-    6 个 pick 谓词、1 个读碑 advancement；两次 build_pack 字节一致；
+    6 个 pick 谓词、12 个单 criterion 读碑进度；两次 build_pack 字节一致；
   - roll：桶内条数 n -> n-1 个前缀谓词（概率 1/(n-i+1)）+ 末项兜底 + #st_sel 赋值；
   - choose/carve：4 种模式分派、12 槽写入、#run ab_head 1..12 循环、兜底白碑；
   - paint：每槽 87 条 ×（题名 + 1~2 行）summon，坐标/朝向偏移/字色/字号/标签；
   - read：read_request 1..12/13/提示、read/K 空碑与题名、read_show 正文、read_newest、
-    read_adv 12 条 + revoke；advancement JSON 结构（interaction + nbt tag + rewards）；
+    read_adv 12 分派 + 12 撤销；每条进度 JSON 结构（单 criterion c：interaction + nbt tag + rewards）；
   - 交互：world/setup 放 12 组碑身方块 + interaction + paint_all；load 建 objective、
     零初始化、静默检查、paint_all，且不调 world/setup；tick 调 quiet_tick 且有三行；
   - 刻碑时机：finish/{victory,defeat,abandon} 顺序 carve -> cleanup -> notify；
@@ -161,7 +161,7 @@ def main() -> int:
     files = mod.build_pack(game)
     files2 = mod.build_pack(game)
     check(files == files2, "build_pack is deterministic (two builds byte-identical)")
-    stele_files = sorted(k for k in files if "/stele/" in k or k.endswith("stele_read.json"))
+    stele_files = sorted(k for k in files if "/stele/" in k or "/advancements/stele_read_" in k)
     top = {"choose", "quiet_pick", "carve", "quiet_tick", "quiet", "quiet_greet",
            "paint_ready", "paint_late", "paint_late2", "paint_all",
            "read_request", "read_show", "read_newest", "read_adv", "notify"}
@@ -202,7 +202,9 @@ def main() -> int:
             want = 1.0 / (n - i + 1)
             check(body.get("condition") == "minecraft:random_chance" and abs(body.get("chance", -1) - want) < 1e-6,
                   f"predicate pick/{n}/{i} chance = 1/{n - i + 1}")
-    check("data/abyss/advancements/stele_read.json" in files, "advancement stele_read.json generated")
+    check(all(f"data/abyss/advancements/stele_read_{k}.json" in files for k in range(1, 13))
+          and "data/abyss/advancements/stele_read.json" not in files,
+          "12 single-criterion walk-up advancements stele_read_1..12.json generated (legacy merged file gone)")
 
     # ================= 3. roll =================
     for b, ids in buckets.items():
@@ -363,25 +365,25 @@ def main() -> int:
 
     read_adv = fn(files, "stele/read_adv")
     ok = all(
-        f"execute as @s[advancements={{abyss:stele_read={{stele_{k}=true}}}}] run function abyss:stele/read/{k}" in read_adv
+        f"execute as @s[advancements={{abyss:stele_read_{k}={{c=true}}}}] run function abyss:stele/read/{k}" in read_adv
         for k in range(1, 13))
-    check(ok, "read_adv dispatches the 12 interaction criteria to read/K")
-    check("advancement revoke @s only abyss:stele_read" in read_adv, "read_adv revokes the criterion after firing")
-    adv = json.loads(files["data/abyss/advancements/stele_read.json"])
-    crit = adv.get("criteria", {})
-    check(set(crit) == {f"stele_{k}" for k in range(1, 13)}, "advancement defines criteria stele_1..stele_12")
-    ok = True
+    check(ok, "read_adv dispatches the 12 single-criterion advancements to read/K")
+    ok = all(f"advancement revoke @s only abyss:stele_read_{k}" in read_adv for k in range(1, 13))
+    check(ok, "read_adv revokes each per-stele advancement after firing (so it can fire again)")
+    adv_ok = True
     for k in range(1, 13):
-        c = crit.get(f"stele_{k}", {})
+        adv = json.loads(files[f"data/abyss/advancements/stele_read_{k}.json"])
+        crit = adv.get("criteria", {})
+        c = crit.get("c", {})
         ent = c.get("conditions", {}).get("entity", {})
         nbt = str(ent.get("nbt", ""))
-        if not (c.get("trigger") == "minecraft:player_interacted_with_entity"
+        if not (set(crit) == {"c"}
+                and c.get("trigger") == "minecraft:player_interacted_with_entity"
                 and ent.get("type") == "minecraft:interaction"
-                and f"ab_stele_int_{k}" in nbt and "Tags" in nbt):
-            ok = False
-    check(ok, "each criterion: player_interacted_with_entity on interaction entity tagged ab_stele_int_K")
-    check(adv.get("rewards", {}).get("function") == "abyss:stele/read_adv",
-          "advancement rewards.function -> abyss:stele/read_adv")
+                and f"ab_stele_int_{k}" in nbt and "Tags" in nbt
+                and adv.get("rewards", {}).get("function") == "abyss:stele/read_adv"):
+            adv_ok = False
+    check(adv_ok, "each stele_read_K.json: single criterion c (interaction tagged ab_stele_int_K) + rewards -> abyss:stele/read_adv")
 
     # ================= 7. 交互实体 / world/setup / load =================
     setup = fn(files, "world/setup")
@@ -408,7 +410,12 @@ def main() -> int:
     check(all(f"kill @e[type=minecraft:interaction,tag=ab_stele_int_{k}]" in setup for k in range(1, 13)),
           "world/setup clears the 12 old interaction hitboxes by exact tag (selector tags are exact-match)")
     check(setup.count("ab_stele_int_") == 24, "world/setup has 12 exact-tag kills + 12 hitbox summons, no stale references")
-    check(setup.rstrip().endswith("function abyss:stele/paint_all"), "world/setup repaints the ring after placing bodies")
+    last_ring = ring[12]
+    last_body = (f"setblock {ox + last_ring['x']} {oy + 3} {oz + last_ring['z']} "
+                 f"minecraft:lantern[hanging=false]")
+    paint_pos = setup.find("function abyss:stele/paint_all")
+    check(paint_pos != -1 and setup.find(last_body) != -1 and setup.find(last_body) < paint_pos,
+          "world/setup repaints the ring after placing bodies (B3/B4 world setup may follow)")
 
     load = fn(files, "load")
     for obj in ("ab_stele", "ab_head", "ab_last_stele", "ab_read"):
@@ -432,7 +439,7 @@ def main() -> int:
           "load carves quiet stele when an unowned run was in phase 8")
     tick = fn(files, "tick")
     tlines = [ln for ln in tick.splitlines() if ln.strip() and not ln.startswith("#")]
-    check(len(tlines) in (4, 5), f"tick has 4 B2 executors (+ optional B3 echo/tick) (got {len(tlines)})")
+    check(len(tlines) == 6, f"tick has 6 executors: B2×4 + echo/tick + verb/tick (got {len(tlines)})")
     check(tlines[0] == "execute as @a at @s run function abyss:player/tick", "tick line 1: player/tick")
     check(tlines[1] == "execute as @a[tag=ab_owner] at @s run function abyss:run/tick", "tick line 2: run/tick")
     check(tlines[2] == "function abyss:stele/quiet_tick", "tick line 3: quiet_tick (unconditional, guarded inside; must be a bare `function`, not `run function`)")
@@ -444,6 +451,8 @@ def main() -> int:
                      " run function abyss:stele/paint_ready")
     check(tlines[3] == paint_trigger,
           "tick line 4: paint_ready once all four corner hitboxes (covering camp's 4 chunks) are entity-loaded")
+    check(tlines[4] == "function abyss:echo/tick", "tick line 5: echo/tick (B3; must come after paint_ready)")
+    check(tlines[5] == "function abyss:verb/tick", "tick line 6: verb/tick (B4; must be last)")
     player_tick = fn(files, "player/tick")
     check("execute if score #run ab_quiet matches 1 if entity @s[tag=ab_owner] run function abyss:stele/quiet_greet" in player_tick,
           "player/tick greets the returning owner when a quiet stele was carved")

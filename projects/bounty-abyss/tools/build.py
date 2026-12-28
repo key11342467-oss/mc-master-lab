@@ -20,6 +20,7 @@ if str(TOOLS_DIR) not in sys.path:
 import gen_world  # noqa: E402
 import stele_ingame  # noqa: E402
 import echo_ingame  # noqa: E402
+import verb_ingame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
@@ -53,7 +54,7 @@ TAG_INFO = {
 }
 
 TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy",
-            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read"]
+            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read", "ab_verb"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
@@ -77,6 +78,9 @@ STELE_ARCHIVE_OBJECTIVES = ["ab_stele", "ab_head", "ab_last_stele"]
 # ab_echo = 档案 objective（上一碑 pid、岔路痕数、灯的计时/航点/周期）。
 ECHO_STATE_OBJECTIVES = ["ab_hit_fork"]
 ECHO_ARCHIVE_OBJECTIVES = ["ab_echo"]
+# B4 动词层：ab_vflag = 档案 objective（45 个触层旗标、9 个计数、4 个运行时计数器）；
+# 运行时由 run/start 的 verb/reset 清零；load 用 add 0 零初始化。
+VERB_ARCHIVE_OBJECTIVES = ["ab_vflag"]
 STATE_OBJECTIVES = STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
@@ -272,7 +276,7 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
             specs.append((name, criteria))
 
     for obj in (STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES
-                + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES):
+                + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES + VERB_ARCHIVE_OBJECTIVES):
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -287,7 +291,7 @@ def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
-                "relics", "routes", "events", "shop", "stele", "echo"):
+                "relics", "routes", "events", "shop", "stele", "echo", "verb"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -470,6 +474,10 @@ def validate_config(game: dict) -> None:
         echo_ingame.validate_config(game, ROOT)
     except echo_ingame.EchoConfigError as exc:
         raise ConfigError(str(exc)) from exc
+    try:
+        verb_ingame.validate_config(game, ROOT)
+    except verb_ingame.VerbConfigError as exc:
+        raise ConfigError(str(exc)) from exc
 
 
 V3_RELIC_EFFECTS = {"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp",
@@ -650,6 +658,7 @@ class Builder:
         self.shop = game.get("shop", {})
         self.stele_pool: dict = {}
         self.echo_ctx: dict = {}
+        self.verb_ctx: dict = {}
         self.world = game.get("world", {"rooms": {}, "spawn_points": [], "boss_spawn": [13, 1, 20]})
         self.room_order = list(gen_world.ROOM_ORDER)
         self.room_index = {name: i for i, name in enumerate(self.room_order)}
@@ -871,6 +880,8 @@ class Builder:
         p.fn("load", "scoreboard players set #run ab_paint_wait 1")
         # B3 三回响：档案分数零初始化（add 0，/reload 不覆盖已有回响：上一碑 pid、岔路痕数、灯计时/航点/周期）
         p.fn("load", *echo_ingame.load_lines())
+        # B4 动词层：档案分数零初始化（add 0，/reload 不覆盖触层旗标）
+        p.fn("load", *verb_ingame.load_lines())
         p.fn("load", f"say {self.game['title']} {self.game['release']} loaded. Use /trigger ab_help set 1")
 
         p.fn("tick",
@@ -884,7 +895,9 @@ class Builder:
              " if entity @e[type=minecraft:interaction,tag=ab_stele_int_12]"
              " run function abyss:stele/paint_ready",
              # B3 存在转向：游荡的灯按节律走点（必须排在 tick 里，随服务器 tick 推进）
-             "function abyss:echo/tick")
+             "function abyss:echo/tick",
+             # B4 动词层：滑石站位检测（站上去才累计；离开清零）
+             "function abyss:verb/tick")
 
     def build_arena(self) -> None:
         p = self.pack
@@ -1268,6 +1281,8 @@ class Builder:
                 trig_lines.append("execute if score @s ab_leave matches 1.. run function abyss:run/leave")
             elif t == "ab_read":
                 trig_lines.append("execute if score @s ab_read matches 1.. run function abyss:stele/read_request")
+            elif t == "ab_verb":
+                trig_lines.append("execute if score @s ab_verb matches 1.. run function abyss:verb/request")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1392,6 +1407,7 @@ class Builder:
             tellraw("@s", text("9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生），战利品与强度随词缀变化。", "gold")),
             tellraw("@s", text("10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 8 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。", "gold")),
             tellraw("@s", text(self.game["stele"]["messages"]["help_line"], "aqua")),
+            tellraw("@s", text(self.game["verb"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。", "red")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
@@ -1433,6 +1449,8 @@ class Builder:
             "# M1-2: place the 10 world rooms, then spawn the player in the entrance hall",
             "execute in minecraft:overworld run function abyss:world/setup",
             "function abyss:run/reset_scores",
+            # B4 动词层 reset 在 world/setup（重建触石/浮字）与 reset_scores 之后：清旗标/计数/首触文本
+            "function abyss:verb/reset",
             # B3 三回响 apply 必须在 world/setup（重放房间方块）与 reset_scores（清 ab_hit_fork）之后
             "function abyss:echo/apply",
             "scoreboard players set #run ab_room 1",
@@ -1453,6 +1471,7 @@ class Builder:
             "scoreboard objectives setdisplay sidebar ab_hud",
             "function abyss:hud/sidebar_update",
             "function abyss:run/open_draft",
+            "function abyss:verb/hint",
             "playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 1.3",
         )
         reset = ["scoreboard players set #run ab_phase 0"]
@@ -2238,6 +2257,7 @@ class Builder:
             "execute in minecraft:overworld run kill @e[tag=ab_enemy]",
             "execute in minecraft:overworld run kill @e[tag=ab_anchor]",
             "execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]",
+            "function abyss:verb/cleanup",
             "bossbar set abyss:boss players",
             "bossbar set abyss:boss visible false",
             "stopsound @s music bounty_abyss:bgm_act1",
@@ -2885,6 +2905,7 @@ class Builder:
                     f"execute in minecraft:overworld run summon minecraft:marker "
                     f"{crowd(ox + dx)} {crowd(oy + dy)} {crowd(oz + dz)} {{Tags:[\"ab_gate\"]}}")
         lines += stele_ingame.world_setup_lines(self.game)
+        lines += verb_ingame.world_setup_lines(self.game)
         p.fn("world/setup", *lines)
 
     # ----- M1-2: world rooms / walking between rooms
@@ -3163,6 +3184,7 @@ class Builder:
             "function abyss:hud/marks",
             "function abyss:hud/relics",
             "function abyss:hud/kills",
+            "function abyss:hud/verb",
         ]
         p.fn("hud/sidebar_update", *upd)
 
@@ -3206,6 +3228,10 @@ class Builder:
         """B3 世界三回响：abyss:echo/*（措辞回响 / 存在转向 / 路径记痕）。"""
         self.echo_ctx = echo_ingame.build(self.pack, self.game)
 
+    def build_verb(self) -> None:
+        """B4 动词层：abyss:verb/* 与 abyss:hud/verb（九间房 × 五块触石）。"""
+        self.verb_ctx = verb_ingame.build(self.pack, self.game)
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -3230,6 +3256,7 @@ class Builder:
         self.build_presentation()
         self.build_stele()
         self.build_echo()
+        self.build_verb()
         self.build_world()
         self.build_rooms()
         self.build_spawns()

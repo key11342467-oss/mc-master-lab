@@ -1,6 +1,7 @@
 # M1-2: place the 10 world rooms, then spawn the player in the entrance hall
 execute in minecraft:overworld run function abyss:world/setup
 function abyss:run/reset_scores
+function abyss:verb/reset
 function abyss:echo/apply
 scoreboard players set #run ab_room 1
 scoreboard players set #run ab_phase 2
@@ -20,4 +21,5 @@ tag @s add ab_owner
 scoreboard objectives setdisplay sidebar ab_hud
 function abyss:hud/sidebar_update
 function abyss:run/open_draft
+function abyss:verb/hint
 playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 1.3

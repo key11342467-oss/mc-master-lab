@@ -1,0 +1,654 @@
+{
+  "schema": 1,
+  "count": 45,
+  "verbs": {
+    "m": "摸",
+    "l": "听",
+    "w": "等",
+    "s": "说",
+    "r": "读"
+  },
+  "rooms": [
+    "entrance",
+    "combat_a",
+    "combat_b",
+    "fork",
+    "elite",
+    "rest",
+    "event",
+    "shop",
+    "boss"
+  ],
+  "entries": [
+    {
+      "id": 1,
+      "room": "entrance",
+      "room_id": 1,
+      "verb": "m",
+      "first": [
+        "它摸到石面上一层薄锈，",
+        "搓掉后底下还是凉的。"
+      ],
+      "text": "它摸到石面上一层薄锈，搓掉后底下还是凉的。",
+      "repeat": "这回没搓。",
+      "chars": 21,
+      "repeat_chars": 5
+    },
+    {
+      "id": 2,
+      "room": "entrance",
+      "room_id": 1,
+      "verb": "l",
+      "first": [
+        "它贴着石面听，",
+        "头顶的灯在石里响了一遍。"
+      ],
+      "text": "它贴着石面听，头顶的灯在石里响了一遍。",
+      "repeat": "灯又响了一遍。",
+      "chars": 19,
+      "repeat_chars": 7
+    },
+    {
+      "id": 3,
+      "room": "entrance",
+      "room_id": 1,
+      "verb": "w",
+      "first": [
+        "它站在歇脚石上等，",
+        "北门和南门都没开。"
+      ],
+      "text": "它站在歇脚石上等，北门和南门都没开。",
+      "repeat": "北门开了一道缝。",
+      "chars": 18,
+      "repeat_chars": 8
+    },
+    {
+      "id": 4,
+      "room": "entrance",
+      "room_id": 1,
+      "verb": "s",
+      "first": [
+        "它对着石头低声报了个名字，",
+        "悬赏上那个。"
+      ],
+      "text": "它对着石头低声报了个名字，悬赏上那个。",
+      "repeat": "石头没应。",
+      "chars": 19,
+      "repeat_chars": 5
+    },
+    {
+      "id": 5,
+      "room": "entrance",
+      "room_id": 1,
+      "verb": "r",
+      "first": [
+        "石上刻着「北门」和箭头，",
+        "它照箭头走，到了南门。"
+      ],
+      "text": "石上刻着「北门」和箭头，它照箭头走，到了南门。",
+      "repeat": "它没再照箭头走。",
+      "chars": 23,
+      "repeat_chars": 8
+    },
+    {
+      "id": 6,
+      "room": "combat_a",
+      "room_id": 2,
+      "verb": "m",
+      "first": [
+        "它摸到石面被磨得发亮，",
+        "细纹快没了。"
+      ],
+      "text": "它摸到石面被磨得发亮，细纹快没了。",
+      "repeat": "凹处是温的。",
+      "chars": 17,
+      "repeat_chars": 6
+    },
+    {
+      "id": 7,
+      "room": "combat_a",
+      "room_id": 2,
+      "verb": "l",
+      "first": [
+        "它把耳朵贴在石面上，",
+        "听见石里有脚步声绕了半圈。"
+      ],
+      "text": "它把耳朵贴在石面上，听见石里有脚步声绕了半圈。",
+      "repeat": "脚步声停了。",
+      "chars": 23,
+      "repeat_chars": 6
+    },
+    {
+      "id": 8,
+      "room": "combat_a",
+      "room_id": 2,
+      "verb": "w",
+      "first": [
+        "它在歇脚石上等，",
+        "铜环里的灰吹到矮台上。"
+      ],
+      "text": "它在歇脚石上等，铜环里的灰吹到矮台上。",
+      "repeat": "矮台上的灰积住了。",
+      "chars": 19,
+      "repeat_chars": 9
+    },
+    {
+      "id": 9,
+      "room": "combat_a",
+      "room_id": 2,
+      "verb": "s",
+      "first": [
+        "它低声说「就到这儿」，",
+        "石头回了一声「嗯」。"
+      ],
+      "text": "它低声说「就到这儿」，石头回了一声「嗯」。",
+      "repeat": "它没再说第二遍。",
+      "chars": 21,
+      "repeat_chars": 8
+    },
+    {
+      "id": 10,
+      "room": "combat_a",
+      "room_id": 2,
+      "verb": "r",
+      "first": [
+        "它读到石上的「站住」，",
+        "字口被鞋底磨平了。"
+      ],
+      "text": "它读到石上的「站住」，字口被鞋底磨平了。",
+      "repeat": "它没站住。",
+      "chars": 20,
+      "repeat_chars": 5
+    },
+    {
+      "id": 11,
+      "room": "combat_b",
+      "room_id": 3,
+      "verb": "m",
+      "first": [
+        "它按了按石面上凿的方环，",
+        "棱角已经磨圆了。"
+      ],
+      "text": "它按了按石面上凿的方环，棱角已经磨圆了。",
+      "repeat": "棱角又圆了一点。",
+      "chars": 20,
+      "repeat_chars": 8
+    },
+    {
+      "id": 12,
+      "room": "combat_b",
+      "room_id": 3,
+      "verb": "l",
+      "first": [
+        "它贴着石面听，",
+        "听见四根柱子依次响了一遍。"
+      ],
+      "text": "它贴着石面听，听见四根柱子依次响了一遍。",
+      "repeat": "第五声没来。",
+      "chars": 20,
+      "repeat_chars": 6
+    },
+    {
+      "id": 13,
+      "room": "combat_b",
+      "room_id": 3,
+      "verb": "w",
+      "first": [
+        "它站在歇脚石上等，",
+        "脚底一格凉一格温。"
+      ],
+      "text": "它站在歇脚石上等，脚底一格凉一格温。",
+      "repeat": "这回两格都凉。",
+      "chars": 18,
+      "repeat_chars": 7
+    },
+    {
+      "id": 14,
+      "room": "combat_b",
+      "room_id": 3,
+      "verb": "s",
+      "first": [
+        "它低声问「里面有人吗」，",
+        "石里答「有」。"
+      ],
+      "text": "它低声问「里面有人吗」，石里答「有」。",
+      "repeat": "这回答「没有」。",
+      "chars": 19,
+      "repeat_chars": 8
+    },
+    {
+      "id": 15,
+      "room": "combat_b",
+      "room_id": 3,
+      "verb": "r",
+      "first": [
+        "它凑近石面读，",
+        "字到「别回头」就没了。"
+      ],
+      "text": "它凑近石面读，字到「别回头」就没了。",
+      "repeat": "它也没回头。",
+      "chars": 18,
+      "repeat_chars": 6
+    },
+    {
+      "id": 16,
+      "room": "fork",
+      "room_id": 4,
+      "verb": "m",
+      "first": [
+        "它摸到石面裂了一道缝，",
+        "缝里比外面凉。"
+      ],
+      "text": "它摸到石面裂了一道缝，缝里比外面凉。",
+      "repeat": "缝里有风。",
+      "chars": 18,
+      "repeat_chars": 5
+    },
+    {
+      "id": 17,
+      "room": "fork",
+      "room_id": 4,
+      "verb": "l",
+      "first": [
+        "它把耳朵贴上石面，",
+        "听见四扇门后都有响动。"
+      ],
+      "text": "它把耳朵贴上石面，听见四扇门后都有响动。",
+      "repeat": "响的是同一扇门。",
+      "chars": 20,
+      "repeat_chars": 8
+    },
+    {
+      "id": 18,
+      "room": "fork",
+      "room_id": 4,
+      "verb": "w",
+      "first": [
+        "它站在歇脚石上等，",
+        "石柱灯一盏一盏亮起来。"
+      ],
+      "text": "它站在歇脚石上等，石柱灯一盏一盏亮起来。",
+      "repeat": "亮到第三盏停了。",
+      "chars": 20,
+      "repeat_chars": 8
+    },
+    {
+      "id": 19,
+      "room": "fork",
+      "room_id": 4,
+      "verb": "s",
+      "first": [
+        "它低声问「往哪走」，",
+        "石头回了个「北」。"
+      ],
+      "text": "它低声问「往哪走」，石头回了个「北」。",
+      "repeat": "它往南走了。",
+      "chars": 19,
+      "repeat_chars": 6
+    },
+    {
+      "id": 20,
+      "room": "fork",
+      "room_id": 4,
+      "verb": "r",
+      "first": [
+        "四道刻痕指向四个方向，",
+        "它只认得出三道。"
+      ],
+      "text": "四道刻痕指向四个方向，它只认得出三道。",
+      "repeat": "它朝磨平的那道走了。",
+      "chars": 19,
+      "repeat_chars": 10
+    },
+    {
+      "id": 21,
+      "room": "elite",
+      "room_id": 5,
+      "verb": "m",
+      "first": [
+        "它摸到石面有一块发烫，",
+        "正对着红灯。"
+      ],
+      "text": "它摸到石面有一块发烫，正对着红灯。",
+      "repeat": "那块还烫着。",
+      "chars": 17,
+      "repeat_chars": 6
+    },
+    {
+      "id": 22,
+      "room": "elite",
+      "room_id": 5,
+      "verb": "l",
+      "first": [
+        "它把耳朵贴到石面上，",
+        "石里铁链拖地，越来越近。"
+      ],
+      "text": "它把耳朵贴到石面上，石里铁链拖地，越来越近。",
+      "repeat": "链子停在它脚边。",
+      "chars": 22,
+      "repeat_chars": 8
+    },
+    {
+      "id": 23,
+      "room": "elite",
+      "room_id": 5,
+      "verb": "w",
+      "first": [
+        "它站在歇脚石上等，",
+        "没人来伏击。"
+      ],
+      "text": "它站在歇脚石上等，没人来伏击。",
+      "repeat": "红灯先灭了。",
+      "chars": 15,
+      "repeat_chars": 6
+    },
+    {
+      "id": 24,
+      "room": "elite",
+      "room_id": 5,
+      "verb": "s",
+      "first": [
+        "它低声报了个假名字，",
+        "四只铁笼跟着念了一遍。"
+      ],
+      "text": "它低声报了个假名字，四只铁笼跟着念了一遍。",
+      "repeat": "第四只念错了。",
+      "chars": 21,
+      "repeat_chars": 7
+    },
+    {
+      "id": 25,
+      "room": "elite",
+      "room_id": 5,
+      "verb": "r",
+      "first": [
+        "它读到「别出声」，",
+        "底下又添了「快跑」。"
+      ],
+      "text": "它读到「别出声」，底下又添了「快跑」。",
+      "repeat": "它只做到前一条。",
+      "chars": 19,
+      "repeat_chars": 8
+    },
+    {
+      "id": 26,
+      "room": "rest",
+      "room_id": 6,
+      "verb": "m",
+      "first": [
+        "它摸到石面有一层薄灰，",
+        "灰底下还温。"
+      ],
+      "text": "它摸到石面有一层薄灰，灰底下还温。",
+      "repeat": "灰蹭掉了，底下更温。",
+      "chars": 17,
+      "repeat_chars": 10
+    },
+    {
+      "id": 27,
+      "room": "rest",
+      "room_id": 6,
+      "verb": "l",
+      "first": [
+        "它挨着石面听，",
+        "石里有柴火轻轻炸了一声。"
+      ],
+      "text": "它挨着石面听，石里有柴火轻轻炸了一声。",
+      "repeat": "柴又响了一下。",
+      "chars": 19,
+      "repeat_chars": 7
+    },
+    {
+      "id": 28,
+      "room": "rest",
+      "room_id": 6,
+      "verb": "w",
+      "first": [
+        "它坐在歇脚石上等，",
+        "营火矮了一截。"
+      ],
+      "text": "它坐在歇脚石上等，营火矮了一截。",
+      "repeat": "灰又厚了一层。",
+      "chars": 16,
+      "repeat_chars": 7
+    },
+    {
+      "id": 29,
+      "room": "rest",
+      "room_id": 6,
+      "verb": "s",
+      "first": [
+        "它低声说「再坐一会儿」，",
+        "石里回了句「坐吧」。"
+      ],
+      "text": "它低声说「再坐一会儿」，石里回了句「坐吧」。",
+      "repeat": "石头没赶它。",
+      "chars": 22,
+      "repeat_chars": 6
+    },
+    {
+      "id": 30,
+      "room": "rest",
+      "room_id": 6,
+      "verb": "r",
+      "first": [
+        "它读到拾薪人的名字，",
+        "有几个划掉了。"
+      ],
+      "text": "它读到拾薪人的名字，有几个划掉了。",
+      "repeat": "它把划掉的也念了。",
+      "chars": 17,
+      "repeat_chars": 9
+    },
+    {
+      "id": 31,
+      "room": "event",
+      "room_id": 7,
+      "verb": "m",
+      "first": [
+        "它摸到石面上凝着蜡油，",
+        "一按一个浅坑。"
+      ],
+      "text": "它摸到石面上凝着蜡油，一按一个浅坑。",
+      "repeat": "蜡油还是软的。",
+      "chars": 18,
+      "repeat_chars": 7
+    },
+    {
+      "id": 32,
+      "room": "event",
+      "room_id": 7,
+      "verb": "l",
+      "first": [
+        "它贴着石面听，",
+        "石里蜡烛一根接一根点起来。"
+      ],
+      "text": "它贴着石面听，石里蜡烛一根接一根点起来。",
+      "repeat": "点到一半停了。",
+      "chars": 20,
+      "repeat_chars": 7
+    },
+    {
+      "id": 33,
+      "room": "event",
+      "room_id": 7,
+      "verb": "w",
+      "first": [
+        "它站在歇脚石上等，",
+        "祭坛上的蜡烛烧短了一截。"
+      ],
+      "text": "它站在歇脚石上等，祭坛上的蜡烛烧短了一截。",
+      "repeat": "烛芯爆了一下。",
+      "chars": 21,
+      "repeat_chars": 7
+    },
+    {
+      "id": 34,
+      "room": "event",
+      "room_id": 7,
+      "verb": "s",
+      "first": [
+        "它低声说「再添一根」，",
+        "石里回「够了」。"
+      ],
+      "text": "它低声说「再添一根」，石里回「够了」。",
+      "repeat": "蜡烛还是那么多。",
+      "chars": 19,
+      "repeat_chars": 8
+    },
+    {
+      "id": 35,
+      "room": "event",
+      "room_id": 7,
+      "verb": "r",
+      "first": [
+        "石上刻着点烛人的名字，",
+        "它一层一层往下读。"
+      ],
+      "text": "石上刻着点烛人的名字，它一层一层往下读。",
+      "repeat": "最底下那层认不清。",
+      "chars": 20,
+      "repeat_chars": 9
+    },
+    {
+      "id": 36,
+      "room": "shop",
+      "room_id": 8,
+      "verb": "m",
+      "first": [
+        "它摸到石面缝里卡着草屑，",
+        "抠出来半根。"
+      ],
+      "text": "它摸到石面缝里卡着草屑，抠出来半根。",
+      "repeat": "缝里还有。",
+      "chars": 18,
+      "repeat_chars": 5
+    },
+    {
+      "id": 37,
+      "room": "shop",
+      "room_id": 8,
+      "verb": "l",
+      "first": [
+        "它把耳朵凑到石面上，",
+        "石里有一口钟在慢慢响。"
+      ],
+      "text": "它把耳朵凑到石面上，石里有一口钟在慢慢响。",
+      "repeat": "钟慢了一拍。",
+      "chars": 21,
+      "repeat_chars": 6
+    },
+    {
+      "id": 38,
+      "room": "shop",
+      "room_id": 8,
+      "verb": "w",
+      "first": [
+        "它站在歇脚石上等，",
+        "掌柜一直没回来。"
+      ],
+      "text": "它站在歇脚石上等，掌柜一直没回来。",
+      "repeat": "钟没再响。",
+      "chars": 17,
+      "repeat_chars": 5
+    },
+    {
+      "id": 39,
+      "room": "shop",
+      "room_id": 8,
+      "verb": "s",
+      "first": [
+        "它低声问「能赊吗」，",
+        "石里答「记上」。"
+      ],
+      "text": "它低声问「能赊吗」，石里答「记上」。",
+      "repeat": "名字就记下了。",
+      "chars": 18,
+      "repeat_chars": 7
+    },
+    {
+      "id": 40,
+      "room": "shop",
+      "room_id": 8,
+      "verb": "r",
+      "first": [
+        "赊账的名字刻在石上，",
+        "它读到最长那行停了。"
+      ],
+      "text": "赊账的名字刻在石上，它读到最长那行停了。",
+      "repeat": "最长那行是它的。",
+      "chars": 20,
+      "repeat_chars": 8
+    },
+    {
+      "id": 41,
+      "room": "boss",
+      "room_id": 9,
+      "verb": "m",
+      "first": [
+        "它摸到石面底下压着余烬，",
+        "按久了发烫。"
+      ],
+      "text": "它摸到石面底下压着余烬，按久了发烫。",
+      "repeat": "余烬还没灭。",
+      "chars": 18,
+      "repeat_chars": 6
+    },
+    {
+      "id": 42,
+      "room": "boss",
+      "room_id": 9,
+      "verb": "l",
+      "first": [
+        "它把耳朵压在石面上，",
+        "石里的回声撞到尽头又回来。"
+      ],
+      "text": "它把耳朵压在石面上，石里的回声撞到尽头又回来。",
+      "repeat": "尽头又远了一截。",
+      "chars": 23,
+      "repeat_chars": 8
+    },
+    {
+      "id": 43,
+      "room": "boss",
+      "room_id": 9,
+      "verb": "w",
+      "first": [
+        "它在歇脚石上等，",
+        "王座一直空着。"
+      ],
+      "text": "它在歇脚石上等，王座一直空着。",
+      "repeat": "王座落了层灰。",
+      "chars": 15,
+      "repeat_chars": 7
+    },
+    {
+      "id": 44,
+      "room": "boss",
+      "room_id": 9,
+      "verb": "s",
+      "first": [
+        "它低声说「换个名字」，",
+        "石里回「王」。"
+      ],
+      "text": "它低声说「换个名字」，石里回「王」。",
+      "repeat": "它没换成。",
+      "chars": 18,
+      "repeat_chars": 5
+    },
+    {
+      "id": 45,
+      "room": "boss",
+      "room_id": 9,
+      "verb": "r",
+      "first": [
+        "石上刻着「王」，",
+        "它念成了「土」。"
+      ],
+      "text": "石上刻着「王」，它念成了「土」。",
+      "repeat": "它又念成「土」。",
+      "chars": 16,
+      "repeat_chars": 8
+    }
+  ]
+}

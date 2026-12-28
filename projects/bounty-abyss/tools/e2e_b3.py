@@ -187,9 +187,22 @@ def check_lamp(ctx: Ctx, period: int, label: str) -> bool:
     灯在 echo/apply 时 #echo_w_t=0，echo/tick 每 tick +1，到 period 的倍数就走一步并清零。
     读到 w_t 时已累计的 tick 能精确换算「距下一步还有多久」，比固定等待窗口稳。
     """
-    wp0 = e_score(ctx, "#echo_w_pos") or 0
+    # 一致基线：w_pos 在两次相邻读之间没变才采用（否则「读 wp0 后、读 wt0 前正好走一步」会让
+    # wp0 是旧位、wt0 已清零 → 期望被错算成 0.75s 而实际首步 ~0.09s，产生假 FAIL）。
+    wp0 = None
+    wt0 = 0
+    for _ in range(30):
+        wp_a = e_score(ctx, "#echo_w_pos")
+        wt_a = e_score(ctx, "#echo_w_t")
+        wp_b = e_score(ctx, "#echo_w_pos")
+        if wp_a is not None and wp_a == wp_b:
+            wp0, wt0 = wp_a, (wt_a or 0)
+            break
+        time.sleep(0.03)
+    if wp0 is None:
+        wp0 = e_score(ctx, "#echo_w_pos") or 0
+        wt0 = e_score(ctx, "#echo_w_t") or 0
     t0 = time.time()
-    wt0 = e_score(ctx, "#echo_w_t") or 0
     first = None
     end = t0 + 4.4
     samples = []
@@ -268,6 +281,10 @@ def reset_echo_env(ctx: Ctx) -> None:
                 and ctx.count_entities("type=minecraft:interaction") == 0
                 and allay_count(ctx) == 0 and word_count(ctx) == 0):
             break
+    # 清场窗口里若上一场（例如紧挨着的 e2e_b2）留下灯/词，echo/tick 会继续给 #echo_w_t 累加；
+    # 等旧实体清空后再把回响局内分数归零一次（清场应先于断言）。
+    for holder in ("#echo_pid", "#echo_crack", "#echo_w_t", "#echo_w_pos", "#echo_period"):
+        ctx.set_score(holder, "ab_echo", 0)
 
 
 # --------------------------------------------------------------------------- main flow

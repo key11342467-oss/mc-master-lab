@@ -4,20 +4,21 @@
 
 - 当前稳定版本：**V3 奇遇与遗物**（`3.0.0`）
 - 发布包：`dist/bounty-abyss-v3.0.0.zip`（放进 `<存档>/datapacks/` 即可）
-- **V4 世界化切片 2（预览，`4.0.0-slice.2`）**：`dist/bounty-abyss-v4.0.0-slice.2.zip` — 十间真 3D 房间、铁栅门推进、侧边栏 HUD、10 个自绘图标与图标字体、1 首 BGM 与 5 个音效、**营地碑林**（12 块碑：每局结束刻下一块战记碑，右键可读、跨重进持久）；试玩与限制见 [docs/versions/v4-slice.2.md](../../docs/versions/v4-slice.2.md)
-- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
+- **V4 世界化切片 4（预览，`4.0.0-slice.4`）**：`dist/bounty-abyss-v4.0.0-slice.4.zip` — 切片 1–3 全部内容（十间真 3D 房间、铁栅门推进、侧边栏 HUD、10 个自绘图标与图标字体、1 首 BGM 与 5 个音效、**营地碑林**、**世界三回响**）+ **B4 动词层**（九室 × 五动词：摸 / 听 / 等 / 说 / 读；首触才出字、重复触只给短句、滑石等待、HUD「已触 x/5」、`/trigger ab_verb` 兜底）；试玩与限制见 [docs/versions/v4-slice.4.md](../../docs/versions/v4-slice.4.md)
+- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
 - V1–V6 路线与进度：[docs/versions/README.md](../../docs/versions/README.md)
 
-## V4 世界化切片 2 试玩（预览）
+## V4 世界化切片 4 试玩（预览）
 
-切片 2 在切片 1 的**十间 3D 房间**（营地 / 入口 / 战斗 ×2 / 精英 / 余烬营地 / 命运岔口 / 流浪商人 / 分岔厅 / 首领房）与走门推进之上，加了**营地碑林**：营地三面立着 12 块碑，每局结束——胜利、败北、放弃，或中途离开后回来——都会刻下一块战记碑（题名 + 一两行诗句）。碑文由这一局做过的事决定：拿过遗物、买过东西、回避或经历了哪个事件、打过什么节点，还是空手而归。12 块写满后覆盖最旧的一块；重进世界、重开存档，碑文与右键都在。侧边栏 HUD、`bounty_abyss:` 音效与 BGM、10 个程序化像素图标与独立图标字体同切片 1；规则、卡牌、敌人、事件、遗物与 V3 完全相同（内容冻结）。
+切片 4 在切片 1–3（**十间 3D 房间**与走门推进、侧边栏 HUD、资源包与 BGM、**营地碑林**、**世界三回响**）之上，加了 **B4 动词层**：除了营地，每一间房都藏着五处可触——**摸**（纹石）、**听**（回音石）、**等**（2×2 滑石，站上去等 2.5 秒）、**说**（低语石）、**读**（刻字石）。第一次触到某一层，才会浮出那一层的两行字（并响起提示音）；再触只给一句短句、不再出字。侧栏第 7 行显示当前房间「已触 x/5」。每一层写什么由房间实景决定（入口的门与灯、战斗巷的锈与风、岔口的雾与三条路、首领的王座…）。碑林与回响仍是「一局留下的痕迹」：营地的碑刻着你这一局做过的事，下一局的入口与岔路会回响上一块碑；动词层则是「这一间房此刻才被你说出来」的里侧。规则、卡牌、敌人、事件、遗物与 V3 完全相同（内容冻结）。
 
-1. 解压 `dist/bounty-abyss-v4.0.0-slice.2.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
+1. 解压 `dist/bounty-abyss-v4.0.0-slice.4.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
 2. 把 `datapack/` 里的内容放进存档的 `<世界>/datapacks/bounty_abyss/`；把 `resourcepack/BountyAbyssResources.zip` 复制成 `<世界>/resources.zip`。
 3. 用 1.20.1 进世界，聊天栏点「开始挑战」或 `/trigger ab_start set 1`；首次开始会在远处自动放置十间房并传送，**等 2–3 秒**。
 4. 清光房间里的敌人，等聊天栏提示「前路已开」，再走进**铁栅门 / 裂隙**进入下一间；岔路、事件、商店与抽秘卷照旧用聊天栏按钮或 `/trigger`。
-5. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）。碑文只记这一局留下的痕迹，不解释规则。
-6. 已知限制：只有第一幕、没有游侠与 B3+ 碑名系统；自动通关脚本仍在调稳；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；**尚未真人试玩**，碑文观感/字号与真机右键未验收。细节与验证状态见 [docs/versions/v4-slice.2.md](../../docs/versions/v4-slice.2.md)。
+5. 每间房逛一逛：四角各有一块带字的小石头（**摸 / 听 / 说 / 读**），房中央附近有一块 2×2 的**滑石**（站上去等 2.5 秒 = **等**）。第一次触到会给两行浮字；再触只有一句短句。也可以 `/trigger ab_verb set 1`..`5`（1 摸 2 听 3 等 4 说 5 读）兜底。
+6. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）；下一局入口大厅会浮着上一碑的实词，游荡的灯按碑的类别换节律，到过岔路会让岔路地板多一道裂纹。
+7. 已知限制：只有第一幕、没有游侠与 B5+ 碑名系统（确认协议 / 里侧翻面）；自动通关脚本仍在调稳；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；**尚未真人试玩**，浮字观感、滑石手感、真机右键/踩踏未验收。细节与验证状态见 [docs/versions/v4-slice.4.md](../../docs/versions/v4-slice.4.md)。
 
 ## 一分钟上手
 
@@ -71,6 +72,7 @@
 | 使用职业技能 | 右键「余震符文」 |
 | 放弃本局 | `/trigger ab_abandon set 1` |
 | 读碑（营地碑林） | 右键碑身，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑） |
+| 触发动词层（兜底） | `/trigger ab_verb set 1`..`5`（1 摸 2 听 3 等 4 说 5 读；当前房生效；6 或未开局只给提示） |
 | 开关玩法说明 | `/trigger ab_help set 1` |
 | 管理员清场 | `/function abyss:admin/reset` |
 
@@ -116,10 +118,23 @@
 
 证据：`tests/evidence/b2-e2e-playthrough.txt`（91 项）、`b2-e2e-rcon.jsonl`、`b2-e2e-bot.jsonl`、`b2-e2e-server.log`、`tests/evidence/v4-e2e-*`、`docs/research/2026-12-29-b2-stele-grove.md`、`docs/research/2026-12-29-b2-stele-pool.md`、`docs/versions/v4-slice.2.md`。
 
-## 已知限制（V3 / V4 切片 2）
+## 验证状态（V4 切片 4 · 动词层）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线不变量 + 文本 + 动词层接线 | `test_build.py` PASS（`BUILD: 743 functions, 75 predicates, 869 files`）；`test_verb_texts.py` **9/9 节 2104/2104**；`test_verb_ingame.py` **118 PASS**；`test_stele_ingame.py` 456；`test_echo_ingame.py` 149；`test_e2e_v4.py` 175；`test_e2e_b4.py --final` 178；`test_slice.py` 54；`gen_world.py --check` 10/10 | PASS |
+| 切片 4 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.4.zip`（882 条目，1,170,835 B，sha256 `318d4d92…eccfd4`）；`test_slice.py` 54 PASS；切片 1–3 zip 未被改动 | PASS |
+| B4 动词层实机（Fabric 1.20.1 + Carpet + Mineflayer + RCON） | `tools/e2e_b4.py`：**89 PASS / 0 FAIL**（A–I 九组 + 部署/启停共 89 项；含真实右键 D3（mineflayer `use_entity` → `player_interacted_with_entity` → 单 criterion 进度 `abyss:verb_touch_m_6` → `touch/6/m`）；4 次刻碑（放弃/静默/终章/未竟）+ 4 道裂纹） | PASS |
+| B2 回归（B4 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL | PASS |
+| B3 回归（B4 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | PASS |
+| 真人观感 / 真人鼠标右键 / 踩滑石 / 多人 | 未做（浮字大小位置、滑石 2.5s 手感、HUD 第 7 行观感、真人鼠标右键/踩踏、多人并发；协议层真实右键 D3 已过） | **未验证** |
+
+证据：`tests/evidence/b4-e2e-playthrough.txt`、`b4-e2e-rcon.jsonl`、`b4-e2e-bot.jsonl`、`b4-e2e-server.log`、`docs/research/2026-12-29-b4-verb.md`、`2026-12-29-b4-verb-texts.md`、`2026-12-29-b4-verb-e2e.md`、`docs/versions/v4-slice.4.md`。
+
+## 已知限制（V3 / V4 切片 4）
 
 - 仅 1 个职业（剑士），无第二职业（游侠在 V4）、无局外解锁树/热度/每日契约（V5）、无第四幕/无尽回廊/觉醒终极技/全量图鉴（V6）。
-- V4 切片 2 仍只有第一幕；无 B3+ 碑名系统（世界回响 / 动词层 / 确认协议）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出。
+- V4 切片 4 仍只有第一幕；无 B5+ 碑名系统（确认协议 / 里侧翻面 / 裂缝回廊 / 存在型精英）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定、`ab_vflag` 计数为全局单份（多人未定义）；B4 触石真实右键仅在协议层（mineflayer）验证，真人客户端未验。
 - 真实客户端自动化原型仍有 2 项未过（actionbar HUD、真实战斗击杀归因），且未对 V3 复测；真人手感、平衡和时长仍需试玩校准。
 - 事件/商店/遗物数值为手调，尚未做自动平衡模拟。
 - 数据包要求 Java 版 1.20.1（`pack_format 15`），不兼容基岩版或其他版本。
@@ -135,12 +150,20 @@ projects/bounty-abyss/
   tools/gen_world.py   # V4 十间房结构模板生成/校验
   tools/stele.py       # B1 战记碑生成器（材料→碑文，离线/供 B2 语料）
   tools/stele_pool.py  # B2 碑文语料库生成器（60 桶 87 条）
+  tools/stele_echo.py  # B3 实词映射生成器（87 条碑文 → 83 实词）
+  tools/echo_ingame.py # B3 世界三回响接线（实词浮字 / 游荡的灯 / 岔路裂纹）
+  tools/verb_texts.py  # B4 动词层文本（45 组 90 条）校验/查表
+  tools/verb_ingame.py # B4 动词层接线（触石/滑石/浮字/重复触/HUD/兜底）
   tools/textlint.py    # 碑文/叙事文风 lint
   tools/make_slice.py  # V4 切片发布包（确定性）打包
   tools/e2e_v4.py      # M1-5 自动通关驱动（探针服 + bot）
   tools/e2e_b2.py      # B2 碑林实机 E2E（RCON + bot）
+  tools/e2e_b3.py      # B3 三回响实机 E2E（RCON + bot）
+  tools/e2e_b4.py      # B4 动词层实机 E2E（RCON + bot）
   tests/test_build.py  # 离线不变量测试（含 1 万局地图模拟）
   tests/test_stele*.py # B1/B2 碑文离线测试（引擎/语料/数据包接线）
+  tests/test_stele_echo.py / test_echo_ingame.py  # B3 实词映射 / 三回响接线
+  tests/test_verb_texts.py / test_verb_ingame.py  # B4 文本 / 动词层接线
   tests/e2e_rcon.py    # 真服务端 RCON 整局回归（含岔路/事件/商店）
   tests/e2e_v2.py      # 真服务端 RCON V2 场景回归
   tests/e2e_v3.py      # 真服务端 RCON V3 场景测试（岔路/事件/遗物/商店）
@@ -152,4 +175,4 @@ projects/bounty-abyss/
 
 ---
 
-V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 2 已可试玩**（先看 [docs/versions/v4-slice.2.md](../../docs/versions/v4-slice.2.md)）：十间房走门 + 营地碑林，一局留下的痕迹会刻成下一局还能读到的碑；之后是 B3「世界三回响」、B4/B5 动词层与确认协议、卷三「九室与游侠」与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。
+V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 4 已可试玩**（先看 [docs/versions/v4-slice.4.md](../../docs/versions/v4-slice.4.md)）：十间房走门 + 营地碑林 + 世界三回响 + 五动词里侧；一局留下的痕迹会刻成碑、回响在下一局，而每间房还有五层要玩家亲手触发的空白。之后是 B5 确认协议与 B6 里侧翻面、卷三「九室与游侠」与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。

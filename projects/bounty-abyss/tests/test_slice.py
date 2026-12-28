@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.3.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.4.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.3"
-SLICE_TAG = "v4.0.0-slice.3"
-SLICE_NAME = "V4 世界化切片 3 · 回响"
+SLICE_VERSION = "4.0.0-slice.4"
+SLICE_TAG = "v4.0.0-slice.4"
+SLICE_NAME = "V4 世界化切片 4 · 动词层"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -147,6 +147,34 @@ README_MUST = [
     "六道",
     "下一局开局",
     "自去 / 未取",
+    # B4 空白动词层 (slice 4 additions)
+    "动词层",
+    "空白动词层",
+    "五处可触",
+    "触石",
+    "纹石",
+    "回音石",
+    "低语石",
+    "刻字石",
+    "滑石",
+    "2×2",
+    "摸",
+    "听",
+    "等",
+    "说",
+    "读",
+    "首触",
+    "两行",
+    "重复触",
+    "已触",
+    "x/5",
+    "ab_verb",
+    "/trigger ab_verb set 1",
+    "2.5 秒",
+    "4 秒",
+    "石名",
+    "45 组 90 条",
+    "零违规",
 ]
 
 FAILS: list[str] = []

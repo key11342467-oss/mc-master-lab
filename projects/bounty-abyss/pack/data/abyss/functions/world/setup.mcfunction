@@ -93,3 +93,196 @@ execute in minecraft:overworld run setblock 1878 253 2098 minecraft:chiseled_dee
 execute in minecraft:overworld run setblock 1878 254 2098 minecraft:lantern[hanging=false]
 execute in minecraft:overworld run summon minecraft:interaction 1878.5 252.0 2098.5 {Tags:["ab_stele_int_12"],width:1.6f,height:2.8f,response:1b}
 function abyss:stele/paint_all
+# B4 动词层：9 间房 × 5 触（4 触石 + 1 滑石地面）、45 个单字浮字、36 个命中箱
+# 命中箱只带一个精确 tag（advancement nbt 严格匹配），旧箱按 36 个精确 tag 逐个清除（每箱一个单 criterion 进度）
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_1]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_1]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_1]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_1]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_2]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_2]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_2]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_2]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_3]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_3]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_3]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_3]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_4]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_4]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_4]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_4]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_5]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_5]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_5]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_5]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_6]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_6]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_6]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_6]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_7]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_7]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_7]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_7]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_8]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_8]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_8]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_8]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_9]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_l_9]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_s_9]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_r_9]
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=ab_verb_label]
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=ab_verb_txt]
+execute in minecraft:overworld run setblock 1907 252 2083 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 1927 252 2083 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 1907 252 2103 minecraft:lodestone
+execute in minecraft:overworld run setblock 1927 252 2103 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 1916 251 2100 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1916 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1917 251 2100 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1917 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1955 252 2083 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 1975 252 2083 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 1955 252 2103 minecraft:lodestone
+execute in minecraft:overworld run setblock 1975 252 2103 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 1964 251 2100 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1964 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1965 251 2100 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 1965 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2003 252 2083 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2023 252 2083 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2003 252 2103 minecraft:lodestone
+execute in minecraft:overworld run setblock 2023 252 2103 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2012 251 2100 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2012 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2013 251 2100 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2013 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2051 252 2083 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2071 252 2083 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2051 252 2103 minecraft:lodestone
+execute in minecraft:overworld run setblock 2071 252 2103 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2060 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2060 251 2102 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 2101 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 2102 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2052 252 2036 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2070 252 2036 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2052 252 2054 minecraft:lodestone
+execute in minecraft:overworld run setblock 2070 252 2054 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2060 251 2053 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2060 251 2054 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 2053 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 2054 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2051 252 1987 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2071 252 1987 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2051 252 2007 minecraft:lodestone
+execute in minecraft:overworld run setblock 2071 252 2007 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2060 251 1996 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2060 251 1997 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 1996 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 1997 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2051 252 1939 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2071 252 1939 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2051 252 1959 minecraft:lodestone
+execute in minecraft:overworld run setblock 2071 252 1959 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2060 251 1956 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2060 251 1957 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 1956 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 1957 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2051 252 1891 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2071 252 1891 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2051 252 1911 minecraft:lodestone
+execute in minecraft:overworld run setblock 2071 252 1911 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2060 251 1900 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2060 251 1901 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 1900 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2061 251 1901 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2099 252 1891 minecraft:chiseled_deepslate
+execute in minecraft:overworld run setblock 2119 252 1891 minecraft:amethyst_block
+execute in minecraft:overworld run setblock 2099 252 1911 minecraft:lodestone
+execute in minecraft:overworld run setblock 2119 252 1911 minecraft:chiseled_polished_blackstone
+execute in minecraft:overworld run setblock 2108 251 1904 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2108 251 1905 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2109 251 1904 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run setblock 2109 251 1905 minecraft:mossy_stone_bricks
+execute in minecraft:overworld run summon minecraft:interaction 1907.5 252.0 2083.5 {Tags:["ab_verb_m_1"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1927.5 252.0 2083.5 {Tags:["ab_verb_l_1"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1907.5 252.0 2103.5 {Tags:["ab_verb_s_1"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1927.5 252.0 2103.5 {Tags:["ab_verb_r_1"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1955.5 252.0 2083.5 {Tags:["ab_verb_m_2"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1975.5 252.0 2083.5 {Tags:["ab_verb_l_2"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1955.5 252.0 2103.5 {Tags:["ab_verb_s_2"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1975.5 252.0 2103.5 {Tags:["ab_verb_r_2"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2003.5 252.0 2083.5 {Tags:["ab_verb_m_3"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2023.5 252.0 2083.5 {Tags:["ab_verb_l_3"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2003.5 252.0 2103.5 {Tags:["ab_verb_s_3"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2023.5 252.0 2103.5 {Tags:["ab_verb_r_3"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 2083.5 {Tags:["ab_verb_m_4"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 2083.5 {Tags:["ab_verb_l_4"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 2103.5 {Tags:["ab_verb_s_4"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 2103.5 {Tags:["ab_verb_r_4"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2052.5 252.0 2036.5 {Tags:["ab_verb_m_5"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2070.5 252.0 2036.5 {Tags:["ab_verb_l_5"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2052.5 252.0 2054.5 {Tags:["ab_verb_s_5"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2070.5 252.0 2054.5 {Tags:["ab_verb_r_5"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 1987.5 {Tags:["ab_verb_m_6"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 1987.5 {Tags:["ab_verb_l_6"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 2007.5 {Tags:["ab_verb_s_6"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 2007.5 {Tags:["ab_verb_r_6"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 1939.5 {Tags:["ab_verb_m_7"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 1939.5 {Tags:["ab_verb_l_7"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 1959.5 {Tags:["ab_verb_s_7"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 1959.5 {Tags:["ab_verb_r_7"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 1891.5 {Tags:["ab_verb_m_8"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 1891.5 {Tags:["ab_verb_l_8"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2051.5 252.0 1911.5 {Tags:["ab_verb_s_8"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2071.5 252.0 1911.5 {Tags:["ab_verb_r_8"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2099.5 252.0 1891.5 {Tags:["ab_verb_m_9"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2119.5 252.0 1891.5 {Tags:["ab_verb_l_9"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2099.5 252.0 1911.5 {Tags:["ab_verb_s_9"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 2119.5 252.0 1911.5 {Tags:["ab_verb_r_9"],width:1.1f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:text_display 1907.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_m_1"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1927.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_l_1"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1907.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_s_1"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1927.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_r_1"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1917.0 254.55 2101.0 {Tags:["ab_verb_label","ab_verb_w_1"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1955.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_m_2"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1975.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_l_2"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1955.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_s_2"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1975.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_r_2"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 1965.0 254.55 2101.0 {Tags:["ab_verb_label","ab_verb_w_2"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2003.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_m_3"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2023.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_l_3"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2003.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_s_3"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2023.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_r_3"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2013.0 254.55 2101.0 {Tags:["ab_verb_label","ab_verb_w_3"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_m_4"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 2083.5 {Tags:["ab_verb_label","ab_verb_l_4"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_s_4"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 2103.5 {Tags:["ab_verb_label","ab_verb_r_4"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2061.0 254.55 2102.0 {Tags:["ab_verb_label","ab_verb_w_4"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2052.5 254.55 2036.5 {Tags:["ab_verb_label","ab_verb_m_5"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2070.5 254.55 2036.5 {Tags:["ab_verb_label","ab_verb_l_5"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2052.5 254.55 2054.5 {Tags:["ab_verb_label","ab_verb_s_5"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2070.5 254.55 2054.5 {Tags:["ab_verb_label","ab_verb_r_5"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2061.0 254.55 2054.0 {Tags:["ab_verb_label","ab_verb_w_5"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 1987.5 {Tags:["ab_verb_label","ab_verb_m_6"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 1987.5 {Tags:["ab_verb_label","ab_verb_l_6"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 2007.5 {Tags:["ab_verb_label","ab_verb_s_6"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 2007.5 {Tags:["ab_verb_label","ab_verb_r_6"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2061.0 254.55 1997.0 {Tags:["ab_verb_label","ab_verb_w_6"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 1939.5 {Tags:["ab_verb_label","ab_verb_m_7"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 1939.5 {Tags:["ab_verb_label","ab_verb_l_7"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 1959.5 {Tags:["ab_verb_label","ab_verb_s_7"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 1959.5 {Tags:["ab_verb_label","ab_verb_r_7"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2061.0 254.55 1957.0 {Tags:["ab_verb_label","ab_verb_w_7"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 1891.5 {Tags:["ab_verb_label","ab_verb_m_8"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 1891.5 {Tags:["ab_verb_label","ab_verb_l_8"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2051.5 254.55 1911.5 {Tags:["ab_verb_label","ab_verb_s_8"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2071.5 254.55 1911.5 {Tags:["ab_verb_label","ab_verb_r_8"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2061.0 254.55 1901.0 {Tags:["ab_verb_label","ab_verb_w_8"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2099.5 254.55 1891.5 {Tags:["ab_verb_label","ab_verb_m_9"],text:'{"text":"摸","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2119.5 254.55 1891.5 {Tags:["ab_verb_label","ab_verb_l_9"],text:'{"text":"听","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2099.5 254.55 1911.5 {Tags:["ab_verb_label","ab_verb_s_9"],text:'{"text":"说","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2119.5 254.55 1911.5 {Tags:["ab_verb_label","ab_verb_r_9"],text:'{"text":"读","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2109.0 254.55 1905.0 {Tags:["ab_verb_label","ab_verb_w_9"],text:'{"text":"等","color":"gray"}',background:0,alignment:"center",billboard:"center",line_width:100,view_range:1.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.55f,0.55f,0.55f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}

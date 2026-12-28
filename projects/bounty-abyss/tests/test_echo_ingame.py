@@ -418,7 +418,11 @@ def main() -> int:
     tick_main = files.get(f"data/{ns}/functions/tick.mcfunction", "")
     tickl = lines_of(tick_main)
     check(f"function {ns}:echo/tick" in tickl, "tick calls echo/tick")
-    check(tickl[-1] == f"function {ns}:echo/tick", "echo/tick is the last tick line (after paint_ready)")
+    # B4 appended verb/tick after echo/tick; echo/tick must stay right after paint_ready and before verb/tick.
+    same = [i for i, ln in enumerate(tickl) if ln == f"function {ns}:echo/tick"]
+    i_verb = [i for i, ln in enumerate(tickl) if ln == f"function {ns}:verb/tick"]
+    check(len(same) == 1 and same[0] >= 3 and (not i_verb or same[0] < i_verb[0]),
+          "echo/tick follows the B2 executors (after paint_ready) and precedes verb/tick if B4 is present")
     rstart = files.get(f"data/{ns}/functions/run/start.mcfunction", "")
     rsl = lines_of(rstart)
     i_setup = next((i for i, ln in enumerate(rsl) if ln.endswith("function abyss:world/setup")), -1)

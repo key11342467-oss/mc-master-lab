@@ -1,0 +1,1 @@
+{"criteria":{"c":{"trigger":"minecraft:player_interacted_with_entity","conditions":{"entity":{"type":"minecraft:interaction","nbt":"{Tags:[\"ab_verb_r_5\"]}"}}}},"rewards":{"function":"abyss:verb/touch_adv"}}
