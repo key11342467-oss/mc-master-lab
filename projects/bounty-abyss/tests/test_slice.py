@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.2.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -20,7 +20,8 @@ Covers:
   * resourcepack entry byte-equal to BountyAbyssResources.zip (20 entries,
     707,984 B), itself a valid zip
   * README: 1.20.1, install paths, /reload, 2-3 秒 wait, all ab_* triggers,
-    controls (left-click / right-click rod / no sneak), M1 additions, 未验证
+    controls (left-click / right-click rod / no sneak), M1 additions, B2 stele
+    grove (carve/read/quiet/loop/persist), 未验证
   * slice-manifest.json: slice/version/name/base, counts, bytes, sha256 digests
     recomputed from archive contents; identical across both builds
   * missing --pack / --resourcepack and corrupt resourcepack fail clearly
@@ -51,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.1"
-SLICE_TAG = "v4.0.0-slice.1"
-SLICE_NAME = "V4 世界化切片 1"
+SLICE_VERSION = "4.0.0-slice.2"
+SLICE_TAG = "v4.0.0-slice.2"
+SLICE_NAME = "V4 世界化切片 2 · 碑林"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -114,6 +115,22 @@ README_MUST = [
     "资源包",
     "开始挑战",
     "查看玩法",
+    # B2 营地碑林 (slice 2 additions)
+    "营地碑林",
+    "十二块碑",
+    "右键碑身",
+    "/trigger ab_read set 1",
+    "最近的碑",
+    "题名",
+    "正文",
+    "终章",
+    "未竟",
+    "自去",
+    "无字",
+    "碑林记下了这一局",
+    "上一局没有走到尽头",
+    "静默",
+    "持久",
 ]
 
 FAILS: list[str] = []
@@ -359,7 +376,7 @@ def main() -> int:
             readme = ""
         missing = [s for s in README_MUST if s not in readme]
         check(not missing,
-              f"README contains all {len(README_MUST)} install/controls/M1/limitation strings (missing: {missing[:5]})")
+              f"README contains all {len(README_MUST)} install/controls/M1/B2/limitation strings (missing: {missing[:5]})")
         check("\r" not in readme and readme.endswith("\n"),
               "README uses LF newlines and ends with a newline")
         check("首次开始挑战时" in readme and "自动放置 10 间房间" in readme,

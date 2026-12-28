@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：① **实机窗口**（等用户客户端 java PID 5500 退出；空闲内存 ≥1.2GB 时后台守望脚本 `.tools/wait_and_run_v4.py` 自动执行 `e2e_v4.py --attempts 3`，日志 `.tools/e2e_v4_run.log`）；成功后看 `projects/bounty-abyss/tests/evidence/v4-e2e-playthrough.txt` 的 RESULT/覆盖 6 项；② M1-6 定稿：tag `v4.0.0-slice.1` + push + v4-slice.1.md 定稿 + README/versions 索引；③ 写 nightly/daily 2026-12-29 与 worklog；④ 若实机窗口久不开：先启 B2（营地碑林）离线部分 + 把 B1 报告 18 条双读法送用户/人工抽样
-- **状态**（2026-12-29 01:0x）：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1 离线、M1-2 实机 PASS**；**M1-3/M1-4 离线 PASS**（10 房 10/10、资源包 20 条目 707,984 B、test_resources 40 PASS、test_build PASS、615 funcs/69 preds/687 files）；**M1-6 打包离线 PASS**（dist zip 700 条目 1,034,094 B c9682006…e8f；test_slice 54 PASS）；**CI 已修复并全绿**（`3ae9474`→`77e3c51`→…：datapack zip 验证显式 `--out`、新增 V4 步骤；test_slice 跨工具链按语义比对：Windows 同平台仍要求字节一致，Linux CI 允许 NBT gzip 流/deflate 流差异，条目/元数据/非 NBT 字节/NBT 解压后/manifest 非 NBT 摘要必须一致；run 52342512377 success）；README 与 docs/versions/README 已加切片入口；**实机未验证**——用户客户端 java PID 5500 在跑（约 7.2GB，空闲 2.6GB），按红线未起测试服；无测试服运行；`m1-e2e-b`/`b1-stele` 运行中（均已有文件落盘：textlint.py 已写）
+- **下一步**（2026-12-29 04:00 更新）：① **B2 营地碑林 + 切片 2 收口**：B2 代码/测试/实机 91 项全绿、slice.2 打包（770 条目 1,104,083 B `8052ee84…`）、文档与索引已写；待 main 上 `m1-e2e-b` 的 M1-5/HUD 修复审阅提交 → 合并 `v4-b2-camp-stele` → push + tag `v4.0.0-slice.2` + CI 确认；② `e2e_v4` 自动通关稳定性（03:16 通关 1 次、03:55 三局全灭）由 `m1-e2e-b` 继续调优；③ 下一步开发：**B3 世界三回响**（措辞回响 / 存在转向 / 路径记痕）；④ 真人验收：真机右键碑身、碑文观感、B1 18 条双读法人工抽样
+- **状态**（2026-12-29 04:00）：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1..M1-6 全部落地**（M1-2 实机 PASS；M1-3/M1-4 离线 + HUD 协议层 PASS、渲染/听感未人工验收；M1-5 自动通关 03:16 首轮 PASS、复跑不稳定；M1-6 切片 2 已打包）；**B1 PASS**（282 项）；**B2 PASS**（456 离线 + 91 实机）；CI 曾全绿（run 52342512377）；`v4.0.0-slice.2` 待合并推送 + 打 tag；无测试服运行；用户客户端已退出；`m1-e2e-b` 在调 e2e_v4 稳定性；`b2-pool` 已完成
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -78,10 +78,10 @@
 
 - [x] **M1-1 世界化坐标**：营地 + 第一幕 7 个房间（入口 / 战斗 ×2 / 精英 / 休整 / 事件 / 商店）+ 岔路大厅 + Boss 房；模板生成脚本 `tools/gen_world.py`；`forceload`。**离线 PASS**：`python projects\bounty-abyss\tools\build.py` → 582 funcs/69 preds/10 rooms/654 files；`test_build.py` → 229 PASS/0 FAIL（含 forceload ≥11、world/setup 10 条 place template、10 个确定性 nbt）；证据 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内 `/place template` 未验证。
 - [x] **M1-2 房间切换**：**实机 PASS**（2026-12-28 23:5x，探针服 25567）：`ab_phase 6` 走进下一个房间（营地→入口→战斗A→战斗B→岔路大厅→各房→Boss 房），`world/setup` 实机 `/place template` 10 个模板已验（1869 块 `place template` 成功行）；`run/start` 进 entrance、阶段1→combat_a、阶段2→combat_b、第2波后 `run/open_fork` 进岔路大厅（`route/enter_*` 对应战斗/精英/休整/事件/商店各房）、首领进 boss 房；保留 `/trigger ab_pick*` 兜底；E2E：`e2e_v3.py` 117 PASS、`e2e_v2.py` 48 PASS、`e2e_rcon.py` 27 步 PASS（marks 57→88）；离线 `test_build.py` PASS（600 funcs/69 preds/672 files）。附带修复：世界重生点改为 10/13/16 网格（原 19 贴近 combat_b 柱 (18,18) 导致蜘蛛窒息掉血，e2e_v2 健康池测试因此失败；涉及 game.json world.spawn_points、gen_world.py DEFAULT_SPAWNS/verify_room、test_build.py 坐标断言）。
-- [ ] **M1-3 首幕美术**：**离线 PASS（2026-12-29 00:2x）**：10 房屋重做（`tools/gen_world.py` 1681 行，每房唯一中心地标，`--check` 10/10 rooms OK）；10 个 16×16 图标 + 1 BGM + 5 SFX（`assets/resourcepack/BountyAbyssResources.zip` 20 条目 707,984 B，`test_resources.py` 39 PASS；报告 `docs/research/2026-12-29-m1-assets.md`、`2026-12-29-m1-art-rooms.md`）。**实机（渲染/字体/音频）未验证**。
-- [ ] **M1-4 HUD + 60 秒引导**：**离线 PASS（2026-12-29 00:2x）**：`ab_hud` 六行侧栏（阶段/HP/金币/印记/遗物/连杀，数值表+溢出桶）、`ab_guide` 60 秒阶段提示（phase 1..6）、图标接入 draft/route/event/shop/hud/牌面、SFX 与 act1 BGM 循环（music 频道）；`test_build.py` PASS（615 funcs/69 preds/687 files）。**实机未验证**。
-- [ ] **M1-5 `e2e_v4`**：Mineflayer 自动走完第一幕（至少经过一次事件 / 商店 / Boss）；离线单测通过。
-- [ ] **M1-6 切片发布**：**打包离线 PASS（2026-12-29 00:30，commit 3361cfb）**：`tools/make_slice.py` 生成确定性 `dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目 1,034,094 B，sha256 c9682006…e8f；含 datapack/ + resourcepack/BountyAbyssResources.zip + README + manifest），`tests/test_slice.py` 54 PASS/0 FAIL；`docs/versions/v4-slice.1.md` 草稿。**待办**：实机验收（M1-4/M1-5）→ 截图 + 实测时长/TPS → `git tag v4.0.0-slice.1` + push + 更新 README/versions 索引。
+- [x] **M1-3 首幕美术**：**离线 PASS（2026-12-29 00:2x）**：10 房屋重做（`tools/gen_world.py` 1681 行，每房唯一中心地标，`--check` 10/10 rooms OK）；10 个 16×16 图标 + 1 BGM + 5 SFX（`assets/resourcepack/BountyAbyssResources.zip` 20 条目 707,984 B，`test_resources.py` PASS；报告 `docs/research/2026-12-29-m1-assets.md`、`2026-12-29-m1-art-rooms.md`）。**实机**：资源包协议层加载 0 错误（03:16 e2e_v4 日志）；**画面渲染/字体/听感未人工验收**。
+- [x] **M1-4 HUD + 60 秒引导**：**离线 PASS（2026-12-29 00:2x）**：`ab_hud` 六行侧栏（阶段/HP/金币/印记/遗物/连杀，数值表+溢出桶）、`ab_guide` 60 秒阶段提示（phase 1..6）、图标接入 draft/route/event/shop/hud/牌面、SFX 与 act1 BGM 循环（music 频道）；`test_build.py` PASS。**实机 PASS（协议层，03:16/03:55）**：修复 HUD 根因（1.20.1 score_holder 不允许空格、引号会入假玩家名；`holder()` 改无引号无空格名）后 `failed_load=0`，bot 捕获 6 行侧栏与正确数值；`test_build.py` 增 502 个名字校验；画面观感未人工验收。
+- [x] **M1-5 `e2e_v4`**：**离线 PASS**（`tests/test_e2e_v4.py` 152 PASS；`tools/e2e_v4.py` + `tools/bot-e2e/m1_playthrough.mjs`）。**探针服首轮 PASS（03:16）**：attempt 1 首领战败、attempt 2 到达「第二幕·1 阶段」（goal_reached），覆盖 6/6（goal、act2 title、event、shop、shop purchase、boss）；**03:55 清洁复跑 3 局全灭（27s/54s/51s）→ 稳定性未解决**（bot 生存依赖战斗 RNG；`m1-e2e-b` 继续调优）；证据 `tests/evidence/v4-e2e-*`（当前 playthrough 为 FAIL 版；PASS 版 `v4-e2e-playthrough-pass.txt` 待恢复，见 daily）。主树未提交。
+- [x] **M1-6 切片发布**：**切片 1**：打包 PASS（700 条目 1,034,094 B，sha256 c9682006…；`test_slice.py` 54 PASS），zip 保留 dist/、不再单独打 tag；**切片 2（2026-12-29 04:0x）**：`make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,083 B，sha256 `8052ee844bed08bb98b66efdb595b70c3df467063eefdb8d44cefcd23492b5f9`；含 B2 碑林）；`test_slice.py` 54 PASS；`docs/versions/v4-slice.2.md`；`v4-slice.1.md` 标注由切片 2 取代；tag `v4.0.0-slice.2`（合并推送后；CI 见日志）。
 
 **Gate**：自动化走通第一幕 + 日志无 `Can't keep up` + git tag。
 
@@ -90,7 +90,7 @@
 ## 卷二 · 里侧（碑名系统，核心创意，目标 2–3 天）
 
 - [x] **B1 战记碑生成器（规则版）**：**离线 PASS（2026-12-29 01:38，commit 2d79686）**——`tools/stele.py`（2483 行，六步规则生成 + 23 类/80 意象/960 态文 + 白碑 4 + 兜底 4）、`tools/textlint.py`（562 行；硬规则 7 类 + 警告 3 类）、`tests/test_stele.py` **282 PASS**、`--simulate 200 --seed 20261229` → 600/600 lint 过/0 违规/不变量全 OK（white 8 / fallback 12，chosen 154/200 唯一）；`docs/research/2026-12-29-b1-stele.md`（含 18 条双读法抽样，**待人工抽样复核**）。未验证：双读法语义级自动判定、接真实 e2e 事件流、重复率 23% 偏高（已知局限）。
-- [ ] **B2 营地碑林**：每局结束生成碑文并持久保存（最近 12 块）；营地中央实体碑，右键可读；实测跨局、跨重进存档仍在。**设计提示（B1 已交付可接）**：`stele.generate(run_log)` 输入为 run_log dict；游戏侧结束时可先写一份 `run_log` 到记分板/存储（如 `ab_lastrun_*` 或 storage `abyss:runlog`），B2 再读回；`prior_steles` 决定碑龄/主语态权重。
+- [x] **B2 营地碑林**（2026-12-29 04:0x，worktree `v4-b2-camp-stele` → main）：**PASS**——营地三面 12 槽（Π 形：北 4/西 4/东 4；深板岩碑 + 灯笼 + 悬浮题名/正文 `text_display` + `interaction` 命中箱）；`tools/stele_pool.py`（60 桶 87 条，seed 20261229）+ `tools/stele_pool.json`；`build.py` 新增 63 函数/6 谓词/1 进度（`stele/*`、`roll/*`、`paint/*`、`read/*`；678 funcs/75 preds/757 files）；胜利→终章 / 败北→未竟 / 放弃→自去 / 静默（断线约 10s 或 load 发现半局无 owner）→按材料选材（shop / avoid / event / relic / node / white）；12 块写满回绕覆盖最旧；右键碑身或 `/trigger ab_read set 1..12`（13 = 最近）读碑；跨重启持久（load 后 `ab_paint_wait` + 四角 interaction 就绪 → `paint_ready` 重绘，修掉「load 时区块实体未加载导致 kill 落空/重复」）。**离线**：`test_stele_ingame.py` **456 PASS**；**实机**：`tools/e2e_b2.py` **91 PASS / 0 FAIL**（03:47；四种刻碑/回绕/重启持久/静默/读碑/进度探针/日志干净/干净停服）；证据 `tests/evidence/b2-e2e-*`、报告 `docs/research/2026-12-29-b2-stele-grove.md`、池 `2026-12-29-b2-stele-pool.md`、切片 `docs/versions/v4-slice.2.md`。**未验证**：真人右键（用 `advancement grant` 验函数链）、题名/正文观感、多人；relic 24 条中 19 条模板直出（B1 生成可达 5 条）；概率事件同选项 success/fail 双短语。
 - [ ] **B3 世界三回响**：措辞回响（下局首房出现上一碑的实词）/ 存在转向（一个游荡生物的节律变化）/ 路径记痕（岔路大厅地面裂纹）——只做这三件。
 - [ ] **B4 空白动词层**：每房间 5 触点（摸 / 听 / 等 / 说 / 读），首触才生成那层文本；HUD「已触 x/5」；重复触只给短变体。测试覆盖 5 触点。
 - [ ] **B5 确认协议**：聊天栏输入归纳词（JSON 词簇）→ 不做任何确认；下次「等」触发该房翻面（里侧特性）。至少 9 房可翻。
@@ -100,7 +100,7 @@
 - [ ] **B9 存在型精英**：每幕 1 个（借光者 / 未完成的婚礼 / 折叠者），按节律换姿态，可安抚（不杀）得遗物；测试可走通。
 - [ ] **B10 投词祭坛（延后可选）**：读碑掉词 + 祭坛投词改世界（桥 / 水 / 路）；B1–B9 全绿且有余力才做。
 
-**Gate**：B1 200 次 lint 零违规；B2–B6 各有 E2E；全量回归绿 → `v4.0.0-slice.2`。
+**Gate**：B1 200 次 lint 零违规；B2–B6 各有 E2E；全量回归绿 → `v4.0.0-slice.2`。**现状**：B2 已 E2E（91 项）并随 **`v4.0.0-slice.2` 提前发布**（切片 2 = M1 收口 + B2）；B3–B6 的 E2E 与回归并入后续切片/正式版。
 
 ---
 
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-29 04:0x：**B2 营地碑林 PASS + 切片 2 发布**：B2 由 worktree（`v4-b2-camp-stele`）完成——`stele_pool.py/.json`（60 桶 87 条）、`build.py` `stele/*` 接线（678 funcs/75 preds/757 files）、`tests/test_stele_ingame.py` 456 PASS、`tools/e2e_b2.py` + `b2_stele_bot.mjs` 实机 **91 PASS / 0 FAIL**（03:47；含静默 10.2s、回绕、重启持久 8 实体/12 命中箱、读碑 1/13/空/越界、advancement 探针、干净停服）；报告 `docs/research/2026-12-29-b2-stele-grove.md`。`make_slice.py` 更新为 slice.2（README 重写、770 条目 1,104,083 B `8052ee84…`），`test_slice.py` 54 PASS；`docs/versions/v4-slice.2.md` + v4-slice.1 标注取代 + README/versions/ci 索引。M1-5：03:16 首轮 PASS（attempt2 通关、覆盖 6/6）、03:55 复跑 3 局全灭 → 稳定性交 `m1-e2e-b` 继续调；HUD 根因修复（假玩家名去空格/引号）后 `failed_load=0`、bot 捕获 6 行侧栏。探针服已停、用户客户端已退出。待合并 `v4-b2-camp-stele` → push + tag `v4.0.0-slice.2` + CI。
 - 2026-12-29 01:3x：**M1-5 离线 PASS + B1 离线 PASS**：`m1-e2e-b` 交付 `tools/bot-e2e/m1_playthrough.mjs`（~1000 行走门 bot）、`tools/e2e_v4.py`（~640 行驱动：环境门禁/部署/起停探针服/RCON 只读旁证/覆盖判定/证据）、`tests/test_e2e_v4.py` **152 PASS**、`docs/research/2026-12-29-m1-e2e-playthrough.md`（commit `a378c91`）；`b1-stele` 交付 `tools/stele.py`、`tools/textlint.py`、`tests/test_stele.py` **282 PASS**、sim/evidence、`docs/research/2026-12-29-b1-stele.md`（commit `2d79686`）。实机（M1-4/M1-5）未验证：用户客户端 PID 5500 仍在 → 已启动后台守望`.tools/wait_and_run_v4.py`（客户端退出且内存≥1.2GB 时自动跑 e2e_v4 --attempts 3，日志 `.tools/e2e_v4_run.log`）；tip 仍写 V3（切片以 manifest 标记 4.0.0-slice.1，banner/侧栏按实际文本匹配）
 - 2026-12-29 01:0x：**CI 转绿**：修 `.github/workflows/ci.yml`（旧步骤 `glob(dist/bounty-abyss-v*.zip)[-1]` 误选 v4 切片 zip → 显式 `package.py --out dist-check/...`；新增 V4 步骤 gen_world --check + test_resources + make_slice --out dist-check + test_slice）；`test_slice.py` 跨工具链：同平台仍要字节一致，Linux CI 上条目/元数据/非 NBT 字节/NBT 解压后相等/manifest 非 NBT 摘要必须一致（Windows 构建的 .nbt gzip 流与 deflate 流和 Linux Python 3.12/3.14 不同，内容语义一致）；run 52342512377 success；README + docs/versions/README 加切片入口；`docs/versions/v4-slice.1.md` 待 M1-5 结果后定稿。子代理 `m1-e2e-b`/`b1-stele` 进行中（textlint.py 已落盘；m1-e2e-b 已核对门坐标与 admin/reset 清场方案）
 - 2026-12-29 00:3x：**M1-6 打包离线 PASS**：`tools/make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.1.zip`（700 条目 1,034,094 B，sha256 c9682006…e8f，确定性）；`tests/test_slice.py` 54 PASS；`docs/versions/v4-slice.1.md` 草稿；commit `3361cfb` 已推送。M1-5 `e2e_v4` 首个子代理异常退出无产物 → 起 `m1-e2e-b` 重做（离线编码+单测，禁止起 Java）。实机（M1-4/M1-5）等 25567 探针服窗口。

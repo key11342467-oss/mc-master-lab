@@ -7,10 +7,10 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（血战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前版本：**V3 · 奇遇与遗物**（`3.0.0`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 2 · 碑林**（`4.0.0-slice.2`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.2.zip`（V4 切片 2 预览）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -48,6 +48,18 @@
 
 > 证据与复现命令见 [docs/versions/v3.md](docs/versions/v3.md) §4 与 [docs/research/2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md)。
 
+### 验收结果（2026-12-29 · V4 世界化切片 2 · 碑林）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线不变量 + 碑文系统（B1 引擎 / B2 语料 / 数据包接线） | `test_build.py` **278 PASS**；`test_stele.py` **282 PASS**；`test_stele_pool.py` PASS（9/9 节）；`test_stele_ingame.py` **456 PASS**；`test_resources.py` PASS；`gen_world.py --check` 10/10 | PASS |
+| 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,083 B，sha256 `8052ee84…92b5f9`）；`test_slice.py` **54 PASS / 0 FAIL** | PASS |
+| B2 营地碑林实机（Fabric 1.20.1 + Carpet + Mineflayer，RCON 驱动） | `tools/e2e_b2.py`：**91 PASS / 0 FAIL**（胜/败/放弃/静默四种刻碑、回绕、读碑、空槽/越界、重启持久、advancement 探针、干净停服） | PASS |
+| 自动通关 `e2e_v4.py`（M1-5） | 首轮 03:16 PASS（attempt 2 到达第二幕·1 阶段、覆盖 6/6）；03:55 清洁复跑 3 局全灭 → 稳定性待调优 | **部分验证（不稳定）** |
+| 真机右键碑身、碑文观感、真人试玩、多人 | 未做（右键用 `advancement grant` 验函数链；`/trigger ab_read` 兜底） | **未验证** |
+
+> 证据与复现见 [docs/versions/v4-slice.2.md](docs/versions/v4-slice.2.md) §6；B2 实机日志 `projects/bounty-abyss/tests/evidence/b2-e2e-*`；设计/实现报告 `docs/research/2026-12-29-b2-stele-grove.md`、`2026-12-29-b2-stele-pool.md`。
+
 ## 仓库地图
 
 ```
@@ -68,6 +80,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
+├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文引擎 + B2 营地碑林 + 切片 2）
 ├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
@@ -111,12 +124,16 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 ## 待办（滚动）
 
-- [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [x] Day 2：Bounty Abyss V3（岔路/事件/遗物/商店）+ 真实客户端 E2E 原型（部分验证，见 daily/2026-12-28.md）
+- [x] Day 3：V4 切片 2 · 碑林（M1 收口 + B1 碑文引擎 + B2 营地碑林；B2 实机 91 项；见 daily/2026-12-29.md）
+- [ ] `e2e_v4` 自动通关调稳：03:16 首轮通关、03:55 复跑三局全灭（bot 生存 RNG）→ 防御向抽牌/走位/尝试次数，稳定后再作为回归
+- [ ] 真人验收：真机右键碑身、碑文题名/正文观感与字号、BGM 听感、B1 18 条双读法人工抽样
+- [ ] V4 后续：B3 世界三回响 → B4 动词层 → B5 确认协议 → B6 里侧特性 → B7 lint 全量接入 → B8/B9 → 卷三九室与游侠
+- [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
 - [ ] 把每日 E2E 服务端启停封装成脚本（Java 17 路径、RCON 密码走环境变量）
-- [ ] 首周合并：研究结论归并、清理 `docs/research` 中的过时链接与待核验项
+- [ ] 首周合并（2027-01-02）：研究结论归并、清理 `docs/research` 中的过时链接与待核验项
 
 > 完整路线见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
@@ -124,7 +141,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md) | 真实客户端 E2E 选型、Mineflayer 1.20.1 原型与能力实测（登录/聊天/标题/音效 PASS） | 已验证部分能力；actionbar HUD 与战斗归因未过 |
+| [2026-12-29-b2-stele-grove.md](docs/research/2026-12-29-b2-stele-grove.md) | B2 营地碑林：材料→碑文、12 槽位与实体、重绘时序、实机 91 项、发现与修复 | 已复核（主代理实测 91 项）；真人右键/观感未验 |
+| [2026-12-29-b2-stele-pool.md](docs/research/2026-12-29-b2-stele-pool.md) | B2 语料库：60 桶 87 条、可达性（65 可达 / 22 模板直出）、字数与抽样 | 子代理 b2-pool 交付；独立复算一致 |
+| [2026-12-29-b1-stele.md](docs/research/2026-12-29-b1-stele.md) | B1 战记碑生成器（六步规则 + lint + 200 局模拟）、18 条双读法抽样 | 独立复核 282 项；双读法待人工抽样 |
+| [2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md) | 真实客户端 E2E 选型、Mineflayer 1.20.1 原型与能力实测（登录/聊天/标题/音效 PASS） | 已验证部分能力；actionbar HUD 与战斗归因未过（S4 后 5/5 已修） |
 | [2026-12-27-ecosystem.md](docs/research/2026-12-27-ecosystem.md) | 版本基线、公共知识库/工具、整合包/数据包/地图/插件/光影/材质等分领域跟踪 | 已复核（子代理 ecosystem-scout） |
 | [2026-12-27-datapack-12201-notes.md](docs/research/2026-12-27-datapack-12201-notes.md) | 1.20.1 数据包格式、命令版本、random_chance、统计、RCON 限制与待测清单 | 已复核（子代理 dp-verifier） |
 | [2026-12-27-prior-collection-inventory.md](docs/research/2026-12-27-prior-collection-inventory.md) | 旧合集 87 项目清点、Top10 知识底座、吸收/保留/不迁移建议 | 已复核（子代理 legacy-inventory） |
