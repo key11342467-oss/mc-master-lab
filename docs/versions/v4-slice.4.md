@@ -1,5 +1,7 @@
 # V4 切片 4 · 动词层（4.0.0-slice.4）
 
+> 状态：**已验证并发布**（离线全绿 + B4 实机 89 项 + B2 回归 91 项 + B3 回归 106 项全绿；真人观感 / 真人鼠标右键 / 多人未验证；`e2e_v4` 自动通关仍不稳定）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
+> 发布：B4 特性/测试/切片 `7c1c42c` → 文档回填 `0c71054`（tag `v4.0.0-slice.4` 指向）；push `origin/main` + tag；CI：run `52411614721` / `52411849066` → `success`
 > 日期：2026-12-29 · 基线：`v4.0.0-slice.3`（`bfbb177`）→ 本切片 · 目标：**B4 空白动词层**（九室 × 五动词：摸 · 听 · 等 · 说 · 读）
 > 依据：[V4 任务板](../plans/2026-12-28-v4-taskboard.md) 卷二 B4；[B4 设计/实现报告](../research/2026-12-29-b4-verb.md)；[B4 文本报告](../research/2026-12-29-b4-verb-texts.md)；[B4 实机报告](../research/2026-12-29-b4-verb-e2e.md)
 
@@ -46,7 +48,7 @@
 | 实机：B2 回归（B4 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL | **PASS** |
 | 实机：B3 回归（B4 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | PASS |
 | 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.4.zip`（882 条目，1,170,835 B，sha256 `318d4d9251a896cca6fcf99d565c0def2ad6f92c89e94610bd0cb3d061eccfd4`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1/2/3 的 zip 未被改动 | **PASS** |
-| CI（GitHub Actions，Linux 离线） | run `52411614721`（`7c1c42c`）→ `success` | PASS |
+| CI（GitHub Actions，Linux 离线） | run `52411614721`（7c1c42c）/ `52411849066`（0c71054）→ `success` | PASS |
 | 真人观感 / 真人鼠标右键 / 多人 | 未做（浮字大小/位置与可读性、滑石等待手感、音效与 HUD 第 7 行的屏幕观感、真人鼠标右键/踩踏触发、多人并发；协议层真实右键 D3 已过） | **未验证** |
 | `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定）；本切片未重跑（`test_e2e_v4.py` 175 PASS 保持） | **部分验证（不稳定）** |
 
@@ -104,4 +106,5 @@ python tools\e2e_b3.py              # 106 PASS / 0 FAIL（B3 回归）
 ## 8. 提交与 CI
 
 - `7c1c42c`：B4 特性（`verb_ingame.py`/`verb_texts.*`/`e2e_b4.py`/`b4_verb_bot.mjs`/`test_e2e_b4.py`/`test_verb_ingame.py`/`game.json`/`build.py`/`pack/`）+ 实机证据 + 切片 4（`make_slice.py`/`test_slice.py`/`dist/bounty-abyss-v4.0.0-slice.4.zip`）+ 文档（`v4-slice.4.md`、`b4-verb.md`、`b4-verb-texts.md`、`b4-verb-e2e.md`、README/versions/taskboard/daily/ci）；含实机根因修复：`verb_touch` 36 条 + `stele_read` 12 条单 criterion 进度拆分。
-- `文档回填提交（docs: B4/切片 4 回填）`：文档回填 + tag `v4.0.0-slice.4`；push `origin/main` + tag；CI run `52411614721` success；切片 4 包：882 条目，1,170,835 B，sha256 `318d4d9251a896cca6fcf99d565c0def2ad6f92c89e94610bd0cb3d061eccfd4`。
+- 文档回填 `0c71054`；收口补记（本提交，tag `v4.0.0-slice.4` 指向）；push `origin/main` + tag；切片 4 包：882 条目，1,170,835 B，sha256 `318d4d9251a896cca6fcf99d565c0def2ad6f92c89e94610bd0cb3d061eccfd4`。
+- CI：run `52411614721`（7c1c42c）/ `52411849066`（0c71054）→ `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/动词/切片 4 全链）
