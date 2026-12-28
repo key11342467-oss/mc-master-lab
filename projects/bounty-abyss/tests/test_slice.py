@@ -9,7 +9,9 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild
+  * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild (byte-identical on
+    Windows; on other toolchains entry-for-entry: names, raw bytes, zip metadata,
+    manifest — deflate output may differ across zlib/Python builds)
   * zip: testzip None, no duplicate entries, fixed entry metadata
   * layout: README.md, slice-manifest.json, datapack/<all pack files>, resourcepack/
   * datapack entry count == pack file count; every entry byte-equal; no extras,
@@ -215,12 +217,39 @@ def main() -> int:
           "printed sha256 matches the written zip")
 
     # --- Shipped artifact ----------------------------------------------------
+    # The committed zip is built on Windows (CPython, MSVC zlib). A different
+    # Python/zlib toolchain (e.g. the Linux CI runner) can emit *different
+    # deflate streams* for the same input, so cross-platform checks compare the
+    # content strictly (entry list, every entry's raw bytes, zip metadata,
+    # manifest) and only same-platform rebuilds must be byte-identical.
     check(SHIP.is_file(), f"shipped slice zip exists: dist/{ZIP_NAME}")
     if SHIP.is_file():
         ship_bytes = SHIP.read_bytes()
-        check(ship_bytes == bytes_a, "shipped slice zip is byte-identical to a fresh rebuild")
-        check(sha256(ship_bytes) == sha256(bytes_a),
-              f"shipped sha256 == fresh rebuild ({sha256(ship_bytes)})")
+        same_platform = sys.platform.startswith("win")
+        if ship_bytes == bytes_a:
+            check(True, "shipped slice zip is byte-identical to a fresh rebuild")
+            check(sha256(ship_bytes) == sha256(bytes_a),
+                  f"shipped sha256 == fresh rebuild ({sha256(ship_bytes)})")
+        else:
+            with zipfile.ZipFile(io.BytesIO(ship_bytes)) as zs, zipfile.ZipFile(io.BytesIO(bytes_a)) as zf:
+                ship_names, fresh_names = zs.namelist(), zf.namelist()
+                content_same = ship_names == fresh_names and all(
+                    zs.read(n) == zf.read(n) for n in fresh_names
+                )
+                ship_meta = [(i.filename, i.date_time, i.external_attr, i.compress_type, i.create_system)
+                             for i in zs.infolist()]
+                fresh_meta = [(i.filename, i.date_time, i.external_attr, i.compress_type, i.create_system)
+                              for i in zf.infolist()]
+            check(content_same and ship_meta == fresh_meta,
+                  "shipped slice zip matches a fresh rebuild entry-for-entry (names, raw bytes, zip metadata)")
+            if same_platform:
+                check(False, "shipped slice zip is byte-identical to a fresh rebuild (same-platform rebuild changed the bytes)")
+            else:
+                check(content_same and ship_meta == fresh_meta,
+                      f"shipped compressed bytes differ from this runner's fresh build by deflate toolchain only "
+                      f"(shipped Windows-built: {len(ship_bytes)} B / {sha256(ship_bytes)[:16]}...; "
+                      f"runner {sys.platform} Python {sys.version.split()[0]}: {len(bytes_a)} B / {sha256(bytes_a)[:16]}...; "
+                      f"content + manifest identical)")
 
     # --- Archive structure, metadata, contents ------------------------------
     with zipfile.ZipFile(io.BytesIO(bytes_a)) as zf:
