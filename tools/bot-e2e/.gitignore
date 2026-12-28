@@ -1,0 +1,9 @@
+# dependencies (reproduce with `npm.cmd ci`)
+node_modules/
+
+# python caches
+__pycache__/
+*.pyc
+
+# runtime logs (evidence .txt/.jsonl stay tracked; raw *.log are local)
+*.log

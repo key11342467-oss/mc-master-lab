@@ -114,7 +114,8 @@ function sanitize (value, depth = 0) {
 
 let exiting = false
 function emit (type, data = {}) {
-  const ev = { t: new Date().toISOString(), type, ...sanitize(data) }
+  // spread data BEFORE type so a data field named "type" can never overwrite the event type
+  const ev = { t: new Date().toISOString(), ...sanitize(data), type }
   const line = JSON.stringify(ev)
   if (cfg.log) fs.appendFileSync(cfg.log, line + '\n')
   process.stdout.write(line + '\n')
@@ -153,7 +154,7 @@ emit('config', {
 // Packet names below are the 1.20.1 (protocol 763) play.toClient names.
 const RAW_PACKETS = new Set([
   'set_title_text', 'set_title_subtitle', 'set_title_time', 'clear_titles',
-  'system_chat', 'player_chat', 'profileless_chat', 'chat',
+  'system_chat', 'action_bar', 'player_chat', 'profileless_chat', 'chat',
   'sound_effect', 'entity_sound_effect', 'stop_sound', 'named_sound_effect'
 ])
 bot._client.on('packet', (data, meta) => {
@@ -183,7 +184,37 @@ bot.on('message', (jsonMsg, position) => {
   emit('message', { position, text: jsonMsg.toString(), motd: jsonMsg.toMotd ? jsonMsg.toMotd() : undefined })
 })
 bot.on('chat', (username, message) => emit('chat', { username, message }))
-bot.on('actionBar', (jsonMsg, position) => emit('actionbar', { position, text: jsonMsg.toString() }))
+bot.on('actionBar', (jsonMsg, position) => emit('actionbar', { position, text: jsonMsg.toString(), source: 'system_chat.isActionBar' }))
+
+// 1.20.1 (protocol 763) has a dedicated `action_bar` clientbound packet (0x46, field `text`)
+// for `title @s actionbar ...`. mineflayer 4.39.1 only maps system_chat.isActionBar to its
+// 'actionBar' event and has no handler for `action_bar`, so listen for the raw packet ourselves.
+function componentToText (v) {
+  if (v === null || v === undefined) return ''
+  if (typeof v === 'string') return v
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+  if (Array.isArray(v)) return v.map(componentToText).join('')
+  if (typeof v === 'object') {
+    let out = ''
+    if (typeof v.text === 'string') out += v.text
+    else if (typeof v.translate === 'string') out += v.translate
+    if (Array.isArray(v.with)) out += v.with.map(componentToText).join('')
+    if (Array.isArray(v.extra)) out += v.extra.map(componentToText).join('')
+    return out
+  }
+  return String(v)
+}
+bot._client.on('action_bar', (packet) => {
+  let text = ''
+  let parsed = null
+  try {
+    parsed = typeof packet.text === 'string' ? JSON.parse(packet.text) : packet.text
+    text = componentToText(parsed)
+  } catch {
+    text = typeof packet.text === 'string' ? packet.text : ''
+  }
+  emit('actionbar', { source: 'action_bar', text, raw: packet.text, component: parsed })
+})
 
 // ---- title / subtitle / actionbar-ish title packets ------------------------
 // 1.20.1 uses set_title_text / set_title_subtitle, handled by mineflayer as 'title'.
@@ -195,14 +226,33 @@ bot.on('title_clear', () => emit('title_clear', {}))
 bot.on('soundEffectHeard', (soundName, pt, volume, pitch) => {
   emit('sound', { event: 'soundEffectHeard', name: soundName, pos: pt, volume, pitch })
 })
+function lookupSoundName (id) {
+  try {
+    const sounds = bot.registry && bot.registry.sounds
+    if (!sounds) return null
+    if (Array.isArray(sounds)) {
+      const hit = sounds.find(s => s && s.id === id)
+      return hit ? hit.name : null
+    }
+    // minecraft-data: object keyed by numeric id string -> { id, name }
+    const direct = sounds[id] || sounds[String(id)]
+    if (direct && direct.name) return direct.name
+    const arr = bot.registry.soundsArray
+    if (Array.isArray(arr)) {
+      const hit = arr.find(s => s && s.id === id)
+      return hit ? hit.name : null
+    }
+  } catch {}
+  return null
+}
 bot.on('hardcodedSoundEffectHeard', (soundId, category, pt, volume, pitch) => {
-  emit('sound', { event: 'hardcodedSoundEffectHeard', id: soundId, category, pos: pt, volume, pitch })
+  emit('sound', { event: 'hardcodedSoundEffectHeard', id: soundId, name: lookupSoundName(soundId), category, pos: pt, volume, pitch })
 })
 
 // ---- entities --------------------------------------------------------------
 bot.on('entitySpawn', (entity) => {
   if (entity === bot.entity) return
-  emit('entity_spawn', { id: entity.id, name: entity.name, username: entity.username, displayName: entity.displayName, type: entity.type, pos: entity.position })
+  emit('entity_spawn', { id: entity.id, name: entity.name, username: entity.username, displayName: entity.displayName, entityType: entity.type, pos: entity.position })
 })
 bot.on('entityDead', (entity) => {
   emit('entity_dead', { id: entity.id, name: entity.name, username: entity.username, displayName: entity.displayName, pos: entity.position })
@@ -286,7 +336,7 @@ function emitStatus () {
   if (!bot.entity) return emit('status', { spawned: false })
   const nearby = Object.values(bot.entities)
     .filter(e => e !== bot.entity)
-    .map(e => ({ id: e.id, name: e.name, username: e.username, type: e.type, dist: e.position.distanceTo(bot.entity.position), pos: e.position }))
+    .map(e => ({ id: e.id, name: e.name, username: e.username, entityType: e.type, dist: e.position.distanceTo(bot.entity.position), pos: e.position }))
     .sort((a, b) => a.dist - b.dist)
     .slice(0, 10)
   emit('status', {

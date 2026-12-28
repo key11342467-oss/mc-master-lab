@@ -1,0 +1,126 @@
+Bounty Abyss — real-client E2E evidence (2026-12-28)
+==============================================================================
+Run started: 2026-12-28 23:24:40
+Client: tools/bot-e2e/bot-e2e.mjs (mineflayer 4.39.1, Node v24.19.0)
+Target: Java 1.20.1 / protocol 763, offline auth, probe server port 25567, RCON 25577
+Datapack under test: .tools/probe-server/bounty-demo-v3-world-20261228/datapacks/bounty_abyss (pack.mcmeta description: 悬赏深渊 · Bounty Abyss V3 v3.0.0 · 肉鸽试炼数据包; byte-identical files to projects/bounty-abyss/pack: True)
+Server started by this test: True (if False, an already-running server was reused and left running)
+
+VERDICT TABLE (判据 | 实测 | 结论)
+------------------------------------------------------------------------------
+真实登录 | mineflayer offline login ok; login@2026-12-28T15:25:06.729Z spawn at {'x': -7.5, 'y': -60, 'z': 1.5} | PASS
+聊天 | system chat after trigger: 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： | PASS
+title/actionbar | title='悬赏深渊', subtitle='选择一张起始秘卷', actionbar='⚔ 第1幕 · 第1阶段  敌 0   ❤ 20/0   ✦ 0' | PASS
+音效 | sound events after trigger: ['entity.item.break', 'item.armor.equip_elytra', 'item.armor.equip_gold'] | PASS
+击杀归因 | bot melee kill confirmed (attack_end=target_dead); pack #run ab_kills 0->1 (alive-count based), vanilla minecraft.killed:minecraft.zombie 0->1 (credited to AbyssBot), ab_alive_prev 4->3 | PASS
+
+KEY RAW PACKET / EVENT EXCERPTS
+------------------------------------------------------------------------------
+datapack list enabled:
+There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)]
+raw system_chat (draft prompt) = {"t": "2026-12-28T15:25:23.617Z", "name": "system_chat", "data": {"content": "{\"color\":\"yellow\",\"text\":\"点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：\"}", "isActionBar": false}, "type": "raw_packet"}
+raw set_title_text = {"t": "2026-12-28T15:25:23.623Z", "name": "set_title_text", "data": {"text": "{\"bold\":true,\"color\":\"gold\",\"text\":\"悬赏深渊\"}"}, "type": "raw_packet"}
+raw sound_effect = {"t": "2026-12-28T15:25:23.567Z", "name": "sound_effect", "data": {"sound": {"soundId": 59}, "soundCategory": "player", "x": -60, "y": -480, "z": 12, "volume": 1, "pitch": 1, "seed": [-80107214, 2063316950]}, "type": "raw_packet"}
+raw action_bar = {"t": "2026-12-28T15:25:23.999Z", "name": "action_bar", "data": {"text": "{\"bold\":true,\"color\":\"gold\",\"extra\":[{\"color\":\"gray\",\"text\":\"第\"},{\"text\":\"1\"},{\"color\":\"gray\",\"text\":\"幕 · 第\"},{\"text\":\"1\"},{\"color\":\"gray\",\"text\":\"阶段 \"},{\"color\":\"red\",\"text\":\" 敌 \"},{\"text\":\"0\"},{\"color\":\"red\",\"text\":\"   ❤ \"},{\"text\":\"20\"},{\"color\":\"dark_gray\",\"text\":\"/\"},{\"text\":\"0\"},{\"color\":\"yellow\",\"text\":\"   ✦ \"},{\"text\":\"0\"}],\"text\":\"⚔ \"}"}, "type": "raw_packet"}
+distinct sound names (after trigger) = ["entity.armor_stand.place", "entity.item.break", "entity.player.attack.nodamage", "entity.silverfish.step", "entity.skeleton.hurt", "entity.skeleton.shoot", "entity.zoglin.step", "entity.zombified_piglin.hurt", "item.armor.equip_elytra", "item.armor.equip_gold", "minecraft:entity.ender_dragon.growl", "minecraft:entity.player.levelup", "minecraft:entity.zombie.ambient"]
+event counts = {"actionbar": 24, "attack_end": 1, "attack_start": 1, "attack_swing": 1, "attack_target": 1, "chat": 8, "config": 1, "entity_dead": 1, "entity_spawn": 14, "login": 1, "message": 21, "process_started": 1, "raw:action_bar": 24, "raw:set_title_subtitle": 3, "raw:set_title_text": 2, "raw:set_title_time": 2, "raw:sound_effect": 34, "raw:system_chat": 21, "send_chat": 2, "sound": 34, "spawn": 1, "status": 1, "title": 5, "title_times": 2}
+
+TRANSCRIPT (commands + outputs)
+------------------------------------------------------------------------------
+==============================================================================
+Bounty Abyss real-client E2E (mineflayer / Java 1.20.1 / offline mode)
+started: 2026-12-28 23:24:40
+bot=AbyssBot  mc=127.0.0.1:25567  rcon=127.0.0.1:25577
+==============================================================================
+[SERVER] RCON 25577 closed -> starting .tools/probe-server ourselves.
+[SERVER] pid=39784; waiting for RCON port ...
+[SERVER] RCON open; server 'Done' line seen=True
+[RCON] connected
+[RCON] > datapack list enabled
+[RCON]   There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)]
+[RCON] > gamerule doMobSpawning false
+[RCON]   Gamerule doMobSpawning is now set to: false
+[BOT] starting node bot-e2e.mjs ...
+[BOT] pid=39060; waiting for login/spawn events ...
+[BOT] login: {"t": "2026-12-28T15:25:06.729Z", "username": "AbyssBot", "version": "1.20.1", "type": "login"}
+[BOT] spawn: {"t": "2026-12-28T15:25:06.917Z", "position": {"x": -7.5, "y": -60, "z": 1.5}, "game": {"levelType": "flat", "hardcore": false, "gameMode": "survival", "dimension": "overworld", "minY": -64, "height": 384, "maxPlayers": 5, "enableRespawnScreen": true, "serverViewDistance": 4, "serverBrand": "fabric", "difficulty": null}, "health": null, "gameMode": "survival", "type": "spawn"}
+[WAIT-TIMEOUT] welcome message (timeout 15s, start index 0, events now 5)
+[RCON] > op AbyssBot
+[RCON]   Made AbyssBot a server operator
+[RCON] > scoreboard objectives remove e2e_kills
+[RCON]   Unknown scoreboard objective 'e2e_kills'
+[RCON] > scoreboard objectives add e2e_kills minecraft.killed:minecraft.zombie
+[RCON]   Created new objective [e2e_kills]
+[RCON] > scoreboard players set AbyssBot e2e_kills 0
+[RCON]   Set [e2e_kills] for AbyssBot to 0
+------------------------------------------------------------------------------
+[STEP] send /trigger ab_start set 1
+[BOT-STDIN] chat /trigger ab_start set 1
+[WAIT-TIMEOUT] sound block.beacon.activate (timeout 5s, start index 14, events now 84)
+[ASSERT chat] draft prompt: {"t": "2026-12-28T15:25:23.619Z", "position": "system", "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "motd": "§e点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "type": "message"}
+[ASSERT title] {"t": "2026-12-28T15:25:23.625Z", "kind": "title", "text": "悬赏深渊", "type": "title"}
+[ASSERT subtitle] {"t": "2026-12-28T15:25:23.628Z", "kind": "subtitle", "text": "选择一张起始秘卷", "type": "title"}
+[INFO] sounds after start trigger: ['item.armor.equip_gold', 'item.armor.equip_gold', 'item.armor.equip_gold', 'item.armor.equip_gold', 'item.armor.equip_elytra', 'entity.item.break']
+[INFO] titles after start trigger: [('title', '悬赏深渊'), ('subtitle', '选择一张起始秘卷')]
+------------------------------------------------------------------------------
+[STEP] send /trigger ab_pick1 set 1 (starts the fight)
+[BOT-STDIN] chat /trigger ab_pick1 set 1
+[ASSERT picked] {"t": "2026-12-28T15:25:28.713Z", "position": "system", "text": "✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。", "motd": "§6§l✦ 获得秘卷：§f§l狂怒§7§l [普通] §7§l— 力量 +1/级（力量 I-III）：每级近战伤害 +3。", "type": "message"}
+[ASSERT act title] {"t": "2026-12-28T15:25:28.722Z", "kind": "title", "text": "第一幕 · 锈铁斗场", "type": "title"}
+[RCON] > effect give AbyssBot minecraft:resistance 60 4 true
+[RCON]   Applied effect Resistance to AbyssBot
+[RCON] > scoreboard players get #run ab_kills
+[RCON]   #run has 0 [ab_kills]
+[RCON] > scoreboard players get AbyssBot e2e_kills
+[RCON]   AbyssBot has 0 [e2e_kills]
+[RCON] > scoreboard players get #run ab_alive_prev
+[RCON]   #run has 3 [ab_alive_prev]
+[SCORES before] pack #run ab_kills=0  bot e2e_kills=0  #run ab_alive_prev=3 (expect 3)
+[BOT-STDIN] status
+------------------------------------------------------------------------------
+[STEP] summon a 1 HP ab_enemy zombie next to the bot via RCON
+[RCON] > execute at AbyssBot run summon minecraft:zombie ~1.2 ~ ~ {Tags:["ab_enemy","ab_e2e"],CustomName:'{"text":"E2E-Target"}',NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:1f,Attributes:[{Name:"generic.max_health",Base:1.0d}]}
+[RCON]   Summoned new E2E-Target
+[RCON] > scoreboard players get #run ab_alive_prev
+[RCON]   #run has 4 [ab_alive_prev]
+[SCORES after summon] #run ab_alive_prev=4 (was 3)
+[BOT-STDIN] attack zombie 9000
+[BOT] {"t": "2026-12-28T15:25:32.286Z", "target": "zombie", "durationMs": 9000, "radius": 8, "type": "attack_start"}
+[BOT] {"t": "2026-12-28T15:25:32.899Z", "id": 12, "name": "zombie", "username": null, "displayName": "Zombie", "pos": {"x": 2001.7511550040103, "y": 252.2214936387095, "z": 2001.2890546193837}, "distance": 0.5421688172088607, "type": "attack_target"}
+[BOT] {"t": "2026-12-28T15:25:32.901Z", "targetId": 12, "swings": 1, "distance": 0.54, "type": "attack_swing"}
+[BOT] {"t": "2026-12-28T15:25:32.931Z", "id": 12, "name": "zombie", "username": null, "displayName": "Zombie", "pos": {"x": 2001.7511550040103, "y": 252.2214936387095, "z": 2001.2890546193837}, "type": "entity_dead"}
+[BOT] {"t": "2026-12-28T15:25:32.933Z", "reason": "target_dead", "target": "zombie", "targetId": 12, "swings": 1, "type": "attack_end"}
+[RCON] > scoreboard players get #run ab_kills
+[RCON]   #run has 1 [ab_kills]
+[RCON] > scoreboard players get AbyssBot e2e_kills
+[RCON]   AbyssBot has 1 [e2e_kills]
+[RCON] > scoreboard players get #run ab_alive_prev
+[RCON]   #run has 3 [ab_alive_prev]
+[RCON] > execute if entity @e[tag=ab_e2e]
+[RCON]   Test failed
+[RCON] > data get entity AbyssBot Health
+[RCON]   AbyssBot has the following entity data: 20.0f
+[SCORES after kill] pack #run ab_kills=1 (was 0)  bot e2e_kills=1 (was 0)  #run ab_alive_prev=3 (was 4)
+[ASSERT actionbar] {"t": "2026-12-28T15:25:24.001Z", "source": "action_bar", "text": "⚔ 第1幕 · 第1阶段  敌 0   ❤ 20/0   ✦ 0", "raw": "{\"bold\":true,\"color\":\"gold\",\"extra\":[{\"color\":\"gray\",\"text\":\"第\"},{\"text\":\"1\"},{\"color\":\"gray\",\"text\":\"幕 · 第\"},{\"text\":\"1\"},{\"color\":\"gray\",\"text\":\"阶段 \"},{\"color\":\"red\",\"text\":\" 敌 \"},{\"text\":\"0\"},{\"color\":\"red\",\"text\":\"   ❤ \"},{\"text\":\"20\"},{\"color\":\"dark_gray\",\"text\":\"/\"},{\"text\":\"0\"},{\"color\":\"yellow\",\"text\":\"   ✦ \"},{\"text\":\"0\"}],\"text\":\"⚔ \"}", "component": {"bold": true, "color": "gold", "extra": [{"color": "gray", "text": "第"}, {"text": "1"}, {"color": "gray", "text": "幕 · 第"}, {"text": "1"}, {"color": "gray", "text": "阶段 "}, {"color": "red", "text": " 敌 "}, {"text": "0"}, {"color": "red", "text": "   ❤ "}, {"text": "20"}, {"color": "dark_gray", "text": "/"}, {"text": "0"}, {"color": "yellow", "text": "   ✦ "}, {"text": "0"}], "text": "⚔ "}, "type": "actionbar"}
+[INFO] distinct sound names after trigger: ['entity.armor_stand.place', 'entity.item.break', 'entity.player.attack.nodamage', 'entity.silverfish.step', 'entity.skeleton.hurt', 'entity.skeleton.shoot', 'entity.zoglin.step', 'entity.zombified_piglin.hurt', 'item.armor.equip_elytra', 'item.armor.equip_gold', 'minecraft:entity.ender_dragon.growl', 'minecraft:entity.player.levelup', 'minecraft:entity.zombie.ambient']
+[EVENT COUNTS] {"actionbar": 24, "attack_end": 1, "attack_start": 1, "attack_swing": 1, "attack_target": 1, "chat": 8, "config": 1, "entity_dead": 1, "entity_spawn": 14, "login": 1, "message": 21, "process_started": 1, "raw:action_bar": 24, "raw:set_title_subtitle": 3, "raw:set_title_text": 2, "raw:set_title_time": 2, "raw:sound_effect": 34, "raw:system_chat": 21, "send_chat": 2, "sound": 34, "spawn": 1, "status": 1, "title": 5, "title_times": 2}
+------------------------------------------------------------------------------
+[CLEANUP]
+[BOT-STDIN] chat /trigger ab_abandon set 1
+[CLEANUP] abandon title: {"t": "2026-12-28T15:25:35.602Z", "kind": "title", "text": "已离开深渊", "type": "title"}
+[RCON] > execute if entity @e[tag=ab_enemy]
+[RCON]   Test failed
+[RCON] > deop AbyssBot
+[RCON]   Made AbyssBot no longer a server operator
+[RCON] > scoreboard objectives remove e2e_kills
+[RCON]   Removed objective [e2e_kills]
+[BOT-STDIN] quit
+[CLEANUP] stopping the server we started via RCON 'stop'
+[SERVER] stopped, exit code=0
+[SERVER] port 25577 open after stop: False
+
+FULL BOT EVENT LOG: D:\Workspace\Mcproj\tools\bot-e2e\evidence\bot-events.jsonl
+BOT STDOUT: D:\Workspace\Mcproj\tools\bot-e2e\evidence\bot-stdout.log
+SERVER CONSOLE LOG: D:\Workspace\Mcproj\tools\bot-e2e\evidence\server-console-e2e.log
+
+Final server state: STOPPED by this test (RCON 'stop').

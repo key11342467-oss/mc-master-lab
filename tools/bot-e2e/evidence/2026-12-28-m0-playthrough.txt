@@ -1,0 +1,677 @@
+Bounty Abyss V3 — M0-6 self-driving Mineflayer client playthrough evidence (2026-12-28)
+==========================================================================================
+Run started : 2026-12-28 23:21:33.686
+Run finished: 2026-12-28 23:24:11.998
+Client      : tools/bot-e2e/m0_playthrough.mjs (mineflayer 4.39.1 + minecraft-protocol, offline auth, Java 1.20.1 / protocol 763), launched by projects/bounty-abyss/tools/bot_playthrough.py
+Bot         : M0Bot   target=127.0.0.1:25567   RCON=127.0.0.1:25577
+Datapack    : .tools/probe-server/bounty-demo-v3-world-20261228/datapacks/bounty_abyss (V3; 'Bounty Abyss V3 loaded' seen in server log; identical to projects/bounty-abyss/pack)
+Server      : started by this driver (java -Xmx1G -XX:MaxMetaspaceSize=256M -XX:+UseG1GC ...), stopped at the end via RCON 'stop'
+Attempts    : 2 attempt 1: outcome=defeat, assist=False, 15.54s ; attempt 2: outcome=goal, assist=True, 40.14s
+Final       : attempt 2 outcome=goal (assist=True)
+Python      : 3.14.6   Node: v24.19.0
+
+VERDICT TABLE (判据 | 实测 | 结论)
+------------------------------------------------------------------------------------------
+[PASS] 登录：Mineflayer 4.39.1 离线登录 1.20.1 探针服（真实协议）
+    实测: login={"t": "2026-12-28T15:23:14.041Z", "type": "login", "username": "M0Bot", "version": "1.20.1"}; spawn={"t": "2026-12-28T15:23:14.113Z", "type": "spawn", "position": {"x": 9.5, "y": -60, "z": -0.5}, "gameMode": "survival"}
+[PASS] 读聊天：欢迎语 / draft 提示 / 岔路 / Boss / 结算等 tellraw
+    实测: 共 69 条；样例: AbyssBot left the game; Triggered [ab_pick1] (set value to 1); Triggered [ab_start] (set value to 1); [ 1 ] 【精英】精英伏击   [ 选择 ]; [ 1 ] 不死鸟之羽  ·  史诗  [壁垒]   [ 选择 ]; [ 1 ] 圣泉  ·  普通  [壁垒]   [ 选择 ]; [ 1 ] 狂怒  ·  普通  [狂怒]   [ 选择 ]; [ 2 ] 【战斗】血战岔路   [ 选择 ]; [ 2 ] 余震铭文  ·  普通  [余震]   [ 选择 ]; [ 2 ] 箭匣  ·  普通  [猎手]   [ 选择 ]
+[PASS] title / subtitle 包
+    实测: 共 16 条: title=悬赏深渊; subtitle=选择一张起始秘卷; title=第一幕 · 锈铁斗场; subtitle=铁锈里藏着第一滴血。; subtitle=第 ; subtitle=第 ; title=岔路; subtitle=三条道路在雾中浮现; title=岔路 · 精英伏击; subtitle=精英现身——击败它以获得遗物。; title=首领战 · 劫掠督军; subtitle=锈铁斗场之主; title=首领狂暴; subtitle=劫掠督军被激怒了！它召来了行刑队！; title=首领已陨落; subtitle=从三张稀有以上的秘卷中抉择
+[PASS] HUD actionbar（修复旧坑：raw action_bar 包捕获）
+    实测: 共 80 条（raw_actionbar/actionBar）；唯一样例 34 条: ⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0 | ⚔ 第1幕 · 第1阶段  敌 3   ❤ 19/20   ✦ 0 | ⚔ 第1幕 · 第1阶段  敌 2   ❤ 20/20   ✦ 0
+[PASS] 客户端自驱动 /trigger（ab_start / ab_pick / ab_leave）
+    实测: start_sent=1, pick=4, leave=0; 由 RCON ab_phase 迁移佐证（见时间线）
+[PASS] 脚本自动走通一次第一幕（判据：到达第二幕 ab_act>=2 或清完 Boss 进奖励选牌）
+    实测: RCON 快照: ab_act=2 ab_stage=1 ab_phase=2 ab_dmode=2 ab_kills=13 M0Bot vita=20 gold=44 marks=0 class=1; goal_event={"t": "2026-12-28T15:23:54.682Z", "source": "title:title", "title": "首领已陨落", "subtitle": "劫掠督军被激怒了！它召来了行刑队！"}; title 首领已陨落='首领已陨落'
+[PASS] 战斗链路：近战攻击（targetId/swings/hits）+ 技能 + 击杀归因
+    实测: swing=46, hit=41, hurt=21, skill_cast=8, heal_start=0; ab_kills=13; assists=12
+[PASS] 各阶段到达时间（RCON 轮询 0.5s 粒度）
+    实测: 2026-12-28 23:23:15.570 idle (phase 0) ; 2026-12-28 23:23:16.114 fight act1 stage1 ; 2026-12-28 23:23:26.119 draft act1 stage2 (dmode=1) ; 2026-12-28 23:23:26.648 fight act1 stage2 ; 2026-12-28 23:23:43.909 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:44.996 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:46.831 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:47.575 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:48.118 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:49.689 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:50.948 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:52.583 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:53.672 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:54.209 fight act1 stage3 (BOSS) ; 2026-12-28 23:23:54.954 fight act1 stage3 (BOSS)
+[含辅助] RCON 辅助
+    实测: 含辅助（attempt 2）: assist: resistance III (amplifier 2, 60% reduction, 300s) on M0Bot at first fight -> 'Applied effect Resistance to M0Bot' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=2) -> 'Applied 10.0 damage to 锈铁弓手' ; assist: instant_health II (+8 hp; M0Bot at 11 hp) -> 'Applied effect Instant Health to M0Bot' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=2) -> 'Applied 10.0 damage to 锈铁行尸' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=3) -> 'Applied 10.0 damage to 锈铁干尸' ; assist: instant_health II (+8 hp; M0Bot at 11 hp) -> 'Applied effect Instant Health to M0Bot' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> '' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> '' ; assist: instant_health II (+8 hp; M0Bot at 12 hp) -> 'Applied effect Instant Health to M0Bot' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=3) -> 'Applied 10.0 damage to 锈铁干尸' ; assist: instant_health II (+8 hp; M0Bot at 12 hp) -> 'Applied effect Instant Health to M0Bot' ; assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+[PASS] 收尾清理：bot 退出 / 无 ab_enemy、ab_anchor 残留 / #run 归零 / bossbar 隐藏 / 服务器
+    实测: players=0 phase=0 enemies='Test failed' anchors='Test failed' bossbar_visible='Custom bossbar [劫掠督军] is currently hidden'; server: stopped by this driver (RCON stop)
+[未验证] 截图
+    实测: 未验证（无渲染器）：Mineflayer 是无头协议客户端，不渲染画面；本探针不安装重型渲染/截屏依赖；HUD 以原始 actionbar 包代替验证
+
+KEY EXCERPTS (final attempt)
+------------------------------------------------------------------------------------------
+Chat/tellraw messages (in order, unique):
+  [2026-12-28T15:23:15.141Z] Triggered [ab_start] (set value to 1)
+  [2026-12-28T15:23:15.178Z] ◆ 悬赏深渊 ◆  金币 0   ❤ 20/0   第 1 幕 · 第 1 阶段
+  [2026-12-28T15:23:15.180Z] 流派  狂怒 0   余震 0   壁垒 0   猎手 0
+  [2026-12-28T15:23:15.181Z] [ 1 ] 狂怒  ·  普通  [狂怒]   [ 选择 ]
+  [2026-12-28T15:23:15.183Z] 力量 +1/级（力量 I-III）：每级近战伤害 +3。
+  [2026-12-28T15:23:15.184Z] [ 2 ] 余震铭文  ·  普通  [余震]   [ 选择 ]
+  [2026-12-28T15:23:15.186Z] 余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。
+  [2026-12-28T15:23:15.187Z] [ 3 ] 坚壁  ·  普通  [壁垒]   [ 选择 ]
+  [2026-12-28T15:23:15.191Z] 最大生命 +4/级，并立刻回复 4 点生命。
+  [2026-12-28T15:23:15.192Z] 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：
+  [2026-12-28T15:23:15.193Z] 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]
+  [2026-12-28T15:23:15.421Z] Triggered [ab_pick1] (set value to 1)
+  [2026-12-28T15:23:15.464Z] ✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。
+  [2026-12-28T15:23:15.475Z] ▸ 第 一幕 · 锈铁前厅  敌潮来袭
+  [2026-12-28T15:23:25.467Z] [深渊] 本波肃清！  金币 +8  印记 +1
+  [2026-12-28T15:23:25.468Z] ◆ 悬赏深渊 ◆  金币 8   ❤ 19/20   第 1 幕 · 第 2 阶段
+  [2026-12-28T15:23:25.470Z] 流派  狂怒 1   余震 0   壁垒 0   猎手 0
+  [2026-12-28T15:23:25.478Z] [ 2 ] 聚宝  ·  稀有  [猎手]   [ 选择 ]
+  [2026-12-28T15:23:25.486Z] 每波清空时额外获得 2 金币 / 级。
+  [2026-12-28T15:23:25.487Z] [ 3 ] 箭匣  ·  普通  [猎手]   [ 选择 ]
+  [2026-12-28T15:23:25.494Z] 每波开始时获得 4 支箭 / 级。
+  [2026-12-28T15:23:25.768Z] ▸ 第 一幕 · 疾风回廊  敌潮来袭
+  [2026-12-28T15:23:29.373Z] AbyssBot left the game
+  [2026-12-28T15:23:36.022Z] [深渊] 本波肃清！  金币 +10  印记 +1
+  [2026-12-28T15:23:36.024Z] ◆ 岔路 ◆  金币 18   ❤ 18/20   第 1 幕 · 第 2 阶段
+  [2026-12-28T15:23:36.025Z] 清空第 2 波后出现三条岔路——选一条，随后进入首领战。
+  [2026-12-28T15:23:36.026Z] [ 1 ] 【精英】精英伏击   [ 选择 ]
+  [2026-12-28T15:23:36.028Z] 精英带着词缀挡路，击败后额外获得一件遗物。  奖励：金币 +8 · 印记 +2 · 遗物 +1
+  [2026-12-28T15:23:36.029Z] [ 2 ] 【战斗】血战岔路   [ 选择 ]
+  [2026-12-28T15:23:36.031Z] 又一批敌人拦路，清空后继续前行。  奖励：金币 +12 · 印记 +1
+  [2026-12-28T15:23:36.032Z] [ 3 ] 【事件】命运岔口   [ 选择 ]
+  [2026-12-28T15:23:36.034Z] 一段未知的遭遇在等着你。  奖励：无额外奖励
+  [2026-12-28T15:23:36.035Z] 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路：
+  [2026-12-28T15:23:36.036Z] 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ]
+  [2026-12-28T15:23:36.321Z] [岔路] 精英现身——击败它以获得遗物。
+  [2026-12-28T15:23:43.022Z] ✦ 获得遗物：战旗残片 — 战斗中获得力量 I
+  [2026-12-28T15:23:43.023Z] [岔路] 岔路肃清！  金币 +8  印记 +2
+  [2026-12-28T15:23:43.024Z] ◆ 悬赏深渊 ◆  金币 26   ❤ 15/20   第 1 幕 · 第 3 阶段
+  [2026-12-28T15:23:43.025Z] 流派  狂怒 2   余震 0   壁垒 0   猎手 0
+  [2026-12-28T15:23:43.026Z] [ 1 ] 圣泉  ·  普通  [壁垒]   [ 选择 ]
+  [2026-12-28T15:23:43.028Z] 每波清空后回复 4 点生命 / 级。
+  [2026-12-28T15:23:43.029Z] [ 2 ] 箭匣  ·  普通  [猎手]   [ 选择 ]
+  [2026-12-28T15:23:43.319Z] ✦ 获得秘卷：圣泉 [普通] — 每波清空后回复 4 点生命 / 级。
+  [2026-12-28T15:23:43.327Z] ☠ 首领现身：劫掠督军  锈铁斗场之主
+  [2026-12-28T15:23:46.989Z] [首领狂暴] 劫掠督军被激怒了！它召来了行刑队！
+  [2026-12-28T15:23:54.664Z] [深渊] 本波肃清！  金币 +18  印记 +2
+  [2026-12-28T15:23:54.671Z] ◆ 悬赏深渊 ◆  金币 44   ❤ 20/20   第 2 幕 · 第 1 阶段
+  [2026-12-28T15:23:54.675Z] 流派  狂怒 2   余震 0   壁垒 1   猎手 0
+  [2026-12-28T15:23:54.676Z] [ 1 ] 不死鸟之羽  ·  史诗  [壁垒]   [ 选择 ]
+  [2026-12-28T15:23:54.677Z] 每幕一次：生命首次降到一半以下时，回复 8 点生命，并获得 6 秒伤害吸收 II 与 3 秒抗性 I。
+  [2026-12-28T15:23:54.677Z] [ 2 ] 背水一战  ·  稀有  [狂怒]   [ 选择 ]
+  [2026-12-28T15:23:54.678Z] 生命不高于一半时不断获得生命恢复 I（4 秒）；2 级改为生命恢复 II。
+  [2026-12-28T15:23:54.679Z] [ 3 ] 饮血者  ·  稀有  [狂怒]   [ 选择 ]
+  [2026-12-28T15:23:54.680Z] 每击杀 4 个敌人回复 4 点生命；2 级时改为每 3 个敌人触发。
+  [2026-12-28T15:23:54.681Z] 可选：[ 休整 · 20 金 +8 HP ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]
+
+Titles / subtitles (in order):
+  [2026-12-28T15:23:15.194Z] title: 悬赏深渊
+  [2026-12-28T15:23:15.195Z] subtitle: 选择一张起始秘卷
+  [2026-12-28T15:23:15.467Z] title: 第一幕 · 锈铁斗场
+  [2026-12-28T15:23:15.468Z] subtitle: 铁锈里藏着第一滴血。
+  [2026-12-28T15:23:15.470Z] subtitle: 第 
+  [2026-12-28T15:23:25.760Z] subtitle: 第 
+  [2026-12-28T15:23:36.040Z] title: 岔路
+  [2026-12-28T15:23:36.041Z] subtitle: 三条道路在雾中浮现
+  [2026-12-28T15:23:36.319Z] title: 岔路 · 精英伏击
+  [2026-12-28T15:23:36.320Z] subtitle: 精英现身——击败它以获得遗物。
+  [2026-12-28T15:23:43.325Z] title: 首领战 · 劫掠督军
+  [2026-12-28T15:23:43.326Z] subtitle: 锈铁斗场之主
+  [2026-12-28T15:23:46.981Z] title: 首领狂暴
+  [2026-12-28T15:23:46.987Z] subtitle: 劫掠督军被激怒了！它召来了行刑队！
+  [2026-12-28T15:23:54.681Z] title: 首领已陨落
+  [2026-12-28T15:23:54.682Z] subtitle: 从三张稀有以上的秘卷中抉择
+
+HUD actionbar (raw action_bar packets; unique texts, first 8):
+  ⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0
+  ⚔ 第1幕 · 第1阶段  敌 3   ❤ 19/20   ✦ 0
+  ⚔ 第1幕 · 第1阶段  敌 2   ❤ 20/20   ✦ 0
+  ⚔ 第1幕 · 第1阶段  敌 2   ❤ 18/20   ✦ 0
+  ⚔ 第1幕 · 第1阶段  敌 1   ❤ 19/20   ✦ 0
+  ⚔ 第1幕 · 第2阶段  敌 0   ❤ 19/20   ✦ 8
+  ⚔ 第1幕 · 第2阶段  敌 4   ❤ 19/20   ✦ 8
+  ⚔ 第1幕 · 第2阶段  敌 3   ❤ 17/20   ✦ 8
+  (total 80 raw actionbar packets captured)
+
+Milestones (RCON 0.5 s poll, timestamps local):
+  [2026-12-28 23:23:15.570] idle (phase 0)   (phase=0 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:16.114] fight act1 stage1   (phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:26.119] draft act1 stage2 (dmode=1)   (phase=2 act=1 stage=2 dmode=1 kills=3 enemies=0 alive_prev=4 vita=19 gold=8 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:26.648] fight act1 stage2   (phase=1 act=1 stage=2 dmode=1 kills=3 enemies=4 alive_prev=4 vita=19 gold=8 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:43.909] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=15 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:44.996] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=14 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:46.831] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=12 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:47.575] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=20 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:48.118] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=18 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:49.689] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=16 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:50.948] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=11 enemies=2 alive_prev=2 vita=14 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:52.583] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=14 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:53.672] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=13 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:54.209] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=12 gold=26 deaths=0 class=1 marks=0)
+  [2026-12-28 23:23:54.954] fight act1 stage3 (BOSS)   (phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=0 vita=20 gold=44 deaths=0 class=1 marks=0)
+
+Assists (explicitly marked; attempt 2 only):
+  [2026-12-28 23:23:16.373] assist: resistance III (amplifier 2, 60% reduction, 300s) on M0Bot at first fight -> 'Applied effect Resistance to M0Bot'
+  [2026-12-28 23:23:22.424] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=2) -> 'Applied 10.0 damage to 锈铁弓手'
+  [2026-12-28 23:23:31.218] assist: instant_health II (+8 hp; M0Bot at 11 hp) -> 'Applied effect Instant Health to M0Bot'
+  [2026-12-28 23:23:33.031] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=2) -> 'Applied 10.0 damage to 锈铁行尸'
+  [2026-12-28 23:23:37.556] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=3) -> 'Applied 10.0 damage to 锈铁干尸'
+  [2026-12-28 23:23:42.080] assist: instant_health II (+8 hp; M0Bot at 11 hp) -> 'Applied effect Instant Health to M0Bot'
+  [2026-12-28 23:23:42.344] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+  [2026-12-28 23:23:46.336] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+  [2026-12-28 23:23:47.095] assist: instant_health II (+8 hp; M0Bot at 12 hp) -> 'Applied effect Instant Health to M0Bot'
+  [2026-12-28 23:23:50.473] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=3) -> 'Applied 10.0 damage to 锈铁干尸'
+  [2026-12-28 23:23:54.471] assist: instant_health II (+8 hp; M0Bot at 12 hp) -> 'Applied effect Instant Health to M0Bot'
+  [2026-12-28 23:23:55.218] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+
+Final RCON snapshot (attempt 2, at goal):
+  time: '2026-12-28 23:23:56.749'
+  state: phase=2 act=2 stage=1 dmode=2 kills=13 enemies=0 alive_prev=0 vita=20 gold=44 deaths=0 class=1 marks=0
+  list: 'There are 1 of a max of 5 players online: M0Bot'
+  bot_health: 'M0Bot has the following entity data: 20.0f'
+  bot_pos: 'M0Bot has the following entity data: [2005.8706775120008d, 252.0d, 1997.6106828601778d]'
+  bot_class: 'M0Bot has 1 [ab_class]'
+  run_class: '#run has 1 [ab_class]'
+  run_marks: '#run has 6 [ab_run_marks]'
+  gold_total: '#run has 44 [ab_gold_total]'
+  bot_marks: 'M0Bot has 0 [深渊印记]'
+  datapack: 'There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)]'
+
+Final cleanup verification:
+  time: '2026-12-28 23:24:03.580'
+  players: 0
+  state: {'phase': 0, 'act': 0, 'stage': 0, 'dmode': 0, 'kills': 0, 'enemies': 0, 'alive_prev': 0, 'run_marks': 0, 'gold_total': 0, 'vita': None, 'gold': None, 'deaths': None, 'class': None, 'marks': None}
+  enemies_cmd: 'Test failed'
+  anchors_cmd: 'Test failed'
+  bossbar_visible: 'Custom bossbar [劫掠督军] is currently hidden'
+  bot_marks: "Can't get value of ab_marks for M0Bot; none is set"
+
+ALL ATTEMPTS
+------------------------------------------------------------------------------------------
+attempt 1: assist=False outcome=defeat duration=15.54s swings=12 hits=12 hurts=5 assists=0
+  milestones: idle (phase 0); draft act1 stage1 (fixed start); fight act1 stage1; fight act1 stage2; fight act0 stage0
+  events: D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough.jsonl
+attempt 2: assist=True outcome=goal duration=40.14s swings=46 hits=41 hurts=21 assists=12
+  milestones: idle (phase 0); fight act1 stage1; draft act1 stage2 (dmode=1); fight act1 stage2; fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS); fight act1 stage3 (BOSS)
+  events: D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough-attempt2.jsonl
+
+EVENT COUNTS (final attempt): {"attack_target": 14, "chat": 15, "config": 1, "end": 1, "entity_dead": 13, "entity_gone": 13, "entity_spawn": 13, "goal_reached": 1, "hit": 41, "hurt": 21, "login": 1, "message": 69, "pick": 4, "raw_actionbar": 87, "ready": 1, "send_chat": 5, "shutdown": 1, "skill_cast": 8, "spawn": 1, "start_sent": 1, "status": 20, "swing": 46, "title": 16, "title_times": 7}
+
+TRANSCRIPT (commands + outputs; RCON polling lines deduplicated to state changes)
+------------------------------------------------------------------------------------------
+==============================================================================
+M0-6 self-driving client playthrough — Bounty Abyss V3 Act 1
+started: 2026-12-28 23:21:33.686  bot=M0Bot  mc=127.0.0.1:25567  rcon=127.0.0.1:25577
+==============================================================================
+[ENV] python=3.14.6 node=v24.19.0 cwd=D:\Workspace\Mcproj
+[SERVER] starting probe server: C:\Program Files\Java\java17\jdk-17.0.12.7-hotspot\bin\java.exe -Xmx1G -XX:MaxMetaspaceSize=256M -XX:+UseG1GC -jar fabric-server-launch.jar nogui
+[SERVER] cwd=D:\Workspace\Mcproj\.tools\probe-server  log=D:\Workspace\Mcproj\.tools\bot-e2e-play\server.log
+[SERVER] RCON open; 'Done (' in log=True
+[SERVER] 'Bounty Abyss V3 loaded' seen=True (D:\Workspace\Mcproj\.tools\bot-e2e-play\server.log)
+[RCON] connected; started_by_us=True
+[RCON] datapack list enabled => 'There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)]'
+[RCON] gamerule doMobSpawning => 'Gamerule doMobSpawning is currently set to: false'
+[RCON] 'Bounty Abyss V3 loaded' in server log: True (D:\Workspace\Mcproj\.tools\bot-e2e-play\server.log)
+[SERVER] players online=0; state before run: phase=0 act=0 stage=0 dmode=0 kills=0 enemies=0 alive_prev=0 vita=None gold=None deaths=None class=None marks=None
+==============================================================================
+[ATTEMPT 1] assist=False  bot=M0Bot  events=D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough.jsonl
+==============================================================================
+[PRECLEAN] resetting leftover run state for a clean start
+[RCON] > function abyss:run/reset_scores  => "Executed 73 command(s) from function 'abyss:run/reset_scores'"
+[RCON] > kill @e[tag=ab_enemy]  => 'No entity was found'
+[RCON] > kill @e[tag=ab_anchor]  => 'No entity was found'
+[RCON] > kill @e[type=minecraft:item,x=1985,y=248,z=1985,dx=30,dy=14,dz=30]  => 'No entity was found'
+[RCON] > bossbar set abyss:boss players  => 'Nothing changed. Those players are already on the bossbar with nobody to add or remove'
+[RCON] > bossbar set abyss:boss visible false  => 'Nothing changed. The bossbar is already hidden'
+[RCON] > scoreboard players reset M0Bot  => 'Reset all scores for M0Bot'
+[RCON] > effect clear M0Bot  => 'No entity was found'
+[RCON] > gamerule doMobSpawning false  => 'Gamerule doMobSpawning is now set to: false'
+[PRECLEAN] verify: players=0 phase=0 enemies_cmd='Test failed' anchor_cmd='Test failed'
+[BOT] launching: C:\Program Files\nodejs\node.exe D:\Workspace\Mcproj\tools\bot-e2e\m0_playthrough.mjs --host 127.0.0.1 --port 25567 --username M0Bot --version 1.20.1 --timeout 170 --log D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough.jsonl --pick 1 --swing-ms 600 --radius 2.9 --stop-dist 1.7 --aggro 18.0 --heal-at 10 --linger 8
+[BOT] login: {"t": "2026-12-28T15:22:05.975Z", "type": "login", "username": "M0Bot", "version": "1.20.1"}
+[BOT] spawn: {"t": "2026-12-28T15:22:06.271Z", "type": "spawn", "position": {"x": 9.5, "y": -60, "z": -0.5}, "gameMode": "survival"}
+[BOT] ready: {"t": "2026-12-28T15:22:07.175Z", "type": "ready", "username": "M0Bot", "version": "1.20.1", "position": {"x": 9.5, "y": -60, "z": -0.5}, "health": 20, "heldItem": null, "inventory": [], "quickBarSlot": 0}
+[BOT-STDIN] start
+[STATE 2026-12-28 23:22:07.808] phase=0 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=0 class=1 marks=0
+[MILESTONE] idle (phase 0)  |  phase=0 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=0 class=1 marks=0
+[BOT] start_sent: {"t": "2026-12-28T15:22:07.187Z", "type": "start_sent", "via": "stdin"}
+[BOT] send_chat: {"t": "2026-12-28T15:22:07.189Z", "type": "send_chat", "message": "/trigger ab_start set 1", "via": "stdin"}
+[BOT] message: 'Triggered [ab_start] (set value to 1)'
+[BOT] message: '◆ 悬赏深渊 ◆  金币 0   ❤ 20/0   第 1 幕 · 第 1 阶段'
+[BOT] message: '  流派  狂怒 0   余震 0   壁垒 0   猎手 0'
+[BOT] message: '  [ 1 ] 狂怒  ·  普通  [狂怒]   [ 选择 ]'
+[BOT] message: '        力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] message: '  [ 2 ] 余震铭文  ·  普通  [余震]   [ 选择 ]'
+[BOT] message: '        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。'
+[BOT] message: '  [ 3 ] 坚壁  ·  普通  [壁垒]   [ 选择 ]'
+[BOT] message: '        最大生命 +4/级，并立刻回复 4 点生命。'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：'
+[BOT] message: '可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[BOT] title(title): '悬赏深渊'
+[BOT] title(subtitle): '选择一张起始秘卷'
+[BOT] raw_actionbar#1: '⚔ 第1幕 · 第1阶段  敌 0   ❤ 20/0   ✦ 0'
+[STATE 2026-12-28 23:22:08.331] phase=2 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[MILESTONE] draft act1 stage1 (fixed start)  |  phase=2 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[BOT] pick: {"t": "2026-12-28T15:22:07.868Z", "type": "pick", "option": 1, "pickCount": 1, "prompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "source": "message"}
+[BOT] send_chat: {"t": "2026-12-28T15:22:07.869Z", "type": "send_chat", "message": "/trigger ab_pick1 set 1", "via": "auto-pick"}
+[BOT] message: 'Triggered [ab_pick1] (set value to 1)'
+[BOT] message: '✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] title(title): '第一幕 · 锈铁斗场'
+[BOT] title(subtitle): '铁锈里藏着第一滴血。'
+[BOT] title(subtitle): '第 '
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:07.941Z", "type": "entity_spawn", "id": 8, "name": "zombie", "displayName": "Zombie", "pos": {"x": 1993.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:07.943Z", "type": "entity_spawn", "id": 9, "name": "zombie", "displayName": "Zombie", "pos": {"x": 2007.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:07.945Z", "type": "entity_spawn", "id": 10, "name": "skeleton", "displayName": "Skeleton", "pos": {"x": 2000.5, "y": 252, "z": 1993.5}}
+[BOT] message: '▸ 第 一幕 · 锈铁前厅  敌潮来袭'
+[BOT] attack_target: {"t": "2026-12-28T15:22:07.966Z", "type": "attack_target", "id": 8, "name": "zombie", "displayName": "Zombie", "dist": 7, "botHealth": 20}
+[BOT] raw_actionbar#2: '⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0'
+[STATE 2026-12-28 23:22:08.808] phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage1  |  phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[BOT] raw_actionbar#3: '⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0'
+[BOT] skill_cast: {"t": "2026-12-28T15:22:08.903Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 8, "target": "zombie", "dist": 3.41, "botHealth": 20}
+[BOT] hit#1: {"t": "2026-12-28T15:22:08.916Z", "type": "hit", "n": 1, "id": 8, "name": "zombie", "displayName": "Zombie"}
+[BOT] swing#1: {"t": "2026-12-28T15:22:09.417Z", "type": "swing", "n": 1, "id": 8, "name": "zombie", "dist": 2.28, "botHealth": 20}
+[BOT] hit#2: {"t": "2026-12-28T15:22:09.425Z", "type": "hit", "n": 2, "id": 8, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:22:10.406] phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=14 gold=0 deaths=0 class=1 marks=0
+[BOT] swing#2: {"t": "2026-12-28T15:22:10.021Z", "type": "swing", "n": 2, "id": 8, "name": "zombie", "dist": 1.39, "botHealth": 20}
+[BOT] hurt#1: {"t": "2026-12-28T15:22:10.023Z", "type": "hurt", "botHealth": 20, "source": "zombie"}
+[BOT] hit#3: {"t": "2026-12-28T15:22:10.027Z", "type": "hit", "n": 3, "id": 8, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:22:10.946] phase=1 act=1 stage=1 dmode=0 kills=0 enemies=2 alive_prev=2 vita=15 gold=0 deaths=0 class=1 marks=0
+[BOT] swing#3: {"t": "2026-12-28T15:22:10.626Z", "type": "swing", "n": 3, "id": 8, "name": "zombie", "dist": 2.65, "botHealth": 15.6}
+[BOT] entity_dead: {"t": "2026-12-28T15:22:10.634Z", "type": "entity_dead", "id": 8, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:22:11.471] phase=1 act=1 stage=1 dmode=0 kills=1 enemies=2 alive_prev=2 vita=16 gold=0 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:22:11.614Z", "type": "entity_gone", "id": 8, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:22:11.643Z", "type": "attack_target", "id": 10, "name": "skeleton", "displayName": "Skeleton", "dist": 10.08, "botHealth": 16.8}
+[BOT] attack_target: {"t": "2026-12-28T15:22:11.705Z", "type": "attack_target", "id": 9, "name": "zombie", "displayName": "Zombie", "dist": 10.28, "botHealth": 16.8}
+[BOT] message: 'AbyssBot joined the game'
+[STATE 2026-12-28 23:22:12.555] phase=1 act=1 stage=1 dmode=0 kills=1 enemies=2 alive_prev=2 vita=17 gold=0 deaths=0 class=1 marks=0
+[BOT] hit#5: {"t": "2026-12-28T15:22:12.929Z", "type": "hit", "n": 5, "id": 9, "name": "zombie", "displayName": "Zombie"}
+[BOT] hurt#2: {"t": "2026-12-28T15:22:13.515Z", "type": "hurt", "botHealth": 17.8, "source": "zombie"}
+[BOT] entity_dead: {"t": "2026-12-28T15:22:13.576Z", "type": "entity_dead", "id": 9, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:22:14.098] phase=1 act=1 stage=1 dmode=0 kills=2 enemies=1 alive_prev=1 vita=12 gold=0 deaths=0 class=1 marks=0
+[BOT] skill_cast: {"t": "2026-12-28T15:22:14.159Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 9, "target": "zombie", "dist": 3.06, "botHealth": 12.7}
+[BOT] entity_gone: {"t": "2026-12-28T15:22:14.569Z", "type": "entity_gone", "id": 9, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:22:14.570Z", "type": "attack_target", "id": 10, "name": "skeleton", "displayName": "Skeleton", "dist": 11.81, "botHealth": 12.9}
+[BOT] hurt#3: {"t": "2026-12-28T15:22:16.723Z", "type": "hurt", "botHealth": 12.9, "source": "skeleton"}
+[STATE 2026-12-28 23:22:17.316] phase=1 act=1 stage=1 dmode=0 kills=2 enemies=1 alive_prev=1 vita=10 gold=0 deaths=0 class=1 marks=0
+[STATE 2026-12-28 23:22:18.395] phase=1 act=1 stage=2 dmode=1 kills=3 enemies=1 alive_prev=0 vita=10 gold=8 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage2  |  phase=1 act=1 stage=2 dmode=1 kills=3 enemies=1 alive_prev=0 vita=10 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_dead: {"t": "2026-12-28T15:22:17.983Z", "type": "entity_dead", "id": 10, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] message: '[深渊] 本波肃清！  金币 +8  印记 +1'
+[BOT] message: '◆ 悬赏深渊 ◆  金币 8   ❤ 10/20   第 1 幕 · 第 2 阶段'
+[BOT] message: '  流派  狂怒 1   余震 0   壁垒 0   猎手 0'
+[BOT] message: '  [ 1 ] 疾风  ·  普通  [猎手]   [ 选择 ]'
+[BOT] message: '        速度 +1/级：每级移动速度 +20%。'
+[BOT] message: '  [ 2 ] 拾荒者  ·  普通  [猎手]   [ 选择 ]'
+[BOT] message: '        每波清空时 25% / 级概率额外获得 4 金币与 4 支箭。'
+[BOT] message: '  [ 3 ] 狂怒  ·  普通  [狂怒]   [ 选择 ]'
+[BOT] message: '        力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：'
+[BOT] message: '可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[BOT] pick: {"t": "2026-12-28T15:22:18.256Z", "type": "pick", "option": 1, "pickCount": 2, "prompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "source": "message"}
+[BOT] send_chat: {"t": "2026-12-28T15:22:18.257Z", "type": "send_chat", "message": "/trigger ab_pick1 set 1", "via": "auto-pick"}
+[BOT] message: 'Triggered [ab_pick1] (set value to 1)'
+[BOT] message: '✦ 获得秘卷：疾风 [普通] — 速度 +1/级：每级移动速度 +20%。'
+[BOT] title(subtitle): '第 '
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:18.326Z", "type": "entity_spawn", "id": 22, "name": "zombie", "displayName": "Zombie", "pos": {"x": 1993.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:18.327Z", "type": "entity_spawn", "id": 23, "name": "husk", "displayName": "Husk", "pos": {"x": 2007.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:18.329Z", "type": "entity_spawn", "id": 24, "name": "spider", "displayName": "Spider", "pos": {"x": 2000.5, "y": 252, "z": 1993.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:22:18.331Z", "type": "entity_spawn", "id": 25, "name": "spider", "displayName": "Spider", "pos": {"x": 2000.5, "y": 252, "z": 2007.5}}
+[BOT] message: '▸ 第 一幕 · 行刑回廊  敌潮来袭'
+[STATE 2026-12-28 23:22:18.934] phase=1 act=1 stage=2 dmode=1 kills=3 enemies=0 alive_prev=4 vita=11 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:22:18.968Z", "type": "entity_gone", "id": 10, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] attack_target: {"t": "2026-12-28T15:22:18.970Z", "type": "attack_target", "id": 24, "name": "spider", "displayName": "Spider", "dist": 5.39, "botHealth": 12}
+[STATE 2026-12-28 23:22:19.458] phase=1 act=1 stage=2 dmode=1 kills=3 enemies=4 alive_prev=4 vita=11 gold=8 deaths=0 class=1 marks=0
+[BOT] skill_cast: {"t": "2026-12-28T15:22:19.614Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 24, "target": "spider", "dist": 3.67, "botHealth": 12}
+[BOT] raw_actionbar#25: '⚔ 第1幕 · 第2阶段  敌 4   ❤ 11/20   ✦ 8'
+[BOT] swing#10: {"t": "2026-12-28T15:22:20.514Z", "type": "swing", "n": 10, "id": 24, "name": "spider", "dist": 2.66, "botHealth": 12}
+[BOT] hit#10: {"t": "2026-12-28T15:22:20.529Z", "type": "hit", "n": 10, "id": 24, "name": "spider", "displayName": "Spider"}
+[BOT] entity_dead: {"t": "2026-12-28T15:22:21.126Z", "type": "entity_dead", "id": 24, "name": "spider", "displayName": "Spider"}
+[STATE 2026-12-28 23:22:21.597] phase=1 act=1 stage=2 dmode=1 kills=4 enemies=3 alive_prev=3 vita=11 gold=8 deaths=0 class=1 marks=0
+[BOT] attack_target: {"t": "2026-12-28T15:22:21.537Z", "type": "attack_target", "id": 22, "name": "zombie", "displayName": "Zombie", "dist": 1.85, "botHealth": 12}
+[BOT] heal_start: {"t": "2026-12-28T15:22:21.785Z", "type": "heal_start", "item": "golden_apple", "applesBefore": 2, "botHealth": 1.5, "position": {"x": 2000.7730343359049, "y": 252.275125, "z": 1995.1208202028424}}
+[BOT] entity_gone: {"t": "2026-12-28T15:22:22.120Z", "type": "entity_gone", "id": 24, "name": "spider", "displayName": "Spider"}
+[BOT] message: 'M0Bot was slain by 锈铁干尸'
+[BOT] death: {"t": "2026-12-28T15:22:22.231Z", "type": "death", "position": {"x": 2001.4874408027413, "y": 252, "z": 1995.2951067539739}, "health": 0}
+[STATE 2026-12-28 23:22:22.669] phase=1 act=0 stage=0 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=1 class=1 marks=1
+[MILESTONE] fight act0 stage0  |  phase=1 act=0 stage=0 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=1 class=1 marks=1
+[RCON] bot death detected: phase=1 deaths=1
+[BOT] entity_gone: {"t": "2026-12-28T15:22:22.235Z", "type": "entity_gone", "id": 25, "name": "spider", "displayName": "Spider"}
+[BOT] entity_gone: {"t": "2026-12-28T15:22:22.237Z", "type": "entity_gone", "id": 23, "name": "husk", "displayName": "Husk"}
+[BOT] entity_gone: {"t": "2026-12-28T15:22:22.238Z", "type": "entity_gone", "id": 22, "name": "zombie", "displayName": "Zombie"}
+[BOT] respawn: {"t": "2026-12-28T15:22:22.242Z", "type": "respawn", "position": {"x": 2001.4874408027413, "y": 252, "z": 1995.2951067539739}, "health": 0}
+[BOT] title(title): '深渊吞没了你'
+[BOT] defeat: {"t": "2026-12-28T15:22:22.302Z", "type": "defeat", "evidence": "深渊吞没了你", "source": "title:title", "title": "深渊吞没了你", "subtitle": "第 ", "position": {"x": 3.5, "y": -60, "z": -7.5}, "health": null}
+[BOT] title(subtitle): '已得印记留了下来，下一次带着构筑回来。'
+[BOT] message: '──────── 悬赏结算 ────────'
+[BOT] message: '深渊印记 +1   金币 +8   击杀 4'
+[BOT] message: '当前总印记：1'
+[BOT] heal_done: {"t": "2026-12-28T15:22:22.308Z", "type": "heal_done", "item": "golden_apple", "applesLeft": 0, "botHealth": 20}
+[SNAPSHOT 2026-12-28 23:22:24.205] phase=0 act=0 stage=0 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=1 class=1 marks=1
+[SNAPSHOT] time: '2026-12-28 23:22:24.205'
+[SNAPSHOT] list: 'There are 2 of a max of 5 players online: AbyssBot, M0Bot'
+[SNAPSHOT] bot_health: 'M0Bot has the following entity data: 20.0f'
+[SNAPSHOT] bot_pos: 'M0Bot has the following entity data: [9.5d, -60.0d, -0.5d]'
+[SNAPSHOT] bot_class: 'M0Bot has 1 [ab_class]'
+[SNAPSHOT] run_class: '#run has 0 [ab_class]'
+[SNAPSHOT] run_marks: '#run has 0 [ab_run_marks]'
+[SNAPSHOT] gold_total: '#run has 0 [ab_gold_total]'
+[SNAPSHOT] bot_marks: 'M0Bot has 1 [深渊印记]'
+[SNAPSHOT] datapack: 'There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)]'
+[ATTEMPT 1] outcome=defeat duration=15.54s swings=12 hits=12 hurts=5
+[CLEANUP attempt 1]
+[CLEANUP] > execute as M0Bot run function abyss:run/cleanup  => "Executed 111 command(s) from function 'abyss:run/cleanup'"
+[CLEANUP] M0Bot Pos => 'M0Bot has the following entity data: [9.5d, -60.0d, -0.5d]'
+[CLEANUP-ERR] TypeError: 'NoneType' object is not subscriptable
+[CLEANUP] > scoreboard players reset M0Bot  => 'Reset all scores for M0Bot'
+[CLEANUP] > kill @e[tag=ab_enemy]  => 'No entity was found'
+[CLEANUP] > kill @e[tag=ab_anchor]  => 'No entity was found'
+[CLEANUP] > kill @e[type=minecraft:item,x=1985,y=248,z=1985,dx=30,dy=14,dz=30]  => 'No entity was found'
+[CLEANUP] > bossbar set abyss:boss players  => 'Nothing changed. Those players are already on the bossbar with nobody to add or remove'
+[CLEANUP] > bossbar set abyss:boss visible false  => 'Nothing changed. The bossbar is already hidden'
+[CLEANUP] > function abyss:run/reset_scores  => "Executed 73 command(s) from function 'abyss:run/reset_scores'"
+[CLEANUP] verify: players=1 phase=0 enemies='Test failed' anchors='Test failed' bossbar='Custom bossbar [悬赏深渊] is currently hidden' bot_marks="Can't get value of ab_marks for M0Bot; none is set"
+[EVENT COUNTS attempt 1] {"attack_target": 6, "chat": 6, "config": 1, "death": 1, "defeat": 1, "entity_dead": 4, "entity_gone": 7, "entity_spawn": 7, "heal_done": 1, "heal_start": 1, "hit": 12, "hurt": 5, "login": 1, "message": 33, "pick": 2, "raw_actionbar": 30, "ready": 1, "respawn": 1, "respawn_spawn": 1, "send_chat": 3, "skill_cast": 3, "spawn": 1, "start_sent": 1, "status": 8, "swing": 12, "title": 8, "title_times": 3}
+[ATTEMPT 1] outcome=defeat -> retrying with assist policy
+==============================================================================
+[ATTEMPT 2] assist=True  bot=M0Bot  events=D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough-attempt2.jsonl
+==============================================================================
+[PRECLEAN] resetting leftover run state for a clean start
+[RCON] > function abyss:run/reset_scores  => "Executed 73 command(s) from function 'abyss:run/reset_scores'"
+[RCON] > kill @e[tag=ab_enemy]  => 'No entity was found'
+[RCON] > kill @e[tag=ab_anchor]  => 'No entity was found'
+[RCON] > kill @e[type=minecraft:item,x=1985,y=248,z=1985,dx=30,dy=14,dz=30]  => 'No entity was found'
+[RCON] > bossbar set abyss:boss players  => 'Nothing changed. Those players are already on the bossbar with nobody to add or remove'
+[RCON] > bossbar set abyss:boss visible false  => 'Nothing changed. The bossbar is already hidden'
+[RCON] > scoreboard players reset M0Bot  => 'Reset all scores for M0Bot'
+[RCON] > effect clear M0Bot  => 'No entity was found'
+[RCON] > gamerule doMobSpawning false  => 'Gamerule doMobSpawning is now set to: false'
+[PRECLEAN] verify: players=1 phase=0 enemies_cmd='Test failed' anchor_cmd='Test failed'
+[BOT] launching: C:\Program Files\nodejs\node.exe D:\Workspace\Mcproj\tools\bot-e2e\m0_playthrough.mjs --host 127.0.0.1 --port 25567 --username M0Bot --version 1.20.1 --timeout 170 --log D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough-attempt2.jsonl --pick 1 --swing-ms 600 --radius 2.9 --stop-dist 1.7 --aggro 18.0 --heal-at 10 --linger 8
+[BOT] login: {"t": "2026-12-28T15:23:14.041Z", "type": "login", "username": "M0Bot", "version": "1.20.1"}
+[BOT] spawn: {"t": "2026-12-28T15:23:14.113Z", "type": "spawn", "position": {"x": 9.5, "y": -60, "z": -0.5}, "gameMode": "survival"}
+[BOT] ready: {"t": "2026-12-28T15:23:15.018Z", "type": "ready", "username": "M0Bot", "version": "1.20.1", "position": {"x": 9.5, "y": -60, "z": -0.5}, "health": 20, "heldItem": null, "inventory": [], "quickBarSlot": 0}
+[BOT-STDIN] start
+[STATE 2026-12-28 23:23:15.570] phase=0 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=0 class=1 marks=0
+[MILESTONE] idle (phase 0)  |  phase=0 act=1 stage=1 dmode=0 kills=0 enemies=0 alive_prev=0 vita=20 gold=0 deaths=0 class=1 marks=0
+[BOT] start_sent: {"t": "2026-12-28T15:23:15.136Z", "type": "start_sent", "via": "stdin"}
+[BOT] send_chat: {"t": "2026-12-28T15:23:15.137Z", "type": "send_chat", "message": "/trigger ab_start set 1", "via": "stdin"}
+[BOT] message: 'Triggered [ab_start] (set value to 1)'
+[BOT] message: '◆ 悬赏深渊 ◆  金币 0   ❤ 20/0   第 1 幕 · 第 1 阶段'
+[BOT] message: '  流派  狂怒 0   余震 0   壁垒 0   猎手 0'
+[BOT] message: '  [ 1 ] 狂怒  ·  普通  [狂怒]   [ 选择 ]'
+[BOT] message: '        力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] message: '  [ 2 ] 余震铭文  ·  普通  [余震]   [ 选择 ]'
+[BOT] message: '        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。'
+[BOT] message: '  [ 3 ] 坚壁  ·  普通  [壁垒]   [ 选择 ]'
+[BOT] message: '        最大生命 +4/级，并立刻回复 4 点生命。'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：'
+[BOT] message: '可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[BOT] title(title): '悬赏深渊'
+[BOT] title(subtitle): '选择一张起始秘卷'
+[BOT] pick: {"t": "2026-12-28T15:23:15.417Z", "type": "pick", "option": 1, "pickCount": 1, "prompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "source": "message"}
+[BOT] send_chat: {"t": "2026-12-28T15:23:15.418Z", "type": "send_chat", "message": "/trigger ab_pick1 set 1", "via": "auto-pick"}
+[BOT] message: 'Triggered [ab_pick1] (set value to 1)'
+[BOT] message: '✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] title(title): '第一幕 · 锈铁斗场'
+[BOT] title(subtitle): '铁锈里藏着第一滴血。'
+[BOT] title(subtitle): '第 '
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:15.471Z", "type": "entity_spawn", "id": 37, "name": "zombie", "displayName": "Zombie", "pos": {"x": 1993.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:15.473Z", "type": "entity_spawn", "id": 38, "name": "zombie", "displayName": "Zombie", "pos": {"x": 2007.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:15.474Z", "type": "entity_spawn", "id": 39, "name": "skeleton", "displayName": "Skeleton", "pos": {"x": 2000.5, "y": 252, "z": 1993.5}}
+[BOT] message: '▸ 第 一幕 · 锈铁前厅  敌潮来袭'
+[BOT] attack_target: {"t": "2026-12-28T15:23:15.512Z", "type": "attack_target", "id": 37, "name": "zombie", "displayName": "Zombie", "dist": 7, "botHealth": 20}
+[BOT] raw_actionbar#1: '⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0'
+[STATE 2026-12-28 23:23:16.113] phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage1  |  phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[ASSIST] assist: resistance III (amplifier 2, 60% reduction, 300s) on M0Bot at first fight -> 'Applied effect Resistance to M0Bot'
+[BOT] raw_actionbar#2: '⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0'
+[BOT] skill_cast: {"t": "2026-12-28T15:23:16.468Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 37, "target": "zombie", "dist": 3.41, "botHealth": 20}
+[BOT] hit#1: {"t": "2026-12-28T15:23:16.516Z", "type": "hit", "n": 1, "id": 37, "name": "zombie", "displayName": "Zombie"}
+[BOT] raw_actionbar#3: '⚔ 第1幕 · 第1阶段  敌 3   ❤ 20/20   ✦ 0'
+[BOT] swing#1: {"t": "2026-12-28T15:23:17.008Z", "type": "swing", "n": 1, "id": 37, "name": "zombie", "dist": 2.21, "botHealth": 20}
+[BOT] hit#2: {"t": "2026-12-28T15:23:17.012Z", "type": "hit", "n": 2, "id": 37, "name": "zombie", "displayName": "Zombie"}
+[BOT] hurt#1: {"t": "2026-12-28T15:23:17.169Z", "type": "hurt", "botHealth": 20, "source": "skeleton"}
+[STATE 2026-12-28 23:23:17.896] phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=19 gold=0 deaths=0 class=1 marks=0
+[BOT] swing#2: {"t": "2026-12-28T15:23:17.621Z", "type": "swing", "n": 2, "id": 37, "name": "zombie", "dist": 1.65, "botHealth": 20}
+[BOT] hit#3: {"t": "2026-12-28T15:23:17.623Z", "type": "hit", "n": 3, "id": 37, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:18.425] phase=1 act=1 stage=1 dmode=0 kills=0 enemies=3 alive_prev=3 vita=20 gold=0 deaths=0 class=1 marks=0
+[BOT] swing#3: {"t": "2026-12-28T15:23:18.221Z", "type": "swing", "n": 3, "id": 37, "name": "zombie", "dist": 1.59, "botHealth": 20}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:18.227Z", "type": "entity_dead", "id": 37, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:18.966] phase=1 act=1 stage=1 dmode=0 kills=2 enemies=2 alive_prev=2 vita=20 gold=0 deaths=0 class=1 marks=0
+[STATE 2026-12-28 23:23:19.512] phase=1 act=1 stage=1 dmode=0 kills=1 enemies=2 alive_prev=2 vita=20 gold=0 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:19.218Z", "type": "entity_gone", "id": 37, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:19.246Z", "type": "attack_target", "id": 38, "name": "zombie", "displayName": "Zombie", "dist": 9.55, "botHealth": 20}
+[BOT] hit#5: {"t": "2026-12-28T15:23:20.472Z", "type": "hit", "n": 5, "id": 38, "name": "zombie", "displayName": "Zombie"}
+[BOT] hurt#2: {"t": "2026-12-28T15:23:21.123Z", "type": "hurt", "botHealth": 20, "source": "zombie"}
+[BOT] skill_cast: {"t": "2026-12-28T15:23:21.677Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 38, "target": "zombie", "dist": 2.74, "botHealth": 18.6}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:21.712Z", "type": "entity_dead", "id": 38, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:22.160] phase=1 act=1 stage=1 dmode=0 kills=2 enemies=2 alive_prev=1 vita=18 gold=0 deaths=0 class=1 marks=0
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=2) -> 'Applied 10.0 damage to 锈铁弓手'
+[STATE 2026-12-28 23:23:22.921] phase=1 act=1 stage=1 dmode=0 kills=2 enemies=1 alive_prev=1 vita=19 gold=0 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:22.673Z", "type": "entity_gone", "id": 38, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:22.720Z", "type": "attack_target", "id": 39, "name": "skeleton", "displayName": "Skeleton", "dist": 11.07, "botHealth": 19.4}
+[BOT] hurt#3: {"t": "2026-12-28T15:23:23.312Z", "type": "hurt", "botHealth": 19.7, "source": "skeleton"}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:25.453Z", "type": "entity_dead", "id": 39, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] message: '[深渊] 本波肃清！  金币 +8  印记 +1'
+[BOT] message: '◆ 悬赏深渊 ◆  金币 8   ❤ 19/20   第 1 幕 · 第 2 阶段'
+[BOT] message: '  流派  狂怒 1   余震 0   壁垒 0   猎手 0'
+[BOT] message: '  [ 1 ] 狂怒  ·  普通  [狂怒]   [ 选择 ]'
+[BOT] message: '        力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] message: '  [ 2 ] 聚宝  ·  稀有  [猎手]   [ 选择 ]'
+[BOT] message: '        每波清空时额外获得 2 金币 / 级。'
+[BOT] message: '  [ 3 ] 箭匣  ·  普通  [猎手]   [ 选择 ]'
+[BOT] message: '        每波开始时获得 4 支箭 / 级。'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：'
+[BOT] message: '可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[STATE 2026-12-28 23:23:26.119] phase=2 act=1 stage=2 dmode=1 kills=3 enemies=0 alive_prev=4 vita=19 gold=8 deaths=0 class=1 marks=0
+[MILESTONE] draft act1 stage2 (dmode=1)  |  phase=2 act=1 stage=2 dmode=1 kills=3 enemies=0 alive_prev=4 vita=19 gold=8 deaths=0 class=1 marks=0
+[BOT] pick: {"t": "2026-12-28T15:23:25.727Z", "type": "pick", "option": 1, "pickCount": 2, "prompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "source": "message"}
+[BOT] send_chat: {"t": "2026-12-28T15:23:25.729Z", "type": "send_chat", "message": "/trigger ab_pick1 set 1", "via": "auto-pick"}
+[BOT] message: 'Triggered [ab_pick1] (set value to 1)'
+[BOT] message: '✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。'
+[BOT] title(subtitle): '第 '
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:25.763Z", "type": "entity_spawn", "id": 51, "name": "zombie", "displayName": "Zombie", "pos": {"x": 1993.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:25.765Z", "type": "entity_spawn", "id": 52, "name": "zombie", "displayName": "Zombie", "pos": {"x": 2007.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:25.766Z", "type": "entity_spawn", "id": 53, "name": "zombie", "displayName": "Zombie", "pos": {"x": 2000.5, "y": 252, "z": 1993.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:25.767Z", "type": "entity_spawn", "id": 54, "name": "skeleton", "displayName": "Skeleton", "pos": {"x": 2000.5, "y": 252, "z": 2007.5}}
+[BOT] message: '▸ 第 一幕 · 疾风回廊  敌潮来袭'
+[STATE 2026-12-28 23:23:26.648] phase=1 act=1 stage=2 dmode=1 kills=3 enemies=4 alive_prev=4 vita=19 gold=8 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage2  |  phase=1 act=1 stage=2 dmode=1 kills=3 enemies=4 alive_prev=4 vita=19 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:26.417Z", "type": "entity_gone", "id": 39, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:26.478Z", "type": "attack_target", "id": 53, "name": "zombie", "displayName": "Zombie", "dist": 4.54, "botHealth": 19.6}
+[BOT] skill_cast: {"t": "2026-12-28T15:23:26.956Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 53, "target": "zombie", "dist": 3.54, "botHealth": 19.6}
+[BOT] hit#10: {"t": "2026-12-28T15:23:26.973Z", "type": "hit", "n": 10, "id": 53, "name": "zombie", "displayName": "Zombie"}
+[BOT] swing#10: {"t": "2026-12-28T15:23:27.454Z", "type": "swing", "n": 10, "id": 53, "name": "zombie", "dist": 2.58, "botHealth": 19.6}
+[BOT] raw_actionbar#25: '⚔ 第1幕 · 第2阶段  敌 4   ❤ 19/20   ✦ 8'
+[STATE 2026-12-28 23:23:28.264] phase=1 act=1 stage=2 dmode=1 kills=3 enemies=4 alive_prev=4 vita=17 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_dead: {"t": "2026-12-28T15:23:28.095Z", "type": "entity_dead", "id": 53, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:28.789] phase=1 act=1 stage=2 dmode=1 kills=4 enemies=3 alive_prev=3 vita=17 gold=8 deaths=0 class=1 marks=0
+[BOT] attack_target: {"t": "2026-12-28T15:23:28.820Z", "type": "attack_target", "id": 51, "name": "zombie", "displayName": "Zombie", "dist": 2.2, "botHealth": 17.6}
+[STATE 2026-12-28 23:23:29.322] phase=1 act=1 stage=2 dmode=1 kills=4 enemies=3 alive_prev=3 vita=15 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:29.060Z", "type": "entity_gone", "id": 53, "name": "zombie", "displayName": "Zombie"}
+[BOT] message: 'AbyssBot left the game'
+[BOT] hit#15: {"t": "2026-12-28T15:23:29.992Z", "type": "hit", "n": 15, "id": 52, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:30.955] phase=1 act=1 stage=2 dmode=1 kills=5 enemies=2 alive_prev=2 vita=11 gold=8 deaths=0 class=1 marks=0
+[ASSIST] assist: instant_health II (+8 hp; M0Bot at 11 hp) -> 'Applied effect Instant Health to M0Bot'
+[BOT] entity_dead: {"t": "2026-12-28T15:23:30.602Z", "type": "entity_dead", "id": 51, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:31.700] phase=1 act=1 stage=2 dmode=1 kills=5 enemies=2 alive_prev=2 vita=20 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:31.560Z", "type": "entity_gone", "id": 51, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:31.590Z", "type": "attack_target", "id": 52, "name": "zombie", "displayName": "Zombie", "dist": 1.92, "botHealth": 17.9}
+[STATE 2026-12-28 23:23:32.243] phase=1 act=1 stage=2 dmode=1 kills=5 enemies=2 alive_prev=2 vita=17 gold=8 deaths=0 class=1 marks=0
+[BOT] skill_cast: {"t": "2026-12-28T15:23:32.196Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 52, "target": "zombie", "dist": 2.08, "botHealth": 17.1}
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=2) -> 'Applied 10.0 damage to 锈铁行尸'
+[BOT] entity_dead: {"t": "2026-12-28T15:23:32.773Z", "type": "entity_dead", "id": 52, "name": "zombie", "displayName": "Zombie"}
+[STATE 2026-12-28 23:23:33.512] phase=1 act=1 stage=2 dmode=1 kills=6 enemies=1 alive_prev=1 vita=17 gold=8 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:33.760Z", "type": "entity_gone", "id": 52, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:33.789Z", "type": "attack_target", "id": 54, "name": "skeleton", "displayName": "Skeleton", "dist": 7.56, "botHealth": 17.1}
+[BOT] swing#20: {"t": "2026-12-28T15:23:35.371Z", "type": "swing", "n": 20, "id": 54, "name": "skeleton", "dist": 2.82, "botHealth": 18.1}
+[STATE 2026-12-28 23:23:36.206] phase=1 act=1 stage=2 dmode=1 kills=6 enemies=1 alive_prev=1 vita=18 gold=18 deaths=0 class=1 marks=0
+[BOT] hit#20: {"t": "2026-12-28T15:23:35.990Z", "type": "hit", "n": 20, "id": 54, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:35.991Z", "type": "entity_dead", "id": 54, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] message: '[深渊] 本波肃清！  金币 +10  印记 +1'
+[BOT] message: '◆ 岔路 ◆  金币 18   ❤ 18/20   第 1 幕 · 第 2 阶段'
+[BOT] message: '清空第 2 波后出现三条岔路——选一条，随后进入首领战。'
+[BOT] message: '  [ 1 ] 【精英】精英伏击   [ 选择 ]'
+[BOT] message: '        精英带着词缀挡路，击败后额外获得一件遗物。  奖励：金币 +8 · 印记 +2 · 遗物 +1'
+[BOT] message: '  [ 2 ] 【战斗】血战岔路   [ 选择 ]'
+[BOT] message: '        又一批敌人拦路，清空后继续前行。  奖励：金币 +12 · 印记 +1'
+[BOT] message: '  [ 3 ] 【事件】命运岔口   [ 选择 ]'
+[BOT] message: '        一段未知的遭遇在等着你。  奖励：无额外奖励'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路：'
+[BOT] message: '可选：[ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[BOT] title(title): '岔路'
+[BOT] title(subtitle): '三条道路在雾中浮现'
+[BOT] pick: {"t": "2026-12-28T15:23:36.268Z", "type": "pick", "option": 1, "pickCount": 3, "prompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路：", "source": "message"}
+[BOT] send_chat: {"t": "2026-12-28T15:23:36.269Z", "type": "send_chat", "message": "/trigger ab_pick1 set 1", "via": "auto-pick"}
+[BOT] message: 'Triggered [ab_pick1] (set value to 1)'
+[STATE 2026-12-28 23:23:36.748] phase=1 act=1 stage=2 dmode=1 kills=7 enemies=0 alive_prev=3 vita=18 gold=18 deaths=0 class=1 marks=0
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:36.313Z", "type": "entity_spawn", "id": 67, "name": "zombie", "displayName": "Zombie", "pos": {"x": 1993.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:36.315Z", "type": "entity_spawn", "id": 68, "name": "husk", "displayName": "Husk", "pos": {"x": 2007.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:36.316Z", "type": "entity_spawn", "id": 69, "name": "husk", "displayName": "Husk", "pos": {"x": 2000.5, "y": 252, "z": 1993.5}}
+[BOT] title(title): '岔路 · 精英伏击'
+[BOT] title(subtitle): '精英现身——击败它以获得遗物。'
+[BOT] message: '[岔路] 精英现身——击败它以获得遗物。'
+[STATE 2026-12-28 23:23:37.291] phase=1 act=1 stage=2 dmode=1 kills=7 enemies=3 alive_prev=3 vita=18 gold=18 deaths=0 class=1 marks=0
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=3) -> 'Applied 10.0 damage to 锈铁干尸'
+[BOT] entity_gone: {"t": "2026-12-28T15:23:36.967Z", "type": "entity_gone", "id": 54, "name": "skeleton", "displayName": "Skeleton"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:37.027Z", "type": "attack_target", "id": 68, "name": "husk", "displayName": "Husk", "dist": 4.18, "botHealth": 18.1}
+[BOT] skill_cast: {"t": "2026-12-28T15:23:37.448Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 68, "target": "husk", "dist": 3.75, "botHealth": 18.1}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:38.609Z", "type": "entity_dead", "id": 68, "name": "husk", "displayName": "Husk"}
+[STATE 2026-12-28 23:23:39.117] phase=1 act=1 stage=2 dmode=1 kills=8 enemies=2 alive_prev=2 vita=17 gold=18 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:39.566Z", "type": "entity_gone", "id": 68, "name": "husk", "displayName": "Husk"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:39.595Z", "type": "attack_target", "id": 69, "name": "husk", "displayName": "Husk", "dist": 3.9, "botHealth": 17.1}
+[BOT] raw_actionbar#50: '⚔ 第1幕 · 第2阶段  敌 2   ❤ 17/20   ✦ 18'
+[BOT] hit#25: {"t": "2026-12-28T15:23:40.465Z", "type": "hit", "n": 25, "id": 69, "name": "husk", "displayName": "Husk"}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:40.466Z", "type": "entity_dead", "id": 69, "name": "husk", "displayName": "Husk"}
+[STATE 2026-12-28 23:23:41.279] phase=1 act=1 stage=2 dmode=1 kills=9 enemies=1 alive_prev=1 vita=16 gold=18 deaths=0 class=1 marks=0
+[BOT] attack_target: {"t": "2026-12-28T15:23:40.877Z", "type": "attack_target", "id": 67, "name": "zombie", "displayName": "Zombie", "dist": 2.58, "botHealth": 16.1}
+[STATE 2026-12-28 23:23:41.819] phase=1 act=1 stage=2 dmode=1 kills=9 enemies=1 alive_prev=1 vita=11 gold=18 deaths=0 class=1 marks=0
+[ASSIST] assist: instant_health II (+8 hp; M0Bot at 11 hp) -> 'Applied effect Instant Health to M0Bot'
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+[BOT] entity_gone: {"t": "2026-12-28T15:23:41.466Z", "type": "entity_gone", "id": 69, "name": "husk", "displayName": "Husk"}
+[BOT] swing#30: {"t": "2026-12-28T15:23:42.360Z", "type": "swing", "n": 30, "id": 67, "name": "zombie", "dist": 1.37, "botHealth": 15.8}
+[STATE 2026-12-28 23:23:42.820] phase=1 act=1 stage=2 dmode=1 kills=9 enemies=1 alive_prev=1 vita=15 gold=18 deaths=0 class=1 marks=0
+[BOT] skill_cast: {"t": "2026-12-28T15:23:42.653Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 67, "target": "zombie", "dist": 1.88, "botHealth": 15.8}
+[STATE 2026-12-28 23:23:43.365] phase=1 act=1 stage=2 dmode=1 kills=10 enemies=1 alive_prev=0 vita=15 gold=26 deaths=0 class=1 marks=0
+[BOT] entity_dead: {"t": "2026-12-28T15:23:42.978Z", "type": "entity_dead", "id": 67, "name": "zombie", "displayName": "Zombie"}
+[BOT] message: '✦ 获得遗物：战旗残片 — 战斗中获得力量 I'
+[BOT] message: '[岔路] 岔路肃清！  金币 +8  印记 +2'
+[BOT] message: '◆ 悬赏深渊 ◆  金币 26   ❤ 15/20   第 1 幕 · 第 3 阶段'
+[BOT] message: '  流派  狂怒 2   余震 0   壁垒 0   猎手 0'
+[BOT] message: '  [ 1 ] 圣泉  ·  普通  [壁垒]   [ 选择 ]'
+[BOT] message: '        每波清空后回复 4 点生命 / 级。'
+[BOT] message: '  [ 2 ] 箭匣  ·  普通  [猎手]   [ 选择 ]'
+[BOT] message: '        每波开始时获得 4 支箭 / 级。'
+[BOT] message: '  [ 3 ] 坚壁  ·  普通  [壁垒]   [ 选择 ]'
+[BOT] message: '        最大生命 +4/级，并立刻回复 4 点生命。'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：'
+[BOT] message: '可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[BOT] pick: {"t": "2026-12-28T15:23:43.255Z", "type": "pick", "option": 1, "pickCount": 4, "prompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "source": "message"}
+[BOT] send_chat: {"t": "2026-12-28T15:23:43.256Z", "type": "send_chat", "message": "/trigger ab_pick1 set 1", "via": "auto-pick"}
+[BOT] message: 'Triggered [ab_pick1] (set value to 1)'
+[BOT] message: '✦ 获得秘卷：圣泉 [普通] — 每波清空后回复 4 点生命 / 级。'
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:43.320Z", "type": "entity_spawn", "id": 80, "name": "ravager", "displayName": "Ravager", "pos": {"x": 2000.5, "y": 252, "z": 1993.5}}
+[BOT] title(title): '首领战 · 劫掠督军'
+[BOT] title(subtitle): '锈铁斗场之主'
+[BOT] message: '☠ 首领现身：劫掠督军  锈铁斗场之主'
+[STATE 2026-12-28 23:23:43.909] phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=15 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=15 gold=26 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:43.974Z", "type": "entity_gone", "id": 67, "name": "zombie", "displayName": "Zombie"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:44.034Z", "type": "attack_target", "id": 80, "name": "ravager", "displayName": "Ravager", "dist": 6.52, "botHealth": 15.8}
+[STATE 2026-12-28 23:23:44.996] phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=14 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=14 gold=26 deaths=0 class=1 marks=0
+[BOT] hit#30: {"t": "2026-12-28T15:23:45.435Z", "type": "hit", "n": 30, "id": 80, "name": "ravager", "displayName": "Ravager"}
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+[STATE 2026-12-28 23:23:46.831] phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=12 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=10 enemies=1 alive_prev=1 vita=12 gold=26 deaths=0 class=1 marks=0
+[ASSIST] assist: instant_health II (+8 hp; M0Bot at 12 hp) -> 'Applied effect Instant Health to M0Bot'
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:46.975Z", "type": "entity_spawn", "id": 81, "name": "husk", "displayName": "Husk", "pos": {"x": 1993.5, "y": 252, "z": 2000.5}}
+[BOT] entity_spawn: {"t": "2026-12-28T15:23:46.977Z", "type": "entity_spawn", "id": 82, "name": "husk", "displayName": "Husk", "pos": {"x": 2007.5, "y": 252, "z": 2000.5}}
+[BOT] title(title): '首领狂暴'
+[BOT] title(subtitle): '劫掠督军被激怒了！它召来了行刑队！'
+[BOT] message: '[首领狂暴] 劫掠督军被激怒了！它召来了行刑队！'
+[STATE 2026-12-28 23:23:47.575] phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=20 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=20 gold=26 deaths=0 class=1 marks=0
+[STATE 2026-12-28 23:23:48.118] phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=18 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=18 gold=26 deaths=0 class=1 marks=0
+[BOT] skill_cast: {"t": "2026-12-28T15:23:47.883Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 80, "target": "ravager", "dist": 3.48, "botHealth": 18.5}
+[BOT] hit#35: {"t": "2026-12-28T15:23:49.021Z", "type": "hit", "n": 35, "id": 80, "name": "ravager", "displayName": "Ravager"}
+[STATE 2026-12-28 23:23:49.689] phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=16 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=10 enemies=3 alive_prev=3 vita=16 gold=26 deaths=0 class=1 marks=0
+[BOT] attack_target: {"t": "2026-12-28T15:23:49.383Z", "type": "attack_target", "id": 82, "name": "husk", "displayName": "Husk", "dist": 3.15, "botHealth": 17}
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=3) -> 'Applied 10.0 damage to 锈铁干尸'
+[BOT] entity_dead: {"t": "2026-12-28T15:23:50.218Z", "type": "entity_dead", "id": 82, "name": "husk", "displayName": "Husk"}
+[BOT] swing#40: {"t": "2026-12-28T15:23:50.243Z", "type": "swing", "n": 40, "id": 82, "name": "husk", "dist": 2.69, "botHealth": 16}
+[STATE 2026-12-28 23:23:50.948] phase=1 act=1 stage=3 dmode=1 kills=11 enemies=2 alive_prev=2 vita=14 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=11 enemies=2 alive_prev=2 vita=14 gold=26 deaths=0 class=1 marks=0
+[BOT] entity_gone: {"t": "2026-12-28T15:23:51.210Z", "type": "entity_gone", "id": 82, "name": "husk", "displayName": "Husk"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:51.224Z", "type": "attack_target", "id": 80, "name": "ravager", "displayName": "Ravager", "dist": 5.87, "botHealth": 14.5}
+[BOT] entity_dead: {"t": "2026-12-28T15:23:51.773Z", "type": "entity_dead", "id": 80, "name": "ravager", "displayName": "Ravager"}
+[STATE 2026-12-28 23:23:52.582] phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=14 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=14 gold=26 deaths=0 class=1 marks=0
+[BOT] raw_actionbar#75: '⚔ 第1幕 · 第3阶段  敌 1   ❤ 14/20   ✦ 26'
+[BOT] entity_gone: {"t": "2026-12-28T15:23:52.772Z", "type": "entity_gone", "id": 80, "name": "ravager", "displayName": "Ravager"}
+[BOT] attack_target: {"t": "2026-12-28T15:23:52.800Z", "type": "attack_target", "id": 81, "name": "husk", "displayName": "Husk", "dist": 1.28, "botHealth": 13.5}
+[BOT] skill_cast: {"t": "2026-12-28T15:23:53.097Z", "type": "skill_cast", "skill": "余震", "item": "fishing_rod", "targetId": 81, "target": "husk", "dist": 1.66, "botHealth": 13.5}
+[STATE 2026-12-28 23:23:53.672] phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=13 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=13 gold=26 deaths=0 class=1 marks=0
+[STATE 2026-12-28 23:23:54.209] phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=12 gold=26 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=1 vita=12 gold=26 deaths=0 class=1 marks=0
+[ASSIST] assist: instant_health II (+8 hp; M0Bot at 12 hp) -> 'Applied effect Instant Health to M0Bot'
+[BOT] hit#40: {"t": "2026-12-28T15:23:54.025Z", "type": "hit", "n": 40, "id": 81, "name": "husk", "displayName": "Husk"}
+[STATE 2026-12-28 23:23:54.954] phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=0 vita=20 gold=44 deaths=0 class=1 marks=0
+[MILESTONE] fight act1 stage3 (BOSS)  |  phase=1 act=1 stage=3 dmode=1 kills=12 enemies=1 alive_prev=0 vita=20 gold=44 deaths=0 class=1 marks=0
+[ASSIST] assist: damage nearest enemy 10 (fight exceeded 6s, enemies=1) -> ''
+[BOT] entity_dead: {"t": "2026-12-28T15:23:54.646Z", "type": "entity_dead", "id": 81, "name": "husk", "displayName": "Husk"}
+[BOT] message: '[深渊] 本波肃清！  金币 +18  印记 +2'
+[BOT] message: '◆ 悬赏深渊 ◆  金币 44   ❤ 20/20   第 2 幕 · 第 1 阶段'
+[BOT] message: '  流派  狂怒 2   余震 0   壁垒 1   猎手 0'
+[BOT] message: '  [ 1 ] 不死鸟之羽  ·  史诗  [壁垒]   [ 选择 ]'
+[BOT] message: '        每幕一次：生命首次降到一半以下时，回复 8 点生命，并获得 6 秒伤害吸收 II 与 3 秒抗性 I。'
+[BOT] message: '  [ 2 ] 背水一战  ·  稀有  [狂怒]   [ 选择 ]'
+[BOT] message: '        生命不高于一半时不断获得生命恢复 I（4 秒）；2 级改为生命恢复 II。'
+[BOT] message: '  [ 3 ] 饮血者  ·  稀有  [狂怒]   [ 选择 ]'
+[BOT] message: '        每击杀 4 个敌人回复 4 点生命；2 级时改为每 3 个敌人触发。'
+[BOT] message: '点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：'
+[BOT] message: '可选：[ 休整 · 20 金 +8 HP ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]'
+[BOT] title(title): '首领已陨落'
+[BOT] goal_reached: {"t": "2026-12-28T15:23:54.682Z", "type": "goal_reached", "evidence": "首领已陨落", "source": "title:title", "title": "首领已陨落", "subtitle": "劫掠督军被激怒了！它召来了行刑队！", "lastPickPrompt": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": {"x": 2006.1039685327864, "y": 252, "z": 1997.6013609242673}, "health": 20, "heldItem": "iron_sword"}
+[BOT] title(subtitle): '从三张稀有以上的秘卷中抉择'
+[SNAPSHOT 2026-12-28 23:23:56.749] phase=2 act=2 stage=1 dmode=2 kills=13 enemies=0 alive_prev=0 vita=20 gold=44 deaths=0 class=1 marks=0
+[SNAPSHOT] time: '2026-12-28 23:23:56.749'
+[SNAPSHOT] list: 'There are 1 of a max of 5 players online: M0Bot'
+[SNAPSHOT] bot_health: 'M0Bot has the following entity data: 20.0f'
+[SNAPSHOT] bot_pos: 'M0Bot has the following entity data: [2005.8706775120008d, 252.0d, 1997.6106828601778d]'
+[SNAPSHOT] bot_class: 'M0Bot has 1 [ab_class]'
+[SNAPSHOT] run_class: '#run has 1 [ab_class]'
+[SNAPSHOT] run_marks: '#run has 6 [ab_run_marks]'
+[SNAPSHOT] gold_total: '#run has 44 [ab_gold_total]'
+[SNAPSHOT] bot_marks: 'M0Bot has 0 [深渊印记]'
+[SNAPSHOT] datapack: 'There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)]'
+[ATTEMPT 2] outcome=goal duration=40.14s swings=46 hits=41 hurts=21
+[CLEANUP attempt 2]
+[CLEANUP] > execute as M0Bot run function abyss:run/cleanup  => "Executed 111 command(s) from function 'abyss:run/cleanup'"
+[CLEANUP] M0Bot Pos => 'M0Bot has the following entity data: [9.5d, -60.0d, -0.5d]'
+[CLEANUP] > effect clear M0Bot  => 'Removed every effect from M0Bot'
+[BOT-STDIN] quit
+[BOT] exited after quit, code=0
+[CLEANUP] > scoreboard players reset M0Bot  => 'Reset all scores for M0Bot'
+[CLEANUP] > kill @e[tag=ab_enemy]  => 'No entity was found'
+[CLEANUP] > kill @e[tag=ab_anchor]  => 'No entity was found'
+[CLEANUP] > kill @e[type=minecraft:item,x=1985,y=248,z=1985,dx=30,dy=14,dz=30]  => 'No entity was found'
+[CLEANUP] > bossbar set abyss:boss players  => 'Nothing changed. Those players are already on the bossbar with nobody to add or remove'
+[CLEANUP] > bossbar set abyss:boss visible false  => 'Nothing changed. The bossbar is already hidden'
+[CLEANUP] > function abyss:run/reset_scores  => "Executed 73 command(s) from function 'abyss:run/reset_scores'"
+[CLEANUP] verify: players=0 phase=0 enemies='Test failed' anchors='Test failed' bossbar='Custom bossbar [劫掠督军] is currently hidden' bot_marks="Can't get value of ab_marks for M0Bot; none is set"
+[EVENT COUNTS attempt 2] {"attack_target": 14, "chat": 15, "config": 1, "end": 1, "entity_dead": 13, "entity_gone": 13, "entity_spawn": 13, "goal_reached": 1, "hit": 41, "hurt": 21, "login": 1, "message": 69, "pick": 4, "raw_actionbar": 87, "ready": 1, "send_chat": 5, "shutdown": 1, "skill_cast": 8, "spawn": 1, "start_sent": 1, "status": 20, "swing": 46, "title": 16, "title_times": 7}
+[ATTEMPT 2] GOAL reached; stopping retries
+[SERVER] stopping the server we started via RCON 'stop'
+[RCON] > stop  => 'Stopping the server'
+[SERVER] stopped, exit code=0
+[SERVER] ports after stop: 25567=False 25577=False
+
+ARTIFACTS
+------------------------------------------------------------------------------------------
+events JSONL : D:\Workspace\Mcproj\tools\bot-e2e\evidence\2026-12-28-m0-playthrough-attempt2.jsonl
+bot stdout   : D:\Workspace\Mcproj\.tools\bot-e2e-play\bot-stdout-attempt2.log
+server log   : D:\Workspace\Mcproj\.tools\bot-e2e-play\server.log (if this driver started the server) or .tools/probe-server/logs/latest.log
+driver       : D:\Workspace\Mcproj\projects\bounty-abyss\tools\bot_playthrough.py
+bot script   : D:\Workspace\Mcproj\tools\bot-e2e\m0_playthrough.mjs
+
+REPRODUCE
+------------------------------------------------------------------------------------------
+  $env:PYTHONIOENCODING='utf-8'
+  python projects/bounty-abyss/tools/bot_playthrough.py                  # 2 attempts: pure, then limited-assist retry if needed
+  python projects/bounty-abyss/tools/bot_playthrough.py --attempts 1    # pure only
+  # server must be stopped or already running on 25567/25577; driver starts/stops it itself when not running

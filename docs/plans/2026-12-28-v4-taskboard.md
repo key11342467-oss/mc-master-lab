@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：验收 M0-6（m0-bot 子代理运行中，接管 25567 探针服自动走通第一幕）；M0-4 PASS；之后 M0-7 总报告 → M1 第一幕切片
-- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；M0-1/M0-2/M0-3/M0-4/M0-5 已 PASS（未验证项见各条）；25567 探针服已停（m0-display 测完释放，java 仅剩用户客户端）
+- **下一步**：**M1-1 房间模板生成器**（`tools/gen_world.py` 生成 10 个房间结构 + `build.py` 接入），按卷一推进第一幕切片
+- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**（M0-1/2/3/4/5 PASS 各有未验证项、M0-6 PASS 含辅助、M0-7 报告已写，Gate 满足）；S4 顺带完成；25567/25577 已释放，无测试服运行（java 仅剩用户客户端）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -67,8 +67,8 @@
 - [x] **M0-3 声音**：离线 **PASS**（子代理 m0-audio，2026-12-28；5/5 BGM：41.1–53.3 s 立体声、峰值 0.8259–0.8755、首尾 10 ms 能量差 0.18–2.19 dB、接缝跳变 0.0160–0.0351；10/10 SFX PASS；同 seed 解码 PCM 15/15 maxdiff=0；首轮 4/5 BGM FAIL 后加 0.1875 拍圆周位移修复）。产物：`projects/bounty-abyss/tools/synth_audio.py`、`projects/bounty-abyss/assets/audio-probe/`（15 OGG + 2 检查文件，3,616,483 B）、`docs/research/2026-12-28-m0-audio-probe.md`。**游戏内 `/playsound` 播放与循环听感：未验证**；sounds.json 无官方 loop 字段（数据包只能按 tick 重触发，非样本级无缝）；复现需 `python -m pip install --target "%TEMP%\m0-audio-deps" soundfile`。
 - [x] **M0-4 展示实体**：**PASS（子代理 m0-display，2026-12-28 23:06 实机 RCON，脚本端到端 22 项判据全过，1 项 UNVERIFIED）**：2×item_display / 2×text_display / 2×interaction summon 与 NBT 抽查全部正确（中文 JSON 文本/颜色/background 入 NBT）；30 个混合展示实体 10 s 窗口 `gametime` 200 ticks / 10.000 s = **20.00 TPS** 无告警；交互可用 advancement（Carpet `attack` → `player_hurt_entity`，`m0d_hurt=1`）或 `execute if data entity @e[tag=..] interaction` 检测；**真实客户端右键触发未验证**（Carpet `use` 不走网络包处理器；按字节码推断可触发）。坑：1.20.1 item_display 用小写 `item`/`transformation`；interaction 无布尔 `attack` 字段；整数坐标实体 Pos 有 0.5 偏移；Carpet 假人名小写。产物：`projects/bounty-abyss/tools/display_probe.py`、`docs/research/2026-12-28-m0-display-probe.md`（证据 `.tools/probe-server/m0-display-probe*` 未入库）。降级：盔甲架/告示牌/物品展示框（报告 §8）。
 - [x] **M0-5 侧栏 HUD**：**PASS（9/9，2026-12-28 23:03 实机 + Mineflayer 协议层）**：5 行（阶段 12 / 金币 80 / 印记 45 / 遗物 3 / 连杀 7）落定快照稳定，初标题「悬赏深渊 · HUD」与改名「HUD改名成功」客户端均读到，`§` 颜色码假玩家名可作行标签；无客户端 error。产物：`projects/bounty-abyss/tools/hud_probe.py`、`tools/bot-e2e/hud_probe_reader.mjs`、`docs/research/2026-12-29-m0-hud-probe.md`（证据 `.tools/hud-probe/` 未入库）。**游戏内画面观感（颜色/位置）未验证**；接入注意：侧栏按分数降序、V4 需定固定行序。
-- [ ] **M0-6 自动化客户端**：Mineflayer 1.20.1 离线服登录 / 读聊天 / `/trigger` / 截图。判据：脚本自动走通一次第一幕。
-- [ ] **M0-7 报告**：`docs/research/2026-12-29-m0-tech-probe.md`，逐项 PASS/FAIL/降级 + 证据截图。
+- [x] **M0-6 自动化客户端**：**PASS（含 RCON 辅助）/ 纯客户端 FAIL**（子代理 m0-bot，2026-12-28 23:26）：Mineflayer 4.39.1 离线登录、chat 18 条、title 7 条、actionbar 87 条、trigger 全 PASS；含辅助 attempt 2 脚本 40.14 s 走通第一幕（第 1 阶段→第 2 阶段→选「精英伏击」→Boss→清场，到第二幕奖励选牌：RCON act=2 stage=1 phase=2 dmode=2 kills=13、vita=20 gold=44；近战 swings 46/hits 41/hurts 21；辅助 12 条带 `assist:` 标记）。纯客户端 attempt 1：15.54 s 败于第 2 阶段变体「行刑回廊」（4 击杀，金苹果读条未完成即亡）。**未验证**：截图（无渲染器）、第二/三幕与商店/事件、成功率统计。产物：`tools/bot-e2e/m0_playthrough.mjs`（663 行）、`projects/bounty-abyss/tools/bot_playthrough.py`（1146 行，自动起停探针服）、`docs/research/2026-12-29-m0-bot-playthrough.md`、`tools/bot-e2e/evidence/2026-12-28-m0-playthrough.{txt,jsonl}` 与 `-attempt2.jsonl`。复现：`python projects\bounty-abyss\tools\bot_playthrough.py`（`--attempts 1 --no-assist` 仅纯客户端）。根因修复：swings=0 是死亡回大厅 + `stopMove()` 错清战斗循环；actionbar 走独立 `action_bar` 包，必须监听 `bot._client.on('action_bar')`。
+- [x] **M0-7 报告**：`docs/research/2026-12-29-m0-tech-probe.md`（总表 M0-1…M0-7、未验证/遗留、1.20.1 事实清单、M1 必验项）。**Gate 满足 → M1**。
 
 **Gate**：M0-1、M0-2、M0-4 至少经降级方案可用；否则调整 M1 范围后再动工。
 
@@ -135,7 +135,7 @@
 - [ ] **S1** 旧合集 8 个最小文本迁入（AGPL 不复制代码；标来源/许可）。
 - [ ] **S2** SuperAgent 受控 Issue → worker → PR 实测一次（服务没开就记录，不修环境）。
 - [ ] **S3** 26.x 迁移调研 1 页。
-- [ ] **S4** 修复 Mineflayer 原型的 actionbar / 击杀归因两项失败，更新客户端报告。
+- [x] **S4** 修复 Mineflayer 原型的 actionbar / 击杀归因两项失败，更新客户端报告：**run3 5/5 PASS**（子代理 client-bot，23:25）；actionbar 改监听 `bot._client.on('action_bar')`；击杀归因 `#run ab_kills` 0→1 与 `AbyssBot e2e_kills` 0→1 同步；新增 `tools/bot-e2e/README.md` 与 `.gitignore`；遗留：`block.beacon.activate` 在 bot 侧未观察到（未定位，不影响功能）、多组件 title 可能被截断（以 raw_packet 为准）。
 
 ---
 
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-28 夜：**M0 收口**：M0-6 自动化客户端 PASS（含辅助：40.14 s 走通第一幕；纯客户端 FAIL 于行刑回廊）；M0-7 总报告写成；S4 顺带 PASS（run3 5/5）；无测试服运行、25567/25577 已释放 → 下一步 M1-1。
 - 2026-12-28 夜：M0-4 展示实体探针 PASS（子代理 m0-display：22 项判据 + 1 项 UNVERIFIED「真实客户端右键触发」；30 混合展示实体 20.00 TPS 无告警）；探针服已停端口已释放；m0-bot 接着跑 M0-6。
 - 2026-12-28 夜：M0-5 侧栏 HUD 实机 PASS（9/9：5 行稳定、标题可改、§色码假玩家名可做标签；Mineflayer 协议层验证，画面观感未验证）；25567 探针服运行中（m0-display M0-4 在用）。
 - 2026-12-28 夜：M0-3 音频离线 PASS（子代理 m0-audio，15 OGG 3.45MB；游戏内未验证）；M0-2 已推送（commit 536964a）。

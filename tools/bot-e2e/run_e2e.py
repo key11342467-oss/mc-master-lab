@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Real-client E2E for Bounty Abyss (V2 pack copy in the local probe server).
+"""Real-client E2E for Bounty Abyss (pack copy inside the probe-server world named by server.properties).
 
 What it does:
   1. Starts .tools/probe-server (unless RCON 25577 is already open -> then it is reused and NOT stopped).
   2. Starts tools/bot-e2e/bot-e2e.mjs (mineflayer, Java 1.20.1, offline auth) as a subprocess.
   3. Drives the bot through: join -> /trigger ab_start -> draft -> /trigger ab_pick1 (fight starts).
-  4. Summons a 1 HP "ab_enemy" zombie next to the bot via RCON, commands the bot to melee it,
-     and checks both the datapack's #run ab_kills and the vanilla killed-stat objective for the bot.
-  5. Abandons the run, removes test artifacts, stops the server only if it started it.
-  6. Writes the full evidence file to evidence/2026-12-28-client-e2e.txt.
+  4. Survival aid (Resistance V) so the bot survives the 3 real spawned enemies, summons a 1 HP
+     "ab_enemy" zombie next to the bot via RCON, commands the bot to melee it, and checks both the
+     datapack's #run ab_kills and the vanilla killed-stat objective for the bot.
+  5. Reads the actionbar HUD from the 1.20.1 `action_bar` packet (mineflayer 4.39.1 has no handler).
+  6. Abandons the run, removes test artifacts, stops the server only if it started it.
+  7. Writes the full evidence file to evidence/2026-12-28-client-e2e.txt.
 
 RCON password is read from the RCON_PASSWORD environment variable (never stored in the repo).
 """
@@ -67,6 +69,27 @@ def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.0) -> bool:
 def parse_score(text: str):
     m = re.search(r"has (-?\d+)", text)
     return int(m.group(1)) if m else None
+
+
+def read_level_name() -> str:
+    try:
+        for line in (SERVER_DIR / "server.properties").read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("level-name="):
+                return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return "world"
+
+
+def dir_hash_map(root: Path) -> dict:
+    import hashlib
+
+    out: dict = {}
+    if root.is_dir():
+        for p in root.rglob("*"):
+            if p.is_file():
+                out[p.relative_to(root).as_posix()] = hashlib.md5(p.read_bytes()).hexdigest()
+    return out
 
 
 def main() -> int:
@@ -355,37 +378,12 @@ def main() -> int:
         if act_title:
             T.log(f"[ASSERT act title] {dump_event(act_title[1])}")
 
-        # actionbar (HUD) can arrive before or after the pick; wait for one overall after the start trigger
-        abar = wait_event(
-            lambda e: e.get("type") == "actionbar" and "第" in str(e.get("text", "")),
-            8, "actionbar HUD", start=base,
-        )
-        if abar:
-            T.log(f"[ASSERT actionbar] {dump_event(abar[1])}")
-        raw_abar = None
-        for i, e in enumerate(events()):
-            if i >= base and e.get("type") == "raw_packet" and e.get("name") == "system_chat":
-                data = e.get("data") or {}
-                if data.get("isActionBar") is True:
-                    raw_abar = (i, e)
-                    break
-        key_section.append("raw system_chat (actionbar) = " + (dump_event(raw_abar[1]) if raw_abar else "NOT SEEN"))
-
-        if title_ev and subtitle_ev and abar:
-            verdict["title/actionbar"] = (
-                "PASS",
-                f"title={title_ev[1].get('text')!r}, subtitle={subtitle_ev[1].get('text')!r}, actionbar={abar[1].get('text')!r}",
-            )
-        elif title_ev and abar:
-            verdict["title/actionbar"] = ("PASS", f"title={title_ev[1].get('text')!r}, actionbar={abar[1].get('text')!r}; subtitle missing")
-        else:
-            verdict["title/actionbar"] = (
-                "FAIL",
-                f"title_seen={bool(title_ev)} subtitle_seen={bool(subtitle_ev)} actionbar_seen={bool(abar)}",
-            )
-
-        # let the pack's tick_fighting settle #run ab_alive_prev over the 3 spawned enemies
-        time.sleep(1.5)
+        # Harness-only survival aid: the pick starts the fight and the pack spawns 3 real enemies
+        # that kill an idle bot within ~7s. Resistance V makes the bot immune while the harness
+        # runs the kill-attribution step. It does not touch #run ab_kills (alive-count based) nor
+        # the vanilla kill statistic we assert on.
+        rc(f"effect give {botname} minecraft:resistance 60 4 true")
+        time.sleep(0.9)  # let the pack's run/tick_fighting fold the 3 spawned enemies into ab_alive_prev
 
         # baseline scores
         kills_before_txt = rc("scoreboard players get #run ab_kills")
@@ -394,7 +392,7 @@ def main() -> int:
         kills_before = parse_score(kills_before_txt)
         e2e_before = parse_score(e2e_before_txt)
         alive_before = parse_score(alive_before_txt)
-        T.log(f"[SCORES before] pack #run ab_kills={kills_before}  bot e2e_kills={e2e_before}  #run ab_alive_prev={alive_before}")
+        T.log(f"[SCORES before] pack #run ab_kills={kills_before}  bot e2e_kills={e2e_before}  #run ab_alive_prev={alive_before} (expect 3)")
 
         st_base = len(events())
         send_bot("status")
@@ -410,7 +408,7 @@ def main() -> int:
             "Attributes:[{Name:\"generic.max_health\",Base:1.0d}]}"
         )
         rc(summon_cmd)
-        time.sleep(1.5)  # at least one second so tick_fighting folds the new enemy into ab_alive_prev
+        time.sleep(1.0)  # let tick_fighting fold the new enemy into ab_alive_prev
         alive_with_target_txt = rc("scoreboard players get #run ab_alive_prev")
         alive_with_target = parse_score(alive_with_target_txt)
         T.log(f"[SCORES after summon] #run ab_alive_prev={alive_with_target} (was {alive_before})")
@@ -418,13 +416,13 @@ def main() -> int:
         if bot_proc.poll() is not None:
             raise RuntimeError(f"bot process exited before kill step (code {bot_proc.returncode})")
         attack_base = len(events())
-        send_bot("attack zombie 12000")
-        attack_end = wait_event(lambda e: e.get("type") == "attack_end", 15, "attack_end", start=attack_base)
+        send_bot("attack zombie 9000")
+        attack_end = wait_event(lambda e: e.get("type") == "attack_end", 14, "attack_end", start=attack_base)
         evs = events()
         for e in evs[attack_base:]:
             if e.get("type") in ("attack_start", "attack_target", "attack_swing", "attack_end", "attack_error", "entity_dead", "death"):
                 T.log(f"[BOT] {dump_event(e)}")
-        time.sleep(1.5)
+        time.sleep(1.2)
 
         kills_after_txt = rc("scoreboard players get #run ab_kills")
         e2e_after_txt = rc(f"scoreboard players get {botname} e2e_kills")
@@ -448,8 +446,9 @@ def main() -> int:
         if kill_ok and attack_reason in ("target_dead", "target_gone"):
             verdict["击杀归因"] = (
                 "PASS",
-                f"bot melee kill confirmed; pack #run ab_kills {kills_before}->{kills_after} (alive-count based), "
-                f"vanilla minecraft.killed:minecraft.zombie {e2e_before}->{e2e_after} (credited to {botname})",
+                f"bot melee kill confirmed (attack_end={attack_reason}); pack #run ab_kills {kills_before}->{kills_after} (alive-count based), "
+                f"vanilla minecraft.killed:minecraft.zombie {e2e_before}->{e2e_after} (credited to {botname}), "
+                f"ab_alive_prev {alive_with_target}->{alive_after}",
             )
         elif kills_after is not None and kills_before is not None and kills_after > kills_before:
             verdict["击杀归因"] = (
@@ -462,6 +461,39 @@ def main() -> int:
                 f"attack_end={attack_reason}; pack #run ab_kills {kills_before}->{kills_after}; "
                 f"bot e2e_kills {e2e_before}->{e2e_after}; alive {alive_with_target}->{alive_after}",
             )
+
+        # actionbar (HUD): run/tick_hud emits `title @s actionbar ...` every 10 ticks while the run's
+        # phase is 1. In 1.20.1 this is the dedicated `action_bar` clientbound packet (0x46), NOT
+        # system_chat.isActionBar. By now it must have arrived at least once during the fight.
+        abar = wait_event(
+            lambda e: e.get("type") == "actionbar" and "第" in str(e.get("text", "")),
+            3, "actionbar HUD (action_bar packet)", start=base,
+        )
+        if abar:
+            T.log(f"[ASSERT actionbar] {dump_event(abar[1])}")
+        raw_abar = None
+        for i, e in enumerate(events()):
+            if i >= base and e.get("type") == "raw_packet" and e.get("name") == "action_bar":
+                raw_abar = (i, e)
+                break
+        key_section.append("raw action_bar = " + (dump_event(raw_abar[1]) if raw_abar else "NOT SEEN"))
+
+        if title_ev and subtitle_ev and abar:
+            verdict["title/actionbar"] = (
+                "PASS",
+                f"title={title_ev[1].get('text')!r}, subtitle={subtitle_ev[1].get('text')!r}, actionbar={abar[1].get('text')!r}",
+            )
+        elif title_ev and abar:
+            verdict["title/actionbar"] = ("PASS", f"title={title_ev[1].get('text')!r}, actionbar={abar[1].get('text')!r}; subtitle missing")
+        else:
+            verdict["title/actionbar"] = (
+                "FAIL",
+                f"title_seen={bool(title_ev)} subtitle_seen={bool(subtitle_ev)} actionbar_seen={bool(abar)}",
+            )
+
+        all_sound_names = sorted({str(e.get("name")) for e in events() if e.get("type") == "sound" and e.get("name")})
+        T.log(f"[INFO] distinct sound names after trigger: {all_sound_names}")
+        key_section.append("distinct sound names (after trigger) = " + json.dumps(all_sound_names, ensure_ascii=False))
 
         # counts of interesting event types, for the report
         counts: dict[str, int] = {}
@@ -562,7 +594,21 @@ def main() -> int:
         lines.append(f"Run started: {started_at}")
         lines.append("Client: tools/bot-e2e/bot-e2e.mjs (mineflayer 4.39.1, Node " + os.popen("node --version").read().strip() + ")")
         lines.append("Target: Java 1.20.1 / protocol 763, offline auth, probe server port 25567, RCON 25577")
-        lines.append(f"Datapack copy under test: .tools/probe-server/world-probe/datapacks/bounty_abyss (V2 copy of projects/bounty-abyss/pack)")
+        world_name = read_level_name()
+        world_pack = SERVER_DIR / world_name / "datapacks" / "bounty_abyss"
+        pack_desc = "?"
+        try:
+            pack_desc = str(json.loads((world_pack / "pack.mcmeta").read_text(encoding="utf-8"))["pack"]["description"])
+        except Exception:
+            pass
+        try:
+            same_as_projects = dir_hash_map(world_pack) == dir_hash_map(ROOT / "projects" / "bounty-abyss" / "pack")
+        except Exception:
+            same_as_projects = None
+        lines.append(
+            f"Datapack under test: .tools/probe-server/{world_name}/datapacks/bounty_abyss "
+            f"(pack.mcmeta description: {pack_desc}; byte-identical files to projects/bounty-abyss/pack: {same_as_projects})"
+        )
         lines.append(f"Server started by this test: {started_by_us} (if False, an already-running server was reused and left running)")
         lines.append("")
         lines.append("VERDICT TABLE (判据 | 实测 | 结论)")
