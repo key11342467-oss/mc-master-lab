@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""Offline deterministic packer for the Bounty Abyss V4 slice release.
+
+Builds `dist/bounty-abyss-v4.0.0-slice.1.zip` (a player-facing "slice" release,
+not the final V4) from files that already exist in the repo:
+
+    README.md                              generated install & play guide
+    slice-manifest.json                    counts + sha256 of the bundled content
+    datapack/...                           every file under projects/bounty-abyss/pack
+    resourcepack/BountyAbyssResources.zip  the M1-3 resource pack, copied verbatim
+
+The outer zip is deterministic: entries are written in a fixed order with a
+fixed timestamp (SLICE_DATE), 0644 regular-file attributes and a fixed
+create_system, so two runs over the same inputs are byte-identical (same
+sha256).  Nothing outside `--out` is written.  No Minecraft server or client
+is needed or started.
+
+Usage:
+    python projects/bounty-abyss/tools/make_slice.py
+    python projects/bounty-abyss/tools/make_slice.py --out D:/tmp/slice.zip
+    python projects/bounty-abyss/tools/make_slice.py --pack <dir> --resourcepack <zip> --out <zip>
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import sys
+import zipfile
+import zlib
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+DEFAULT_PACK = PROJECT / "pack"
+DEFAULT_RESOURCEPACK = PROJECT / "assets" / "resourcepack" / "BountyAbyssResources.zip"
+GAME_JSON = PROJECT / "game.json"
+
+SLICE_VERSION = "4.0.0-slice.1"
+SLICE_TAG = "v4.0.0-slice.1"
+SLICE_NAME = "V4 世界化切片 1"
+SLICE_ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
+DEFAULT_OUT = PROJECT / "dist" / SLICE_ZIP_NAME
+
+# Zip entry metadata, shared by every entry. Keeping these fixed is what makes
+# the archive byte-identical across builds (same approach as package.py).
+SLICE_DATE = (2026, 12, 29, 0, 0, 0)
+EXT_ATTR = 0o644 << 16
+CREATE_SYSTEM = 3  # Unix, so the archive does not depend on the build OS
+
+RESOURCEPACK_ENTRY = "resourcepack/BountyAbyssResources.zip"
+MANIFEST_ENTRY = "slice-manifest.json"
+README_ENTRY = "README.md"
+
+# How `sha256.contents` / `sha256.datapack` are computed; also embedded in the
+# manifest so a third party can re-derive the digests from the archive.
+DIGEST_RULE = (
+    "sha256 over 'arcname\\0file_sha256\\n' for entries in archive order; "
+    "'contents' and 'bytes.total' exclude slice-manifest.json"
+)
+
+README = f"""# 悬赏深渊 · Bounty Abyss — V4 世界化切片 1（{SLICE_TAG}）
+
+> 这是 V4「世界化」的**第一个切片版**：沿用 V3 的完整规则，提前试玩 M1 的第一幕房间、走位与表现层。它不是 V4 正式版，也不是最终平衡；后续切片会继续加内容。**安装前请备份存档。**
+
+## 环境要求
+
+- **Minecraft Java 版 1.20.1**（数据包与资源包均为 `pack_format 15`）。
+- 世界需开启**作弊/管理员权限**（`/trigger` 与 `/function` 需要 OP）。
+- 单人存档或局域网主机均可；同一时间只允许一名玩家挑战（多人时其他玩家会收到提示）。
+- 本切片只做过离线检查与打包；**游戏内表现、其他启动器/版本/服务端核心均未验证**。
+
+## 安装
+
+1. 把压缩包里的 `datapack/` **里面的全部内容**复制到存档的数据包目录，目录名用 `bounty_abyss`：
+   - 正确：`<world>/datapacks/bounty_abyss/pack.mcmeta` 与 `<world>/datapacks/bounty_abyss/data/abyss/...`
+   - 错误：`<world>/datapacks/bounty_abyss/datapack/pack.mcmeta`（多套了一层）
+   - `<world>` 是存档文件夹，例如 `.minecraft/saves/<存档名>/`。
+2. 把 `resourcepack/BountyAbyssResources.zip` 复制到**存档根目录**（与 `level.dat` 同一层），并重命名为 `resources.zip`：
+   - 正确：`<world>/resources.zip`；不要解压，文件名必须是 `resources.zip`，不要放进 `resourcepacks/`。
+   - 本资源包不覆盖原版字体和音效；不装资源包时数据包仍能加载，只是没有图标、BGM 和音效（游戏内未验证）。
+3. 进入该存档；存档若已开着，输入 `/reload` 或重进一次。聊天栏出现 `悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1` 即加载成功（本切片沿用 V3 规则与数据版本号，所以加载消息里仍是 V3；压缩包与文档标为 V4 切片 1）；首次进服会看到「开始挑战」「查看玩法」按钮。
+4. 输入 `/trigger ab_help set 1` 可随时打开/关闭玩法说明。
+5. 点「开始挑战」或输入 `/trigger ab_start set 1`。**首次开始挑战时，游戏会自动放置 10 间房间，请稍等 2-3 秒**再走动；放置期间不要传送或重登。
+
+> 卸载：删除 `<world>/datapacks/bounty_abyss/` 与 `<world>/resources.zip` 即可；玩家身上的 `ab_*` 分数/标签无害，可忽略。
+
+## 操作速查
+
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 开始 / 重开 | 点聊天栏「开始挑战」或 `/trigger ab_start set 1`；进行中需先 `/trigger ab_abandon set 1` 放弃当前局再开 |
+| 移动 / 普通攻击 | 正常 WASD 移动；**左键**攻击 |
+| 主动技能 | **右键「余震符文」（钓鱼竿）**释放范围震荡波；不是潜行键，也不需要双击潜行；基础 4 伤/4 格/5 秒，秘卷可升至 10 伤/6 格/3 秒 |
+| 选秘卷 / 岔路 / 事件选项 | 点聊天栏按钮，或 `/trigger ab_pick1 set 1`、`ab_pick2 set 1`、`ab_pick3 set 1` |
+| 走进下一间房 | 清完当前房间后，走进**铁栅门**（踩到门 1.8 格内自动传送）；岔路大厅先点选岔路，再走进任意一道铁栅门 |
+| 商店购买 | `/trigger ab_shop1 set 1`（遗物盲盒 18 金）、`ab_shop2 set 1`（秘卷残页 12 金）、`ab_shop3 set 1`（疗伤药膏 10 金），各限购 1 次 |
+| 离开商店 | `/trigger ab_leave set 1`（仅商店阶段可用） |
+| 重抽 | `/trigger ab_reroll set 1`（5 金；幸运硬币可降至 3 金） |
+| 首领后休整 | 首领战后的秘卷三选一界面输入 `/trigger ab_buy set 1`（20 金回 8 血，每幕一次） |
+| 查看牌组 / 遗物 | `/trigger ab_deck set 1` |
+| 放弃本局 | `/trigger ab_abandon set 1`（已得印记保留） |
+| 玩法说明开关 | `/trigger ab_help set 1` |
+
+流程：一局 3 幕，每幕 2 个普通阶段 + 1 个首领阶段。每幕第 2 波清完后先走进铁栅门到岔路大厅，在聊天栏三选一（血战 / 精英伏击 / 余烬营地 / 命运岔口 / 流浪商人，三条路随机出现），再走进任意一道铁栅门前往对应房间，完成后进入首领房。清完敌人后屏幕会提示「前路已开」，跟着提示走即可。死亡或放弃会结束本局，已得「深渊印记」保留。
+
+## 这个切片有什么新东西
+
+- **V3 完整规则**：28 张秘卷、8 件遗物、12 个奇遇、6 种精英词缀、4 条流派协同、18 种基础敌人 + 3 个首领、商店/重抽/休整/牌组/放弃。
+- **M1 世界化（第一幕）**：
+  - 10 间 27×8×27 房间：营地、入口大厅、战斗房、战斗房·深处、精英伏击、余烬营地、奇遇、流浪商人、岔路大厅、首领王座，各有主题与中心地标。
+  - 清场后「前路已开」→ 走进铁栅门换房；第 2 波后先到岔路大厅选路线；原 `/trigger ab_pick*` 保底仍可用。
+  - 侧边栏 HUD 六行：阶段、生命、金币、印记、遗物、连杀。
+  - 开局 60 秒引导：按当前阶段在动作栏提示下一步该做什么。
+  - 10 个图标 + 1 首第一幕 BGM + 5 个音效（需正确安装资源包）。
+- **兼容**：V3 的 `/trigger ab_*` 操作方式保留；原有 `ab_*` 分数继续沿用。
+
+## 已知限制
+
+- **只有第一幕有专门的世界美术**：第二、三幕按 V3 规则继续复用同一套 10 间房，没有独立场景与美术。
+- **实机未验证**：打包时用户客户端占用，按红线未启动测试服；侧边栏 HUD、60 秒引导、图标字体、BGM/音效、10 间房渲染、资源包装载均**未在游戏内验证**。
+- **真人试玩与性能未验证**：完整第一幕的真人通关时长、TPS / `Can't keep up` 尚未测量；离线测试通过不代表游戏内流畅。
+- **资源包位置**：必须放 `<world>/resources.zip`（与 `level.dat` 同层）才会生效；放到 `resourcepacks/` 或只装数据包时，图标/BGM/音效不会出现。
+- 首次放置房间约 2-3 秒；期间传送或重登可能导致房间/门标记不完整（未验证，建议重开一局）。
+- 与光影、其他资源包、模组、服务端插件/核心的兼容性未验证。
+- 切片版不包含 V4 后续内容：第二、三幕独立场景与美术、M1-5 `e2e_v4` 自动通关、完整平衡与真人试玩结论。
+
+## 文件与校验
+
+- `datapack/`：数据包全部文件（原样打包）；`resourcepack/BountyAbyssResources.zip`：资源包（原样嵌入）。
+- `slice-manifest.json`：文件计数与内容 sha256，可用于核对压缩包完整性。
+- 版本说明见仓库 `docs/versions/v4-slice.1.md`；本切片为草稿发布，尚未打 git tag。
+"""
+
+
+class SliceError(Exception):
+    """An input/output problem that should be reported without a traceback."""
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _tree_sha256(entries: list[tuple[str, bytes]]) -> str:
+    """sha256 over 'arcname\\0file_sha256\\n' lines, in the given order."""
+    digest = hashlib.sha256()
+    for arcname, data in entries:
+        digest.update(arcname.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(_sha256(data).encode("ascii"))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def load_base(game_json: Path) -> dict[str, object]:
+    """Read the base release metadata the slice is built on (V3 ...)."""
+    if not game_json.is_file():
+        raise SliceError(f"game.json not found: {game_json}")
+    try:
+        game = json.loads(game_json.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SliceError(f"cannot read game.json ({game_json}): {exc}") from exc
+    missing = [key for key in ("release", "version", "pack_format") if key not in game]
+    if missing:
+        raise SliceError(f"game.json is missing required keys: {', '.join(missing)}")
+    return {
+        "release": game["release"],
+        "version": game["version"],
+        "pack_format": game["pack_format"],
+    }
+
+
+def collect_datapack(pack: Path) -> list[tuple[str, bytes]]:
+    """Every file under the pack dir, as ('datapack/<rel>', bytes), sorted by rel path."""
+    if not pack.is_dir():
+        raise SliceError(f"datapack directory not found: {pack}")
+    if not (pack / "pack.mcmeta").is_file():
+        raise SliceError(f"pack.mcmeta not found under datapack directory: {pack}")
+    files = sorted(
+        (path for path in pack.rglob("*") if path.is_file()),
+        key=lambda path: path.relative_to(pack).as_posix(),
+    )
+    if not files:
+        raise SliceError(f"datapack directory is empty: {pack}")
+    entries: list[tuple[str, bytes]] = []
+    for path in files:
+        rel = path.relative_to(pack).as_posix()
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            raise SliceError(f"cannot read datapack file {path}: {exc}") from exc
+        entries.append((f"datapack/{rel}", data))
+    return entries
+
+
+def read_resourcepack(resourcepack: Path) -> bytes:
+    """Read the resource pack zip and verify it is a healthy, non-empty zip."""
+    if resourcepack.is_dir():
+        raise SliceError(f"resourcepack must be a .zip file, not a directory: {resourcepack}")
+    if not resourcepack.is_file():
+        raise SliceError(f"resourcepack zip not found: {resourcepack}")
+    try:
+        data = resourcepack.read_bytes()
+    except OSError as exc:
+        raise SliceError(f"cannot read resourcepack {resourcepack}: {exc}") from exc
+    if not data:
+        raise SliceError(f"resourcepack zip is empty: {resourcepack}")
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as inner:
+            if not inner.namelist():
+                raise SliceError(f"resourcepack zip has no entries: {resourcepack}")
+            bad = inner.testzip()
+    except SliceError:
+        raise
+    except (zipfile.BadZipFile, zlib.error, EOFError) as exc:
+        raise SliceError(f"resourcepack is not a valid zip: {resourcepack} ({exc})") from exc
+    if bad is not None:
+        raise SliceError(f"resourcepack zip is corrupt: {resourcepack} (first bad entry: {bad})")
+    return data
+
+
+def build_manifest(
+    base: dict[str, object],
+    content_entries: list[tuple[str, bytes]],
+    datapack_entries: list[tuple[str, bytes]],
+) -> dict[str, object]:
+    """Build slice-manifest.json; deterministic (no timestamps or host paths)."""
+    readme = content_entries[0][1]
+    resourcepack = content_entries[-1][1]
+    return {
+        "slice": SLICE_TAG,
+        "version": SLICE_VERSION,
+        "name": SLICE_NAME,
+        "base": base,
+        "counts": {
+            "datapack": len(datapack_entries),
+            "resourcepack": 1,
+            "readme": 1,
+            "manifest": 1,
+            "total": len(content_entries) + 1,
+        },
+        "bytes": {
+            "datapack": sum(len(data) for _, data in datapack_entries),
+            "resourcepack": len(resourcepack),
+            "readme": len(readme),
+            "total": sum(len(data) for _, data in content_entries),
+        },
+        "sha256": {
+            "contents": _tree_sha256(content_entries),
+            "datapack": _tree_sha256(datapack_entries),
+            "resourcepack": _sha256(resourcepack),
+            "readme": _sha256(readme),
+        },
+        "digest_rule": DIGEST_RULE,
+    }
+
+
+def _write_zip(entries: list[tuple[str, bytes]]) -> bytes:
+    """Write entries into an in-memory zip with fixed metadata (deterministic)."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for arcname, data in entries:
+            info = zipfile.ZipInfo(arcname, date_time=SLICE_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = EXT_ATTR
+            info.create_system = CREATE_SYSTEM
+            zf.writestr(info, data)
+    return buf.getvalue()
+
+
+def build_slice(
+    pack: Path = DEFAULT_PACK,
+    resourcepack: Path = DEFAULT_RESOURCEPACK,
+    out: Path = DEFAULT_OUT,
+    *,
+    game_json: Path = GAME_JSON,
+) -> dict[str, object]:
+    """Build the slice zip at `out`; return a summary dict. Raises SliceError."""
+    pack = Path(pack)
+    resourcepack = Path(resourcepack)
+    out = Path(out)
+
+    if out.is_dir():
+        raise SliceError(f"--out is a directory, expected a .zip path: {out}")
+    if out.resolve() == resourcepack.resolve():
+        raise SliceError(f"--out must not overwrite the resourcepack source: {resourcepack}")
+    pack_resolved = pack.resolve()
+    out_resolved = out.resolve()
+    if out_resolved == pack_resolved or pack_resolved in out_resolved.parents:
+        raise SliceError(f"--out must not be inside the datapack directory: {out}")
+
+    base = load_base(Path(game_json))
+    datapack_entries = collect_datapack(pack)
+    resourcepack_bytes = read_resourcepack(resourcepack)
+
+    readme_bytes = README.encode("utf-8")
+    content_entries: list[tuple[str, bytes]] = (
+        [(README_ENTRY, readme_bytes)]
+        + datapack_entries
+        + [(RESOURCEPACK_ENTRY, resourcepack_bytes)]
+    )
+    manifest = build_manifest(base, content_entries, datapack_entries)
+    manifest_bytes = (
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    ).encode("utf-8")
+
+    ordered: list[tuple[str, bytes]] = (
+        [(README_ENTRY, readme_bytes), (MANIFEST_ENTRY, manifest_bytes)]
+        + datapack_entries
+        + [(RESOURCEPACK_ENTRY, resourcepack_bytes)]
+    )
+    blob = _write_zip(ordered)
+
+    tmp = out.with_name(out.name + ".tmp")
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_bytes(blob)
+        os.replace(tmp, out)
+    except OSError as exc:
+        raise SliceError(f"cannot write output {out}: {exc}") from exc
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+    return {
+        "out": out,
+        "entries": len(ordered),
+        "datapack": len(datapack_entries),
+        "resourcepack": 1,
+        "readme": 1,
+        "manifest_entries": 1,
+        "size": len(blob),
+        "sha256": _sha256(blob),
+        "manifest": manifest,
+    }
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Build the deterministic Bounty Abyss V4 slice release zip "
+        "(datapack + resourcepack + README + manifest). Offline only."
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_OUT,
+        help=f"output zip path (default: {DEFAULT_OUT})",
+    )
+    parser.add_argument(
+        "--pack",
+        type=Path,
+        default=DEFAULT_PACK,
+        help=f"datapack directory (default: {DEFAULT_PACK})",
+    )
+    parser.add_argument(
+        "--resourcepack",
+        type=Path,
+        default=DEFAULT_RESOURCEPACK,
+        help=f"resourcepack zip (default: {DEFAULT_RESOURCEPACK})",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    try:
+        summary = build_slice(
+            pack=args.pack,
+            resourcepack=args.resourcepack,
+            out=args.out,
+        )
+    except SliceError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    print(
+        f"packaged {summary['entries']} entries "
+        f"(datapack={summary['datapack']}, resourcepack={summary['resourcepack']}, "
+        f"readme={summary['readme']}, manifest={summary['manifest_entries']}), "
+        f"{summary['size']} bytes"
+    )
+    print(f"sha256: {summary['sha256']}")
+    print(f"out: {summary['out']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

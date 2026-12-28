@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Offline invariant tests for the V4 slice release packer (no Minecraft needed).
+
+Run:  python projects/bounty-abyss/tests/test_slice.py
+
+Independent of tools/make_slice.py internals for the oracle checks: the slice
+version, archive layout, fixed zip metadata (date_time, 0644, create_system 3,
+deflate), README install strings, manifest schema and the M1-3 resource pack
+facts are hard-coded here and recomputed from the produced zip / pack tree.
+Covers:
+  * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
+  * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild
+  * zip: testzip None, no duplicate entries, fixed entry metadata
+  * layout: README.md, slice-manifest.json, datapack/<all pack files>, resourcepack/
+  * datapack entry count == pack file count; every entry byte-equal; no extras,
+    no double prefixes, no nested zip under datapack/
+  * resourcepack entry byte-equal to BountyAbyssResources.zip (20 entries,
+    707,984 B), itself a valid zip
+  * README: 1.20.1, install paths, /reload, 2-3 秒 wait, all ab_* triggers,
+    controls (left-click / right-click rod / no sneak), M1 additions, 未验证
+  * slice-manifest.json: slice/version/name/base, counts, bytes, sha256 digests
+    recomputed from archive contents; identical across both builds
+  * missing --pack / --resourcepack and corrupt resourcepack fail clearly
+  * refuses to write --out inside the datapack directory
+  * custom --pack/--resourcepack/--out overrides build a minimal slice
+  * existing dist v1/v2/v3 release zips are untouched
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+REPO = PROJECT.parent.parent
+PACK = PROJECT / "pack"
+RP_SOURCE = PROJECT / "assets" / "resourcepack" / "BountyAbyssResources.zip"
+TOOL = PROJECT / "tools" / "make_slice.py"
+DIST = PROJECT / "dist"
+GAME_JSON = PROJECT / "game.json"
+
+# --- Independent oracle (agreed contract; keep in sync with the report) -----
+SLICE_VERSION = "4.0.0-slice.1"
+SLICE_TAG = "v4.0.0-slice.1"
+SLICE_NAME = "V4 世界化切片 1"
+ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
+SHIP = DIST / ZIP_NAME
+FIXED_DATE = (2026, 12, 29, 0, 0, 0)
+EXT_ATTR = 0o644 << 16
+CREATE_SYSTEM = 3
+
+README_ENTRY = "README.md"
+MANIFEST_ENTRY = "slice-manifest.json"
+RESOURCEPACK_ENTRY = "resourcepack/BountyAbyssResources.zip"
+TOP_LEVEL = {README_ENTRY, MANIFEST_ENTRY, "datapack/", "resourcepack/"}
+MANIFEST_KEYS = {"slice", "version", "name", "base", "counts", "bytes", "sha256", "digest_rule"}
+
+# M1-3 resource pack facts (docs/research/2026-12-29-m1-assets.md).
+RP_SOURCE_ENTRIES = 20
+RP_SOURCE_SIZE = 707984
+
+README_MUST = [
+    SLICE_TAG,
+    "1.20.1",
+    "pack_format 15",
+    "datapacks/bounty_abyss",
+    "pack.mcmeta",
+    "resources.zip",
+    "level.dat",
+    "/reload",
+    "悬赏深渊 · Bounty Abyss",
+    "/trigger ab_start set 1",
+    "/trigger ab_help set 1",
+    "/trigger ab_pick1 set 1",
+    "ab_pick2",
+    "ab_pick3",
+    "/trigger ab_shop1 set 1",
+    "ab_shop2",
+    "ab_shop3",
+    "/trigger ab_leave set 1",
+    "/trigger ab_reroll set 1",
+    "/trigger ab_buy set 1",
+    "/trigger ab_deck set 1",
+    "/trigger ab_abandon set 1",
+    "铁栅门",
+    "左键",
+    "右键",
+    "钓鱼竿",
+    "余震",
+    "潜行",
+    "2-3 秒",
+    "稍等",
+    "10 间",
+    "侧边栏",
+    "BGM",
+    "音效",
+    "图标",
+    "60 秒",
+    "未验证",
+    "只有第一幕",
+    "TPS",
+    "真人",
+    "资源包",
+    "开始挑战",
+    "查看玩法",
+]
+
+FAILS: list[str] = []
+
+
+def check(cond: bool, label: str) -> None:
+    print(("PASS: " if cond else "FAIL: ") + label)
+    if not cond:
+        FAILS.append(label)
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def tree_digest(entries: list[tuple[str, bytes]]) -> str:
+    """Recompute the manifest digest: sha256 over 'arcname\\0file_sha256\\n'."""
+    digest = hashlib.sha256()
+    for name, data in entries:
+        digest.update(name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(sha256(data).encode("ascii"))
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def run_tool(*args: object) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    return subprocess.run(
+        [sys.executable, str(TOOL), *[str(a) for a in args]],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(REPO),
+        env=env,
+    )
+
+
+def main() -> int:
+    pack_files = sorted(
+        (p for p in PACK.rglob("*") if p.is_file()),
+        key=lambda p: p.relative_to(PACK).as_posix(),
+    )
+    pack_rel = [p.relative_to(PACK).as_posix() for p in pack_files]
+    pack_bytes = [p.read_bytes() for p in pack_files]
+    rp_source = RP_SOURCE.read_bytes()
+    game = json.loads(GAME_JSON.read_text(encoding="utf-8"))
+    expected_base = {
+        "release": game["release"],
+        "version": game["version"],
+        "pack_format": game["pack_format"],
+    }
+    check(len(pack_files) > 0 and (PACK / "pack.mcmeta").is_file(),
+          f"source pack is present ({len(pack_files)} files incl. pack.mcmeta)")
+    check(len(rp_source) == RP_SOURCE_SIZE,
+          f"source resourcepack is the M1-3 zip ({len(rp_source)} B)")
+
+    before = {p.name: sha256(p.read_bytes()) for p in DIST.glob("*.zip") if p.name != ZIP_NAME}
+
+    bytes_a = b""
+    bytes_b = b""
+    out_a = out_b = None
+    with tempfile.TemporaryDirectory(prefix="ab-slice-test-") as td:
+        td_path = Path(td)
+        out_a = td_path / "a.zip"
+        out_b = td_path / "b.zip"
+        r_a = run_tool("--out", out_a)
+        r_b = run_tool("--out", out_b)
+        check(r_a.returncode == 0 and out_a.is_file(),
+              f"make_slice build A exits 0 and writes the zip (rc={r_a.returncode})")
+        check(r_b.returncode == 0 and out_b.is_file(),
+              f"make_slice build B exits 0 and writes the zip (rc={r_b.returncode})")
+        check(r_a.stderr.strip() == "" and r_b.stderr.strip() == "",
+              "successful builds emit no stderr")
+        bytes_a = out_a.read_bytes() if out_a.is_file() else b""
+        bytes_b = out_b.read_bytes() if out_b.is_file() else b""
+    check(bool(bytes_a) and bytes_a == bytes_b,
+          "two fresh builds into temp dirs are byte-identical")
+    check(bool(bytes_a) and sha256(bytes_a) == sha256(bytes_b),
+          f"two fresh builds share the same sha256 ({sha256(bytes_a)[:16]}...)")
+
+    if not bytes_a or not bytes_b:
+        print("RESULT: FAIL (no zip produced; skipping archive checks)")
+        return 1
+
+    # --- CLI summary ---------------------------------------------------------
+    m = re.search(
+        r"packaged (\d+) entries \(datapack=(\d+), resourcepack=1, readme=1, manifest=1\), (\d+) bytes",
+        r_a.stdout,
+    )
+    check(m is not None, "tool prints a parseable entry-count / size summary")
+    if m:
+        check(int(m.group(1)) == len(pack_files) + 3,
+              f"printed total entries == pack files + 3 ({len(pack_files) + 3})")
+        check(int(m.group(2)) == len(pack_files),
+              f"printed datapack count == pack file count ({len(pack_files)})")
+        check(int(m.group(3)) == len(bytes_a),
+              f"printed size == written zip size ({len(bytes_a)} B)")
+    sm = re.search(r"sha256: ([0-9a-f]{64})", r_a.stdout)
+    check(sm is not None and sm.group(1) == sha256(bytes_a),
+          "printed sha256 matches the written zip")
+
+    # --- Shipped artifact ----------------------------------------------------
+    check(SHIP.is_file(), f"shipped slice zip exists: dist/{ZIP_NAME}")
+    if SHIP.is_file():
+        ship_bytes = SHIP.read_bytes()
+        check(ship_bytes == bytes_a, "shipped slice zip is byte-identical to a fresh rebuild")
+        check(sha256(ship_bytes) == sha256(bytes_a),
+              f"shipped sha256 == fresh rebuild ({sha256(ship_bytes)})")
+
+    # --- Archive structure, metadata, contents ------------------------------
+    with zipfile.ZipFile(io.BytesIO(bytes_a)) as zf:
+        names = zf.namelist()
+        infos = zf.infolist()
+
+        check(zf.testzip() is None, "outer zip passes testzip (all CRCs OK)")
+        check(len(names) == len(set(names)), "no duplicate entries in the outer zip")
+        top = set()
+        for name in names:
+            top.add(name.split("/", 1)[0] + "/" if "/" in name else name)
+        check(top == TOP_LEVEL,
+              f"top-level entries are exactly README.md, slice-manifest.json, datapack/, resourcepack/ (got {sorted(top)})")
+
+        expected_dp = [f"datapack/{rel}" for rel in pack_rel]
+        dp_names = [n for n in names if n.startswith("datapack/")]
+        check(len(dp_names) == len(pack_files),
+              f"datapack entry count == pack file count ({len(dp_names)} == {len(pack_files)})")
+        check(dp_names == expected_dp,
+              f"datapack/ holds every pack file once, sorted, with no extras ({len(expected_dp)} entries)")
+        check(names == [README_ENTRY, MANIFEST_ENTRY] + expected_dp + [RESOURCEPACK_ENTRY],
+              "archive entry order is fixed: README, manifest, datapack, resourcepack")
+        check(not any(n.startswith("datapack/datapack/") or n.startswith("resourcepack/resourcepack/")
+                      for n in names),
+              "no double-prefixed entries (datapack/datapack, resourcepack/resourcepack)")
+        check(not any(n.startswith("datapack/") and n.endswith(".zip") for n in names),
+              "no nested zip under datapack/")
+
+        zip_dp = {n: zf.read(n) for n in dp_names}
+        mismatch = [rel for rel, data in zip(pack_rel, pack_bytes)
+                    if zip_dp.get(f"datapack/{rel}") != data]
+        check(not mismatch,
+              f"every datapack entry is byte-equal to its pack file ({len(pack_files)} files; mismatches: {mismatch[:3]})")
+
+        bad_meta = [
+            (i.filename, i.date_time, oct(i.external_attr >> 16), i.compress_type, i.create_system)
+            for i in infos
+            if i.date_time != FIXED_DATE
+            or i.external_attr != EXT_ATTR
+            or i.compress_type != zipfile.ZIP_DEFLATED
+            or i.create_system != CREATE_SYSTEM
+        ]
+        check(not bad_meta,
+              f"all {len(infos)} entries use fixed date_time {FIXED_DATE}, 0644, deflate, create_system {CREATE_SYSTEM} (bad: {bad_meta[:2]})")
+
+        rp_entry = zf.read(RESOURCEPACK_ENTRY) if RESOURCEPACK_ENTRY in names else b""
+        check([n for n in names if n.startswith("resourcepack/")] == [RESOURCEPACK_ENTRY],
+              "resourcepack/ contains exactly BountyAbyssResources.zip")
+        check(rp_entry == rp_source,
+              "resourcepack entry is byte-equal to assets/resourcepack/BountyAbyssResources.zip")
+        check(len(rp_entry) == RP_SOURCE_SIZE,
+              f"embedded resourcepack is {RP_SOURCE_SIZE} B (got {len(rp_entry)})")
+        try:
+            with zipfile.ZipFile(io.BytesIO(rp_entry)) as inner:
+                inner_names = inner.namelist()
+                check(inner.testzip() is None, "embedded resourcepack passes testzip (all CRCs OK)")
+                check(len(inner_names) == RP_SOURCE_ENTRIES and "pack.mcmeta" in inner_names,
+                      f"embedded resourcepack is the M1-3 pack ({len(inner_names)} entries incl. pack.mcmeta)")
+        except zipfile.BadZipFile:
+            check(False, "embedded resourcepack is a valid zip")
+
+        readme_bytes = zf.read(README_ENTRY) if README_ENTRY in names else b""
+        try:
+            readme = readme_bytes.decode("utf-8")
+        except UnicodeDecodeError:
+            readme = ""
+        missing = [s for s in README_MUST if s not in readme]
+        check(not missing,
+              f"README contains all {len(README_MUST)} install/controls/M1/limitation strings (missing: {missing[:5]})")
+        check("\r" not in readme and readme.endswith("\n"),
+              "README uses LF newlines and ends with a newline")
+        check("首次开始挑战时" in readme and "自动放置 10 间房间" in readme,
+              "README states rooms are auto-placed on the first ab_start (not world load)")
+        load_msg = ""
+        load_fn = PACK / "data" / "abyss" / "functions" / "load.mcfunction"
+        if load_fn.is_file():
+            for line in load_fn.read_text(encoding="utf-8").splitlines():
+                if line.startswith("say "):
+                    load_msg = line[4:].strip()
+                    break
+        check(bool(load_msg) and load_msg in readme,
+              "README quotes the actual load message from pack load.mcfunction (V3 loaded...)")
+
+        raw_manifest = zf.read(MANIFEST_ENTRY) if MANIFEST_ENTRY in names else b""
+        try:
+            manifest = json.loads(raw_manifest.decode("utf-8"))
+            parsed = isinstance(manifest, dict)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            manifest = {}
+            parsed = False
+        check(parsed and set(manifest) == MANIFEST_KEYS,
+              "slice-manifest.json is a UTF-8 JSON object with the agreed keys")
+        if parsed:
+            check(manifest.get("slice") == SLICE_TAG and manifest.get("version") == SLICE_VERSION,
+                  f"manifest slice/version are {SLICE_TAG} / {SLICE_VERSION}")
+            check(manifest.get("name") == SLICE_NAME, "manifest name matches the slice name")
+            check(manifest.get("base") == expected_base,
+                  f"manifest base == game.json metadata {expected_base}")
+
+            content = [(n, zf.read(n)) for n in names if n != MANIFEST_ENTRY]
+            dp_pairs = [(n, zf.read(n)) for n in names if n.startswith("datapack/")]
+            exp_counts = {
+                "datapack": len(pack_files),
+                "resourcepack": 1,
+                "readme": 1,
+                "manifest": 1,
+                "total": len(names),
+            }
+            check(manifest.get("counts") == exp_counts,
+                  f"manifest counts match the archive ({exp_counts})")
+            exp_bytes = {
+                "datapack": sum(len(d) for _, d in dp_pairs),
+                "resourcepack": len(rp_entry),
+                "readme": len(readme_bytes),
+                "total": sum(len(d) for _, d in content),
+            }
+            check(manifest.get("bytes") == exp_bytes,
+                  f"manifest bytes match the archive ({exp_bytes})")
+            exp_sha = {
+                "contents": tree_digest(content),
+                "datapack": tree_digest(dp_pairs),
+                "resourcepack": sha256(rp_entry),
+                "readme": sha256(readme_bytes),
+            }
+            check(manifest.get("sha256") == exp_sha,
+                  "manifest sha256 digests match recomputation (contents/datapack/resourcepack/readme)")
+            rule = str(manifest.get("digest_rule", ""))
+            check("slice-manifest.json" in rule and "exclude" in rule,
+                  "manifest digest_rule documents that contents/bytes.total exclude slice-manifest.json")
+
+    with zipfile.ZipFile(io.BytesIO(bytes_b)) as zf_b:
+        raw_manifest_b = zf_b.read(MANIFEST_ENTRY) if MANIFEST_ENTRY in zf_b.namelist() else b""
+        check(raw_manifest_b == raw_manifest, "manifest is byte-identical across the two builds")
+
+    # --- Failure modes -------------------------------------------------------
+    with tempfile.TemporaryDirectory(prefix="ab-slice-bad-") as td:
+        td_path = Path(td)
+        out = td_path / "should-not-exist.zip"
+        missing_pack = td_path / "no_such_pack"
+        r = run_tool("--pack", missing_pack, "--out", out)
+        check(r.returncode != 0 and "ERROR" in r.stderr and "no_such_pack" in r.stderr and not out.exists(),
+              "missing --pack: non-zero exit, clear ERROR naming the path, no output file")
+        missing_rp = td_path / "no_such_pack.zip"
+        r = run_tool("--resourcepack", missing_rp, "--out", out)
+        check(r.returncode != 0 and "ERROR" in r.stderr and "no_such_pack.zip" in r.stderr and not out.exists(),
+              "missing --resourcepack: non-zero exit, clear ERROR naming the path, no output file")
+        corrupt = td_path / "broken.zip"
+        corrupt.write_bytes(b"this is not a zip file")
+        r = run_tool("--resourcepack", corrupt, "--out", out)
+        check(r.returncode != 0 and "ERROR" in r.stderr and "not a valid zip" in r.stderr and not out.exists(),
+              "corrupt --resourcepack: non-zero exit, clear ERROR, no output file")
+        guard = PACK / "_slice_should_not_exist.zip"
+        r = run_tool("--out", guard)
+        check(r.returncode != 0 and "ERROR" in r.stderr and not guard.exists(),
+              "refuses to write --out inside the datapack directory (pack stays clean)")
+
+    # --- Custom --pack / --resourcepack / --out overrides --------------------
+    with tempfile.TemporaryDirectory(prefix="ab-slice-mini-") as td:
+        td_path = Path(td)
+        mini_pack = td_path / "pack"
+        (mini_pack / "data" / "abyss" / "functions").mkdir(parents=True)
+        (mini_pack / "pack.mcmeta").write_text(
+            '{"pack":{"pack_format":15,"description":"mini"}}\n', encoding="utf-8")
+        (mini_pack / "data" / "abyss" / "functions" / "x.mcfunction").write_text(
+            "say hi\n", encoding="utf-8")
+        mini_rp = td_path / "mini-resourcepack.zip"
+        with zipfile.ZipFile(mini_rp, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("pack.mcmeta", '{"pack":{"pack_format":15,"description":"mini rp"}}\n')
+        mini_out = td_path / "mini-slice.zip"
+        r = run_tool("--pack", mini_pack, "--resourcepack", mini_rp, "--out", mini_out)
+        check(r.returncode == 0 and mini_out.is_file(),
+              "--pack / --resourcepack / --out overrides build a custom slice")
+        if mini_out.is_file():
+            with zipfile.ZipFile(mini_out) as zf:
+                mini_names = zf.namelist()
+                mini_manifest = json.loads(zf.read(MANIFEST_ENTRY))
+                expected_mini = [
+                    README_ENTRY,
+                    MANIFEST_ENTRY,
+                    "datapack/data/abyss/functions/x.mcfunction",
+                    "datapack/pack.mcmeta",
+                    RESOURCEPACK_ENTRY,
+                ]
+                check(mini_names == expected_mini,
+                      "custom slice keeps the same fixed layout and order (5 entries)")
+                check(mini_manifest["counts"] == {"datapack": 2, "resourcepack": 1, "readme": 1,
+                                                  "manifest": 1, "total": 5},
+                      "custom slice manifest counts datapack=2, total=5")
+                check(mini_manifest["base"] == expected_base,
+                      "custom slice keeps the game.json base metadata")
+                check(zf.read(RESOURCEPACK_ENTRY) == mini_rp.read_bytes(),
+                      "custom slice embeds the custom resourcepack verbatim")
+
+    # --- No collateral changes in dist/ -------------------------------------
+    after = {p.name: sha256(p.read_bytes()) for p in DIST.glob("*.zip") if p.name != ZIP_NAME}
+    check(after == before,
+          f"existing dist zips untouched by the build ({', '.join(sorted(before))})")
+    check(not list(DIST.glob("*.tmp")), "no leftover .tmp files in dist/")
+
+    print(f"SLICE: {ZIP_NAME} | {len(bytes_a)} B | {len(names)} entries | sha256 {sha256(bytes_a)}")
+    print("RESULT:", "PASS" if not FAILS else f"FAIL ({len(FAILS)})")
+    return 0 if not FAILS else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
