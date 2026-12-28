@@ -7,7 +7,7 @@
 
 ## 当前指针
 
-- **下一步**：`M0-1 结构模板探针`（见卷零）
+- **下一步**：验收 M0-2 / M0-3 产物；派 `M0-4 展示实体探针`（需测试服，等当前后台任务收敛后）
 - **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；已清场（关闭 25567 遗留测试服 pid 4236 与 `auto_run_v3` 常驻监听 pid 9576；空闲内存观察值 2.7GB → 4.3GB）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
@@ -61,7 +61,7 @@
 
 > 先问世界收不收：这六件事任何一件不成，都要在报告里给出降级路线。
 
-- [ ] **M0-1 结构模板**：Python 生成 1.20.1 `.nbt`（DataVersion 3465，palette/blocks），`/place template abyss:xxx` 正确落地。判据：一个 10×8×10 测试模板放置后方块种类与坐标和预期一致；二次放置覆盖干净。降级：`setblock`/`fill` 脚本生成。
+- [x] **M0-1 结构模板**：PASS（2026-12-28 子代理 m0-structure；离线自检 + 实机 `place template abyss:probe_room 100 100 100`，13 项抽查全过，脏方块覆盖后二次放置还原，800 格全量比对 `Test passed, count: 800`）。产物：`projects/bounty-abyss/tools/gen_structures.py`、`pack/data/abyss/structures/probe_room.nbt`（2210 B gzip，DataVersion 3465）、`docs/research/2026-12-28-m0-structure-probe.md`。遗留：`build.py write_pack` 会 rmtree pack/，M1 需把结构生成接入构建；`/reload` 热加载结构、非空 entities、方块实体 nbt 未验。测后已停服。
 - [ ] **M0-2 资源包**：世界内置资源包（存档 `resources.zip`）+ 字体 bitmap provider（U+E000 起图标）+ `custom_model_data` 物品贴图。判据：不手动装包，重进存档后图标与贴图都生效。降级：手动放 `resourcepacks/` 或服务端 `resource-pack` URL。
 - [ ] **M0-3 声音**：numpy + soundfile 合成 5 首循环 OGG BGM + 10 个 SFX。判据：`/playsound` 能播、循环无接缝、切歌不卡。
 - [ ] **M0-4 展示实体**：`item_display` / `text_display` / `interaction` 做门、祭坛、商品。判据：20 个展示实体的场景日志无 `Can't keep up`，点击或踏板能触发命令。
