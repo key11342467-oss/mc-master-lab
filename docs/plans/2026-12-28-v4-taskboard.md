@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：验收 M0-4 产物（m0-display 子代理运行中）；M0-2 / M0-3 离线 PASS、游戏内均未验证；随后 M0-5 / M0-6
-- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；已清场（关闭 25567 遗留测试服 pid 4236 与 `auto_run_v3` 常驻监听 pid 9576；空闲内存观察值 2.7GB → 4.3GB）
+- **下一步**：验收 M0-4 产物（m0-display 子代理运行中，用着 25567 探针服）；随后 M0-6 自动走通第一幕 → M0-7 总报告
+- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；M0-2/M0-3/M0-5 离线或探针 PASS（游戏内未验证项见各条）；25567 探针服由主会话后台 job `pwsh-d622104ea0414718` 拉起（`-Xmx1G`），等 m0-display 用完即 `stop`
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -66,7 +66,7 @@
 - [x] **M0-2 资源包**：离线 **PASS**（2026-12-28；headless 因沙箱阻塞只落静态文件，主会话补跑 `python projects/bounty-abyss/tools/resourcepack_probe.py` → `SUMMARY 8/8 PASS`：10 个 16×16 图标、图标表 80×32、2 张物品贴图、`font/default.json` bitmap（U+E000..U+E009，grid 2x5）、`custom_model_data` overrides [1,2]、`resources.zip` 18 条目 / 7164 B / testzip=None / missing=[]，sha256 `8e1ed255…fd1ac4`）。**游戏内 `world/resources.zip` 自动加载与重进存档生效：未验证**（未启客户端），降级方案 `resourcepacks/` 或服务端 `resource-pack` URL 已写入报告。产物：`projects/bounty-abyss/tools/resourcepack_probe.py`、`projects/bounty-abyss/assets/resourcepack-probe/`（含 `resources.zip`、`validation.txt`）、`docs/research/2026-12-29-m0-resourcepack-probe.md`。
 - [x] **M0-3 声音**：离线 **PASS**（子代理 m0-audio，2026-12-28；5/5 BGM：41.1–53.3 s 立体声、峰值 0.8259–0.8755、首尾 10 ms 能量差 0.18–2.19 dB、接缝跳变 0.0160–0.0351；10/10 SFX PASS；同 seed 解码 PCM 15/15 maxdiff=0；首轮 4/5 BGM FAIL 后加 0.1875 拍圆周位移修复）。产物：`projects/bounty-abyss/tools/synth_audio.py`、`projects/bounty-abyss/assets/audio-probe/`（15 OGG + 2 检查文件，3,616,483 B）、`docs/research/2026-12-28-m0-audio-probe.md`。**游戏内 `/playsound` 播放与循环听感：未验证**；sounds.json 无官方 loop 字段（数据包只能按 tick 重触发，非样本级无缝）；复现需 `python -m pip install --target "%TEMP%\m0-audio-deps" soundfile`。
 - [ ] **M0-4 展示实体**：`item_display` / `text_display` / `interaction` 做门、祭坛、商品。判据：20 个展示实体的场景日志无 `Can't keep up`，点击或踏板能触发命令。
-- [ ] **M0-5 侧栏 HUD**：scoreboard display 5 行（阶段 / 金币 / 印记 / 遗物 / 连杀）。判据：5 行稳定、无闪烁、`displayname` 可改。
+- [x] **M0-5 侧栏 HUD**：**PASS（9/9，2026-12-28 23:03 实机 + Mineflayer 协议层）**：5 行（阶段 12 / 金币 80 / 印记 45 / 遗物 3 / 连杀 7）落定快照稳定，初标题「悬赏深渊 · HUD」与改名「HUD改名成功」客户端均读到，`§` 颜色码假玩家名可作行标签；无客户端 error。产物：`projects/bounty-abyss/tools/hud_probe.py`、`tools/bot-e2e/hud_probe_reader.mjs`、`docs/research/2026-12-29-m0-hud-probe.md`（证据 `.tools/hud-probe/` 未入库）。**游戏内画面观感（颜色/位置）未验证**；接入注意：侧栏按分数降序、V4 需定固定行序。
 - [ ] **M0-6 自动化客户端**：Mineflayer 1.20.1 离线服登录 / 读聊天 / `/trigger` / 截图。判据：脚本自动走通一次第一幕。
 - [ ] **M0-7 报告**：`docs/research/2026-12-29-m0-tech-probe.md`，逐项 PASS/FAIL/降级 + 证据截图。
 
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-28 夜：M0-5 侧栏 HUD 实机 PASS（9/9：5 行稳定、标题可改、§色码假玩家名可做标签；Mineflayer 协议层验证，画面观感未验证）；25567 探针服运行中（m0-display M0-4 在用）。
 - 2026-12-28 夜：M0-3 音频离线 PASS（子代理 m0-audio，15 OGG 3.45MB；游戏内未验证）；M0-2 已推送（commit 536964a）。
 - 2026-12-28 夜：M0-2 离线 PASS（8/8，主会话补跑；游戏内未验证）；headless 需设 DSH_PERMISSION_MODE=danger-full-access 的坑已记入规则。
 - 2026-12-28 夜：清场（关 25567 遗留测试服 pid 4236 + `auto_run_v3` 监听 pid 9576；空闲内存 2.7GB → 4.3GB）；读《碑名》五卷与 DSH 崩溃/卡顿档案；写成本任务板 → 下一步 M0-1。
