@@ -1,0 +1,9 @@
+execute if score #hud ab_tmp matches 0 run scoreboard players set "§9遗物 §f0/8" ab_hud 5
+execute if score #hud ab_tmp matches 1 run scoreboard players set "§9遗物 §f1/8" ab_hud 5
+execute if score #hud ab_tmp matches 2 run scoreboard players set "§9遗物 §f2/8" ab_hud 5
+execute if score #hud ab_tmp matches 3 run scoreboard players set "§9遗物 §f3/8" ab_hud 5
+execute if score #hud ab_tmp matches 4 run scoreboard players set "§9遗物 §f4/8" ab_hud 5
+execute if score #hud ab_tmp matches 5 run scoreboard players set "§9遗物 §f5/8" ab_hud 5
+execute if score #hud ab_tmp matches 6 run scoreboard players set "§9遗物 §f6/8" ab_hud 5
+execute if score #hud ab_tmp matches 7 run scoreboard players set "§9遗物 §f7/8" ab_hud 5
+execute if score #hud ab_tmp matches 8 run scoreboard players set "§9遗物 §f8/8" ab_hud 5

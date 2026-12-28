@@ -1,5 +1,5 @@
 execute store result score @s ab_vita run data get entity @s Health 1
-tellraw @s [{"text":"◆ ","color":"gold"},{"text":"奇遇","color":"gold","bold":true},{"text":" ◆  ","color":"gold"},{"text":"金币 ","color":"gray"},{"score":{"name":"@s","objective":"ab_gold"}},{"text":"   ❤ ","color":"red"},{"score":{"name":"@s","objective":"ab_vita"}},{"text":"/","color":"dark_gray"},{"score":{"name":"#run","objective":"ab_maxhp"}}]
+tellraw @s [{"text":"◆ ","color":"gold"},{"text":"","font":"bounty_abyss:icons"},{"text":" ","color":"gold"},{"text":"奇遇","color":"gold","bold":true},{"text":" ◆  ","color":"gold"},{"text":"","font":"bounty_abyss:icons"},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ab_gold"}},{"text":"   ","color":"dark_gray"},{"text":"","font":"bounty_abyss:icons"},{"text":" ","color":"gray"},{"score":{"name":"@s","objective":"ab_vita"}},{"text":"/","color":"dark_gray"},{"score":{"name":"#run","objective":"ab_maxhp"}}]
 execute if score #run ab_event matches 1 run function abyss:event/show/1
 execute if score #run ab_event matches 2 run function abyss:event/show/2
 execute if score #run ab_event matches 3 run function abyss:event/show/3

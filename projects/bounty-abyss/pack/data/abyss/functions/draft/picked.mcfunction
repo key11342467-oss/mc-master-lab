@@ -27,3 +27,4 @@ execute if score #card ab_tmp matches 26 run tellraw @s [{"text":"✦ 获得秘�
 execute if score #card ab_tmp matches 27 run tellraw @s [{"text":"✦ 获得秘卷：","color":"gold","bold":true},{"text":"屠兽者","color":"light_purple","bold":true},{"text":" [史诗] ","color":"gray"},{"text":"— 余震对精英与首领额外造成 2 点伤害。","color":"gray"}]
 execute if score #card ab_tmp matches 28 run tellraw @s [{"text":"✦ 获得秘卷：","color":"gold","bold":true},{"text":"重整旗鼓","color":"aqua","bold":true},{"text":" [稀有] ","color":"gray"},{"text":"— 每波清空时若生命不高于一半，回复 4 点生命；2 级回复 8 点。","color":"gray"}]
 playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.5 1.4
+playsound bounty_abyss:sfx_card_pick master @s ~ ~ ~ 0.8 1.1

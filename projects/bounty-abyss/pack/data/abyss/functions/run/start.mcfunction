@@ -16,5 +16,7 @@ scoreboard players set @s ab_use 0
 scoreboard players set @s ab_gold 0
 scoreboard players operation @s ab_death_seen = @s ab_deaths
 tag @s add ab_owner
+scoreboard objectives setdisplay sidebar ab_hud
+function abyss:hud/sidebar_update
 function abyss:run/open_draft
 playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 1.3

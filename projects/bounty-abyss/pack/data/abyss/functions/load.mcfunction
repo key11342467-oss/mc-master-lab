@@ -45,6 +45,8 @@ scoreboard objectives add ab_bought2 dummy
 scoreboard objectives add ab_bought3 dummy
 scoreboard objectives add ab_room dummy
 scoreboard objectives add ab_next dummy
+scoreboard objectives add ab_bgm dummy
+scoreboard objectives add ab_guide dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -94,7 +96,8 @@ scoreboard objectives add ab_lv26 dummy
 scoreboard objectives add ab_lv27 dummy
 scoreboard objectives add ab_lv28 dummy
 scoreboard objectives modify ab_marks displayname {"text":"深渊印记","color":"light_purple","bold":true}
-scoreboard objectives setdisplay sidebar ab_marks
+scoreboard objectives add ab_hud dummy {"text":"悬赏深渊","color":"gold","bold":true}
+scoreboard objectives setdisplay sidebar
 bossbar add abyss:boss {"text":"悬赏深渊","color":"gold","bold":true}
 bossbar set abyss:boss color purple
 bossbar set abyss:boss style notched_20
@@ -157,6 +160,8 @@ scoreboard players add #run ab_bought2 0
 scoreboard players add #run ab_bought3 0
 scoreboard players add #run ab_room 0
 scoreboard players add #run ab_next 0
+scoreboard players add #run ab_bgm 0
+scoreboard players add #run ab_guide 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0

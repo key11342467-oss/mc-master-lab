@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：**M1-3 首幕美术**（8–10 个房间模板 + 10 个图标 + 1 首 BGM + 5 个 SFX，`projects/bounty-abyss/assets/`；M1-3 指标见任务板）
-- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口** + **M1-1 离线 PASS** + **M1-2 实机 PASS**（`ab_phase 6` 走进下一个房间：`world/setup` 在探针服 /place template 10 房，`run/start` 进 entrance，阶段1→combat_a、阶段2→combat_b、第2波后 fork 大厅、路线走 fight/elite/rest/event/shop 各房；e2e_v3 117 PASS、e2e_v2 48 PASS、e2e_rcon 27 步 PASS（marks 57→88）、离线 600 funcs/69 preds/672 files）；25567/25577 由探针服占用（job pwsh-b17c060c77b24dea，测完 stop）
+- **下一步**：**M1-4 实机验证**（等用户客户端退出后起 25567 探针服；验侧栏 HUD / 60 秒引导 / 图标字体 / 音频 / 10 个新房间），然后 M1-5 `e2e_v4`
+- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口**；**M1-1 离线 PASS、M1-2 实机 PASS**（e2e_v3 117 PASS、e2e_v2 48 PASS、e2e_rcon 27 步 PASS）；**M1-3/M1-4 离线 PASS（2026-12-29 00:2x）**：10 房美术重写（gen_world.py 1681 行，中心地标、`--check` 10/10 OK）、10 图标/1 BGM/5 SFX 资源包（20 条目 707,984 B，`test_resources.py` 39 PASS）、HUD 六行+60 秒引导+图标+SFX+BGM 已接入 build.py（615 funcs/69 preds/687 files，`test_build.py` PASS，BGM 走 music 频道）；**实机未验证**——用户客户端 java PID 5500 在跑（约 7.2GB，空闲 3.6GB），按红线未起测试服；无测试服运行
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -78,8 +78,8 @@
 
 - [x] **M1-1 世界化坐标**：营地 + 第一幕 7 个房间（入口 / 战斗 ×2 / 精英 / 休整 / 事件 / 商店）+ 岔路大厅 + Boss 房；模板生成脚本 `tools/gen_world.py`；`forceload`。**离线 PASS**：`python projects\bounty-abyss\tools\build.py` → 582 funcs/69 preds/10 rooms/654 files；`test_build.py` → 229 PASS/0 FAIL（含 forceload ≥11、world/setup 10 条 place template、10 个确定性 nbt）；证据 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内 `/place template` 未验证。
 - [x] **M1-2 房间切换**：**实机 PASS**（2026-12-28 23:5x，探针服 25567）：`ab_phase 6` 走进下一个房间（营地→入口→战斗A→战斗B→岔路大厅→各房→Boss 房），`world/setup` 实机 `/place template` 10 个模板已验（1869 块 `place template` 成功行）；`run/start` 进 entrance、阶段1→combat_a、阶段2→combat_b、第2波后 `run/open_fork` 进岔路大厅（`route/enter_*` 对应战斗/精英/休整/事件/商店各房）、首领进 boss 房；保留 `/trigger ab_pick*` 兜底；E2E：`e2e_v3.py` 117 PASS、`e2e_v2.py` 48 PASS、`e2e_rcon.py` 27 步 PASS（marks 57→88）；离线 `test_build.py` PASS（600 funcs/69 preds/672 files）。附带修复：世界重生点改为 10/13/16 网格（原 19 贴近 combat_b 柱 (18,18) 导致蜘蛛窒息掉血，e2e_v2 健康池测试因此失败；涉及 game.json world.spawn_points、gen_world.py DEFAULT_SPAWNS/verify_room、test_build.py 坐标断言）。
-- [ ] **M1-3 首幕美术**：8–10 个房间模板 + 10 个图标 + 1 首 BGM + 5 个 SFX。
-- [ ] **M1-4 HUD + 60 秒引导**：走 → 打 → 选门 → 选牌 → Boss，全程无文字教学。
+- [ ] **M1-3 首幕美术**：**离线 PASS（2026-12-29 00:2x）**：10 房屋重做（`tools/gen_world.py` 1681 行，每房唯一中心地标，`--check` 10/10 rooms OK）；10 个 16×16 图标 + 1 BGM + 5 SFX（`assets/resourcepack/BountyAbyssResources.zip` 20 条目 707,984 B，`test_resources.py` 39 PASS；报告 `docs/research/2026-12-29-m1-assets.md`、`2026-12-29-m1-art-rooms.md`）。**实机（渲染/字体/音频）未验证**。
+- [ ] **M1-4 HUD + 60 秒引导**：**离线 PASS（2026-12-29 00:2x）**：`ab_hud` 六行侧栏（阶段/HP/金币/印记/遗物/连杀，数值表+溢出桶）、`ab_guide` 60 秒阶段提示（phase 1..6）、图标接入 draft/route/event/shop/hud/牌面、SFX 与 act1 BGM 循环（music 频道）；`test_build.py` PASS（615 funcs/69 preds/687 files）。**实机未验证**。
 - [ ] **M1-5 `e2e_v4`**：Mineflayer 自动走完第一幕（至少经过一次事件 / 商店 / Boss）；离线单测通过。
 - [ ] **M1-6 切片发布**：`v4.0.0-slice.1` tag + zip + 截图 + 实测时长与 TPS，推送。
 
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-29 00:2x：**M1-3/M1-4 离线 PASS**：子代理 m1-assets（10 图标/1 BGM/5 SFX，`test_resources.py` 39 PASS）与 m1-art-rooms（gen_world.py 10 房重做，`--check` 10/10 OK）交付；主会话把 HUD 六行侧栏、60 秒引导、图标字体、SFX、BGM 循环接入 `build.py` 并改 BGM 为 music 频道，重建 615 funcs/69 preds/687 files，`test_build.py` PASS；用户客户端运行中未起测试服，实机未验证 → 下一步 M1-4 实机验证
 - 2026-12-28 23:5x：**M1-2 实机 PASS**：修世界重生点（10/13/16 网格，避开柱与蜘蛛碰撞箱）后重建包并 `reload`，在 25567 探针服复跑 `e2e_v2.py` 48 PASS、`e2e_v3.py` 117 PASS、`e2e_rcon.py` 27 步 PASS；`test_build.py` PASS（600 funcs/69 preds/672 files）→ 下一步 M1-3
 - 2026-12-28 23:36：**M1-1 离线 PASS**：`tools/gen_world.py` 生成 10 个 27×8×27 房间模板（营地/入口/战斗×2/精英/休整/事件/商店/岔路/Boss，均自带地板墙顶+铁栅门，自检不变量）；`game.json.world` 10 个区块对齐原点；`build.py` 接入 forceload 与 `world/setup`；`test_build.py` 229 PASS / 0 FAIL；报告 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内放置与 V3 E2E 回归未验证（M1-2 首验）→ 下一步 M1-2
 - 2026-12-28 夜：**M0 收口**：M0-6 自动化客户端 PASS（含辅助：40.14 s 走通第一幕；纯客户端 FAIL 于行刑回廊）；M0-7 总报告写成；S4 顺带 PASS（run3 5/5）；无测试服运行、25567/25577 已释放 → 下一步 M1-1。

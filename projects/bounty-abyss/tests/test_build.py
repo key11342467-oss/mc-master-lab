@@ -11,6 +11,7 @@ Covers:
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import sys
 import tempfile
@@ -344,6 +345,42 @@ def main() -> int:
     check("2109.0 252.0 1908.0" in boss1, "act 1 boss spawns in the boss throne room (2109.0, 252.0, 1908.0)")
     check("ab_room" in fn("room/enter/0") and "ab_room" in fn("load"),
           "ab_room objective is created and set on room entry")
+
+    # ---- M1-3 / M1-4: presentation wiring (icons, sounds, BGM, sidebar HUD) ----
+    check("bounty_abyss:icons" in fn("hud") and "bounty_abyss:icons" in fn("draft/show"),
+          "icons use the bounty_abyss:icons font in HUD and draft header")
+    check("bounty_abyss:sfx_card_pick" in fn("draft/picked") and "bounty_abyss:sfx_relic" in fn("relic/obtain/1")
+          and "bounty_abyss:sfx_event" in fn("route/arrive_event") and "bounty_abyss:sfx_coin" in fn("run/cleared_main")
+          and "bounty_abyss:sfx_hit" in fn("skill/1/strike/4/4") and "bounty_abyss:sfx_hit" in fn("skill/1/special/4/4"),
+          "custom SFX wired into card/relic/event/combat hooks")
+    check("ab_bgm" in fn("load") and "bounty_abyss:bgm_act1" in fn("run/bgm_play")
+          and "run/bgm_tick" in fn("run/tick") and "stopsound @s music bounty_abyss:bgm_act1" in fn("run/cleanup")
+          and "stopsound @s music bounty_abyss:bgm_act1" in fn("run/act_intro")
+          and "playsound bounty_abyss:bgm_act1 music" in fn("run/bgm_play"),
+          "act 1 BGM loop wired on the music channel, started/stopped with run lifecycle")
+    check("scoreboard objectives add ab_hud" in fn("load") and "setdisplay sidebar ab_hud" in fn("run/start")
+          and "setdisplay sidebar ab_hud" in fn("hud/sidebar_update") and "setdisplay sidebar" in fn("run/cleanup"),
+          "sidebar HUD objective created, shown in run, hidden on cleanup")
+    check("hud/sidebar_update" in fn("run/tick_hud") and all(k in fn("hud/sidebar_update") for k in
+          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")),
+          "sidebar HUD rebuilds all six lines from state every HUD tick")
+    check(len(fn("hud/stage").splitlines()) == 9 and len(fn("hud/hp").splitlines()) == 81
+          and len(fn("hud/gold").splitlines()) == 201 and len(fn("hud/marks").splitlines()) == 101
+          and len(fn("hud/relics").splitlines()) == 9 and len(fn("hud/kills").splitlines()) == 101,
+          "sidebar HUD value tables cover hp/gold/marks/kills/relics with overflow buckets")
+    check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
+          and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 7)),
+          "60-second inline guide: ab_guide ticks and 6 phase tips wired into the HUD")
+    assets = PROJECT / "assets" / "resourcepack"
+    font = json.loads((assets / "assets" / "bounty_abyss" / "font" / "icons.json").read_text(encoding="utf-8"))
+    provider = font["providers"][0]
+    check(provider["chars"][0] == "".join(chr(0xE000 + i) for i in range(10))
+          and provider["file"] == "bounty_abyss:font/icons.png"
+          and (assets / "BountyAbyssResources.zip").is_file(),
+          "resource pack icons.json matches build.py icon order and the zip exists")
+    snd = json.loads((assets / "assets" / "bounty_abyss" / "sounds.json").read_text(encoding="utf-8"))
+    check(all(k in snd for k in ("bgm_act1", "sfx_card_pick", "sfx_coin", "sfx_relic", "sfx_event", "sfx_hit")),
+          "resource pack sounds.json exposes all build.py sound events")
 
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")

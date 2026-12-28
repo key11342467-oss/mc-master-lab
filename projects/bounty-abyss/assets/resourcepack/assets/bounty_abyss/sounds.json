@@ -1,0 +1,57 @@
+{
+  "bgm_act1": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "bounty_abyss:bgm_act1",
+        "stream": false,
+        "volume": 0.4
+      }
+    ]
+  },
+  "sfx_card_pick": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "bounty_abyss:sfx_card_pick",
+        "volume": 0.8
+      }
+    ]
+  },
+  "sfx_coin": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "bounty_abyss:sfx_coin",
+        "volume": 0.8
+      }
+    ]
+  },
+  "sfx_relic": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "bounty_abyss:sfx_relic",
+        "volume": 0.8
+      }
+    ]
+  },
+  "sfx_event": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "bounty_abyss:sfx_event",
+        "volume": 0.8
+      }
+    ]
+  },
+  "sfx_hit": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "bounty_abyss:sfx_hit",
+        "volume": 0.8
+      }
+    ]
+  }
+}

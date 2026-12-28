@@ -62,7 +62,7 @@ STATE_OBJECTIVES = [
     "ab_syn1", "ab_syn2", "ab_syn3", "ab_syn4",
     "ab_node", "ab_event", "ab_relic1", "ab_relic2", "ab_relic3", "ab_relic4",
     "ab_relic5", "ab_relic6", "ab_relic7", "ab_relic8",
-    "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next",
+    "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next", "ab_bgm", "ab_guide",
 ]
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
@@ -103,6 +103,20 @@ MOB_IDS = {
 }
 WORLD_COLORS = {"red", "blue", "green", "yellow", "purple", "pink", "white", "gold"}
 
+# M1-3 presentation: resource pack icons (font bounty_abyss:icons), custom sounds, BGM loop.
+ICON_FONT = "bounty_abyss:icons"
+ICONS = {
+    "fury": "\ue000", "shock": "\ue001", "guard": "\ue002", "hunt": "\ue003",
+    "gold": "\ue004", "marks": "\ue005", "hp": "\ue006", "relic": "\ue007",
+    "event": "\ue008", "shop": "\ue009",
+}
+SND = {
+    "card": "bounty_abyss:sfx_card_pick", "coin": "bounty_abyss:sfx_coin",
+    "relic": "bounty_abyss:sfx_relic", "event": "bounty_abyss:sfx_event",
+    "hit": "bounty_abyss:sfx_hit", "bgm_act1": "bounty_abyss:bgm_act1",
+}
+BGM_ACT1_TICKS = 860  # bgm_act1.ogg = 43.636 s = 872.7 ticks; retrigger 12 ticks early
+
 
 class ConfigError(Exception):
     pass
@@ -131,6 +145,10 @@ def text(value: str, color: str | None = None, bold: bool = False, italic: bool 
 
 def sc(name: str, objective: str) -> dict:
     return {"score": {"name": name, "objective": objective}}
+
+
+def ic(name: str) -> dict:
+    return {"text": ICONS[name], "font": ICON_FONT}
 
 
 def flatten_parts(parts) -> list:
@@ -783,7 +801,8 @@ class Builder:
         for name, criteria in specs:
             p.fn("load", f"scoreboard objectives add {name} {criteria}")
         p.fn("load", f"scoreboard objectives modify ab_marks displayname {J(text('深渊印记', 'light_purple', bold=True))}")
-        p.fn("load", "scoreboard objectives setdisplay sidebar ab_marks")
+        p.fn("load", f"scoreboard objectives add ab_hud dummy {J(text('悬赏深渊', 'gold', bold=True))}")
+        p.fn("load", "scoreboard objectives setdisplay sidebar")
         # bossbar: add then configure; add errors harmlessly when the bar already exists after /reload
         p.fn("load", f"bossbar add abyss:boss {J(text('悬赏深渊', 'gold', bold=True))}")
         p.fn("load", "bossbar set abyss:boss color purple")
@@ -1057,6 +1076,7 @@ class Builder:
             ]
             picked.append(f"execute if score #card ab_tmp matches {cid} run " + tellraw("@s", *parts))
         picked.append("playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.5 1.4")
+        picked.append("playsound bounty_abyss:sfx_card_pick master @s ~ ~ ~ 0.8 1.1")
         p.fn("draft/picked", *picked)
 
     # ----- hooks / death / phoenix
@@ -1200,12 +1220,14 @@ class Builder:
             "run/tick",
             "execute if score @s ab_deaths > @s ab_death_seen run function abyss:run/death_detect",
             "execute if score #run ab_cooldown matches 1.. run scoreboard players remove #run ab_cooldown 1",
+            "execute if score #run ab_phase matches 1..6 if score #run ab_act matches 1 run function abyss:run/bgm_tick",
             "execute if score #run ab_phase matches 1 run function abyss:run/tick_fighting",
             "execute if score #run ab_phase matches 6 run function abyss:room/gate_tick",
             "execute if score #run ab_phase matches 8 run function abyss:run/tick_respawn",
             "execute if score @s ab_use matches 1.. run function abyss:run/tick_use",
             "scoreboard players add #run ab_time 1",
             "scoreboard players add #run ab_tick 1",
+            "scoreboard players add #run ab_guide 1",
             "execute if score #run ab_tick matches 10.. run function abyss:run/tick_hud",
         )
         p.fn(
@@ -1253,6 +1275,12 @@ class Builder:
             "scoreboard players set #run ab_enemies 0",
             "execute in minecraft:overworld as @e[tag=ab_enemy] run scoreboard players add #run ab_enemies 1",
             "function abyss:hud",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 1 run function abyss:hud/guide/1",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 2 run function abyss:hud/guide/2",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 3 run function abyss:hud/guide/3",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 4 run function abyss:hud/guide/4",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 5 run function abyss:hud/guide/5",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 6 run function abyss:hud/guide/6",
         ]
         for boss in self.bosses:
             hud_lines.append(
@@ -1262,6 +1290,7 @@ class Builder:
             "execute in minecraft:overworld if entity @e[tag=ab_boss] store result bossbar abyss:boss value "
             "run data get entity @e[tag=ab_boss,limit=1] Health 1",
             "execute unless entity @e[tag=ab_boss] run bossbar set abyss:boss visible false",
+            "function abyss:hud/sidebar_update",
         ]
         p.fn("run/tick_hud", *hud_lines)
 
@@ -1271,10 +1300,22 @@ class Builder:
             text("第", "gray"), sc("#run", "ab_act"), text("幕 · 第", "gray"), sc("#run", "ab_stage"),
             text("阶段 ", "gray"),
             text(" 敌 ", "red"), sc("#run", "ab_enemies"),
-            text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
-            text("   ✦ ", "yellow"), sc("@s", "ab_gold"),
+            text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"),
+            text("/", "dark_gray"), sc("#run", "ab_maxhp"),
+            text("   ", "dark_gray"), ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
         ]
         p.fn("hud", title("@s", "actionbar", *hud))
+        # 60-second inline guide: first 60 s of a run, append one short action hint to the HUD.
+        guide_tips = {
+            1: "  左键攻击 · 右键鱼竿放技能",
+            2: "  点击聊天里的 [ 选择 ]",
+            3: "  选一条岔路",
+            4: "  做出选择",
+            5: "  买完点 [ 离开商店 ]",
+            6: "  走进铁栅门 →",
+        }
+        for phase, tip in guide_tips.items():
+            p.fn(f"hud/guide/{phase}", title("@s", "actionbar", *(hud + [text(tip, "yellow")])))
 
         # load objective init for new triggers etc. handled; here build help.
 
@@ -1347,6 +1388,8 @@ class Builder:
             "scoreboard players set @s ab_gold 0",
             "scoreboard players operation @s ab_death_seen = @s ab_deaths",
             "tag @s add ab_owner",
+            "scoreboard objectives setdisplay sidebar ab_hud",
+            "function abyss:hud/sidebar_update",
             "function abyss:run/open_draft",
             "playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 1.3",
         )
@@ -1494,8 +1537,8 @@ class Builder:
             "execute store result score @s ab_vita run data get entity @s Health 1",
             tellraw("@s",
                     text("◆ ", "gold"), text("悬赏深渊", "gold", bold=True), text(" ◆  ", "gold"),
-                    text("金币 ", "gray"), sc("@s", "ab_gold"),
-                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
+                    ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
+                    text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
                     text("   第 ", "gray"), sc("#run", "ab_act"), text(" 幕 · 第 ", "gray"), sc("#run", "ab_stage"),
                     text(" 阶段", "gray")),
         ]
@@ -1504,7 +1547,8 @@ class Builder:
             info = TAG_INFO[tag]
             if i:
                 tag_line.append(text("   ", "dark_gray"))
-            tag_line += [text(info["label"] + " ", info["color"]), sc("#run", f"ab_tag_{tag}")]
+            tag_line += [ic(tag), text(" ", "dark_gray"), text(info["label"] + " ", info["color"]),
+                         sc("#run", f"ab_tag_{tag}")]
         show.append(tellraw("@s", *tag_line))
         for i, syn in enumerate(self.synergies, start=1):
             show.append(f"execute if score #run ab_syn{i} matches 1 run " + tellraw(
@@ -1540,7 +1584,9 @@ class Builder:
                 tag_parts = []
                 for tag in card_tags(card):
                     info = TAG_INFO[tag]
-                    tag_parts.append(text("  [" + info["label"] + "]", info["color"]))
+                    tag_parts.append(text("  ", "dark_gray"))
+                    tag_parts.append(ic(tag))
+                    tag_parts.append(text(info["label"], info["color"]))
                 line1 = [
                     text("  [ ", "dark_gray"), text(str(s), "yellow", bold=True), text(" ] ", "dark_gray"),
                     text(card["name"], rc["color"], bold=True),
@@ -1604,7 +1650,7 @@ class Builder:
         for relic in self.relics:
             deck.append(f"execute if score #run ab_relic{relic['id']} matches 1 run "
                         + tellraw("@s",
-                                  text("  ✦ ", "light_purple"), text(relic["name"], "light_purple", bold=True),
+                                  text("  ", "dark_gray"), ic("relic"), text(" ", "light_purple"), text(relic["name"], "light_purple", bold=True),
                                   text(" — " + relic["desc"], "gray")))
         deck.append(tellraw("@s", text("提示：流派层数按秘卷等级累加；达到门槛立即生效。", "dark_gray")))
         p.fn("run/deck_show", *deck)
@@ -1687,6 +1733,7 @@ class Builder:
                           for _, cond, val in self.relics_with("act_gold")]
         p.fn("run/act_intro",
              *act_gold_lines,
+             "execute if score #run ab_act matches 2.. run stopsound @s music bounty_abyss:bgm_act1",
              "scoreboard players set #run ab_bphase 0",
              "scoreboard players set #run ab_phx 0",
              "scoreboard players set #run ab_newact 0",
@@ -1762,6 +1809,8 @@ class Builder:
                         f"# {skill['name']} normal strike: {dmg} damage / {rad} blocks (non-elite, non-boss)",
                         f"execute at @s as @e[tag=ab_enemy,distance=..{rad},tag=!ab_elite,tag=!ab_boss] "
                         f"run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
+                        f"execute if entity @e[tag=ab_enemy,distance=..{rad},tag=!ab_elite,tag=!ab_boss] "
+                        f"run playsound bounty_abyss:sfx_hit master @s ~ ~ ~ 0.55 1.0",
                     )
                 for dmg in range(1, cap_damage + max_all_bonus + max_spec_bonus + 1):
                     p.fn(
@@ -1771,6 +1820,10 @@ class Builder:
                         f"run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
                         f"execute at @s as @e[tag=ab_enemy,distance=..{rad},tag=ab_boss] "
                         f"run damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
+                        f"execute if entity @e[tag=ab_enemy,distance=..{rad},tag=ab_elite] "
+                        f"run playsound bounty_abyss:sfx_hit master @s ~ ~ ~ 0.55 1.0",
+                        f"execute if entity @e[tag=ab_enemy,distance=..{rad},tag=ab_boss] "
+                        f"run playsound bounty_abyss:sfx_hit master @s ~ ~ ~ 0.55 1.0",
                     )
                 effects = skill.get("enemy_effects", [])
                 if effects:
@@ -2024,6 +2077,7 @@ class Builder:
                     text("  金币 +", "gray"), sc("#gold", "ab_tmp"),
                     text("  印记 +", "gray"), sc("#marks", "ab_tmp")),
             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
+            "playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0",
         ]
         # victory check
         lines.append("scoreboard players set #done ab_tmp 0")
@@ -2115,6 +2169,9 @@ class Builder:
             "execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]",
             "bossbar set abyss:boss players",
             "bossbar set abyss:boss visible false",
+            "stopsound @s music bounty_abyss:bgm_act1",
+            "scoreboard objectives setdisplay sidebar",
+            "scoreboard players reset * ab_hud",
             f"execute in minecraft:overworld run tp @s {crowd(camp_x)} {crowd(camp_y)} {crowd(camp_z)} 0 0",
             "function abyss:run/clear_kit",
             "function abyss:run/clear_run_effects",
@@ -2147,6 +2204,7 @@ class Builder:
         gold = int(fx.get("gold", 0))
         if gold > 0:
             lines.append(f"scoreboard players add @s ab_gold {gold}")
+            lines.append("playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.6 1.0")
         elif gold < 0:
             lines.append(f"scoreboard players remove @s ab_gold {-gold}")
             lines.append("execute if score @s ab_gold matches ..0 run scoreboard players set @s ab_gold 0")
@@ -2205,11 +2263,12 @@ class Builder:
                 f"relic/obtain/{rid}",
                 f"scoreboard players set #run ab_relic{rid} 1",
                 "scoreboard players set #ok ab_tmp 1",
-                tellraw("@s", text("✦ 获得遗物：", "light_purple", bold=True),
+                tellraw("@s", ic("relic"), text(" 获得遗物：", "light_purple", bold=True),
                         text(relic["name"], "light_purple", bold=True),
                         text(" — " + relic["desc"], "gray")),
                 "function abyss:run/effects",
                 "playsound minecraft:item.totem.use master @s ~ ~ ~ 0.5 1.2",
+                "playsound bounty_abyss:sfx_relic master @s ~ ~ ~ 0.8 1.0",
             )
         for relic in relics:
             kh = relic.get("effects", {}).get("kill_heal")
@@ -2301,8 +2360,8 @@ class Builder:
             "execute store result score @s ab_vita run data get entity @s Health 1",
             tellraw("@s",
                     text("◆ ", "gold"), text("岔路", "gold", bold=True), text(" ◆  ", "gold"),
-                    text("金币 ", "gray"), sc("@s", "ab_gold"),
-                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
+                    ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
+                    text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
                     text("   第 ", "gray"), sc("#run", "ab_act"), text(" 幕 · 第 ", "gray"), sc("#run", "ab_stage"),
                     text(" 阶段", "gray")),
             tellraw("@s", text("三条岔路——选一条，走进对应的房间，随后进入首领战。", "gray")),
@@ -2385,6 +2444,7 @@ class Builder:
             title("@s", "title", text("奇遇", "gold", bold=True)),
             title("@s", "subtitle", text("命运的分岔", "gray")),
             "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.5 1.6",
+            "playsound bounty_abyss:sfx_event master @s ~ ~ ~ 0.8 1.0",
         )
         p.fn(
             "route/arrive_shop",
@@ -2462,6 +2522,7 @@ class Builder:
                     text("  金币 +", "gray"), sc("#gold", "ab_tmp"),
                     text("  印记 +", "gray"), sc("#marks", "ab_tmp")),
             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
+            "playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0",
             "function abyss:route/complete",
         ]
         p.fn("route/cleared", *cl)
@@ -2487,9 +2548,9 @@ class Builder:
         show = [
             "execute store result score @s ab_vita run data get entity @s Health 1",
             tellraw("@s",
-                    text("◆ ", "gold"), text("奇遇", "gold", bold=True), text(" ◆  ", "gold"),
-                    text("金币 ", "gray"), sc("@s", "ab_gold"),
-                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
+                    text("◆ ", "gold"), ic("event"), text(" ", "gold"), text("奇遇", "gold", bold=True), text(" ◆  ", "gold"),
+                    ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
+                    text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
             *[f"execute if score #run ab_event matches {ev['id']} run function abyss:event/show/{ev['id']}" for ev in events],
             tellraw("@s", text("点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择：", "yellow")),
             tellraw("@s", text("可选：", "dark_gray"), abandon_btn, text("   "), deck_btn),
@@ -2593,9 +2654,9 @@ class Builder:
             "scoreboard players set #t2 ab_tmp 1",
             *[f"execute if score #run ab_relic{r['id']} matches 0 run scoreboard players set #t2 ab_tmp 0" for r in relics],
             tellraw("@s",
-                    text("◆ ", "aqua"), text("流浪商人", "aqua", bold=True), text(" ◆  ", "aqua"),
-                    text("金币 ", "gray"), sc("@s", "ab_gold"),
-                    text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
+                    text("◆ ", "aqua"), ic("shop"), text(" ", "aqua"), text("流浪商人", "aqua", bold=True), text(" ◆  ", "aqua"),
+                    ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
+                    text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
             tellraw("@s", text("用金币换取力量（每项限购一次）：", "gray")),
             "execute if score #run ab_bought1 matches 1.. run " + tellraw(
                 "@s", text("  [ 1 ] ", "dark_gray"), text("遗物盲盒", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
@@ -2626,7 +2687,7 @@ class Builder:
             tellraw("@s", text("已拥有遗物（", "gray"), sc("#t3", "ab_tmp"), text(f"/{len(relics)}）：", "gray")),
             "execute if score #t3 ab_tmp matches 0 run " + tellraw("@s", text("  （暂无遗物）", "dark_gray")),
             *[f"execute if score #run ab_relic{r['id']} matches 1 run " + tellraw(
-                "@s", text("  ✦ ", "light_purple"), text(r["name"], "light_purple", bold=True),
+                "@s", text("  ", "dark_gray"), ic("relic"), text(" ", "light_purple"), text(r["name"], "light_purple", bold=True),
                 text(" — " + r["desc"], "gray")) for r in relics],
             tellraw("@s", text("可选：", "dark_gray"),
                     click("[ 离开商店 ]", "yellow", "/trigger ab_leave set 1", "离开商店，准备首领战"),
@@ -2655,7 +2716,8 @@ class Builder:
              "scoreboard players set #run ab_bought1 1",
              "function abyss:relic/grant_random",
              "function abyss:shop/show",
-             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2")
+             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
+             "playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0")
         p.fn(
             "shop/buy2",
             "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
@@ -2969,6 +3031,72 @@ class Builder:
 
     # ----- metadata / build entry
 
+    # ----- M1-3 / M1-4: presentation (BGM loop, sidebar HUD, icons/sounds)
+
+    def build_presentation(self) -> None:
+        p = self.pack
+
+        # BGM: act 1 loop; timer stored in #run ab_bgm (reset by run/reset_scores)
+        p.fn("run/bgm_tick",
+             "scoreboard players remove #run ab_bgm 1",
+             "execute if score #run ab_bgm matches ..0 run function abyss:run/bgm_play")
+        p.fn("run/bgm_play",
+             f"scoreboard players set #run ab_bgm {BGM_ACT1_TICKS}",
+             f"playsound {SND['bgm_act1']} music @s ~ ~ ~ 1.0 1.0 1.0")
+
+        def holder(value: str) -> str:
+            return json.dumps(value, ensure_ascii=False)
+
+        relics = self.relics
+        upd = [
+            "scoreboard objectives setdisplay sidebar ab_hud",
+            "scoreboard players reset * ab_hud",
+            "scoreboard players set #hud ab_tmp 0",
+        ]
+        for relic in relics:
+            upd.append(f"execute if score #run ab_relic{relic['id']} matches 1 run scoreboard players add #hud ab_tmp 1")
+        upd += [
+            "function abyss:hud/stage",
+            "function abyss:hud/hp",
+            "function abyss:hud/gold",
+            "function abyss:hud/marks",
+            "function abyss:hud/relics",
+            "function abyss:hud/kills",
+        ]
+        p.fn("hud/sidebar_update", *upd)
+
+        stage_lines = []
+        for a in range(1, self.max_acts + 1):
+            for s in range(1, self.stages + 1):
+                stage_lines.append(
+                    f"execute if score #run ab_act matches {a} if score #run ab_stage matches {s} run "
+                    f"scoreboard players set {holder(f'§7第 §f{a}§7幕·§f{s}§7阶段')} ab_hud 9")
+        p.fn("hud/stage", *stage_lines)
+
+        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命 §f{v}')} ab_hud 8"
+                    for v in range(0, 80)]
+        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命 §f80+')} ab_hud 8")
+        p.fn("hud/hp", *hp_lines)
+
+        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币 §f{v}')} ab_hud 7"
+                      for v in range(0, 200)]
+        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币 §f200+')} ab_hud 7")
+        p.fn("hud/gold", *gold_lines)
+
+        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记 §f{v}')} ab_hud 6"
+                      for v in range(0, 100)]
+        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记 §f100+')} ab_hud 6")
+        p.fn("hud/marks", *mark_lines)
+
+        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物 §f{c}/{len(relics)}')} ab_hud 5"
+                       for c in range(0, len(relics) + 1)]
+        p.fn("hud/relics", *relic_lines)
+
+        kill_lines = [f"execute if score #run ab_kills matches {v} run scoreboard players set {holder(f'§a连杀 §f{v}')} ab_hud 4"
+                      for v in range(0, 100)]
+        kill_lines.append(f"execute if score #run ab_kills matches 100.. run scoreboard players set {holder('§a连杀 §f100+')} ab_hud 4")
+        p.fn("hud/kills", *kill_lines)
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -2990,6 +3118,7 @@ class Builder:
         self.build_routes()
         self.build_events()
         self.build_shop()
+        self.build_presentation()
         self.build_world()
         self.build_rooms()
         self.build_spawns()

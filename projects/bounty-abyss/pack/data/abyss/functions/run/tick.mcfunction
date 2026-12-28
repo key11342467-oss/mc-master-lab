@@ -1,9 +1,11 @@
 execute if score @s ab_deaths > @s ab_death_seen run function abyss:run/death_detect
 execute if score #run ab_cooldown matches 1.. run scoreboard players remove #run ab_cooldown 1
+execute if score #run ab_phase matches 1..6 if score #run ab_act matches 1 run function abyss:run/bgm_tick
 execute if score #run ab_phase matches 1 run function abyss:run/tick_fighting
 execute if score #run ab_phase matches 6 run function abyss:room/gate_tick
 execute if score #run ab_phase matches 8 run function abyss:run/tick_respawn
 execute if score @s ab_use matches 1.. run function abyss:run/tick_use
 scoreboard players add #run ab_time 1
 scoreboard players add #run ab_tick 1
+scoreboard players add #run ab_guide 1
 execute if score #run ab_tick matches 10.. run function abyss:run/tick_hud

@@ -20,4 +20,5 @@ execute if score #run ab_node matches 2 if score #ok ab_tmp matches 0 run tellra
 execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.5 0.5 0.5 0.02 6 normal
 tellraw @s [{"text":"[岔路] ","color":"gold","bold":true},{"text":"岔路肃清！","color":"green"},{"text":"  金币 +","color":"gray"},{"score":{"name":"#gold","objective":"ab_tmp"}},{"text":"  印记 +","color":"gray"},{"score":{"name":"#marks","objective":"ab_tmp"}}]
 playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2
+playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0
 function abyss:route/complete

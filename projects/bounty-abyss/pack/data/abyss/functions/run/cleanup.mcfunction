@@ -3,6 +3,9 @@ execute in minecraft:overworld run kill @e[tag=ab_anchor]
 execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]
 bossbar set abyss:boss players
 bossbar set abyss:boss visible false
+stopsound @s music bounty_abyss:bgm_act1
+scoreboard objectives setdisplay sidebar
+scoreboard players reset * ab_hud
 execute in minecraft:overworld run tp @s 1869.5 252.0 2093.5 0 0
 function abyss:run/clear_kit
 function abyss:run/clear_run_effects
