@@ -1,5 +1,6 @@
 function abyss:draft/clear_offers
 scoreboard players set #run ab_phase 1
+function abyss:run/effects
 function abyss:run/wave_start
 function abyss:route/wave/2
 title @s times 5 40 10

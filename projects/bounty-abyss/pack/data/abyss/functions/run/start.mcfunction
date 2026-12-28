@@ -1,7 +1,7 @@
-execute in minecraft:overworld run function abyss:arena/ensure
-kill @e[tag=ab_anchor]
-execute at @s run summon minecraft:armor_stand ~ ~ ~ {Tags:["ab_anchor"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Small:1b}
+# M1-2: place the 10 world rooms, then spawn the player in the entrance hall
+execute in minecraft:overworld run function abyss:world/setup
 function abyss:run/reset_scores
+scoreboard players set #run ab_room 1
 scoreboard players set #run ab_phase 2
 scoreboard players set #run ab_act 1
 scoreboard players set #run ab_stage 1
@@ -10,7 +10,7 @@ scoreboard players operation #run ab_class = @s ab_class
 function abyss:run/clear_kit
 function abyss:run/clear_run_effects
 execute if score #run ab_class matches 1 run function abyss:kit/blade
-execute in minecraft:overworld run tp @s 2000.5 252.0 2000.5 0 0
+execute in minecraft:overworld run tp @s 1917.5 252.0 2093.5 0 0
 effect give @s minecraft:instant_health 1 20 true
 scoreboard players set @s ab_use 0
 scoreboard players set @s ab_gold 0

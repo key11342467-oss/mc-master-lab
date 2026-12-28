@@ -193,8 +193,8 @@ def dummy(tag: str, extra_tags: list[str], x: float, z: float) -> None:
 fresh(act=1, stage=2)
 use("spawn/a1s2/v1")
 check(count_enemies() == 4, "a1s2 variant 1 spawns 4 enemies")
-v1_hp = sorted(v for v in (health_at(1993.5, 2000.5), health_at(2007.5, 2000.5),
-                           health_at(2000.5, 1993.5), health_at(2000.5, 2007.5)) if v is not None)
+v1_hp = sorted(v for v in (health_at(2010.0, 2090.0), health_at(2016.0, 2090.0),
+                           health_at(2010.0, 2096.0), health_at(2016.0, 2096.0)) if v is not None)
 check(len(v1_hp) == 4 and all(abs(a - b) < 0.01 for a, b in zip(v1_hp, [14.0, 14.0, 24.0, 40.0])),
       f"variant 1 health pool is 14/14/24/40 (got {v1_hp})")
 armor = float(re.search(r"is ([\d.]+)", r.cmd("attribute @e[tag=ab_elite,limit=1] minecraft:generic.armor get")).group(1))
@@ -203,8 +203,8 @@ check(abs(armor - 8.0) < 0.01, f"variant 1 elite has armored+berserk (armor={arm
 fresh(act=1, stage=2)
 use("spawn/a1s2/v2")
 check(count_enemies() == 4, "a1s2 variant 2 spawns 4 enemies")
-v2_hp = sorted(v for v in (health_at(1993.5, 2000.5), health_at(2007.5, 2000.5),
-                           health_at(2000.5, 1993.5), health_at(2000.5, 2007.5)) if v is not None)
+v2_hp = sorted(v for v in (health_at(2010.0, 2090.0), health_at(2016.0, 2090.0),
+                           health_at(2010.0, 2096.0), health_at(2016.0, 2096.0)) if v is not None)
 check(len(v2_hp) == 4 and all(abs(a - b) < 0.01 for a, b in zip(v2_hp, [16.0, 20.0, 20.0, 36.0])),
       f"variant 2 health pool is 16/20/20/36 (got {v2_hp})")
 elite_eff = effects("@e[tag=ab_elite,limit=1]")

@@ -43,6 +43,8 @@ scoreboard players set #run ab_relic8 0
 scoreboard players set #run ab_bought1 0
 scoreboard players set #run ab_bought2 0
 scoreboard players set #run ab_bought3 0
+scoreboard players set #run ab_room 0
+scoreboard players set #run ab_next 0
 scoreboard players set #run ab_lv1 0
 scoreboard players set #run ab_lv2 0
 scoreboard players set #run ab_lv3 0

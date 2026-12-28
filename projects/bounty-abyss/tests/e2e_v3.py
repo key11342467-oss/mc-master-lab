@@ -179,7 +179,7 @@ def fresh(act: int = 1, stage: int = 1, phase: int = 0, cards: dict[int, int] | 
           gold: int = 0, health: int = 20, relics: tuple[int, ...] = (),
           node: int = 0, event: int = 0, bought: tuple[int, int, int] = (0, 0, 0),
           dmode: int = 0, offers_: tuple[int, int, int] = (0, 0, 0),
-          marks: int = 0, kills: int = 0) -> None:
+          marks: int = 0, kills: int = 0, next_: int = 0, room: int = 0) -> None:
     cleanup()
     r.cmd(f"tag {PLAYER} add ab_owner")
     r.cmd(f"scoreboard players set {PLAYER} ab_class 1")
@@ -196,6 +196,8 @@ def fresh(act: int = 1, stage: int = 1, phase: int = 0, cards: dict[int, int] | 
     r.cmd("scoreboard players set #run ab_dmode " + str(dmode))
     r.cmd("scoreboard players set #run ab_node " + str(node))
     r.cmd("scoreboard players set #run ab_event " + str(event))
+    r.cmd("scoreboard players set #run ab_next " + str(next_))
+    r.cmd("scoreboard players set #run ab_room " + str(room))
     r.cmd("scoreboard players set #run ab_run_marks " + str(marks))
     r.cmd("scoreboard players set #run ab_kills " + str(kills))
     for i in (1, 2, 3):
@@ -230,6 +232,24 @@ def wait_until(pred, timeout: float = 4.0) -> bool:
     return bool(pred())
 
 
+def walk(timeout: float = 6.0) -> bool:
+    """Simulate walking through the open gate while ab_phase == 6."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if score("#run", "ab_phase") != 6:
+            return True
+        r.cmd(f"execute in minecraft:overworld as {PLAYER} at "
+              "@e[type=minecraft:marker,tag=ab_gate,limit=1] run tp @s ~ ~ ~")
+        time.sleep(0.2)
+    return score("#run", "ab_phase") != 6
+
+
+def player_pos() -> tuple[float, float, float] | None:
+    out = r.cmd(f"data get entity {PLAYER} Pos")
+    m = re.search(r"following entity data: \[(-?[\d.]+)d, (-?[\d.]+)d, (-?[\d.]+)d\]", out)
+    return (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else None
+
+
 def kill_all_enemies() -> None:
     r.cmd("execute as @e[tag=ab_enemy] run damage @s 1000 minecraft:generic")
     r.cmd("kill @e[tag=ab_enemy]")
@@ -237,14 +257,27 @@ def kill_all_enemies() -> None:
 
 # --------------------------------------------------------------------------- 1. fork
 
-# stage-2 clear opens the fork and pays normal clear rewards
+r.cmd("function abyss:world/setup")  # place the ten rooms and the gate markers
+
+# stage-2 clear opens the gate to the fork hall and pays normal clear rewards
 fresh(act=1, stage=2, phase=1)
 use("run/cleared")
-check(score("#run", "ab_phase") == 3, f"clearing stage 2 opens a fork (phase={score('#run', 'ab_phase')})")
+check(score("#run", "ab_phase") == 6 and score("#run", "ab_next") == 8,
+      f"clearing stage 2 points the player to the fork hall (phase={score('#run', 'ab_phase')}, next={score('#run', 'ab_next')})")
 check(score(PLAYER, "ab_gold") == 10, f"act 1 stage 2 clear pays 10 gold (got {score(PLAYER, 'ab_gold')})")
 check(score("#run", "ab_run_marks") == 1, f"act 1 stage 2 clear grants 1 mark (got {score('#run', 'ab_run_marks')})")
-check(score("#run", "ab_stage") == 2 and score("#run", "ab_dmode") == 1,
-      f"fork keeps stage 2 and sets dmode 1 (stage={score('#run', 'ab_stage')}, dmode={score('#run', 'ab_dmode')})")
+check(score("#run", "ab_stage") == 2,
+      f"fork route keeps stage 2 (stage={score('#run', 'ab_stage')})")
+time.sleep(0.4)
+check(score("#run", "ab_phase") == 6, "walk phase waits while the player stands away from any gate")
+ok = walk()
+check(ok and score("#run", "ab_phase") == 3,
+      f"stepping through the gate reaches the fork (phase={score('#run', 'ab_phase')})")
+check(score("#run", "ab_room") == 8, f"walking into the fork hall sets ab_room 8 (got {score('#run', 'ab_room')})")
+check(score("#run", "ab_dmode") == 1, f"fork draft uses dmode 1 (got {score('#run', 'ab_dmode')})")
+pos = player_pos()
+check(pos is not None and near(pos[0], 2061.5) and near(pos[1], 252.0) and near(pos[2], 2093.5),
+      f"fork hall teleports to its centre (pos={pos})")
 check(valid_distinct(offers(), 1, 5), f"fork offers 3 distinct nodes in 1..5 (got {offers()})")
 
 # repeated rolls always give 3 distinct valid nodes
@@ -276,10 +309,16 @@ check(score("#run", "ab_phase") == 3, "leaving during the fork phase is ignored"
 
 # --------------------------------------------------------------------------- 2. fight node
 
-fresh(stage=2, phase=1, node=1, offers_=(1, 2, 3))
-use("route/enter_fight")
-check(score("#run", "ab_phase") == 1 and count_enemies() >= 4,
-      f"fight fork spawns its wave (phase={score('#run', 'ab_phase')}, enemies={count_enemies()})")
+fresh(stage=2, phase=3, offers_=(1, 2, 3), room=8)
+trigger("ab_pick1")
+ok = wait_until(lambda: score("#run", "ab_phase") == 6 and score("#run", "ab_next") == 2)
+check(ok, f"picking the fight fork points to combat_a (phase={score('#run', 'ab_phase')}, next={score('#run', 'ab_next')})")
+check(walk() and score("#run", "ab_phase") == 1 and count_enemies() >= 4,
+      f"walking into combat_a starts the fight wave (phase={score('#run', 'ab_phase')}, enemies={count_enemies()})")
+check(score("#run", "ab_room") == 2 and score("#run", "ab_node") == 1,
+      f"fight room is combat_a with node 1 (room={score('#run', 'ab_room')}, node={score('#run', 'ab_node')})")
+check(player_pos() is not None and near(player_pos()[0], 1965.5) and near(player_pos()[2], 2093.5),
+      f"fight teleports to combat_a centre (pos={player_pos()})")
 kill_all_enemies()
 ok = wait_until(lambda: score("#run", "ab_phase") == 2)
 check(ok, f"clearing the fight node returns to draft (phase={score('#run', 'ab_phase')})")
@@ -292,10 +331,12 @@ check(valid_distinct(offers(), 1, 28), f"post-fight draft offers 3 distinct card
 
 # --------------------------------------------------------------------------- 3. elite node via trigger
 
-fresh(stage=2, phase=3, offers_=(2, 1, 3))
+fresh(stage=2, phase=3, offers_=(2, 1, 3), room=8)
 trigger("ab_pick1")
-ok = wait_until(lambda: score("#run", "ab_phase") == 1 and count_enemies() >= 1)
-check(ok, f"picking the elite fork starts a fight (phase={score('#run', 'ab_phase')}, enemies={count_enemies()})")
+ok = wait_until(lambda: score("#run", "ab_phase") == 6 and score("#run", "ab_next") == 4)
+check(ok, f"picking the elite fork points to the elite hall (next={score('#run', 'ab_next')})")
+check(walk() and score("#run", "ab_phase") == 1 and count_enemies() >= 1,
+      f"walking into the elite hall starts the fight (phase={score('#run', 'ab_phase')}, enemies={count_enemies()})")
 check(score("#run", "ab_node") == 2, f"elite fork records node 2 (got {score('#run', 'ab_node')})")
 kill_all_enemies()
 ok = wait_until(lambda: score("#run", "ab_phase") == 2)
@@ -309,10 +350,12 @@ check(valid_distinct(offers(), 1, 28), f"post-elite draft offers 3 distinct card
 
 # --------------------------------------------------------------------------- 4. rest node via trigger
 
-fresh(stage=2, phase=3, offers_=(3, 1, 2), health=12)
+fresh(stage=2, phase=3, offers_=(3, 1, 2), health=12, room=8)
 trigger("ab_pick1")
-ok = wait_until(lambda: score("#run", "ab_phase") == 2)
-check(ok, f"resting at the camp returns to draft (phase={score('#run', 'ab_phase')})")
+ok = wait_until(lambda: score("#run", "ab_phase") == 6 and score("#run", "ab_next") == 5)
+check(ok, f"picking the rest fork points to the camp (next={score('#run', 'ab_next')})")
+check(walk() and score("#run", "ab_phase") == 2,
+      f"resting at the camp returns to draft (phase={score('#run', 'ab_phase')})")
 check(near(health_of(PLAYER), 20.0, 0.5), f"rest heals 8 (12 -> {health_of(PLAYER)})")
 check(score(PLAYER, "ab_gold") == 0, f"rest grants no gold (got {score(PLAYER, 'ab_gold')})")
 check(score("#run", "ab_stage") == 3 and score("#run", "ab_dmode") == 1 and score("#run", "ab_node") == 0,
@@ -322,10 +365,12 @@ check(valid_distinct(offers(), 1, 28), f"post-rest draft offers 3 distinct cards
 # --------------------------------------------------------------------------- 5. event node
 
 # enter via fork trigger, force event 1 (blood spring) and take option 1 (+8 hp, -5 gold)
-fresh(stage=2, phase=3, offers_=(4, 1, 2), gold=10, health=12)
+fresh(stage=2, phase=3, offers_=(4, 1, 2), gold=10, health=12, room=8)
 trigger("ab_pick1")
-ok = wait_until(lambda: score("#run", "ab_phase") == 4)
-check(ok, f"event fork opens the event phase (phase={score('#run', 'ab_phase')})")
+ok = wait_until(lambda: score("#run", "ab_phase") == 6 and score("#run", "ab_next") == 6)
+check(ok, f"picking the event fork points to the event room (next={score('#run', 'ab_next')})")
+check(walk() and score("#run", "ab_phase") == 4,
+      f"walking into the event room opens the event phase (phase={score('#run', 'ab_phase')})")
 eid = score("#run", "ab_event")
 check(eid is not None and 1 <= eid <= 12, f"event roll picks an event in 1..12 (got {eid})")
 r.cmd("scoreboard players set #run ab_event 1")

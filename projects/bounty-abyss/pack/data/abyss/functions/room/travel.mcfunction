@@ -1,0 +1,10 @@
+execute if score #run ab_next matches 0 run function abyss:room/enter/0
+execute if score #run ab_next matches 1 run function abyss:room/enter/1
+execute if score #run ab_next matches 2 run function abyss:room/enter/2
+execute if score #run ab_next matches 3 run function abyss:room/enter/3
+execute if score #run ab_next matches 4 run function abyss:room/enter/4
+execute if score #run ab_next matches 5 run function abyss:room/enter/5
+execute if score #run ab_next matches 6 run function abyss:room/enter/6
+execute if score #run ab_next matches 7 run function abyss:room/enter/7
+execute if score #run ab_next matches 8 run function abyss:room/enter/8
+execute if score #run ab_next matches 9 run function abyss:room/enter/9

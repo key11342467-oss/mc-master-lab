@@ -62,7 +62,7 @@ STATE_OBJECTIVES = [
     "ab_syn1", "ab_syn2", "ab_syn3", "ab_syn4",
     "ab_node", "ab_event", "ab_relic1", "ab_relic2", "ab_relic3", "ab_relic4",
     "ab_relic5", "ab_relic6", "ab_relic7", "ab_relic8",
-    "ab_bought1", "ab_bought2", "ab_bought3",
+    "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next",
 ]
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
@@ -600,7 +600,18 @@ class Builder:
         self.node_by_id = {n["id"]: n for n in self.route_nodes}
         self.events = sorted(game.get("events", []), key=lambda e: e["id"])
         self.shop = game.get("shop", {})
+        self.world = game.get("world", {"rooms": {}, "spawn_points": [], "boss_spawn": [13, 1, 20]})
+        self.room_order = list(gen_world.ROOM_ORDER)
+        self.room_index = {name: i for i, name in enumerate(self.room_order)}
         self.stage_names = self._stage_names()
+
+    def room_center(self, name: str) -> tuple[float, float, float]:
+        x, y, z = self.world["rooms"][name]
+        return x + 13.5, y + 1, z + 13.5
+
+    def room_point(self, name: str, rel: list[float]) -> list[float]:
+        x, y, z = self.world["rooms"][name]
+        return [x + rel[0], y + rel[1], z + rel[2]]
 
     def arrow_entry(self) -> dict | None:
         for cls in self.game["classes"]:
@@ -745,15 +756,21 @@ class Builder:
             "color": boss.get("name_color", "red"),
         }
 
-    def spawn_group_lines(self, group: dict, start_point_index: int = 0) -> tuple[list[str], int]:
-        """Spawn one wave group (bestiary refs + count). Returns lines and next point index."""
+    def spawn_group_lines(self, group: dict, start_point_index: int = 0,
+                          room: str | None = None) -> tuple[list[str], int]:
+        """Spawn one wave group (bestiary refs + count). Returns lines and next point index.
+
+        With ``room`` set the spawn points are the room-local ``world.spawn_points``.
+        """
         enemy = self.game["bestiary"][group["enemy"]]
         lines = []
         count = int(group.get("count", 1))
-        points = self.arena["spawn_points"]
+        points = self.arena["spawn_points"] if room is None else self.world["spawn_points"]
         idx = start_point_index
         for _ in range(count):
             point = points[idx % len(points)]
+            if room is not None:
+                point = self.room_point(room, point)
             lines.append(self.summon_line(enemy, point))
             idx += 1
         return lines, idx
@@ -783,7 +800,6 @@ class Builder:
             z2 = ((z + sz - 1) >> 4) * 16 + 15
             p.fn("load", "execute in minecraft:overworld run forceload add "
                          f"{x} {z} {x2} {z2}")
-        p.fn("load", "function abyss:arena/ensure")
         # zero-init #run state without clobbering a run that is active across /reload
         for obj in STATE_OBJECTIVES:
             p.fn("load", f"scoreboard players add #run {obj} 0")
@@ -1104,7 +1120,8 @@ class Builder:
             "run/on_death",
             "scoreboard players set #run ab_phase 8",
             "execute in minecraft:overworld run kill @e[tag=ab_enemy]",
-            "execute in minecraft:overworld run kill @e[type=item,x=1985,y=250,z=1985,dx=30,dy=14,dz=30]",
+            "execute in minecraft:overworld run kill @e[tag=ab_anchor]",
+            "execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]",
             "bossbar set abyss:boss visible false",
             "scoreboard players set #run ab_cooldown 0",
         )
@@ -1184,6 +1201,7 @@ class Builder:
             "execute if score @s ab_deaths > @s ab_death_seen run function abyss:run/death_detect",
             "execute if score #run ab_cooldown matches 1.. run scoreboard players remove #run ab_cooldown 1",
             "execute if score #run ab_phase matches 1 run function abyss:run/tick_fighting",
+            "execute if score #run ab_phase matches 6 run function abyss:room/gate_tick",
             "execute if score #run ab_phase matches 8 run function abyss:run/tick_respawn",
             "execute if score @s ab_use matches 1.. run function abyss:run/tick_use",
             "scoreboard players add #run ab_time 1",
@@ -1308,13 +1326,13 @@ class Builder:
 
     def build_run_lifecycle(self) -> None:
         p = self.pack
-        a = self.arena
+        ecx, ecy, ecz = self.room_center("entrance")
         p.fn(
             "run/start",
-            "execute in minecraft:overworld run function abyss:arena/ensure",
-            "kill @e[tag=ab_anchor]",
-            "execute at @s run summon minecraft:armor_stand ~ ~ ~ {Tags:[\"ab_anchor\"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Small:1b}",
+            "# M1-2: place the 10 world rooms, then spawn the player in the entrance hall",
+            "execute in minecraft:overworld run function abyss:world/setup",
             "function abyss:run/reset_scores",
+            "scoreboard players set #run ab_room 1",
             "scoreboard players set #run ab_phase 2",
             "scoreboard players set #run ab_act 1",
             "scoreboard players set #run ab_stage 1",
@@ -1323,7 +1341,7 @@ class Builder:
             "function abyss:run/clear_kit",
             "function abyss:run/clear_run_effects",
             "execute if score #run ab_class matches 1 run function abyss:kit/blade",
-            f"execute in minecraft:overworld run tp @s {crowd(a['center_x'])} {crowd(a['center_y'])} {crowd(a['center_z'])} 0 0",
+            f"execute in minecraft:overworld run tp @s {crowd(ecx)} {crowd(ecy)} {crowd(ecz)} 0 0",
             "effect give @s minecraft:instant_health 1 20 true",
             "scoreboard players set @s ab_use 0",
             "scoreboard players set @s ab_gold 0",
@@ -1648,10 +1666,13 @@ class Builder:
         p = self.pack
         p.fn(
             "run/advance",
-            "scoreboard players set #run ab_phase 1",
-            "function abyss:run/effects",
-            "execute if score #run ab_newact matches 1 run function abyss:run/act_intro",
-            "function abyss:spawn/current",
+            "# M1-2: after picking a card, walk to the next room instead of spawning in place",
+            "scoreboard players set #run ab_next 0",
+            "execute if score #run ab_stage matches 1 run scoreboard players set #run ab_next 2",
+            "execute if score #run ab_stage matches 2 run scoreboard players set #run ab_next 3",
+            "execute if score #run ab_stage matches 3 run scoreboard players set #run ab_next 9",
+            "function abyss:room/walk_prompt",
+            "scoreboard players set #run ab_phase 6",
         )
         # act_intro
         p.fn("run/act_intro", "title @s times 10 45 10")
@@ -2011,7 +2032,7 @@ class Builder:
         # advance stage / act only if still phase 1
         lines += [
             "execute if score #run ab_phase matches 1 if score #run ab_stage matches 1 run function abyss:run/next_stage",
-            "execute if score #run ab_phase matches 1 if score #run ab_stage matches 2 run function abyss:run/open_fork",
+            "execute if score #run ab_phase matches 1 if score #run ab_stage matches 2 run function abyss:run/go_fork",
             "execute if score #run ab_phase matches 1 if score #run ab_stage matches 3 run function abyss:run/next_act",
         ]
         p.fn("run/cleared_main", *lines)
@@ -2086,14 +2107,15 @@ class Builder:
             "function abyss:finish/summary",
             "function abyss:run/cleanup",
         )
+        camp_x, camp_y, camp_z = self.room_center("camp")
         p.fn(
             "run/cleanup",
             "execute in minecraft:overworld run kill @e[tag=ab_enemy]",
-            "execute in minecraft:overworld run kill @e[type=item,x=1985,y=250,z=1985,dx=30,dy=14,dz=30]",
+            "execute in minecraft:overworld run kill @e[tag=ab_anchor]",
+            "execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]",
             "bossbar set abyss:boss players",
             "bossbar set abyss:boss visible false",
-            "execute in minecraft:overworld run tp @s @e[tag=ab_anchor,sort=nearest,limit=1]",
-            "kill @e[tag=ab_anchor]",
+            f"execute in minecraft:overworld run tp @s {crowd(camp_x)} {crowd(camp_y)} {crowd(camp_z)} 0 0",
             "function abyss:run/clear_kit",
             "function abyss:run/clear_run_effects",
             "effect give @s minecraft:instant_health 1 20 true",
@@ -2283,7 +2305,7 @@ class Builder:
                     text("   ❤ ", "red"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp"),
                     text("   第 ", "gray"), sc("#run", "ab_act"), text(" 幕 · 第 ", "gray"), sc("#run", "ab_stage"),
                     text(" 阶段", "gray")),
-            tellraw("@s", text("清空第 2 波后出现三条岔路——选一条，随后进入首领战。", "gray")),
+            tellraw("@s", text("三条岔路——选一条，走进对应的房间，随后进入首领战。", "gray")),
         ]
         for s in range(1, slots + 1):
             for node in nodes:
@@ -2315,17 +2337,23 @@ class Builder:
             p.fn(f"route/take{s}",
                  f"scoreboard players operation #run ab_node = #offer{s} ab_tmp",
                  "function abyss:route/enter")
+        node_rooms = {"fight": "combat_a", "elite": "elite", "rest": "rest",
+                      "event": "event", "shop": "shop"}
         p.fn("route/enter",
-             *[f"execute if score #run ab_node matches {node['id']} run function abyss:route/enter_{node['key']}"
-               for node in nodes])
+             "scoreboard players set #run ab_next 0",
+             *[f"execute if score #run ab_node matches {node['id']} run scoreboard players set #run ab_next "
+               f"{self.room_index[node_rooms[node['key']]]}" for node in nodes],
+             "function abyss:room/walk_prompt",
+             "scoreboard players set #run ab_phase 6")
         for nid, wave_no, title_text, tell_text, sound in (
                 (1, 1, "岔路 · 血战", "血战开始——清空敌人后继续前行。", "entity.zombie.ambient"),
                 (2, 2, "岔路 · 精英伏击", "精英现身——击败它以获得遗物。", "entity.wither.spawn")):
             key = self.node_by_id[nid]["key"]
             p.fn(
-                f"route/enter_{key}",
+                f"route/arrive_{key}",
                 "function abyss:draft/clear_offers",
                 "scoreboard players set #run ab_phase 1",
+                "function abyss:run/effects",
                 "function abyss:run/wave_start",
                 f"function abyss:route/wave/{wave_no}",
                 "title @s times 5 40 10",
@@ -2338,7 +2366,7 @@ class Builder:
         rest_amp = int(rest.get("reward", {}).get("heal_amp", 0))
         rest_hp = 4 * (rest_amp + 1) if rest_amp else 0
         p.fn(
-            "route/enter_rest",
+            "route/arrive_rest",
             "function abyss:draft/clear_offers",
             *([f"effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
             "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal",
@@ -2348,7 +2376,7 @@ class Builder:
             "function abyss:route/complete",
         )
         p.fn(
-            "route/enter_event",
+            "route/arrive_event",
             "function abyss:draft/clear_offers",
             "scoreboard players set #run ab_phase 4",
             "function abyss:event/roll",
@@ -2359,7 +2387,7 @@ class Builder:
             "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.5 1.6",
         )
         p.fn(
-            "route/enter_shop",
+            "route/arrive_shop",
             "function abyss:draft/clear_offers",
             "scoreboard players set #run ab_phase 5",
             "scoreboard players set #run ab_bought1 0",
@@ -2387,8 +2415,9 @@ class Builder:
                 disp.append(f"execute if score #run ab_act matches {act} run function abyss:route/wave/{nid}/{act}")
                 spawn_lines = []
                 pi = 0
+                route_room = "combat_a" if nid == 1 else "elite"
                 for group in node["waves"][str(act)]:
-                    sl, pi = self.spawn_group_lines(group, pi)
+                    sl, pi = self.spawn_group_lines(group, pi, room=route_room)
                     spawn_lines += sl
                 p.fn(f"route/wave/{nid}/{act}", *spawn_lines)
             p.fn(f"route/wave/{nid}", *disp)
@@ -2682,11 +2711,85 @@ class Builder:
     def build_world(self) -> None:
         p = self.pack
         world = self.game["world"]
-        lines = ["# Place the 10 first-act rooms (operator command; safe to re-run)."]
+        lines = [
+            "# Place the 10 first-act rooms (operator command; safe to re-run).",
+            "# Marker entities are the gate triggers walked into in phase 6 (see gen_world.GATES).",
+            "execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_gate]",
+        ]
         for name, origin in world["rooms"].items():
             x, y, z = origin
-            lines.append(f"place template abyss:rooms/{name} {x} {y} {z}")
+            lines.append(f"execute in minecraft:overworld run place template abyss:rooms/{name} {x} {y} {z}")
+        offsets = {"n": (13.5, 1, 1.5), "s": (13.5, 1, 25.5),
+                   "w": (1.5, 1, 13.5), "e": (25.5, 1, 13.5)}
+        for name, origin in world["rooms"].items():
+            ox, oy, oz = origin
+            for door in gen_world.GATES[name]:
+                dx, dy, dz = offsets[door]
+                lines.append(
+                    f"execute in minecraft:overworld run summon minecraft:marker "
+                    f"{crowd(ox + dx)} {crowd(oy + dy)} {crowd(oz + dz)} {{Tags:[\"ab_gate\"]}}")
         p.fn("world/setup", *lines)
+
+    # ----- M1-2: world rooms / walking between rooms
+
+    def build_rooms(self) -> None:
+        """M1-2: phase 6 = walk through a gate to the next world room."""
+        p = self.pack
+        idx = self.room_index
+        for name in self.room_order:
+            i = idx[name]
+            cx, cy, cz = self.room_center(name)
+            p.fn(f"room/enter/{i}",
+                 f"execute in minecraft:overworld run tp @s {crowd(cx)} {crowd(cy)} {crowd(cz)} 0 0",
+                 f"scoreboard players set #run ab_room {i}",
+                 "scoreboard players set #run ab_next 0",
+                 "function abyss:room/arrive")
+        p.fn("room/travel",
+             *[f"execute if score #run ab_next matches {i} run function abyss:room/enter/{i}"
+               for i in range(len(self.room_order))])
+        p.fn("room/gate_tick",
+             "# executed as the owner; check a gate marker within 1.8 blocks of the player",
+             "execute at @s if entity @e[type=minecraft:marker,tag=ab_gate,distance=..1.8] "
+             "run function abyss:room/travel")
+        labels = {
+            "camp": ("→ 营地", "gray"), "entrance": ("→ 入口大厅", "gray"),
+            "combat_a": ("→ 战斗房", "gold"), "combat_b": ("→ 战斗房 · 深处", "gold"),
+            "elite": ("→ 精英伏击", "red"), "rest": ("→ 余烬营地", "green"),
+            "event": ("→ 奇遇", "light_purple"), "shop": ("→ 流浪商人", "aqua"),
+            "fork": ("→ 岔路大厅", "gold"), "boss": ("→ 首领王座", "red"),
+        }
+        prompt = [
+            "title @s times 5 40 10",
+            title("@s", "title", text("前路已开", "gold", bold=True)),
+        ]
+        for i, name in enumerate(self.room_order):
+            label, color = labels[name]
+            prompt.append(f"execute if score #run ab_next matches {i} run "
+                          + title("@s", "subtitle", text(label, color)))
+        prompt += [
+            tellraw("@s", text("[深渊] ", "gold", bold=True), text("走向任意一道铁栅门，前往下一间房。", "yellow")),
+            "playsound minecraft:block.iron_door.open master @s ~ ~ ~ 0.7 1.0",
+        ]
+        p.fn("room/walk_prompt", *prompt)
+        p.fn("room/arrive",
+             "execute if score #run ab_node matches 1..5 run function abyss:room/arrive_route",
+             "execute if score #run ab_node matches 0 run function abyss:room/arrive_stage")
+        p.fn("room/arrive_stage",
+             f"execute if score #run ab_room matches {idx['fork']} run function abyss:run/open_fork",
+             *[f"execute if score #run ab_room matches {idx[name]} run function abyss:room/arrive_fight"
+               for name in ("combat_a", "combat_b", "boss")])
+        p.fn("room/arrive_fight",
+             "scoreboard players set #run ab_phase 1",
+             "function abyss:run/effects",
+             "execute if score #run ab_newact matches 1 run function abyss:run/act_intro",
+             "function abyss:spawn/current")
+        p.fn("room/arrive_route",
+             *[f"execute if score #run ab_node matches {nid} run function abyss:route/arrive_{self.node_by_id[nid]['key']}"
+               for nid in (1, 2, 3, 4, 5)])
+        p.fn("run/go_fork",
+             "scoreboard players set #run ab_next 8",
+             "function abyss:room/walk_prompt",
+             "scoreboard players set #run ab_phase 6")
 
     # ----- spawning / bosses
 
@@ -2751,8 +2854,9 @@ class Builder:
                                                      text(" 阶段 · ", "gray"), text(vname, "gold", bold=True)]),
                     ]
                     pi = 0
+                    wave_room = "combat_a" if str(stage_key) == "1" else "combat_b"
                     for group in variant["spawns"]:
-                        spawn_lines, pi = self.spawn_group_lines(group, pi)
+                        spawn_lines, pi = self.spawn_group_lines(group, pi, room=wave_room)
                         vlines += spawn_lines
                     vlines.append(
                         tellraw("@s", text("▸ ", "gold"),
@@ -2796,11 +2900,11 @@ class Builder:
                 f"scoreboard players set #run ab_bmax {boss['hp']}",
                 "scoreboard players set #run ab_bphase 0",
                 f"scoreboard players set #run ab_bossid {bid}",
-                self.summon_line(enemy, self.arena["boss_spawn"], boss=True),
+                self.summon_line(enemy, self.room_point("boss", self.world["boss_spawn"]), boss=True),
             ]
             pi = 0
             for add in boss.get("initial_adds", []):
-                add_lines, pi = self.spawn_group_lines(add, pi)
+                add_lines, pi = self.spawn_group_lines(add, pi, room="boss")
                 lines += add_lines
             lines += [
                 f"function abyss:boss/bar/{bid}",
@@ -2841,7 +2945,7 @@ class Builder:
                 en.append(f"execute in minecraft:overworld run effect give @e[tag=ab_boss,limit=1] minecraft:{eff['id']} infinite {int(eff.get('amp', 0))} true")
             pi = 0
             for add in enrage.get("adds", []):
-                add_lines, pi = self.spawn_group_lines(add, pi)
+                add_lines, pi = self.spawn_group_lines(add, pi, room="boss")
                 en += add_lines
             en += [
                 "title @s times 5 40 10",
@@ -2887,6 +2991,7 @@ class Builder:
         self.build_events()
         self.build_shop()
         self.build_world()
+        self.build_rooms()
         self.build_spawns()
         return self.pack
 

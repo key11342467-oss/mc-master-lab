@@ -52,8 +52,8 @@ GATES = {
     "fork": ("n", "e", "s", "w"),
     "boss": ("s",),
 }
-DEFAULT_SPAWNS = [(7, 1, 7), (19, 1, 7), (7, 1, 19), (19, 1, 19),
-                  (7, 1, 13), (19, 1, 13), (13, 1, 7), (13, 1, 19)]
+DEFAULT_SPAWNS = [(10, 1, 10), (16, 1, 10), (10, 1, 16), (16, 1, 16),
+                  (10, 1, 13), (16, 1, 13), (13, 1, 10), (13, 1, 16)]
 BOSS_SPAWN = (13, 1, 20)
 DEFAULT_CEILING_LAMPS = [(6, 6), (20, 6), (6, 20), (20, 20),
                          (13, 6), (13, 20), (6, 13), (20, 13)]
@@ -380,7 +380,14 @@ _BUILDERS = {
 
 
 def build_room(name: str) -> Structure:
-    return _BUILDERS[name]()
+    room = _BUILDERS[name]()
+    # Invisible light blocks at y=5 (3x3 grid) keep every interior corner lit so
+    # hostile mobs never spawn outside the ab_enemy wave system (1.18+: monsters
+    # require block light 0).  They have no collision box and cannot be targeted.
+    for lx in (4, 13, 22):
+        for lz in (4, 13, 22):
+            room.set_block(lx, 5, lz, "light")
+    return room
 
 
 def build_all_rooms() -> dict[str, Structure]:
@@ -447,9 +454,12 @@ def verify_room(name: str, room: Structure) -> list[str]:
                         problems.append(f"gate cell {cell} is {b}, not iron_bars")
                 elif b in ("minecraft:air", "<unset>"):
                     problems.append(f"hole in wall at {cell}")
-    # interior must be air at the centre and at all spawn points
-    for cell in ((13, 1, 13), (13, 2, 13)) + tuple(
-            (x, 1, z) for x, _, z in DEFAULT_SPAWNS) + (BOSS_SPAWN,):
+    # interior must be air at the centre; spawn points only matter in rooms
+    # that actually spawn enemies (the decorative rooms may place props there).
+    cells = [(13, 1, 13), (13, 2, 13), BOSS_SPAWN]
+    if name in ("combat_a", "combat_b", "elite"):
+        cells += [(x, 1, z) for x, _, z in DEFAULT_SPAWNS]
+    for cell in cells:
         b = _block(room, *cell)
         if b != "minecraft:air":
             problems.append(f"playable cell {cell} is {b}, expected air")
@@ -466,6 +476,11 @@ def verify_room(name: str, room: Structure) -> list[str]:
         for cell in cells:
             if _block(room, *cell) != "minecraft:air":
                 problems.append(f"gate approach {cell} blocked by {_block(room, *cell)}")
+    # interior light grid: every corner must stay lit (no stray hostile spawns)
+    for lx in (4, 13, 22):
+        for lz in (4, 13, 22):
+            if _block(room, lx, 5, lz) != "minecraft:light":
+                problems.append(f"missing light at {(lx, 5, lz)}")
     return problems
 
 

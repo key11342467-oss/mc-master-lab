@@ -2,7 +2,7 @@
 scoreboard players set #run ab_bmax 80
 scoreboard players set #run ab_bphase 0
 scoreboard players set #run ab_bossid 101
-execute in minecraft:overworld run summon minecraft:ravager 2000.5 252.0 1993.5 {Tags:["ab_enemy","ab_boss"],PersistenceRequired:1b,CustomName:'{"text":"劫掠督军","color":"red","italic":false}',Health:80f,Attributes:[{Name:"generic.max_health",Base:80d},{Name:"generic.attack_damage",Base:7d},{Name:"generic.movement_speed",Base:0.24d},{Name:"generic.armor",Base:6d},{Name:"generic.knockback_resistance",Base:0.6d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty"}
+execute in minecraft:overworld run summon minecraft:ravager 2109.0 252.0 1908.0 {Tags:["ab_enemy","ab_boss"],PersistenceRequired:1b,CustomName:'{"text":"劫掠督军","color":"red","italic":false}',Health:80f,Attributes:[{Name:"generic.max_health",Base:80d},{Name:"generic.attack_damage",Base:7d},{Name:"generic.movement_speed",Base:0.24d},{Name:"generic.armor",Base:6d},{Name:"generic.knockback_resistance",Base:0.6d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty"}
 function abyss:boss/bar/101
 title @s times 5 40 10
 title @s title [{"text":"首领战 · 劫掠督军","color":"red","bold":true}]

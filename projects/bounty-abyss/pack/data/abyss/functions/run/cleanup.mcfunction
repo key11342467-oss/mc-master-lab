@@ -1,9 +1,9 @@
 execute in minecraft:overworld run kill @e[tag=ab_enemy]
-execute in minecraft:overworld run kill @e[type=item,x=1985,y=250,z=1985,dx=30,dy=14,dz=30]
+execute in minecraft:overworld run kill @e[tag=ab_anchor]
+execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]
 bossbar set abyss:boss players
 bossbar set abyss:boss visible false
-execute in minecraft:overworld run tp @s @e[tag=ab_anchor,sort=nearest,limit=1]
-kill @e[tag=ab_anchor]
+execute in minecraft:overworld run tp @s 1869.5 252.0 2093.5 0 0
 function abyss:run/clear_kit
 function abyss:run/clear_run_effects
 effect give @s minecraft:instant_health 1 20 true

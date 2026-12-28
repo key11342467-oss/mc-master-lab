@@ -71,5 +71,5 @@ playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2
 scoreboard players set #done ab_tmp 0
 execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run function abyss:finish/victory
 execute if score #run ab_phase matches 1 if score #run ab_stage matches 1 run function abyss:run/next_stage
-execute if score #run ab_phase matches 1 if score #run ab_stage matches 2 run function abyss:run/open_fork
+execute if score #run ab_phase matches 1 if score #run ab_stage matches 2 run function abyss:run/go_fork
 execute if score #run ab_phase matches 1 if score #run ab_stage matches 3 run function abyss:run/next_act

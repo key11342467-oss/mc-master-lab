@@ -1,6 +1,6 @@
 execute store result score @s ab_vita run data get entity @s Health 1
 tellraw @s [{"text":"◆ ","color":"gold"},{"text":"岔路","color":"gold","bold":true},{"text":" ◆  ","color":"gold"},{"text":"金币 ","color":"gray"},{"score":{"name":"@s","objective":"ab_gold"}},{"text":"   ❤ ","color":"red"},{"score":{"name":"@s","objective":"ab_vita"}},{"text":"/","color":"dark_gray"},{"score":{"name":"#run","objective":"ab_maxhp"}},{"text":"   第 ","color":"gray"},{"score":{"name":"#run","objective":"ab_act"}},{"text":" 幕 · 第 ","color":"gray"},{"score":{"name":"#run","objective":"ab_stage"}},{"text":" 阶段","color":"gray"}]
-tellraw @s [{"text":"清空第 2 波后出现三条岔路——选一条，随后进入首领战。","color":"gray"}]
+tellraw @s [{"text":"三条岔路——选一条，走进对应的房间，随后进入首领战。","color":"gray"}]
 execute if score #offer1 ab_tmp matches 1 run function abyss:route/line/1/fight
 execute if score #offer1 ab_tmp matches 2 run function abyss:route/line/1/elite
 execute if score #offer1 ab_tmp matches 3 run function abyss:route/line/1/rest

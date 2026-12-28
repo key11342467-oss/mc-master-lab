@@ -89,6 +89,17 @@ def main() -> None:
     def kill_all() -> None:
         r.cmd("execute as @e[tag=ab_enemy] run damage @s 1000 minecraft:player_attack by " + PLAYER)
 
+    def walk(timeout: float = 6.0) -> None:
+        """Simulate walking through the open gate while ab_phase == 6."""
+        end = time.time() + timeout
+        while time.time() < end:
+            if score("#run", "ab_phase") != 6:
+                return
+            r.cmd(f"execute in minecraft:overworld as {PLAYER} at "
+                  "@e[type=minecraft:marker,tag=ab_gate,limit=1] run tp @s ~ ~ ~")
+            time.sleep(0.2)
+        raise AssertionError(f"timeout waiting for the walk phase to end (phase={score('#run', 'ab_phase')})")
+
     # ---------- clean slate ----------
     r.cmd("function abyss:admin/reset")
     r.cmd(f"gamemode survival {PLAYER}")
@@ -188,7 +199,9 @@ def main() -> None:
                 events.append(f"heal@{act}-{stage}")
             arrows_before_last_pick = arrow_total()
             r.cmd(f"execute as {PLAYER} run trigger ab_pick1 set 1")
-            wait_for(lambda: score("#run", "ab_phase") == 1, label="pick -> fight")
+            wait_for(lambda: score("#run", "ab_phase") == 6, label="pick -> walk")
+            walk()
+            wait_for(lambda: score("#run", "ab_phase") == 1, label="walk -> fight")
             wait_for(lambda: test("execute in minecraft:overworld if entity @e[tag=ab_enemy]"),
                      label="enemy wave spawned")
             continue
@@ -207,15 +220,21 @@ def main() -> None:
                 enrage = True
                 events.append(f"enrage-{bossid}@{act}-{stage}")
             kill_all()
-            wait_for(lambda: score("#run", "ab_phase") in (0, 2, 3), label="wave cleared -> draft/fork/victory")
+            wait_for(lambda: score("#run", "ab_phase") in (0, 2, 3, 6), label="wave cleared -> draft/fork/walk/victory")
             continue
         if phase == 3:
             offers = [score(f"#offer{i}", "ab_tmp") for i in (1, 2, 3)]
             check(all(o and 1 <= o <= 5 for o in offers) and len(set(offers)) == 3,
                   f"fork at act {act} offers 3 distinct route nodes: {offers}")
             r.cmd(f"execute as {PLAYER} run trigger ab_pick1 set 1")
-            wait_for(lambda: score("#run", "ab_phase") in (1, 2, 4, 5), label="route picked")
+            wait_for(lambda: score("#run", "ab_phase") == 6, label="route picked -> walk")
+            walk()
+            wait_for(lambda: score("#run", "ab_phase") in (1, 2, 4, 5), label="route room entered")
             events.append(f"route{offers[0]}@{act}")
+            continue
+        if phase == 6:
+            walk()
+            events.append(f"walk@{act}-{stage}")
             continue
         if phase == 4:
             ev = score("#run", "ab_event")

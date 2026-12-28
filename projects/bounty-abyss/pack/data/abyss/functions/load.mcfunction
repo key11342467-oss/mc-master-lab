@@ -43,6 +43,8 @@ scoreboard objectives add ab_relic8 dummy
 scoreboard objectives add ab_bought1 dummy
 scoreboard objectives add ab_bought2 dummy
 scoreboard objectives add ab_bought3 dummy
+scoreboard objectives add ab_room dummy
+scoreboard objectives add ab_next dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -108,7 +110,6 @@ execute in minecraft:overworld run forceload add 2048 1984 2079 2015
 execute in minecraft:overworld run forceload add 2048 1936 2079 1967
 execute in minecraft:overworld run forceload add 2048 1888 2079 1919
 execute in minecraft:overworld run forceload add 2096 1888 2127 1919
-function abyss:arena/ensure
 scoreboard players add #run ab_phase 0
 scoreboard players add #run ab_act 0
 scoreboard players add #run ab_stage 0
@@ -154,6 +155,8 @@ scoreboard players add #run ab_relic8 0
 scoreboard players add #run ab_bought1 0
 scoreboard players add #run ab_bought2 0
 scoreboard players add #run ab_bought3 0
+scoreboard players add #run ab_room 0
+scoreboard players add #run ab_next 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0

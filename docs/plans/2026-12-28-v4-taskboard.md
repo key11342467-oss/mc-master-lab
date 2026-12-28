@@ -7,8 +7,8 @@
 
 ## 当前指针
 
-- **下一步**：**M1-2 房间切换**（`ab_phase 6` + 门/`interaction`/踏板 → tp 到目标房间 → 开波；`run/start` 进 entrance、阶段 1→combat_a、阶段 2→combat_b、第 2 波后进 fork 大厅、路线进各房、Boss 进 boss 房；保留 `/trigger ab_pick*` 兜底；同步 `spawn/current` 相对出生点；V3 全部 E2E 回归 + 实机首验 `/place template`）
-- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口** + **M1-1 离线 PASS**（`tools/gen_world.py`、`game.json.world`、`pack/data/abyss/structures/rooms/` 10 个 nbt、`world/setup`、forceload；离线 229 PASS / 0 FAIL；报告 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内放置未验证）；25567/25577 空闲，无测试服运行（java 仅剩用户客户端）
+- **下一步**：**M1-3 首幕美术**（8–10 个房间模板 + 10 个图标 + 1 首 BGM + 5 个 SFX，`projects/bounty-abyss/assets/`；M1-3 指标见任务板）
+- **状态**：V3 已发布（`v3.0.0`）；方向 A 已定；**M0-1…M0-7 全部收口** + **M1-1 离线 PASS** + **M1-2 实机 PASS**（`ab_phase 6` 走进下一个房间：`world/setup` 在探针服 /place template 10 房，`run/start` 进 entrance，阶段1→combat_a、阶段2→combat_b、第2波后 fork 大厅、路线走 fight/elite/rest/event/shop 各房；e2e_v3 117 PASS、e2e_v2 48 PASS、e2e_rcon 27 步 PASS（marks 57→88）、离线 600 funcs/69 preds/672 files）；25567/25577 由探针服占用（job pwsh-b17c060c77b24dea，测完 stop）
 - **红线**：不碰 DSH 安装层；同时最多 1 个测试服（`-Xmx1G`）；用户客户端在跑时不启动测试服；测完 `stop`；每项落盘 + commit + push。
 
 ---
@@ -77,7 +77,7 @@
 ## 卷一 · 第一轮回（M1 第一幕可玩切片，目标 1–2 天）
 
 - [x] **M1-1 世界化坐标**：营地 + 第一幕 7 个房间（入口 / 战斗 ×2 / 精英 / 休整 / 事件 / 商店）+ 岔路大厅 + Boss 房；模板生成脚本 `tools/gen_world.py`；`forceload`。**离线 PASS**：`python projects\bounty-abyss\tools\build.py` → 582 funcs/69 preds/10 rooms/654 files；`test_build.py` → 229 PASS/0 FAIL（含 forceload ≥11、world/setup 10 条 place template、10 个确定性 nbt）；证据 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内 `/place template` 未验证。
-- [ ] **M1-2 房间切换**：新阶段 `ab_phase 6`（走进门 / `interaction` / 踏板触发）→ tp 到下一房 → 开波；保留 `/trigger ab_pick*` 兜底；V3 的 E2E 全部回归通过。
+- [x] **M1-2 房间切换**：**实机 PASS**（2026-12-28 23:5x，探针服 25567）：`ab_phase 6` 走进下一个房间（营地→入口→战斗A→战斗B→岔路大厅→各房→Boss 房），`world/setup` 实机 `/place template` 10 个模板已验（1869 块 `place template` 成功行）；`run/start` 进 entrance、阶段1→combat_a、阶段2→combat_b、第2波后 `run/open_fork` 进岔路大厅（`route/enter_*` 对应战斗/精英/休整/事件/商店各房）、首领进 boss 房；保留 `/trigger ab_pick*` 兜底；E2E：`e2e_v3.py` 117 PASS、`e2e_v2.py` 48 PASS、`e2e_rcon.py` 27 步 PASS（marks 57→88）；离线 `test_build.py` PASS（600 funcs/69 preds/672 files）。附带修复：世界重生点改为 10/13/16 网格（原 19 贴近 combat_b 柱 (18,18) 导致蜘蛛窒息掉血，e2e_v2 健康池测试因此失败；涉及 game.json world.spawn_points、gen_world.py DEFAULT_SPAWNS/verify_room、test_build.py 坐标断言）。
 - [ ] **M1-3 首幕美术**：8–10 个房间模板 + 10 个图标 + 1 首 BGM + 5 个 SFX。
 - [ ] **M1-4 HUD + 60 秒引导**：走 → 打 → 选门 → 选牌 → Boss，全程无文字教学。
 - [ ] **M1-5 `e2e_v4`**：Mineflayer 自动走完第一幕（至少经过一次事件 / 商店 / Boss）；离线单测通过。
@@ -151,6 +151,7 @@
 
 ## 日志（倒序追加）
 
+- 2026-12-28 23:5x：**M1-2 实机 PASS**：修世界重生点（10/13/16 网格，避开柱与蜘蛛碰撞箱）后重建包并 `reload`，在 25567 探针服复跑 `e2e_v2.py` 48 PASS、`e2e_v3.py` 117 PASS、`e2e_rcon.py` 27 步 PASS；`test_build.py` PASS（600 funcs/69 preds/672 files）→ 下一步 M1-3
 - 2026-12-28 23:36：**M1-1 离线 PASS**：`tools/gen_world.py` 生成 10 个 27×8×27 房间模板（营地/入口/战斗×2/精英/休整/事件/商店/岔路/Boss，均自带地板墙顶+铁栅门，自检不变量）；`game.json.world` 10 个区块对齐原点；`build.py` 接入 forceload 与 `world/setup`；`test_build.py` 229 PASS / 0 FAIL；报告 `docs/research/2026-12-29-m1-world-rooms.md`；游戏内放置与 V3 E2E 回归未验证（M1-2 首验）→ 下一步 M1-2
 - 2026-12-28 夜：**M0 收口**：M0-6 自动化客户端 PASS（含辅助：40.14 s 走通第一幕；纯客户端 FAIL 于行刑回廊）；M0-7 总报告写成；S4 顺带 PASS（run3 5/5）；无测试服运行、25567/25577 已释放 → 下一步 M1-1。
 - 2026-12-28 夜：M0-4 展示实体探针 PASS（子代理 m0-display：22 项判据 + 1 项 UNVERIFIED「真实客户端右键触发」；30 混合展示实体 20.00 TPS 无告警）；探针服已停端口已释放；m0-bot 接着跑 M0-6。

@@ -155,10 +155,15 @@ def main() -> int:
                      "skill/cast.mcfunction", "skill/use/1.mcfunction", "skill/1/strike/4/4.mcfunction",
                      "skill/1/strike/10/6.mcfunction", "skill/1/strike/12/6.mcfunction",
                      "skill/1/special/14/6.mcfunction", "skill/1/venom2/6.mcfunction", "run/cleared.mcfunction",
-                     "run/cleared_main.mcfunction", "run/open_fork.mcfunction",
-                     "route/roll.mcfunction", "route/show.mcfunction", "route/enter_fight.mcfunction",
-                     "route/enter_elite.mcfunction", "route/enter_rest.mcfunction", "route/enter_event.mcfunction",
-                     "route/enter_shop.mcfunction", "route/cleared.mcfunction", "route/complete.mcfunction",
+                     "run/cleared_main.mcfunction", "run/open_fork.mcfunction", "run/go_fork.mcfunction",
+                     "route/roll.mcfunction", "route/show.mcfunction", "route/arrive_fight.mcfunction",
+                     "route/arrive_elite.mcfunction", "route/arrive_rest.mcfunction", "route/arrive_event.mcfunction",
+                     "route/arrive_shop.mcfunction", "route/cleared.mcfunction", "route/complete.mcfunction",
+                     "room/enter/0.mcfunction", "room/enter/2.mcfunction", "room/enter/4.mcfunction",
+                     "room/enter/6.mcfunction", "room/enter/8.mcfunction", "room/enter/9.mcfunction",
+                     "room/travel.mcfunction", "room/gate_tick.mcfunction", "room/walk_prompt.mcfunction",
+                     "room/arrive.mcfunction", "room/arrive_stage.mcfunction", "room/arrive_fight.mcfunction",
+                     "room/arrive_route.mcfunction", "world/setup.mcfunction",
                      "route/wave/1/1.mcfunction", "route/wave/2/3.mcfunction",
                      "event/roll.mcfunction", "event/show.mcfunction", "event/pick1.mcfunction",
                      "event/choose1.mcfunction", "event/opt/2/1.mcfunction", "event/opt/2/1/s.mcfunction",
@@ -197,7 +202,8 @@ def main() -> int:
     cleared_main = files["data/abyss/functions/run/cleared_main.mcfunction"]
     check("clear/scavenger/1" in cleared_main and "run/next_stage" in cleared_main,
           "cleared_main uses scavenger predicates and advances stages")
-    check("run/open_fork" in cleared_main, "stage 2 clear opens the fork instead of drafting directly")
+    check("run/go_fork" in cleared_main and "run/open_fork" not in cleared_main,
+          "stage 2 clear walks to the fork room (run/go_fork) instead of drafting directly")
     check("ab_relic1" in cleared_main and "ab_relic2" in cleared_main,
           "cleared_main wires relic heal and relic gold")
     wave = files["data/abyss/functions/run/wave_start.mcfunction"]
@@ -274,8 +280,11 @@ def main() -> int:
     check(sum(1 for line in world_load.splitlines() if "forceload add" in line) >= 11,
           "load forceloads arena + 10 rooms")
     setup = files.get("data/abyss/functions/world/setup.mcfunction", "")
-    check(sum(1 for line in setup.splitlines() if line.startswith("place template abyss:rooms/")) == 10,
-          "world/setup places all 10 room templates")
+    check(sum(1 for line in setup.splitlines() if "run place template abyss:rooms/" in line) == 10,
+          "world/setup places all 10 room templates in the overworld")
+    check(setup.count("summon minecraft:marker") == 20 and setup.count('Tags:["ab_gate"]') == 20,
+          "world/setup spawns 20 gate markers (one per doorway)")
+    check("kill @e[type=minecraft:marker,tag=ab_gate]" in setup, "world/setup clears stale gate markers")
     gen_world_mod = mod.gen_world
     with tempfile.TemporaryDirectory() as td:
         written = gen_world_mod.write_rooms(Path(td))
@@ -284,6 +293,57 @@ def main() -> int:
               "gen_world writes 10 deterministic NBT rooms")
     check(sorted(rooms) == sorted(gen_world_mod.ROOM_ORDER),
           "world rooms match gen_world.ROOM_ORDER")
+
+    # ---- V4 M1-2: walking between rooms (phase 6) ----
+    fn = lambda name: files.get(f"data/abyss/functions/{name}.mcfunction", "")
+    walk_prompt = fn("room/walk_prompt")
+    check("前路已开" in walk_prompt and "走向任意一道铁栅门" in walk_prompt and "ab_next" in walk_prompt,
+          "room/walk_prompt announces the walk phase and next-room label")
+    check(all(f"scoreboard players set #run ab_next" in fn(f"room/enter/{i}") for i in range(10)),
+          "room/enter/0..9 set ab_room and clear ab_next")
+    check("execute in minecraft:overworld run tp @s 1965.5 252.0 2093.5 0 0" in fn("room/enter/2"),
+          "room/enter/2 teleports to combat_a centre (1965.5, 252.0, 2093.5)")
+    check("execute in minecraft:overworld run tp @s 2109.5 252.0 1901.5 0 0" in fn("room/enter/9"),
+          "room/enter/9 teleports to boss throne centre (2109.5, 252.0, 1901.5)")
+    check("ab_gate" in fn("room/gate_tick") and "distance=..1.8" in fn("room/gate_tick"),
+          "room/gate_tick triggers on a gate marker within 1.8 blocks")
+    check("room/travel" in fn("room/gate_tick"), "gate tick routes through room/travel")
+    check("room/enter/0" in fn("room/travel") and "room/enter/9" in fn("room/travel"),
+          "room/travel covers all 10 rooms")
+    check("room/gate_tick" in files["data/abyss/functions/run/tick.mcfunction"],
+          "run/tick calls room/gate_tick")
+    check("room/arrive" in fn("room/enter/8") and "room/enter/8" in fn("room/travel"),
+          "room/enter/8 arrives and is reachable through room/travel")
+    check("ab_room matches 8" in fn("room/arrive_stage") and "run/open_fork" in fn("room/arrive_stage"),
+          "fork hall arrival calls run/open_fork")
+    check("run/act_intro" in fn("room/arrive_fight") and "spawn/current" in fn("room/arrive_fight"),
+          "combat arrival sets phase 1, effects and spawns the wave")
+    check(all(k in fn("room/arrive_route") for k in ("route/arrive_fight", "route/arrive_elite", "route/arrive_rest",
+                                                     "route/arrive_event", "route/arrive_shop")),
+          "room/arrive_route covers all 5 fork nodes")
+    check("ab_next" in fn("route/enter") and "ab_phase 6" in fn("route/enter"),
+          "route/enter sends the player walking to the chosen room")
+    advance = fn("run/advance")
+    check("ab_phase 6" in advance and "spawn/current" not in advance and "room/walk_prompt" in advance,
+          "run/advance walks to the next room instead of spawning in place")
+    check("ab_next 8" in fn("run/go_fork") and "ab_phase 6" in fn("run/go_fork"),
+          "run/go_fork walks to the fork hall")
+    start = fn("run/start")
+    check("world/setup" in start and "arena/ensure" not in start,
+          "run/start places the world rooms instead of the legacy arena")
+    check("tp @s 1917.5 252.0 2093.5" in start, "run/start spawns the player in the entrance hall")
+    cleanup = fn("run/cleanup")
+    check("tp @s 1869.5 252.0 2093.5" in cleanup and "x=1840,y=245,z=1870,dx=300,dy=25,dz=250" in cleanup,
+          "run/cleanup teleports to camp and clears items across the whole dungeon")
+    ons = fn("run/on_death")
+    check("x=1840,y=245,z=1870,dx=300,dy=25,dz=250" in ons and "1985" not in ons,
+          "run/on_death clears dungeon-wide items")
+    a1s1 = fn("spawn/a1s1/v1")
+    check("1962.0 252.0 2090.0" in a1s1, "act 1 stage 1 spawns in combat_a (1962.0, 252.0, 2090.0)")
+    boss1 = fn(f"boss/spawn/{game['bosses'][0]['id']}")
+    check("2109.0 252.0 1908.0" in boss1, "act 1 boss spawns in the boss throne room (2109.0, 252.0, 1908.0)")
+    check("ab_room" in fn("room/enter/0") and "ab_room" in fn("load"),
+          "ab_room objective is created and set on room entry")
 
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")
