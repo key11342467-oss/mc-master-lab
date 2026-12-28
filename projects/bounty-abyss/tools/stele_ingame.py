@@ -485,6 +485,8 @@ def _carve_lines(pool: dict, ns: str) -> list[str]:
                      f"run scoreboard players operation #st{slot} ab_stele = #st_sel ab_stele")
     lines += [
         "scoreboard players operation #run ab_last_stele = #run ab_head",
+        # B3 三回响：趁 #st_sel / ab_hit_fork 未清，记下上一碑 pid 与岔路痕（echo/record 由 echo_ingame 生成）
+        f"function {ns}:echo/record",
         f"function {ns}:stele/paint_all",
     ]
     return lines

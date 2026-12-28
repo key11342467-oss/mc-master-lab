@@ -432,7 +432,7 @@ def main() -> int:
           "load carves quiet stele when an unowned run was in phase 8")
     tick = fn(files, "tick")
     tlines = [ln for ln in tick.splitlines() if ln.strip() and not ln.startswith("#")]
-    check(len(tlines) == 4, f"tick has 4 executors (got {len(tlines)})")
+    check(len(tlines) in (4, 5), f"tick has 4 B2 executors (+ optional B3 echo/tick) (got {len(tlines)})")
     check(tlines[0] == "execute as @a at @s run function abyss:player/tick", "tick line 1: player/tick")
     check(tlines[1] == "execute as @a[tag=ab_owner] at @s run function abyss:run/tick", "tick line 2: run/tick")
     check(tlines[2] == "function abyss:stele/quiet_tick", "tick line 3: quiet_tick (unconditional, guarded inside; must be a bare `function`, not `run function`)")

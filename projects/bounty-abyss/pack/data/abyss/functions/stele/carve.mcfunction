@@ -17,4 +17,5 @@ execute if score #run ab_head matches 10 run scoreboard players operation #st10 
 execute if score #run ab_head matches 11 run scoreboard players operation #st11 ab_stele = #st_sel ab_stele
 execute if score #run ab_head matches 12 run scoreboard players operation #st12 ab_stele = #st_sel ab_stele
 scoreboard players operation #run ab_last_stele = #run ab_head
+function abyss:echo/record
 function abyss:stele/paint_all

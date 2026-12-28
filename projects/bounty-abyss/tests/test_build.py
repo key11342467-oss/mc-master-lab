@@ -391,6 +391,44 @@ def main() -> int:
     check(all(k in snd for k in ("bgm_act1", "sfx_card_pick", "sfx_coin", "sfx_relic", "sfx_event", "sfx_hit")),
           "resource pack sounds.json exposes all build.py sound events")
 
+    # 实机教训（2026-12-29 第二次）：1.20.1 的 scoreboard 假玩家 holder 不能含空格（1.20.3+ 才支持带空格
+    # holder）→ `scoreboard players add #run ab_echo_pid ab_echo 0` 整行解析失败并拖垮整个 load。
+    # 全包扫描所有 scoreboard players 命令的 token 形状，把这类「多 token holder」挡在离线。
+    sb_bad: list[str] = []
+    lit = re.compile(r"^-?\d+$")
+    ops = {"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}
+    sb_count = 0
+    for k, text in files.items():
+        if not k.endswith(".mcfunction"):
+            continue
+        for ln in text.splitlines():
+            s = ln.strip()
+            if s.startswith("scoreboard players "):
+                cmd = s
+            elif " run scoreboard players " in s:
+                cmd = s.split(" run ", 1)[1]
+            else:
+                continue
+            toks = cmd.split()
+            sb_count += 1
+            op, rest = toks[2], toks[3:]
+            if op in ("add", "set", "remove"):
+                bad = len(rest) != 3 or not lit.match(rest[2])
+            elif op == "get":
+                bad = len(rest) != 2
+            elif op == "operation":
+                bad = len(rest) != 5 or rest[2] not in ops
+            elif op in ("enable", "disable"):
+                bad = len(rest) != 2
+            elif op == "reset":
+                bad = len(rest) not in (1, 2)
+            else:
+                bad = True
+            if bad:
+                sb_bad.append(f"{k}: {s[:90]}")
+    check(sb_count > 500 and not sb_bad,
+          f"all scoreboard players commands have valid 1.20.1 token shapes ({sb_count} lines; bad={sb_bad[:3]})")
+
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")
     sim_mod = importlib.util.module_from_spec(sim_spec)

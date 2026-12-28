@@ -1,4 +1,5 @@
 scoreboard players set #run ab_phase 3
+scoreboard players set #run ab_hit_fork 1
 scoreboard players set #run ab_dmode 1
 function abyss:draft/clear_offers
 function abyss:route/roll

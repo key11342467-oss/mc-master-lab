@@ -19,6 +19,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 import gen_world  # noqa: E402
 import stele_ingame  # noqa: E402
+import echo_ingame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
@@ -72,7 +73,11 @@ STELE_STATE_OBJECTIVES = [
     "ab_avoid_ev", "ab_choose_ev", "ab_choose_opt", "ab_choose_br",
 ]
 STELE_ARCHIVE_OBJECTIVES = ["ab_stele", "ab_head", "ab_last_stele"]
-STATE_OBJECTIVES = STATE_OBJECTIVES + STELE_STATE_OBJECTIVES
+# B3 三回响：ab_hit_fork = 本局是否到过岔路（随 reset_scores 清零）；
+# ab_echo = 档案 objective（上一碑 pid、岔路痕数、灯的计时/航点/周期）。
+ECHO_STATE_OBJECTIVES = ["ab_hit_fork"]
+ECHO_ARCHIVE_OBJECTIVES = ["ab_echo"]
+STATE_OBJECTIVES = STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
     "ab_deaths": "deathCount",
@@ -266,7 +271,8 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
             seen.add(name)
             specs.append((name, criteria))
 
-    for obj in STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES + STELE_ARCHIVE_OBJECTIVES:
+    for obj in (STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES
+                + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES):
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -281,7 +287,7 @@ def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
-                "relics", "routes", "events", "shop", "stele"):
+                "relics", "routes", "events", "shop", "stele", "echo"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -459,6 +465,10 @@ def validate_config(game: dict) -> None:
     try:
         stele_ingame.validate_config(game, ROOT)
     except stele_ingame.SteleConfigError as exc:
+        raise ConfigError(str(exc)) from exc
+    try:
+        echo_ingame.validate_config(game, ROOT)
+    except echo_ingame.EchoConfigError as exc:
         raise ConfigError(str(exc)) from exc
 
 
@@ -639,6 +649,7 @@ class Builder:
         self.events = sorted(game.get("events", []), key=lambda e: e["id"])
         self.shop = game.get("shop", {})
         self.stele_pool: dict = {}
+        self.echo_ctx: dict = {}
         self.world = game.get("world", {"rooms": {}, "spawn_points": [], "boss_spawn": [13, 1, 20]})
         self.room_order = list(gen_world.ROOM_ORDER)
         self.room_index = {name: i for i, name in enumerate(self.room_order)}
@@ -858,6 +869,8 @@ class Builder:
         # 入队，旧实体随后载入 → 碑文叠加成 3 份（12 槽时 72 个展示实体）。所以 load 不直接重绘，
         # 只置 ab_paint_wait=1；tick 等 4 个角点命中箱（覆盖营地 4 个区块）都出现后再 paint_ready。
         p.fn("load", "scoreboard players set #run ab_paint_wait 1")
+        # B3 三回响：档案分数零初始化（add 0，/reload 不覆盖已有回响：上一碑 pid、岔路痕数、灯计时/航点/周期）
+        p.fn("load", *echo_ingame.load_lines())
         p.fn("load", f"say {self.game['title']} {self.game['release']} loaded. Use /trigger ab_help set 1")
 
         p.fn("tick",
@@ -869,7 +882,9 @@ class Builder:
              " if entity @e[type=minecraft:interaction,tag=ab_stele_int_4]"
              " if entity @e[type=minecraft:interaction,tag=ab_stele_int_8]"
              " if entity @e[type=minecraft:interaction,tag=ab_stele_int_12]"
-             " run function abyss:stele/paint_ready")
+             " run function abyss:stele/paint_ready",
+             # B3 存在转向：游荡的灯按节律走点（必须排在 tick 里，随服务器 tick 推进）
+             "function abyss:echo/tick")
 
     def build_arena(self) -> None:
         p = self.pack
@@ -1418,6 +1433,8 @@ class Builder:
             "# M1-2: place the 10 world rooms, then spawn the player in the entrance hall",
             "execute in minecraft:overworld run function abyss:world/setup",
             "function abyss:run/reset_scores",
+            # B3 三回响 apply 必须在 world/setup（重放房间方块）与 reset_scores（清 ab_hit_fork）之后
+            "function abyss:echo/apply",
             "scoreboard players set #run ab_room 1",
             "scoreboard players set #run ab_phase 2",
             "scoreboard players set #run ab_act 1",
@@ -2363,6 +2380,8 @@ class Builder:
         p.fn(
             "run/open_fork",
             "scoreboard players set #run ab_phase 3",
+            # B3 路径记痕：走到过岔路就记一笔（刻碑时 echo/record 读取，上限 6 道）
+            "scoreboard players set #run ab_hit_fork 1",
             "scoreboard players set #run ab_dmode 1",
             "function abyss:draft/clear_offers",
             "function abyss:route/roll",
@@ -3183,6 +3202,10 @@ class Builder:
         """B2 营地碑林：生成 abyss:stele/* 函数与读碑进度；world/setup 追加行由 build_world 取。"""
         self.stele_pool = stele_ingame.build(self.pack, self.game)
 
+    def build_echo(self) -> None:
+        """B3 世界三回响：abyss:echo/*（措辞回响 / 存在转向 / 路径记痕）。"""
+        self.echo_ctx = echo_ingame.build(self.pack, self.game)
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -3206,6 +3229,7 @@ class Builder:
         self.build_shop()
         self.build_presentation()
         self.build_stele()
+        self.build_echo()
         self.build_world()
         self.build_rooms()
         self.build_spawns()

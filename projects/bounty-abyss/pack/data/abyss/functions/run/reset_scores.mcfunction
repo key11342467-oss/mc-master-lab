@@ -60,6 +60,7 @@ scoreboard players set #run ab_avoid_ev 0
 scoreboard players set #run ab_choose_ev 0
 scoreboard players set #run ab_choose_opt 0
 scoreboard players set #run ab_choose_br 0
+scoreboard players set #run ab_hit_fork 0
 scoreboard players set #run ab_lv1 0
 scoreboard players set #run ab_lv2 0
 scoreboard players set #run ab_lv3 0

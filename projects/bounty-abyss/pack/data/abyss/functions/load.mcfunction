@@ -60,6 +60,7 @@ scoreboard objectives add ab_avoid_ev dummy
 scoreboard objectives add ab_choose_ev dummy
 scoreboard objectives add ab_choose_opt dummy
 scoreboard objectives add ab_choose_br dummy
+scoreboard objectives add ab_hit_fork dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -68,6 +69,7 @@ scoreboard objectives add ab_tmp dummy
 scoreboard objectives add ab_stele dummy
 scoreboard objectives add ab_head dummy
 scoreboard objectives add ab_last_stele dummy
+scoreboard objectives add ab_echo dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_start trigger
@@ -192,6 +194,7 @@ scoreboard players add #run ab_avoid_ev 0
 scoreboard players add #run ab_choose_ev 0
 scoreboard players add #run ab_choose_opt 0
 scoreboard players add #run ab_choose_br 0
+scoreboard players add #run ab_hit_fork 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0
@@ -240,4 +243,9 @@ scoreboard players add #st_mode ab_stele 0
 execute if score #run ab_phase matches 1..6 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
 execute if score #run ab_phase matches 8 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
 scoreboard players set #run ab_paint_wait 1
+scoreboard players add #echo_pid ab_echo 0
+scoreboard players add #echo_crack ab_echo 0
+scoreboard players add #echo_w_t ab_echo 0
+scoreboard players add #echo_w_pos ab_echo 0
+scoreboard players add #echo_period ab_echo 0
 say 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1
