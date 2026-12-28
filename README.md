@@ -11,6 +11,7 @@
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
 - 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`
 - 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md)
+- 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
 
@@ -58,6 +59,7 @@ Mcproj/
 ├─ docs/
 │  ├─ versions/                  悬赏深渊各版本文档、路线与验收证据
 │  ├─ design/                    设计评审（roguelike 可玩性、V1 风险与路线）
+│  ├─ plans/                     长期任务板（V4 碑林远征：世界化 + 碑名灵感）
 │  ├─ research/2026-12-27-ecosystem.md                  生态调研：版本基线/知识库/分领域项目
 │  ├─ research/2026-12-27-datapack-12201-notes.md       1.20.1 数据包机制核验与待测清单
 │  ├─ research/2026-12-27-prior-collection-inventory.md 旧合集 87 项目只读清点报告
