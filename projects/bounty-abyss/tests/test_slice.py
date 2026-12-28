@@ -9,9 +9,10 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild (byte-identical on
-    Windows; on other toolchains entry-for-entry: names, raw bytes, zip metadata,
-    manifest — deflate output may differ across zlib/Python builds)
+  * shipped dist/bounty-abyss-v4.0.0-slice.1.zip == fresh rebuild (byte-identical
+    on Windows; on other toolchains: same entry list + zip metadata, non-NBT
+    entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
+    apart from content digests — deflate/gzip streams vary by zlib toolchain)
   * zip: testzip None, no duplicate entries, fixed entry metadata
   * layout: README.md, slice-manifest.json, datapack/<all pack files>, resourcepack/
   * datapack entry count == pack file count; every entry byte-equal; no extras,
@@ -29,6 +30,7 @@ Covers:
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import io
 import json
@@ -217,46 +219,62 @@ def main() -> int:
           "printed sha256 matches the written zip")
 
     # --- Shipped artifact ----------------------------------------------------
-    # The committed zip is built on Windows (CPython, MSVC zlib). A different
-    # Python/zlib toolchain (e.g. the Linux CI runner) can emit *different
-    # deflate streams* for the same input, so cross-platform checks compare the
-    # content strictly (entry list, every entry's raw bytes, zip metadata,
-    # manifest) and only same-platform rebuilds must be byte-identical.
+    # The committed zip is built on Windows (CPython, MSVC zlib). Another
+    # Python/zlib toolchain (e.g. the Linux CI runner) emits different deflate
+    # streams, and `gzip.compress` output for the .nbt room files can differ in
+    # bytes while decompressing to identical NBT. So:
+    #   * same platform -> byte-identical rebuild required;
+    #   * other toolchains -> entry list, zip metadata, every non-NBT entry and
+    #     the manifest (apart from content digests, which include NBT bytes)
+    #     must match; every differing .nbt must decompress to identical bytes.
     check(SHIP.is_file(), f"shipped slice zip exists: dist/{ZIP_NAME}")
     if SHIP.is_file():
         ship_bytes = SHIP.read_bytes()
         same_platform = sys.platform.startswith("win")
         if ship_bytes == bytes_a:
+            content_ok = meta_ok = True
             check(True, "shipped slice zip is byte-identical to a fresh rebuild")
             check(sha256(ship_bytes) == sha256(bytes_a),
                   f"shipped sha256 == fresh rebuild ({sha256(ship_bytes)})")
         else:
             with zipfile.ZipFile(io.BytesIO(ship_bytes)) as zs, zipfile.ZipFile(io.BytesIO(bytes_a)) as zf:
                 ship_names, fresh_names = zs.namelist(), zf.namelist()
+                names_ok = ship_names == fresh_names
                 diff_entries = [n for n in fresh_names
                                 if n not in ship_names or zs.read(n) != zf.read(n)]
-                only_ship = [n for n in ship_names if n not in fresh_names]
-                content_same = ship_names == fresh_names and not diff_entries
+                nbt = [n for n in diff_entries if n.endswith(".nbt")]
+                other = [n for n in diff_entries if not n.endswith(".nbt") and n != MANIFEST_ENTRY]
+                nbt_ok = all(
+                    zs.read(n)[:2] == b"\x1f\x8b" and zf.read(n)[:2] == b"\x1f\x8b"
+                    and gzip.decompress(zs.read(n)) == gzip.decompress(zf.read(n))
+                    for n in nbt
+                )
                 ship_meta = [(i.filename, i.date_time, i.external_attr, i.compress_type, i.create_system)
                              for i in zs.infolist()]
                 fresh_meta = [(i.filename, i.date_time, i.external_attr, i.compress_type, i.create_system)
                               for i in zf.infolist()]
-                meta_diff = [(a, b) for a, b in zip(ship_meta, fresh_meta) if a != b]
-                if not content_same or ship_meta != fresh_meta:
-                    print(f"DIAG only_ship={only_ship[:5]} diff_entries={diff_entries[:8]} "
-                          f"n_diff={len(diff_entries)} meta_diff={meta_diff[:3]} "
-                          f"ship_manifest={sha256(zs.read(MANIFEST_ENTRY))[:16]} "
-                          f"fresh_manifest={sha256(zf.read(MANIFEST_ENTRY))[:16]}")
-            check(content_same and ship_meta == fresh_meta,
-                  "shipped slice zip matches a fresh rebuild entry-for-entry (names, raw bytes, zip metadata)")
+                meta_ok = ship_meta == fresh_meta
+                manifest_ok = False
+                try:
+                    sm = json.loads(zs.read(MANIFEST_ENTRY))
+                    fm = json.loads(zf.read(MANIFEST_ENTRY))
+                    sm_sha, fm_sha = sm.pop("sha256", {}), fm.pop("sha256", {})
+                    manifest_ok = sm == fm and set(sm_sha) == set(fm_sha)
+                except (KeyError, ValueError, UnicodeDecodeError):
+                    manifest_ok = False
+                content_ok = names_ok and not other and nbt_ok and manifest_ok
+                print(f"shipped-vs-fresh: entries_diff={len(diff_entries)} "
+                      f"(nbt={len(nbt)} decompress-equal={nbt_ok}, other={other[:3]}) "
+                      f"names_ok={names_ok} meta_ok={meta_ok} manifest_ok={manifest_ok}")
             if same_platform:
-                check(False, "shipped slice zip is byte-identical to a fresh rebuild (same-platform rebuild changed the bytes)")
+                check(False, "shipped slice zip is byte-identical to a same-platform rebuild "
+                             "(bytes changed even though content matched; see shipped-vs-fresh line)")
             else:
-                check(content_same and ship_meta == fresh_meta,
-                      f"shipped compressed bytes differ from this runner's fresh build by deflate toolchain only "
-                      f"(shipped Windows-built: {len(ship_bytes)} B / {sha256(ship_bytes)[:16]}...; "
-                      f"runner {sys.platform} Python {sys.version.split()[0]}: {len(bytes_a)} B / {sha256(bytes_a)[:16]}...; "
-                      f"content + manifest identical)")
+                check(content_ok and meta_ok,
+                      f"shipped slice content == fresh rebuild under a different toolchain: entries/metadata equal; "
+                      f"non-NBT entries byte-equal; {len(nbt)} NBT entries gzip-decompress-equal; manifest equal apart from content digests "
+                      f"(shipped Windows-built {len(ship_bytes)} B, runner {sys.platform} Python {sys.version.split()[0]} {len(bytes_a)} B; "
+                      f"deflate/gzip streams differ by zlib toolchain, semantics identical)")
 
     # --- Archive structure, metadata, contents ------------------------------
     with zipfile.ZipFile(io.BytesIO(bytes_a)) as zf:
