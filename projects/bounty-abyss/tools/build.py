@@ -18,6 +18,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 import gen_world  # noqa: E402
+import stele_ingame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
@@ -51,7 +52,7 @@ TAG_INFO = {
 }
 
 TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy",
-            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave"]
+            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
@@ -64,6 +65,14 @@ STATE_OBJECTIVES = [
     "ab_relic5", "ab_relic6", "ab_relic7", "ab_relic8",
     "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next", "ab_bgm", "ab_guide",
 ]
+# B2 碑林：运行态追踪（随 run/reset_scores 清零）+ 档案分数（objective ab_stele，跨局保留）
+STELE_STATE_OBJECTIVES = [
+    "ab_paint_wait", "ab_quiet", "ab_orphan", "ab_relic_cnt", "ab_last_relic", "ab_bought",
+    "ab_visit_fight", "ab_visit_elite", "ab_visit_rest",
+    "ab_avoid_ev", "ab_choose_ev", "ab_choose_opt", "ab_choose_br",
+]
+STELE_ARCHIVE_OBJECTIVES = ["ab_stele", "ab_head", "ab_last_stele"]
+STATE_OBJECTIVES = STATE_OBJECTIVES + STELE_STATE_OBJECTIVES
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
     "ab_deaths": "deathCount",
@@ -199,6 +208,7 @@ class Pack:
         self.predicates: dict[str, dict] = {}
         self.tags: dict[str, list[str]] = {"load": [], "tick": []}
         self.meta: dict = {}
+        self.data: dict[str, dict] = {}
 
     def fn(self, name: str, *lines: str) -> None:
         self.functions.setdefault(name, [])
@@ -210,6 +220,10 @@ class Pack:
             raise ConfigError(f"predicate {name}: chance must be in (0,1), got {chance}")
         self.predicates[name] = {"condition": "minecraft:random_chance", "chance": round(float(chance), 10)}
 
+    def data_file(self, rel: str, body: dict) -> None:
+        """额外的 data/<NS>/ 文件（如 advancements/...）；rel 相对 data/<NS>/。"""
+        self.data[rel] = body
+
     def files(self) -> dict[str, str]:
         out: dict[str, str] = {}
         out["pack.mcmeta"] = J({"pack": {"pack_format": self.meta["pack_format"], "description": self.meta["description"]}})
@@ -217,6 +231,8 @@ class Pack:
             out[f"data/{NS}/functions/{name}.mcfunction"] = "\n".join(lines) + "\n"
         for name, body in self.predicates.items():
             out[f"data/{NS}/predicates/{name}.json"] = J(body)
+        for rel, body in self.data.items():
+            out[f"data/{NS}/{rel}"] = J(body)
         for tag, values in self.tags.items():
             out[f"data/minecraft/tags/functions/{tag}.json"] = J({"values": values})
         return out
@@ -250,7 +266,7 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
             seen.add(name)
             specs.append((name, criteria))
 
-    for obj in STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES:
+    for obj in STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES + STELE_ARCHIVE_OBJECTIVES:
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -265,7 +281,7 @@ def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
-                "relics", "routes", "events", "shop"):
+                "relics", "routes", "events", "shop", "stele"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -440,6 +456,10 @@ def validate_config(game: dict) -> None:
         _require(all(cid in ids for cid in fixed), "start_fixed references unknown card id")
 
     validate_v3(game)
+    try:
+        stele_ingame.validate_config(game, ROOT)
+    except stele_ingame.SteleConfigError as exc:
+        raise ConfigError(str(exc)) from exc
 
 
 V3_RELIC_EFFECTS = {"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp",
@@ -618,6 +638,7 @@ class Builder:
         self.node_by_id = {n["id"]: n for n in self.route_nodes}
         self.events = sorted(game.get("events", []), key=lambda e: e["id"])
         self.shop = game.get("shop", {})
+        self.stele_pool: dict = {}
         self.world = game.get("world", {"rooms": {}, "spawn_points": [], "boss_spawn": [13, 1, 20]})
         self.room_order = list(gen_world.ROOM_ORDER)
         self.room_index = {name: i for i, name in enumerate(self.room_order)}
@@ -824,11 +845,31 @@ class Builder:
             p.fn("load", f"scoreboard players add #run {obj} 0")
         for card in self.cards:
             p.fn("load", f"scoreboard players add #run ab_lv{card['id']} 0")
+        # B2 碑林：档案分数用 add 0 零初始化（/reload 不覆盖已有碑林）；静默刻碑检查；重绘碑文
+        p.fn("load", "scoreboard players add #run ab_head 0", "scoreboard players add #run ab_last_stele 0")
+        for slot in range(1, 13):
+            p.fn("load", f"scoreboard players add #st{slot} ab_stele 0")
+        p.fn("load", "scoreboard players add #st_sel ab_stele 0",
+             "scoreboard players add #st_read ab_stele 0", "scoreboard players add #st_mode ab_stele 0")
+        p.fn("load", "execute if score #run ab_phase matches 1..6 unless entity @a[tag=ab_owner] run function abyss:stele/quiet")
+        p.fn("load", "execute if score #run ab_phase matches 8 unless entity @a[tag=ab_owner] run function abyss:stele/quiet")
+        # 区块加载竞态（2026-12-29 实测）：load / schedule 2t 执行时，营地 forceload 区块的实体尚未
+        # 载入世界（约 Done 后 2~3 秒才可见）；此时 kill @e 看不到存档里的旧碑文实体，summon 却照常
+        # 入队，旧实体随后载入 → 碑文叠加成 3 份（12 槽时 72 个展示实体）。所以 load 不直接重绘，
+        # 只置 ab_paint_wait=1；tick 等 4 个角点命中箱（覆盖营地 4 个区块）都出现后再 paint_ready。
+        p.fn("load", "scoreboard players set #run ab_paint_wait 1")
         p.fn("load", f"say {self.game['title']} {self.game['release']} loaded. Use /trigger ab_help set 1")
 
         p.fn("tick",
              "execute as @a at @s run function abyss:player/tick",
-             "execute as @a[tag=ab_owner] at @s run function abyss:run/tick")
+             "execute as @a[tag=ab_owner] at @s run function abyss:run/tick",
+             "function abyss:stele/quiet_tick",
+             "execute in minecraft:overworld if score #run ab_paint_wait matches 1"
+             " if entity @e[type=minecraft:interaction,tag=ab_stele_int_1]"
+             " if entity @e[type=minecraft:interaction,tag=ab_stele_int_4]"
+             " if entity @e[type=minecraft:interaction,tag=ab_stele_int_8]"
+             " if entity @e[type=minecraft:interaction,tag=ab_stele_int_12]"
+             " run function abyss:stele/paint_ready")
 
     def build_arena(self) -> None:
         p = self.pack
@@ -1163,6 +1204,7 @@ class Builder:
             "execute unless score @s ab_vita matches 0.. run scoreboard players add @s ab_vita 0",
             "execute unless score @s ab_death_seen matches 0.. run scoreboard players operation @s ab_death_seen = @s ab_deaths",
             "execute unless entity @s[tag=ab_init] run function abyss:player/init",
+            "execute if score #run ab_quiet matches 1 if entity @s[tag=ab_owner] run function abyss:stele/quiet_greet",
             "function abyss:player/triggers",
         ]
         p.fn("player/tick", *lines)
@@ -1209,6 +1251,8 @@ class Builder:
                 trig_lines.append(f"execute if score @s {t} matches 1.. run function abyss:shop/buy{slot}")
             elif t == "ab_leave":
                 trig_lines.append("execute if score @s ab_leave matches 1.. run function abyss:run/leave")
+            elif t == "ab_read":
+                trig_lines.append("execute if score @s ab_read matches 1.. run function abyss:stele/read_request")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1332,6 +1376,7 @@ class Builder:
             tellraw("@s", text("8. 秘卷带【狂怒】【余震】【壁垒】【猎手】标签；同流派累计层数达到门槛自动激活协同。输入 /trigger ab_deck set 1 可随时查看构筑与协同进度。", "aqua")),
             tellraw("@s", text("9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生），战利品与强度随词缀变化。", "gold")),
             tellraw("@s", text("10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 8 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。", "gold")),
+            tellraw("@s", text(self.game["stele"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。", "red")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
@@ -2140,7 +2185,10 @@ class Builder:
             "title @s subtitle " + J([text("三幕皆破，王座上的回响终于沉寂。", "yellow")]),
             "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1.0 1.0",
             "function abyss:finish/summary",
+            "scoreboard players set #st_mode ab_stele 1",
+            "function abyss:stele/carve",
             "function abyss:run/cleanup",
+            "function abyss:stele/notify",
         )
         p.fn(
             "finish/defeat",
@@ -2150,7 +2198,10 @@ class Builder:
             "title @s subtitle " + J([text("已得印记留了下来，下一次带着构筑回来。", "gray")]),
             "playsound minecraft:entity.wither.death master @s ~ ~ ~ 0.6 1.0",
             "function abyss:finish/summary",
+            "scoreboard players set #st_mode ab_stele 2",
+            "function abyss:stele/carve",
             "function abyss:run/cleanup",
+            "function abyss:stele/notify",
         )
         p.fn(
             "finish/abandon",
@@ -2159,7 +2210,10 @@ class Builder:
             "title @s title " + J([text("已离开深渊", "gray", bold=True)]),
             "title @s subtitle " + J([text("已获得的印记会保留。", "gray")]),
             "function abyss:finish/summary",
+            "scoreboard players set #st_mode ab_stele 3",
+            "function abyss:stele/carve",
             "function abyss:run/cleanup",
+            "function abyss:stele/notify",
         )
         camp_x, camp_y, camp_z = self.room_center("camp")
         p.fn(
@@ -2262,6 +2316,8 @@ class Builder:
             p.fn(
                 f"relic/obtain/{rid}",
                 f"scoreboard players set #run ab_relic{rid} 1",
+                "scoreboard players add #run ab_relic_cnt 1",
+                f"scoreboard players set #run ab_last_relic {rid}",
                 "scoreboard players set #ok ab_tmp 1",
                 tellraw("@s", ic("relic"), text(" 获得遗物：", "light_purple", bold=True),
                         text(relic["name"], "light_purple", bold=True),
@@ -2408,9 +2464,12 @@ class Builder:
                 (1, 1, "岔路 · 血战", "血战开始——清空敌人后继续前行。", "entity.zombie.ambient"),
                 (2, 2, "岔路 · 精英伏击", "精英现身——击败它以获得遗物。", "entity.wither.spawn")):
             key = self.node_by_id[nid]["key"]
+            visit_line = {"fight": "scoreboard players set #run ab_visit_fight 1",
+                          "elite": "scoreboard players set #run ab_visit_elite 1"}[key]
             p.fn(
                 f"route/arrive_{key}",
                 "function abyss:draft/clear_offers",
+                visit_line,
                 "scoreboard players set #run ab_phase 1",
                 "function abyss:run/effects",
                 "function abyss:run/wave_start",
@@ -2427,6 +2486,7 @@ class Builder:
         p.fn(
             "route/arrive_rest",
             "function abyss:draft/clear_offers",
+            "scoreboard players set #run ab_visit_rest 1",
             *([f"effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
             "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal",
             "playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
@@ -2598,15 +2658,28 @@ class Builder:
                          f"execute if score #ok ab_tmp matches 1 run function abyss:event/opt/{eid}/{s}/s",
                          f"execute if score #ok ab_tmp matches 0 run function abyss:event/opt/{eid}/{s}/f")
                     p.fn(f"event/opt/{eid}/{s}/s",
+                         f"scoreboard players set #run ab_choose_ev {eid}",
+                         f"scoreboard players set #run ab_choose_opt {s}",
+                         "scoreboard players set #run ab_choose_br 1",
                          f"function abyss:event/fx/{eid}/{s}/s",
                          tellraw("@s", text(opt["result"], "green")))
                     p.fn(f"event/opt/{eid}/{s}/f",
+                         f"scoreboard players set #run ab_choose_ev {eid}",
+                         f"scoreboard players set #run ab_choose_opt {s}",
+                         "scoreboard players set #run ab_choose_br 0",
                          f"function abyss:event/fx/{eid}/{s}/f",
                          tellraw("@s", text(opt["result_fail"], "yellow")))
                     p.fn(f"event/fx/{eid}/{s}/s", *self._event_fx_lines(opt["success"]))
                     p.fn(f"event/fx/{eid}/{s}/f", *self._event_fx_lines(opt["fail"]))
                 else:
+                    if stele_ingame.is_avoidance(opt, s):
+                        track = [f"scoreboard players set #run ab_avoid_ev {eid}"]
+                    else:
+                        track = [f"scoreboard players set #run ab_choose_ev {eid}",
+                                 f"scoreboard players set #run ab_choose_opt {s}",
+                                 "scoreboard players set #run ab_choose_br 1"]
                     p.fn(f"event/opt/{eid}/{s}",
+                         *track,
                          f"function abyss:event/fx/{eid}/{s}",
                          tellraw("@s", text(opt["result"], "green")))
                     p.fn(f"event/fx/{eid}/{s}", *self._event_fx_lines(opt["effects"]))
@@ -2714,6 +2787,7 @@ class Builder:
         p.fn("shop/buy1_do",
              f"scoreboard players remove @s ab_gold {rcost}",
              "scoreboard players set #run ab_bought1 1",
+             "scoreboard players set #run ab_bought 1",
              "function abyss:relic/grant_random",
              "function abyss:shop/show",
              "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
@@ -2734,6 +2808,7 @@ class Builder:
              "function abyss:reward/card_random",
              f"execute if score #ok ab_tmp matches 1.. run scoreboard players remove @s ab_gold {ccost}",
              "execute if score #ok ab_tmp matches 1.. run scoreboard players set #run ab_bought2 1",
+             "execute if score #ok ab_tmp matches 1.. run scoreboard players set #run ab_bought 2",
              "execute if score #ok ab_tmp matches 0 run "
              + tellraw("@s", text("没有可用的秘卷（可能都已满级），金币未扣。", "yellow")),
              "function abyss:shop/show")
@@ -2790,6 +2865,7 @@ class Builder:
                 lines.append(
                     f"execute in minecraft:overworld run summon minecraft:marker "
                     f"{crowd(ox + dx)} {crowd(oy + dy)} {crowd(oz + dz)} {{Tags:[\"ab_gate\"]}}")
+        lines += stele_ingame.world_setup_lines(self.game)
         p.fn("world/setup", *lines)
 
     # ----- M1-2: world rooms / walking between rooms
@@ -3070,32 +3146,36 @@ class Builder:
             for s in range(1, self.stages + 1):
                 stage_lines.append(
                     f"execute if score #run ab_act matches {a} if score #run ab_stage matches {s} run "
-                    f"scoreboard players set {holder(f'§7第 §f{a}§7幕·§f{s}§7阶段')} ab_hud 9")
+                    f"scoreboard players set {holder(f'§7第§f{a}§7幕·§f{s}§7阶段')} ab_hud 9")
         p.fn("hud/stage", *stage_lines)
 
-        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命 §f{v}')} ab_hud 8"
+        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命§f{v}')} ab_hud 8"
                     for v in range(0, 80)]
-        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命 §f80+')} ab_hud 8")
+        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命§f80+')} ab_hud 8")
         p.fn("hud/hp", *hp_lines)
 
-        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币 §f{v}')} ab_hud 7"
+        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币§f{v}')} ab_hud 7"
                       for v in range(0, 200)]
-        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币 §f200+')} ab_hud 7")
+        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币§f200+')} ab_hud 7")
         p.fn("hud/gold", *gold_lines)
 
-        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记 §f{v}')} ab_hud 6"
+        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记§f{v}')} ab_hud 6"
                       for v in range(0, 100)]
-        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记 §f100+')} ab_hud 6")
+        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记§f100+')} ab_hud 6")
         p.fn("hud/marks", *mark_lines)
 
-        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物 §f{c}/{len(relics)}')} ab_hud 5"
+        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物§f{c}/{len(relics)}')} ab_hud 5"
                        for c in range(0, len(relics) + 1)]
         p.fn("hud/relics", *relic_lines)
 
-        kill_lines = [f"execute if score #run ab_kills matches {v} run scoreboard players set {holder(f'§a连杀 §f{v}')} ab_hud 4"
+        kill_lines = [f"execute if score #run ab_kills matches {v} run scoreboard players set {holder(f'§a连杀§f{v}')} ab_hud 4"
                       for v in range(0, 100)]
-        kill_lines.append(f"execute if score #run ab_kills matches 100.. run scoreboard players set {holder('§a连杀 §f100+')} ab_hud 4")
+        kill_lines.append(f"execute if score #run ab_kills matches 100.. run scoreboard players set {holder('§a连杀§f100+')} ab_hud 4")
         p.fn("hud/kills", *kill_lines)
+
+    def build_stele(self) -> None:
+        """B2 营地碑林：生成 abyss:stele/* 函数与读碑进度；world/setup 追加行由 build_world 取。"""
+        self.stele_pool = stele_ingame.build(self.pack, self.game)
 
     def build_all(self) -> Pack:
         p = self.pack
@@ -3119,6 +3199,7 @@ class Builder:
         self.build_events()
         self.build_shop()
         self.build_presentation()
+        self.build_stele()
         self.build_world()
         self.build_rooms()
         self.build_spawns()

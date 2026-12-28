@@ -1,4 +1,5 @@
 function abyss:draft/clear_offers
+scoreboard players set #run ab_visit_fight 1
 scoreboard players set #run ab_phase 1
 function abyss:run/effects
 function abyss:run/wave_start

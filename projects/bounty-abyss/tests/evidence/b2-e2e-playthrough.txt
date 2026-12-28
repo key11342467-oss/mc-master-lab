@@ -1,0 +1,120 @@
+# B2 营地碑林实机 E2E 报告（e2e_b2.py）
+
+- 时间：2026-12-29 03:47:57（Asia/Shanghai）
+- 环境：worktree `D:\Workspace\Mcproj-b2` 分支 `v4-b2-camp-stele`；探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/聊天/断线重连）
+- 版本：git HEAD ``（见证据目录；数据包 757 files，函数 678，含 B2 新增 63 函数/6 谓词/1 进度）
+- 结果：**91 PASS / 0 FAIL / 91 项**（exit=0）
+
+## 判据与结果
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 1 | 部署 B2 数据包到探针服 | PASS | 767 files -> bounty_abyss |
+| 2 | 服务端启动（b2-a） | PASS | Done +13.1s |
+| 3 | 数据包 banner 出现（b2-a） | PASS | [03:46:52] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 4 | 服务端已启用 bounty_abyss 数据包 | PASS | There are 3 data pack(s) enabled: [vanilla (built-in)], [fabric (Fabric mod)], [file/bounty_abyss (world)] |
+| 5 | 清场：run 指针/静默标记全 0 | PASS |  |
+| 6 | 清场：#st1..#st12 全 0 | PASS |  |
+| 7 | 清场：无残留碑文展示实体 | PASS |  |
+| 8 | 清场：无残留 interaction 命中箱 | PASS |  |
+| 9 | 真实玩家（mineflayer）登录并出生 | PASS | {'t': '2026-12-28T19:46:59.792Z', 'ev': 'spawn', 'gen': 1, 'pos': {'x': 1869.5, 'y': 252, 'z': 2093.5}, 'health': None} |
+| 10 | 进服后开局前 phase=0 | PASS |  |
+| 11 | 真实玩家 /trigger ab_start set 1 → phase=2 | PASS |  |
+| 12 | 开局后玩家被传送到入口大厅 | PASS | (1917.5, 252.0, 2093.5) |
+| 13 | 开局后玩家带 ab_owner 标记 | PASS |  |
+| 14 | world/setup 摆放 12 座碑身（抛光深板岩 + 錾制深板岩 + 灯笼） | PASS |  |
+| 15 | world/setup 召唤 12 个 interaction 命中箱 | PASS | count=12 |
+| 16 | 12 个命中箱 tag 精确为 ab_stele_int_1..12 | PASS |  |
+| 17 | 12 个命中箱坐标 = (碑 x+0.5, 252.0, 碑 z+0.5) | PASS |  |
+| 18 | 首局开局：碑林全空（无题名/正文展示实体） | PASS |  |
+| 19 | finish/victory → ab_head=1、ab_last_stele=1、phase=0 | PASS |  |
+| 20 | 槽 1 刻入 boss 桶碑文 | PASS | pid=18 boss=[17, 18, 19] |
+| 21 | 其余 11 槽仍为空 | PASS |  |
+| 22 | 胜利后玩家聊天栏收到「碑林记下了这一局」+ 读碑按钮 | PASS |  |
+| 23 | 碑文展示实体 = 2（仅槽 1：题名 1 + 正文 1 行） | PASS |  |
+| 24 | 槽 1 碑文：题名「第 1 碑 · 终章」+ 正文与池中 pid 一致、金色题名/白色正文 | PASS |  |
+| 25 | 刻碑后清场：玩家回到营地 | PASS | (1869.5, 252.0, 2093.5) |
+| 26 | 清场后 ab_owner 标记已移除 | PASS |  |
+| 27 | 清场后无残留敌人/锚点 | PASS |  |
+| 28 | 读碑 1：聊天栏依次出现题名「第 1 碑 · 终章」+ 1 行正文 | PASS |  |
+| 29 | 读碑 13（最近的碑）→ 槽 1 题名 + 正文 | PASS |  |
+| 30 | 读空槽 2 → 「（第 2 块碑还空着。）」 | PASS | ['【第 1 碑 · 终章】', '  第三个尽头的门，开着一道缝。', 'Triggered [ab_read] (set value to 2)', '（第 2 块碑还空着。）'] |
+| 31 | 读越界编号 99 → 编号提示 | PASS | ['Triggered [ab_read] (set value to 2)', '（第 2 块碑还空着。）', 'Triggered [ab_read] (set value to 99)', '碑的编号是 1 到 12；13 是最近的碑 |
+| 32 | 再次开局（败北局）→ phase=2 | PASS |  |
+| 33 | finish/defeat → ab_head=2、ab_last_stele=2 | PASS |  |
+| 34 | 槽 2 刻入 death_1 桶碑文 | PASS | pid=6 death_1=[5, 6] |
+| 35 | 槽 1 未被覆盖、head=2 | PASS |  |
+| 36 | 败北后玩家收到刻碑提示 | PASS |  |
+| 37 | 碑文展示实体 = 4（槽 1+2：题名+正文行） | PASS |  |
+| 38 | 槽 2 碑文：题名「第 2 碑 · 未竟」+ 正文与池中 pid 一致 | PASS |  |
+| 39 | 读碑 2：聊天栏依次出现题名「第 2 碑 · 未竟」+ 1 行正文 | PASS |  |
+| 40 | 读碑 13 → 最近的碑变成槽 2 | PASS |  |
+| 41 | 再次开局（放弃局）→ phase=2 | PASS |  |
+| 42 | 真实玩家 /trigger ab_abandon set 1 → 槽 3 刻碑、phase=0、head=3 | PASS |  |
+| 43 | 槽 3 刻入 abandon_1 桶碑文 | PASS | pid=11 abandon_1=[11, 12] |
+| 44 | 放弃后玩家收到刻碑提示 | PASS |  |
+| 45 | 碑文展示实体 = 6（槽 1..3） | PASS |  |
+| 46 | 槽 3 碑文：题名「第 3 碑 · 自去」+ 正文与池中 pid 一致 | PASS |  |
+| 47 | 读碑 3：聊天栏依次出现题名「第 3 碑 · 自去」+ 1 行正文 | PASS |  |
+| 48 | 再次开局（静默局）→ phase=2 | PASS |  |
+| 49 | 玩家真实断线（bot quit → end） | PASS | {'t': '2026-12-28T19:47:08.390Z', 'ev': 'end', 'gen': 1, 'reason': 'disconnect.quitting'} |
+| 50 | 断线后 ab_orphan 开始累计 | PASS |  |
+| 51 | 断线约 200 tick 后静默刻碑（ab_quiet=1） | PASS | elapsed=10.2s ok=True |
+| 52 | 静默刻碑后 head=4、phase=0、orphan 归零 | PASS |  |
+| 53 | 槽 4（全新局无事件/无遗物/无节点）落白碑桶 | PASS | pid=2 white=[1, 2, 3, 4] |
+| 54 | 静默刻碑后碑文展示实体 = 8（刻碑即重绘，槽 1..4） | PASS |  |
+| 55 | 槽 4 碑文：题名「第 4 碑 · 无字」+ 白碑正文 | PASS |  |
+| 56 | 玩家重进（bot join → spawn） | PASS |  |
+| 57 | 重进后 quiet_greet：聊天栏出现「上一局没有走到尽头，碑替你记下了。」+ 读碑按钮 | PASS |  |
+| 58 | quiet_greet 后 ab_quiet=0、phase=0、ab_owner 已移除 | PASS |  |
+| 59 | quiet_greet 清场：玩家回到营地 | PASS | (1869.5, 252.0, 2093.5) |
+| 60 | quiet_greet 后碑文仍为 4 块（8 个展示实体） | PASS |  |
+| 61 | 读碑 4：聊天栏依次出现题名「第 4 碑 · 无字」+ 1 行正文 | PASS |  |
+| 62 | 读碑 13 → 最近的碑变成槽 4（静默局） | PASS |  |
+| 63 | 服务端干净停止且端口释放（restart-1） | PASS | clean=True released=True rc=0 |
+| 64 | 服务端启动（b2-b） | PASS | Done +17.6s |
+| 65 | 数据包 banner 出现（b2-b） | PASS | [03:47:41] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 66 | 重启后玩家重新登录 | PASS |  |
+| 67 | 重启后 bounty_abyss 仍启用 | PASS |  |
+| 68 | 重启后 #st1..#st4 保持不变 | PASS | before={1: 18, 2: 6, 3: 11, 4: 2} after={1: 18, 2: 6, 3: 11, 4: 2} |
+| 69 | 重启后 ab_head=4、ab_last_stele=4 持久 | PASS |  |
+| 70 | 重启后 quiet/phase 归零（load 初始化） | PASS |  |
+| 71 | 重启后（区块载入后 paint_ready 重绘）碑文展示实体 = 8 | PASS | count=8 |
+| 72 | 重启后 12 个 interaction 命中箱持久 | PASS | count=12 |
+| 73 | 重启后槽 1..4 题名/正文与重启前一致 | PASS |  |
+| 74 | 读碑 1：聊天栏依次出现题名「第 1 碑 · 终章」+ 1 行正文 | PASS |  |
+| 75 | 读碑 4：聊天栏依次出现题名「第 4 碑 · 无字」+ 1 行正文 | PASS |  |
+| 76 | 重启后读空槽 5 → 仍为空碑提示 | PASS |  |
+| 77 | 重启后读碑 13 → 槽 4 题名 + 正文 | PASS |  |
+| 78 | 再 8 次放弃刻碑：槽 5..12 依次填入（abandon_1）、head=12 | PASS |  |
+| 79 | 12 槽全部非空 | PASS |  |
+| 80 | 12 槽碑文展示实体 = 24（Σ 题名 1 + 正文行 1~2） | PASS |  |
+| 81 | 槽 5..12 均为 abandon_1 桶（mode 3） | PASS |  |
+| 82 | 回绕局开局 → phase=2 | PASS |  |
+| 83 | 第 9 次刻碑 → head 回绕到 1、ab_last_stele=1 | PASS |  |
+| 84 | 槽 1 被新碑覆盖（abandon_1 桶，替换旧的终章碑） | PASS | old=18 new=11 |
+| 85 | 槽 12 未被误改（题名/正文原样保留；忽略重绘后必变的 UUID） | PASS |  |
+| 86 | 回绕后碑文展示实体 = 24（12 槽重绘后与池中行数一致） | PASS |  |
+| 87 | 回绕后槽 1 碑文：题名「第 1 碑 · 自去」+ 新正文（重绘生效） | PASS |  |
+| 88 | 回绕后读碑 13 → 槽 1 新碑（最近 = 回绕后的槽 1） | PASS |  |
+| 89 | 读碑 12：聊天栏依次出现题名「第 12 碑 · 自去」+ 1 行正文 | PASS |  |
+| 90 | 服务端日志无失败/未知函数/异常/卡顿告警 | PASS | {} |
+| 91 | 服务端干净停止且端口释放（final） | PASS | clean=True released=True rc=0 |
+
+## 口径与边界
+
+- 真实玩家动作：`/trigger ab_start set 1`、`/trigger ab_abandon set 1`、`/trigger ab_read set N` 均由 mineflayer 客户端以聊天命令发送；断线/重连为真实客户端断开与重新登录；notify / quiet_greet / 读碑题名与正文均取自玩家聊天栏（协议层 message/title 事件）。
+- RCON 仅用于：状态读取（scoreboard/data get/execute if）、部署后的清场初始化、`execute as <玩家> run function abyss:finish/victory|defeat|abandon` 模拟终局（战斗过程与胜利判定不在 B2 范围）、停服；未用 RCON 传送/改方块/改局内分数（清场初始化除外）。
+- **未验证**：① 真人客户端右键碑身 interaction → advancement `player_interacted_with_entity` → `stele/read_adv` 链路（本脚本用 `/advancement grant` 做了协议层替身探针，见 notes；真实右键仍需真人客户端）；② 玩家肉眼观感（题名/正文位置、字号 0.85、金色/白色、灯笼与碑身在营地里的实际画面、亮度）；③ 多玩家并发/多人各自进度；④ 静默的 200 tick 计时只在「无任何 ab_owner 玩家在线」时累计（单机/单人语义），多人服务器语义未定义。
+- 数据包证据：`b2-e2e-rcon.jsonl`（每条 RCON 命令与原始响应）、`b2-e2e-bot.jsonl`（bot 协议事件）、`b2-e2e-server.log`（本次服务端日志）。
+
+## 备注 / 观察
+
+- advancement reward 探针（/advancement grant only abyss:stele_read）：触发了读碑输出 → rewards.function 链路可用（真实右键仍需真人客户端验证）
+- 服务端日志 WARN 行数: 6；样例: [03:47:32] [main/WARN]: Method overwrite conflict for getConnection in fabric-networking-api-v1.mixins.json:accessor.ServerPlayNetworkHandlerAccessor from mod f
+- 已把主树 main 的 pack 部署回探针服（B2 包已被替换回去）
+
+## 清理
+
+- 探针服已 `stop` 并确认 25567/25577 释放；bot 进程退出；主树 main 的 pack 已部署回探针服（避免影响主树后续 e2e）。
+

@@ -10,5 +10,6 @@ tellraw @s [{"text":"7. 死亡或放弃会结束本局，已获得的深渊印�
 tellraw @s [{"text":"8. 秘卷带【狂怒】【余震】【壁垒】【猎手】标签；同流派累计层数达到门槛自动激活协同。输入 /trigger ab_deck set 1 可随时查看构筑与协同进度。","color":"aqua"}]
 tellraw @s [{"text":"9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生），战利品与强度随词缀变化。","color":"gold"}]
 tellraw @s [{"text":"10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 8 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。","color":"gold"}]
+tellraw @s [{"text":"11. 营地环着十二块碑（碑林）：每局结束——不论胜败、放弃，或中途离开——都会刻下一块记着你这一局的碑。右键碑身或 /trigger ab_read set 1..12 读碑（13 读最近的碑）。","color":"aqua"}]
 tellraw @s [{"text":"注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。","color":"red"}]
 tellraw @s [{"text":"[ 开始挑战 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_start set 1"},"hoverEvent":{"action":"show_text","contents":"开始一局悬赏深渊"}},{"text":"   "},{"text":"[ 关闭 ]","color":"gray","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_help set 1"},"hoverEvent":{"action":"show_text","contents":"关闭提示"}}]

@@ -1,4 +1,5 @@
 function abyss:draft/clear_offers
+scoreboard players set #run ab_visit_rest 1
 effect give @s minecraft:instant_health 1 1 true
 execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal
 playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0

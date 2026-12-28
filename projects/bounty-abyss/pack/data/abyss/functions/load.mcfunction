@@ -47,11 +47,27 @@ scoreboard objectives add ab_room dummy
 scoreboard objectives add ab_next dummy
 scoreboard objectives add ab_bgm dummy
 scoreboard objectives add ab_guide dummy
+scoreboard objectives add ab_paint_wait dummy
+scoreboard objectives add ab_quiet dummy
+scoreboard objectives add ab_orphan dummy
+scoreboard objectives add ab_relic_cnt dummy
+scoreboard objectives add ab_last_relic dummy
+scoreboard objectives add ab_bought dummy
+scoreboard objectives add ab_visit_fight dummy
+scoreboard objectives add ab_visit_elite dummy
+scoreboard objectives add ab_visit_rest dummy
+scoreboard objectives add ab_avoid_ev dummy
+scoreboard objectives add ab_choose_ev dummy
+scoreboard objectives add ab_choose_opt dummy
+scoreboard objectives add ab_choose_br dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
 scoreboard objectives add ab_death_seen dummy
 scoreboard objectives add ab_tmp dummy
+scoreboard objectives add ab_stele dummy
+scoreboard objectives add ab_head dummy
+scoreboard objectives add ab_last_stele dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_start trigger
@@ -67,6 +83,7 @@ scoreboard objectives add ab_shop1 trigger
 scoreboard objectives add ab_shop2 trigger
 scoreboard objectives add ab_shop3 trigger
 scoreboard objectives add ab_leave trigger
+scoreboard objectives add ab_read trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -162,6 +179,19 @@ scoreboard players add #run ab_room 0
 scoreboard players add #run ab_next 0
 scoreboard players add #run ab_bgm 0
 scoreboard players add #run ab_guide 0
+scoreboard players add #run ab_paint_wait 0
+scoreboard players add #run ab_quiet 0
+scoreboard players add #run ab_orphan 0
+scoreboard players add #run ab_relic_cnt 0
+scoreboard players add #run ab_last_relic 0
+scoreboard players add #run ab_bought 0
+scoreboard players add #run ab_visit_fight 0
+scoreboard players add #run ab_visit_elite 0
+scoreboard players add #run ab_visit_rest 0
+scoreboard players add #run ab_avoid_ev 0
+scoreboard players add #run ab_choose_ev 0
+scoreboard players add #run ab_choose_opt 0
+scoreboard players add #run ab_choose_br 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0
@@ -190,4 +220,24 @@ scoreboard players add #run ab_lv25 0
 scoreboard players add #run ab_lv26 0
 scoreboard players add #run ab_lv27 0
 scoreboard players add #run ab_lv28 0
+scoreboard players add #run ab_head 0
+scoreboard players add #run ab_last_stele 0
+scoreboard players add #st1 ab_stele 0
+scoreboard players add #st2 ab_stele 0
+scoreboard players add #st3 ab_stele 0
+scoreboard players add #st4 ab_stele 0
+scoreboard players add #st5 ab_stele 0
+scoreboard players add #st6 ab_stele 0
+scoreboard players add #st7 ab_stele 0
+scoreboard players add #st8 ab_stele 0
+scoreboard players add #st9 ab_stele 0
+scoreboard players add #st10 ab_stele 0
+scoreboard players add #st11 ab_stele 0
+scoreboard players add #st12 ab_stele 0
+scoreboard players add #st_sel ab_stele 0
+scoreboard players add #st_read ab_stele 0
+scoreboard players add #st_mode ab_stele 0
+execute if score #run ab_phase matches 1..6 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
+execute if score #run ab_phase matches 8 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
+scoreboard players set #run ab_paint_wait 1
 say 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1
