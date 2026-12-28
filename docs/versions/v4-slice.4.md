@@ -46,7 +46,7 @@
 | 实机：B2 回归（B4 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL | **PASS** |
 | 实机：B3 回归（B4 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | PASS |
 | 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.4.zip`（882 条目，1,170,835 B，sha256 `318d4d9251a896cca6fcf99d565c0def2ad6f92c89e94610bd0cb3d061eccfd4`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1/2/3 的 zip 未被改动 | **PASS** |
-| CI（GitHub Actions，Linux 离线） | run `TBD_CI`（`TBD_B4`）→ `success` | PASS |
+| CI（GitHub Actions，Linux 离线） | run `52411614721`（`7c1c42c`）→ `success` | PASS |
 | 真人观感 / 真人鼠标右键 / 多人 | 未做（浮字大小/位置与可读性、滑石等待手感、音效与 HUD 第 7 行的屏幕观感、真人鼠标右键/踩踏触发、多人并发；协议层真实右键 D3 已过） | **未验证** |
 | `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定）；本切片未重跑（`test_e2e_v4.py` 175 PASS 保持） | **部分验证（不稳定）** |
 
@@ -103,5 +103,5 @@ python tools\e2e_b3.py              # 106 PASS / 0 FAIL（B3 回归）
 
 ## 8. 提交与 CI
 
-- `TBD_B4`：B4 特性（`verb_ingame.py`/`verb_texts.*`/`e2e_b4.py`/`b4_verb_bot.mjs`/`test_e2e_b4.py`/`test_verb_ingame.py`/`game.json`/`build.py`/`pack/`）+ 实机证据 + 切片 4（`make_slice.py`/`test_slice.py`/`dist/bounty-abyss-v4.0.0-slice.4.zip`）+ 文档（`v4-slice.4.md`、`b4-verb.md`、`b4-verb-texts.md`、`b4-verb-e2e.md`、README/versions/taskboard/daily/ci）；含实机根因修复：`verb_touch` 36 条 + `stele_read` 12 条单 criterion 进度拆分。
-- `TBD_DOC`：文档回填 + tag `v4.0.0-slice.4`；push `origin/main` + tag；CI run `TBD_CI` success；切片 4 包：882 条目，1,170,835 B，sha256 `318d4d9251a896cca6fcf99d565c0def2ad6f92c89e94610bd0cb3d061eccfd4`。
+- `7c1c42c`：B4 特性（`verb_ingame.py`/`verb_texts.*`/`e2e_b4.py`/`b4_verb_bot.mjs`/`test_e2e_b4.py`/`test_verb_ingame.py`/`game.json`/`build.py`/`pack/`）+ 实机证据 + 切片 4（`make_slice.py`/`test_slice.py`/`dist/bounty-abyss-v4.0.0-slice.4.zip`）+ 文档（`v4-slice.4.md`、`b4-verb.md`、`b4-verb-texts.md`、`b4-verb-e2e.md`、README/versions/taskboard/daily/ci）；含实机根因修复：`verb_touch` 36 条 + `stele_read` 12 条单 criterion 进度拆分。
+- `文档回填提交（docs: B4/切片 4 回填）`：文档回填 + tag `v4.0.0-slice.4`；push `origin/main` + tag；CI run `52411614721` success；切片 4 包：882 条目，1,170,835 B，sha256 `318d4d9251a896cca6fcf99d565c0def2ad6f92c89e94610bd0cb3d061eccfd4`。
