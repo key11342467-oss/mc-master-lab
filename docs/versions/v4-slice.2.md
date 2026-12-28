@@ -1,7 +1,7 @@
 # V4 切片 2 · 碑林（4.0.0-slice.2）
 
 > 状态：**已验证并发布**（离线全绿 + B2 实机 91 项全绿；M1-5 自动通关部分验证 / 不稳定）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
-> 发布：合并 `8ba5603`（B2 分支 → main；B2 `e86ada2`/`e2a5f2f`，M1-5/HUD `0f241e8`）+ 收口 `ed7e096`；push `origin/main` 后打 tag `v4.0.0-slice.2`；CI run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065) → `success`（2026-12-28T20:17:01Z）
+> 发布：合并 `8ba5603`（B2 分支 → main；B2 `e86ada2`/`e2a5f2f`，M1-5/HUD `0f241e8`）+ 收口 `ed7e096` + 文档回填 `7635f30`（tag 指向）；push `origin/main` + tag `v4.0.0-slice.2`；CI：run [52377122065](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377122065)（`ed7e096`）→ `success`（2026-12-28T20:17:01Z）、run [52377568349](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52377568349)（`7635f30`，tag 所指）→ `success`（20:19:30Z）
 > 发布包：`projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.2.zip`（770 条目，1,104,052 字节，sha256 `391e8eb5fbe79f17769364188f8e8620a73418e89022eb89299a0970b600e40e`）
 > 定位：切片 1 解决了「把一局搬进十间 3D 房间」；切片 2 补上**局与局之间的世界记忆**——每局结束（胜、败、放弃、或中途离开）都在营地碑林刻下一块战记碑。仍是 V4 预览，**不是 V4 正式版**（不含游侠、九室、B3+ 碑名系统与最终平衡）。
 
