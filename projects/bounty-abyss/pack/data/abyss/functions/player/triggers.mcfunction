@@ -16,6 +16,7 @@ execute if score @s ab_verb matches 1.. run function abyss:verb/request
 execute if score @s ab_word matches 1..9 run function abyss:confirm/save
 execute if score @s ab_word matches 10.. run function abyss:confirm/bad
 execute if score @s ab_soothe matches 1.. run function abyss:presence/soothe
+execute if score @s ab_altar matches 1.. run function abyss:word_altar/offer
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
 scoreboard players set @s ab_abandon 0
@@ -33,6 +34,7 @@ scoreboard players set @s ab_read 0
 scoreboard players set @s ab_verb 0
 scoreboard players set @s ab_word 0
 scoreboard players set @s ab_soothe 0
+scoreboard players set @s ab_altar 0
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help
 scoreboard players enable @s ab_abandon
@@ -50,3 +52,4 @@ scoreboard players enable @s ab_read
 scoreboard players enable @s ab_verb
 scoreboard players enable @s ab_word
 scoreboard players enable @s ab_soothe
+scoreboard players enable @s ab_altar

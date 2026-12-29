@@ -24,6 +24,7 @@ import verb_ingame  # noqa: E402
 import confirm_ingame  # noqa: E402
 import flip_ingame  # noqa: E402
 import presence_ingame  # noqa: E402
+import word_altar_ingame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
@@ -58,7 +59,7 @@ TAG_INFO = {
 
 TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy",
             "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read", "ab_verb",
-            "ab_word", "ab_soothe"]
+            "ab_word", "ab_soothe", "ab_altar"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
@@ -92,6 +93,9 @@ PRESENCE_STATE_OBJECTIVES = ["ab_presence", "ab_pres_pose", "ab_pres_beat", "ab_
 VERB_ARCHIVE_OBJECTIVES = ["ab_vflag"]
 # B5 确认协议：ab_confirm = 档案 objective（9 个房词、9 个翻面旗、本局翻面数）；load 用 add 0 零初始化。
 CONFIRM_ARCHIVE_OBJECTIVES = ["ab_confirm"]
+# B10 投词祭坛：ab_waltar = 档案 objective（玩家持字、12 块碑名的磨损位、桥/水/路是否已长出）；
+# 随 /reload 保留、不随 run/reset_scores 清零；load 用 add 0 零初始化假玩家分数。
+WORD_ALTAR_ARCHIVE_OBJECTIVES = ["ab_waltar"]
 STATE_OBJECTIVES = (STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
                     + PRESENCE_STATE_OBJECTIVES)
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
@@ -289,7 +293,7 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
 
     for obj in (STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES
                 + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES + VERB_ARCHIVE_OBJECTIVES
-                + CONFIRM_ARCHIVE_OBJECTIVES):
+                + CONFIRM_ARCHIVE_OBJECTIVES + WORD_ALTAR_ARCHIVE_OBJECTIVES):
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -305,7 +309,7 @@ def validate_config(game: dict) -> None:
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
                 "relics", "routes", "events", "shop", "stele", "echo", "verb", "confirm", "flip",
-                "presence"):
+                "presence", "word_altar"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -503,6 +507,10 @@ def validate_config(game: dict) -> None:
     try:
         presence_ingame.validate_presence(game)
     except presence_ingame.PresenceConfigError as exc:
+        raise ConfigError(str(exc)) from exc
+    try:
+        word_altar_ingame.validate_config(game, ROOT)
+    except word_altar_ingame.WordAltarConfigError as exc:
         raise ConfigError(str(exc)) from exc
 
 
@@ -910,6 +918,8 @@ class Builder:
         p.fn("load", *verb_ingame.load_lines())
         # B5 确认协议：档案分数零初始化（add 0，/reload 不覆盖词与翻面状态）
         p.fn("load", *confirm_ingame.load_lines())
+        # B10 投词祭坛：档案分数零初始化（add 0，/reload 不覆盖磨损碑名与长出的一寸）
+        p.fn("load", *word_altar_ingame.load_lines(self.game))
         p.fn("load", f"say {self.game['title']} {self.game['release']} loaded. Use /trigger ab_help set 1")
 
         p.fn("tick",
@@ -1318,6 +1328,9 @@ class Builder:
             elif t == "ab_soothe":
                 # B9 存在型精英：1 安抚 / 2 摆脱
                 trig_lines.append("execute if score @s ab_soothe matches 1.. run function abyss:presence/soothe")
+            elif t == "ab_altar":
+                # B10 投词祭坛：1.. 投下随身携带的字（与右键祭坛 interaction 同入口）
+                trig_lines.append("execute if score @s ab_altar matches 1.. run function abyss:word_altar/offer")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1447,6 +1460,7 @@ class Builder:
             tellraw("@s", text(self.game["stele"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text(self.game["verb"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text(self.game["confirm"]["messages"]["help_line"], "aqua")),
+            tellraw("@s", text(self.game["word_altar"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。", "red")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
@@ -1496,6 +1510,8 @@ class Builder:
             "function abyss:confirm/reset",
             # B3 三回响 apply 必须在 world/setup（重放房间方块）与 reset_scores（清 ab_hit_fork）之后
             "function abyss:echo/apply",
+            # B10 投词祭坛 apply 也在 world/setup 之后：按已长出标记把桥 / 水 / 路重新放回奇遇房
+            "function abyss:word_altar/apply",
             "scoreboard players set #run ab_room 1",
             "scoreboard players set #run ab_phase 2",
             "scoreboard players set #run ab_act 1",
@@ -3188,6 +3204,7 @@ class Builder:
                     f"{crowd(ox + dx)} {crowd(oy + dy)} {crowd(oz + dz)} {{Tags:[\"ab_gate\"]}}")
         lines += stele_ingame.world_setup_lines(self.game)
         lines += verb_ingame.world_setup_lines(self.game)
+        lines += word_altar_ingame.world_setup_lines(self.word_altar_ctx)
         p.fn("world/setup", *lines)
 
     # ----- M1-2: world rooms / walking between rooms
@@ -3532,6 +3549,10 @@ class Builder:
         """B9 存在型精英：abyss:presence/*（每幕精英房中央的存在 / 姿态节律 / 安抚奖励）。"""
         self.presence_ctx = presence_ingame.build(self.pack, self.game)
 
+    def build_word_altar(self) -> None:
+        """B10 投词祭坛：abyss:word_altar/*（读碑掉词 / 祭坛投词 / 桥·水·路一寸）。"""
+        self.word_altar_ctx = word_altar_ingame.build(self.pack, self.game)
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -3561,6 +3582,7 @@ class Builder:
         self.build_confirm()
         self.build_flip()
         self.build_presence()
+        self.build_word_altar()
         self.build_world()
         self.build_rooms()
         self.build_spawns()
@@ -3591,6 +3613,7 @@ def write_pack(game: dict, out_dir: Path | None = None) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8", newline="\n")
     gen_world.write_rooms(out_dir / "data" / NS / "structures" / "rooms")
+    gen_world.write_word_altar(out_dir / "data" / NS / "structures" / "word_altar")
     return out_dir
 
 

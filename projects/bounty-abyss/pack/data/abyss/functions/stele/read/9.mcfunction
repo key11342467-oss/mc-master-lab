@@ -89,4 +89,5 @@ execute if score #st_read ab_stele matches 84 run tellraw @s [{"text":"【第 9 
 execute if score #st_read ab_stele matches 85 run tellraw @s [{"text":"【第 9 碑 · 暂歇】","color":"gold","bold":true}]
 execute if score #st_read ab_stele matches 86 run tellraw @s [{"text":"【第 9 碑 · 交刃】","color":"gold","bold":true}]
 execute if score #st_read ab_stele matches 87 run tellraw @s [{"text":"【第 9 碑 · 交刃】","color":"gold","bold":true}]
+execute if score #st_read ab_stele matches 1.. run function abyss:word_altar/read/9
 execute if score #st_read ab_stele matches 1.. run function abyss:stele/read_show
