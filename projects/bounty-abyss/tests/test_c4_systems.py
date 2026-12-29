@@ -120,8 +120,9 @@ def main() -> int:
     check(mod.C4_DAILY_GLOBAL_OBJECTIVES == ["ab_day", "ab_daily_pending"],
           "#daily 全局 objective：ab_day / ab_daily_pending")
     check(mod.C4_TRIGGERS == ["ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick"]
-          and len(mod.TRIGGERS) == 22 and "ab_skill" not in mod.TRIGGERS,
-          "TRIGGERS 22（18 + 4；ab_skill 留给 C3-3 → 23）")
+          and len(mod.TRIGGERS) == 23 and "ab_skill" in mod.TRIGGERS
+          and "ab_class" not in mod.TRIGGERS,
+          "TRIGGERS 23（18 + 4 C4 + C3-3 ab_skill；ab_class 不是 trigger）")
     check(all(t in mod.STATE_OBJECTIVES for t in mod.C4_RUN_OBJECTIVES)
           and not (set(mod.C4_PERSISTENT_OBJECTIVES) & set(mod.STATE_OBJECTIVES))
           and "ab_contract" in mod.STATE_OBJECTIVES,

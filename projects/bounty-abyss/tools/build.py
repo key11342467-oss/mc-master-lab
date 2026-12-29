@@ -129,6 +129,24 @@ STATE_OBJECTIVES = STATE_OBJECTIVES + C4_RUN_OBJECTIVES + C3_INTERFACE_RUN_OBJEC
 # 只注册 / 清零 / enable；dispatch 分支由 W1/W2/W3 各自在 player/triggers 补。
 C4_TRIGGERS = ["ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick"]
 TRIGGERS = TRIGGERS + C4_TRIGGERS
+# C3-3 游侠（B 线）：ab_skill trigger（1=回风，2..4 预留；22→23）；ab_class 是持久分数，不是 trigger。
+RANGER_TRIGGERS = ["ab_skill"]
+TRIGGERS = TRIGGERS + RANGER_TRIGGERS
+# C3-3 run 状态（PR-0 §2.2 冻结名）：入 STATE_OBJECTIVES，load add 0、run/reset_scores 清零。
+# ab_arrows = 按需 clear @s minecraft:arrow 0 重算的实时箭矢数；ab_cd2/3/4 = 追猎/穿云/回风冷却槽；
+# ab_lz = 连珠计数 0..3；ab_ev_arrows = 本局事件累计发箭；ab_shot_lock = 弓/弩 used 去抖锁；
+# ab_sdmg = 本次箭技基础伤害合计（卡/遗物/协同/逆鳞/连珠）。
+RANGER_STATE_OBJECTIVES = [
+    "ab_arrows", "ab_cd2", "ab_cd3", "ab_cd4", "ab_lz",
+    "ab_ev_arrows", "ab_shot_lock", "ab_sdmg",
+]
+# 实体分数 objective（非 run 状态、非玩家持久）：ab_mark = 猎印剩余秒（另同名实体 tag）。
+RANGER_ENTITY_OBJECTIVES = ["ab_mark"]
+STATE_OBJECTIVES = STATE_OBJECTIVES + RANGER_STATE_OBJECTIVES
+# 技能冷却槽 → run objective 映射（ab_cd = 第一槽/ab_cooldown；ab_cd2/3/4 追猎/穿云/回风）
+RANGER_CD_OBJECTIVE = {
+    "ab_cd": "ab_cooldown", "ab_cd2": "ab_cd2", "ab_cd3": "ab_cd3", "ab_cd4": "ab_cd4",
+}
 # C4 HUD：遗物槽扩到 20（#run ab_relic1..20；C3-1 的遗物 9..20 合入前 9..20 恒 0）。
 HUD_RELIC_SLOTS = 20
 # C3 契约 1..10 冻结 2 字名（PR-0 §4.1）；C3-1 的 contracts[*].name 存在时优先用数据，空则回退 契约{c}。
@@ -139,10 +157,29 @@ CONTRACT_NAMES = {
 # C4 每日 4 利 / 4 弊冻结 2 字名（§4.3）；W3 的 daily.boons/burdens 存在时优先用数据。
 DAILY_BOON_NAMES = {1: "金穗", 2: "丰碑", 3: "轻盈", 4: "先手"}
 DAILY_BURDEN_NAMES = {1: "枯水", 2: "荒芜", 3: "孤勇", 4: "迟滞"}
+# C3-3 营地选职石台（旧 camp 原点 1856,251,2080；避开四件套 z=2103 与 12 碑环 x1865..1878/z≈2098）。
+# interaction 实体 tag + 进度 id + 奖励函数；坐标/ tag 写进报告供 C4 W2 避让。
+C3_CLASS_SELECT = {
+    "blade": {
+        "tag": "ab_class_blade_int",
+        "pos": (1860.5, 252.0, 2097.5),
+        "advancement": "class_select_blade",
+        "function": "class/select_blade",
+    },
+    "ranger": {
+        "tag": "ab_class_ranger_int",
+        "pos": (1863.5, 252.0, 2094.5),
+        "advancement": "class_select_ranger",
+        "function": "class/select_ranger",
+    },
+}
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
     "ab_deaths": "deathCount",
     "ab_use": "minecraft.used:minecraft.fishing_rod",
+    # C3-3 游侠：弓/弩射击计次（配合 ranger/tick 的 #shot_prev/#bolt_prev 差值检测 + ab_shot_lock 去抖）
+    "ab_shot": "minecraft.used:minecraft.bow",
+    "ab_bolt": "minecraft.used:minecraft.crossbow",
 }
 TEMP_OBJECTIVES = ["ab_tmp"]
 
@@ -301,6 +338,24 @@ def hud_daily_names(game: dict) -> tuple[dict[int, str], dict[int, str]]:
     return pick("boons", DAILY_BOON_NAMES, "利"), pick("burdens", DAILY_BURDEN_NAMES, "弊")
 
 
+def class_select_advancement(tag: str, function: str) -> dict:
+    """右键选职 interaction 的进度（单 criterion，仿 word_altar.advancement_body）。"""
+    return {
+        "criteria": {
+            "c": {
+                "trigger": "minecraft:player_interacted_with_entity",
+                "conditions": {
+                    "entity": {
+                        "type": "minecraft:interaction",
+                        "nbt": f'{{Tags:["{tag}"]}}',
+                    },
+                },
+            }
+        },
+        "rewards": {"function": function},
+    }
+
+
 class Pack:
     def __init__(self) -> None:
         self.functions: dict[str, list[str]] = {}
@@ -396,6 +451,9 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
         add(obj, "dummy")
     # C4 W4：13 个玩家持久字段 + 2 个 #daily 全局 objective 注册为 dummy（不入 STATE_OBJECTIVES）
     for obj in C4_PERSISTENT_OBJECTIVES + C4_DAILY_GLOBAL_OBJECTIVES:
+        add(obj, "dummy")
+    # C3-3 游侠：实体分数 objective ab_mark（猎印剩余秒）
+    for obj in RANGER_ENTITY_OBJECTIVES:
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -1012,7 +1070,9 @@ def validate_c3_data(game: dict) -> None:
                  f"ranger skill {sid} bad cooldown/min_cooldown")
         _require(s["base_damage"] >= 0 and s["cap_damage"] >= s["base_damage"], f"ranger skill {sid} bad damage caps")
         _require(s["base_radius"] >= 0 and s["cap_radius"] >= s["base_radius"], f"ranger skill {sid} bad radius caps")
-        for map_key in ("card_damage", "card_radius", "card_cooldown", "card_arrows"):
+        for map_key in ("card_damage", "card_radius", "card_cooldown", "card_arrows",
+                        "card_mark_damage", "card_low_hp_damage", "card_volley_damage",
+                        "card_long_damage"):
             bonus = s.get(map_key, {})
             _require(isinstance(bonus, dict), f"ranger skill {sid} {map_key} must be an object")
             for cid_str, val in bonus.items():
@@ -1021,6 +1081,13 @@ def validate_c3_data(game: dict) -> None:
                 _require(card_class(card_by_id[int(cid_str)]) == 2,
                          f"ranger skill {sid} {map_key} card {cid_str} must be a ranger card")
                 _require(isinstance(val, (int, float)) and val >= 0, f"ranger skill {sid} {map_key} bad value")
+        if "mark_card" in s:
+            _require(_is_int(s["mark_card"]) and s["mark_card"] in card_ids
+                     and card_class(card_by_id[s["mark_card"]]) == 2,
+                     f"ranger skill {sid} mark_card must reference a ranger card")
+        if "mark_seconds" in s:
+            _require(_is_int(s["mark_seconds"]) and s["mark_seconds"] >= 1,
+                     f"ranger skill {sid} bad mark_seconds")
     skills_by_key = {s["key"]: s for s in ranger_skills}
     _require(_is_int(skills_by_key["arrow_rain"].get("ammo_cost")) and skills_by_key["arrow_rain"]["ammo_cost"] >= 1,
              "arrow_rain needs ammo_cost >= 1")
@@ -1340,6 +1407,10 @@ class Builder:
         # C4 W4：#daily 全局 objective 缺省 0（只 add 0，不写默认日期；daily/ensure 回退 20261229）
         p.fn("load", "scoreboard players add #daily ab_day 0",
                      "scoreboard players add #daily ab_daily_pending 0")
+        # C3-3 游侠：弓/弩计次差值记忆（#shot_prev/#bolt_prev）与回风匣每波补箭旗标（#refill17）
+        p.fn("load", "scoreboard players add #shot_prev ab_shot 0",
+                     "scoreboard players add #bolt_prev ab_bolt 0",
+                     "scoreboard players add #refill17 ab_relic17 0")
         for card in self.cards:
             p.fn("load", f"scoreboard players add #run ab_lv{card['id']} 0")
         # B2 碑林：档案分数用 add 0 零初始化（/reload 不覆盖已有碑林）；静默刻碑检查；重绘碑文
@@ -1662,6 +1733,9 @@ class Builder:
               for r in self.relics if "kill_gold" in r.get("effects", {})],
             *[f"execute if score #run ab_relic{r['id']} matches 1 run function abyss:relic/kill_arrows_{r['id']}"
               for r in self.relics if "kill_arrows" in r.get("effects", {})],
+            # C3-3 游侠：续弦（卡 32）回箭、猎风（卡 33）追猎箭冷却减免（仅游侠生效，只追加本段）
+            "execute if score #run ab_class matches 2 if score #run ab_lv32 matches 1.. run function abyss:ranger/on_kill",
+            "execute if score #run ab_class matches 2 if score #run ab_lv33 matches 1.. run function abyss:ranger/hunt_wind",
         )
         p.fn(
             "run/blood_tick",
@@ -1815,6 +1889,10 @@ class Builder:
             elif t == "ab_altar":
                 # B10 投词祭坛：1.. 投下随身携带的字（与右键祭坛 interaction 同入口）
                 trig_lines.append("execute if score @s ab_altar matches 1.. run function abyss:word_altar/offer")
+            elif t == "ab_skill":
+                # C3-3 游侠回风：1=回风（2..4 预留，其余忽略）；仅游侠/战斗中/冷却槽 4 就绪时释放
+                trig_lines.append("execute if score @s ab_skill matches 1 if score #run ab_class matches 2 "
+                                  "if score #run ab_phase matches 1 run function abyss:skill/use/5")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1826,6 +1904,11 @@ class Builder:
             "run/tick",
             "execute if score @s ab_deaths > @s ab_death_seen run function abyss:run/death_detect",
             "execute if score #run ab_cooldown matches 1.. run scoreboard players remove #run ab_cooldown 1",
+            # C3-3 游侠：追猎(ab_cd2)/穿云(ab_cd3)/回风(ab_cd4) 冷却槽逐 tick 递减；弓/弩去抖锁递减
+            "execute if score #run ab_class matches 2 if score #run ab_cd2 matches 1.. run scoreboard players remove #run ab_cd2 1",
+            "execute if score #run ab_class matches 2 if score #run ab_cd3 matches 1.. run scoreboard players remove #run ab_cd3 1",
+            "execute if score #run ab_class matches 2 if score #run ab_cd4 matches 1.. run scoreboard players remove #run ab_cd4 1",
+            "execute if score #run ab_shot_lock matches 1.. run scoreboard players remove #run ab_shot_lock 1",
             "execute if score #run ab_phase matches 1..7 if score #run ab_act matches 1 run function abyss:run/bgm_tick",
             "execute if score #run ab_phase matches 1 run function abyss:run/tick_fighting",
             "execute if score #run ab_phase matches 1 if score #run ab_presence matches 1..3 run function abyss:presence/tick",
@@ -1835,6 +1918,8 @@ class Builder:
             "scoreboard players add #run ab_time 1",
             "scoreboard players add #run ab_tick 1",
             "scoreboard players add #run ab_guide 1",
+            # C3-3 游侠：弓/弩计次、猎印每 20 tick 递减、回风匣每波补箭
+            "execute if score #run ab_class matches 2 run function abyss:ranger/tick",
             "execute if score #run ab_tick matches 10.. run function abyss:run/tick_hud",
         )
         p.fn(
@@ -2013,6 +2098,17 @@ class Builder:
             "execute if score #run ab_class matches 1 run function abyss:kit/blade",
             # C3-1：游侠起手套件（kit/ranger 由 classes[2].kit 数据生成；技能入口/冷却槽留给 C3-3）
             "execute if score #run ab_class matches 2 run function abyss:kit/ranger",
+            # C3-3 游侠：开局同步弓/弩计次基线、起手箭数计数，并在聊天栏提示当前职业（选职后开局生效）
+            "execute if score #run ab_class matches 2 run scoreboard players operation #shot_prev ab_shot = @s ab_shot",
+            "execute if score #run ab_class matches 2 run scoreboard players operation #bolt_prev ab_bolt = @s ab_bolt",
+            "execute if score #run ab_class matches 2 run function abyss:ranger/start",
+            "execute if score #run ab_class matches 1 run " + tellraw(
+                "@s", text("[职业] ", "gold", bold=True), text("剑士", "gold", bold=True),
+                text(" · 鱼竿释放震荡波", "gray")),
+            "execute if score #run ab_class matches 2 run " + tellraw(
+                "@s", text("[职业] ", "gold", bold=True), text("游侠", "green", bold=True),
+                text(" · 弓射击触发追猎箭 · 弩射击触发穿云箭 · 鱼竿释放箭雨 · ", "gray"),
+                click("[ 回风 ]", "aqua", "/trigger ab_skill set 1", "释放回风：获得箭矢与速度")),
             f"execute in minecraft:overworld run tp @s {crowd(ecx)} {crowd(ecy)} {crowd(ecz)} 0 0",
             "effect give @s minecraft:instant_health 1 20 true",
             "scoreboard players set @s ab_use 0",
@@ -2438,16 +2534,21 @@ class Builder:
         # Skill modifiers are computed at cast time so V2+ cards and synergies compose freely.
         dispatch = []
         built: set[int] = set()
+        ranger_skills = [s for s in sorted(self.game["skills"], key=lambda s: s["id"])
+                         if s.get("kind") == "ranger"]
+        if ranger_skills:
+            self._build_ranger_shared(p)
         for cls in sorted(self.game["classes"], key=lambda c: c["id"]):
             skill = self.skill_by_id[cls["skill"]]
-            if skill.get("kind") == "ranger":
-                # C3-1：游侠 4 技能只落数据（skills[2..5]）；skill/use/{id}、冷却槽与猎印/箭矢留给 C3-3
-                continue
             dispatch.append(
                 f"execute if score #run ab_class matches {cls['id']} run function abyss:skill/use/{skill['id']}")
             if skill["id"] in built:
                 continue
             built.add(skill["id"])
+            if skill.get("kind") == "ranger":
+                # C3-3：游侠技能（箭雨/追猎/穿云/回风）走独立的箭矢/猎印/多槽冷却生成器
+                self._build_ranger_skill(skill, p)
+                continue
             sid = skill["id"]
             key = skill.get("key", "")
             cap_damage = int(skill.get("cap_damage", 10))
@@ -2529,6 +2630,8 @@ class Builder:
                 use.append(f"execute {cond} run scoreboard players add #dmg ab_tmp {int(val)}")
             for _, cond, val in self.relics_with("skill_cooldown"):
                 use.append(f"execute {cond} run scoreboard players remove #cd ab_tmp {int(val)}")
+            # C3 契约 7「轻装」：全部主动技能冷却缩短 15 tick（4 槽统一，受各自下限约束）
+            use.append("execute if score #run ab_contract matches 7 run scoreboard players remove #cd ab_tmp 15")
             use += [
                 f"execute if score #dmg ab_tmp matches {cap_damage + 1}.. run scoreboard players set #dmg ab_tmp {cap_damage}",
                 "execute if score #dmg ab_tmp matches ..0 run scoreboard players set #dmg ab_tmp 1",
@@ -2607,7 +2710,395 @@ class Builder:
             if key == "shockwave" and 22 in self.card_by_id:
                 use.append("execute if score #run ab_lv22 matches 1.. run damage @s 1 minecraft:magic")
             p.fn(f"skill/use/{sid}", *use)
+        # C3-3：其余游侠技能（3 追猎箭 / 4 穿云箭 / 5 回风）不在 classes[].skill 里，统一补齐
+        for skill in ranger_skills:
+            if skill["id"] in built:
+                continue
+            built.add(skill["id"])
+            self._build_ranger_skill(skill, p)
         p.fn("skill/cast", *dispatch)
+
+    # ----- C3-3 ranger skills (arrows economy / mark / independent cooldown slots)
+
+    def _build_ranger_shared(self, p: Pack) -> None:
+        """Shared ranger helpers: marks, shot counters, arrow counting, relics, cards tail."""
+        # 猎印挂印（execute as 目标；#mk ab_tmp = 新持续秒数）：仅刷新为较长者，并加实体 tag ab_mark
+        p.fn(
+            "ranger/mark_apply",
+            "# C3-3 猎印：挂印/刷新（#mk ab_tmp = 秒数，同一目标取较长者）；实体 tag + 分数 ab_mark",
+            "scoreboard players add @s ab_mark 0",
+            "execute if score @s ab_mark < #mk ab_tmp run scoreboard players operation @s ab_mark = #mk ab_tmp",
+            "tag @s add ab_mark",
+        )
+        # 每 20 tick 扫 @e[tag=ab_mark] 减 1 秒，归零去 tag
+        p.fn(
+            "ranger/mark_decay",
+            "# C3-3 猎印衰减（每 20 tick 调用一次）：剩余秒 -1，归零去 tag",
+            "execute as @e[tag=ab_mark] run scoreboard players remove @s ab_mark 1",
+            "execute as @e[tag=ab_mark] if score @s ab_mark matches ..0 run tag @s remove ab_mark",
+        )
+        # 箭矢实时计数（与 C3 §1.1 一致：clear ... 0 只统计不清除，实机语义未验证）
+        p.fn(
+            "ranger/count_arrows",
+            "# C3-3 箭矢计数：clear @s minecraft:arrow 0 只统计不清除（实机未验）",
+            "execute store result score #run ab_arrows run clear @s minecraft:arrow 0",
+        )
+        # 踏风（卡 34）：释放箭技后速度 I 2/3/4 秒
+        p.fn(
+            "ranger/wind_step",
+            "# C3-3 踏风（卡 34）：每次释放箭技后获得速度 I 2/3/4 秒（不含回风）",
+            "execute if score #run ab_lv34 matches 1 run effect give @s minecraft:speed 2 0 true",
+            "execute if score #run ab_lv34 matches 2 run effect give @s minecraft:speed 3 0 true",
+            "execute if score #run ab_lv34 matches 3 run effect give @s minecraft:speed 4 0 true",
+        )
+        # 连珠（卡 39）：每 3 次箭技后的下一发消耗蓄能并清零，否则计数 +1（上限 3）
+        p.fn(
+            "ranger/volley_tick",
+            "# C3-3 连珠（卡 39）：本次施放若消耗蓄能（#vl=1）则清零，否则计数 +1（封顶 3）",
+            "execute if score #vl ab_tmp matches 1 run scoreboard players set #run ab_lz 0",
+            "execute if score #vl ab_tmp matches 0 if score #run ab_lz matches ..2 run scoreboard players add #run ab_lz 1",
+        )
+        # 续弦（卡 32）：每 3 / 2 击杀回 1 箭（on_kills 调用；仅游侠）
+        p.fn(
+            "ranger/on_kill",
+            "# C3-3 续弦（卡 32）：每 3 击杀（2 级每 2 击杀）回复 1 支箭",
+            "scoreboard players set #t1 ab_tmp 0",
+            "execute if score #run ab_lv32 matches 1 run scoreboard players operation #t1 ab_tmp = #run ab_kills",
+            "execute if score #run ab_lv32 matches 1 run scoreboard players set #t2 ab_tmp 3",
+            "execute if score #run ab_lv32 matches 1 run scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "execute if score #run ab_lv32 matches 1 if score #t1 ab_tmp matches 0 run "
+            f"give @s {self.arrow_item()} 1",
+            "execute if score #run ab_lv32 matches 2 run scoreboard players operation #t1 ab_tmp = #run ab_kills",
+            "execute if score #run ab_lv32 matches 2 run scoreboard players set #t2 ab_tmp 2",
+            "execute if score #run ab_lv32 matches 2 run scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "execute if score #run ab_lv32 matches 2 if score #t1 ab_tmp matches 0 run "
+            f"give @s {self.arrow_item()} 1",
+        )
+        # 猎风（卡 33）：每次击杀使追猎箭冷却 -10 tick/级，最低 30 tick（只对 >30 的剩余冷却生效）
+        p.fn(
+            "ranger/hunt_wind",
+            "# C3-3 猎风（卡 33）：每次击杀 ab_cd2 -10 tick/级，剩余冷却不低过 30 tick",
+            "scoreboard players set #t1 ab_tmp 10",
+            "scoreboard players operation #t1 ab_tmp *= #run ab_lv33",
+            "scoreboard players operation #t2 ab_tmp = #run ab_cd2",
+            "scoreboard players operation #t2 ab_tmp -= #t1 ab_tmp",
+            "execute if score #run ab_cd2 matches 31.. if score #t2 ab_tmp matches ..29 run scoreboard players set #t2 ab_tmp 30",
+            "execute if score #run ab_cd2 matches 31.. run scoreboard players operation #run ab_cd2 = #t2 ab_tmp",
+        )
+        # 弓/弩射击计次差值检测：ab_shot / ab_bolt 为 minecraft.used 统计，用 #shot_prev/#bolt_prev 记上一 tick
+        p.fn(
+            "ranger/shot",
+            "# C3-3 弓射击计次命中：去抖锁 2 tick；战斗阶段且 ab_cd2 就绪时释放追猎箭",
+            "scoreboard players set #run ab_shot_lock 2",
+            "execute if score #run ab_phase matches 1 if score #run ab_cd2 matches 0 run function abyss:skill/use/3",
+        )
+        p.fn(
+            "ranger/bolt",
+            "# C3-3 弩射击计次命中：去抖锁 2 tick；战斗阶段且 ab_cd3 就绪时释放穿云箭",
+            "scoreboard players set #run ab_shot_lock 2",
+            "execute if score #run ab_phase matches 1 if score #run ab_cd3 matches 0 run function abyss:skill/use/4",
+        )
+        # 回风匣（遗物 17）：每波首次箭矢 <4 时补到 8（below/to 由遗物数据生成）
+        refill = None
+        for relic in self.relics:
+            spec = relic.get("effects", {}).get("arrow_refill")
+            if spec:
+                refill = (relic, spec)
+                break
+        if refill:
+            relic, spec = refill
+            below, to = int(spec["below"]), int(spec["to"])
+            cond = self.relic_cond(relic["id"])
+            lines = [
+                "# C3-3 回风匣（遗物 17）：每波首次箭矢少于 below 时补到 to（按当前数量补足）",
+                f"execute {cond} if score #refill17 ab_relic{relic['id']} matches 0 run function abyss:ranger/count_arrows",
+                "scoreboard players set #ok ab_tmp 0",
+                f"execute {cond} if score #refill17 ab_relic{relic['id']} matches 0 if score #run ab_arrows matches ..{below - 1} run scoreboard players set #ok ab_tmp 1",
+            ]
+            for a in range(0, below):
+                lines.append(
+                    f"execute if score #ok ab_tmp matches 1 if score #run ab_arrows matches {a} run "
+                    f"give @s {self.arrow_item()} {to - a}")
+            lines += [
+                f"execute if score #ok ab_tmp matches 1 run scoreboard players set #run ab_arrows {to}",
+                f"execute if score #ok ab_tmp matches 1 run scoreboard players set #refill17 ab_relic{relic['id']} 1",
+            ]
+            p.fn("ranger/refill17", *lines)
+        # 每 tick（仅游侠）：射击差值检测 + 猎印每 20 tick 衰减 + 回风匣补箭
+        tick_lines = [
+            "# C3-3 游侠 run/tick：弓/弩计次差值检测（ab_shot_lock 去抖）",
+            "execute if score #run ab_shot_lock matches 0 if score @s ab_shot > #shot_prev ab_shot run function abyss:ranger/shot",
+            "execute if score #run ab_shot_lock matches 0 if score @s ab_bolt > #bolt_prev ab_bolt run function abyss:ranger/bolt",
+            "scoreboard players operation #shot_prev ab_shot = @s ab_shot",
+            "scoreboard players operation #bolt_prev ab_bolt = @s ab_bolt",
+            "# 猎印每 20 tick 递减 1 秒（#run ab_time % 20 == 0）",
+            "scoreboard players operation #t1 ab_tmp = #run ab_time",
+            "scoreboard players set #t2 ab_tmp 20",
+            "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "execute if score #t1 ab_tmp matches 0 run function abyss:ranger/mark_decay",
+        ]
+        if refill:
+            rid = refill[0]["id"]
+            tick_lines.append(f"execute if score #run ab_relic{rid} matches 1 if score #refill17 ab_relic{rid} matches 0 run function abyss:ranger/refill17")
+        p.fn("ranger/tick", *tick_lines)
+        # 开局/波始/波清
+        p.fn(
+            "ranger/start",
+            "# C3-3 游侠开局：同步起手箭数到 ab_arrows",
+            "function abyss:ranger/count_arrows",
+        )
+        p.fn(
+            "ranger/wave_start",
+            "# C3-3 游侠波始：被动「远目」0 箭补到 8 支；重置回风匣每波补箭旗标（9/15 波始发箭已先结算）",
+            "function abyss:ranger/count_arrows",
+            "scoreboard players set #ok ab_tmp 0",
+            "execute if score #run ab_arrows matches 0 run scoreboard players set #ok ab_tmp 1",
+            "execute if score #ok ab_tmp matches 1 run scoreboard players set #run ab_arrows 8",
+            f"execute if score #ok ab_tmp matches 1 run give @s {self.arrow_item()} 8",
+            "scoreboard players set #refill17 ab_relic17 0",
+        )
+
+    def _ranger_cooldown_lines(self, skill: dict) -> list[str]:
+        """Ranger cooldown profile: base - card_cooldown*lv - synergy - relic skill_cooldown - contract 7, clamped."""
+        min_cd = int(skill.get("min_cooldown", 60))
+        lines = [f"scoreboard players set #cd ab_tmp {int(skill['base_cooldown'])}"]
+        for cid_str, per in skill.get("card_cooldown", {}).items():
+            cid = int(cid_str)
+            lines += [
+                f"scoreboard players set #t1 ab_tmp {int(per)}",
+                f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                "scoreboard players operation #cd ab_tmp -= #t1 ab_tmp",
+            ]
+        for i, syn in enumerate(self.synergies, start=1):
+            eff = syn.get("effects", {}).get("skill_cooldown")
+            if eff:
+                lines.append(f"execute if score #run ab_syn{i} matches 1 run scoreboard players remove #cd ab_tmp {int(eff)}")
+        for _, cond, val in self.relics_with("skill_cooldown"):
+            lines.append(f"execute {cond} run scoreboard players remove #cd ab_tmp {int(val)}")
+        lines += [
+            "# C3 契约 7「轻装」：冷却 -15 tick（下限之前结算）",
+            "execute if score #run ab_contract matches 7 run scoreboard players remove #cd ab_tmp 15",
+            f"execute if score #cd ab_tmp matches ..{min_cd - 1} run scoreboard players set #cd ab_tmp {min_cd}",
+        ]
+        return lines
+
+    def _ranger_profile_lines(self, skill: dict) -> list[str]:
+        """Ranger cast profile into #run ab_sdmg (base+flat+lowhp+volley), #rm (mark bonus), #rl (far bonus), #rad, #mk."""
+        lines = [
+            f"# C3-3 {skill['name']} 档案：基础 + 卡/遗物/协同 + 条件；带印/远距在逐目标 hit 中结算并封顶",
+            "scoreboard players set #vl ab_tmp 0",
+        ]
+        if int(skill.get("base_damage", 0)) > 0:
+            lines.append(f"scoreboard players set #run ab_sdmg {int(skill['base_damage'])}")
+            for cid_str, per in skill.get("card_damage", {}).items():
+                cid = int(cid_str)
+                lines += [
+                    f"scoreboard players set #t1 ab_tmp {int(per)}",
+                    f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                    "scoreboard players operation #run ab_sdmg += #t1 ab_tmp",
+                ]
+            # 砺石（遗物 11）与协同 skill_damage 与卡面加伤累加进同一值
+            for _, cond, val in self.relics_with("skill_damage"):
+                lines.append(f"execute {cond} run scoreboard players add #run ab_sdmg {int(val)}")
+            for i, syn in enumerate(self.synergies, start=1):
+                eff = syn.get("effects", {}).get("skill_damage")
+                if eff:
+                    lines.append(f"execute if score #run ab_syn{i} matches 1 run scoreboard players add #run ab_sdmg {int(eff)}")
+            # 逆鳞（卡 35）：生命不高于一半时 +2/级（进箭技总伤后再封顶）
+            for cid_str, per in skill.get("card_low_hp_damage", {}).items():
+                cid = int(cid_str)
+                lines += [
+                    "scoreboard players set #h ab_tmp 0",
+                    "execute store result score #h ab_tmp run data get entity @s Health 1",
+                    "scoreboard players set #t1 ab_tmp 1",
+                    "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+                    "scoreboard players set #t2 ab_tmp 2",
+                    "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+                    f"scoreboard players set #t2 ab_tmp {int(per)}",
+                    f"scoreboard players operation #t2 ab_tmp *= #run ab_lv{cid}",
+                    "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run scoreboard players operation #run ab_sdmg += #t2 ab_tmp",
+                ]
+            # 连珠（卡 39）：ab_lz==3 且持有时本发 +2/级并置 #vl=1 供 volley_tick 清零
+            for cid_str, per in skill.get("card_volley_damage", {}).items():
+                cid = int(cid_str)
+                lines += [
+                    f"execute if score #run ab_lz matches 3 if score #run ab_lv{cid} matches 1.. run scoreboard players set #vl ab_tmp 1",
+                    f"scoreboard players set #t1 ab_tmp {int(per)}",
+                    f"execute if score #vl ab_tmp matches 1 run scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                    "execute if score #vl ab_tmp matches 1 run scoreboard players operation #run ab_sdmg += #t1 ab_tmp",
+                ]
+            # 带印加伤 #rm：卡 29/41/42 + 遗物 13/16 mark_damage + 穿云自带 marked_bonus
+            lines.append("scoreboard players set #rm ab_tmp 0")
+            for cid_str, per in skill.get("card_mark_damage", {}).items():
+                cid = int(cid_str)
+                lines += [
+                    f"scoreboard players set #t1 ab_tmp {int(per)}",
+                    f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                    "scoreboard players operation #rm ab_tmp += #t1 ab_tmp",
+                ]
+            for _, cond, val in self.relics_with("mark_damage"):
+                lines.append(f"execute {cond} run scoreboard players add #rm ab_tmp {int(val)}")
+            if int(skill.get("marked_bonus", 0)) > 0:
+                lines.append(f"scoreboard players add #rm ab_tmp {int(skill['marked_bonus'])}")
+            # 长弦（卡 40）：8 格以外的目标加伤 #rl（追猎/穿云）
+            lines.append("scoreboard players set #rl ab_tmp 0")
+            for cid_str, per in skill.get("card_long_damage", {}).items():
+                cid = int(cid_str)
+                lines += [
+                    f"scoreboard players set #t1 ab_tmp {int(per)}",
+                    f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                    "scoreboard players operation #rl ab_tmp += #t1 ab_tmp",
+                ]
+            # 猎印持续秒数 #mk：技能基础 + 追猎铭文(31) 2/级 + 鹰眼(37) 1/级 + 遗物 mark_duration/20
+            if skill.get("mark_seconds"):
+                lines += [
+                    f"scoreboard players set #mk ab_tmp {int(skill['mark_seconds'])}",
+                    "scoreboard players set #t1 ab_tmp 2",
+                    "scoreboard players operation #t1 ab_tmp *= #run ab_lv31",
+                    "scoreboard players operation #mk ab_tmp += #t1 ab_tmp",
+                    "scoreboard players operation #mk ab_tmp += #run ab_lv37",
+                ]
+                for _, cond, val in self.relics_with("mark_duration"):
+                    sec = int(round(float(val) / 20.0))
+                    if sec > 0:
+                        lines.append(f"execute {cond} run scoreboard players add #mk ab_tmp {sec}")
+        if int(skill.get("cap_radius", 0)) > 0:
+            cap_rad = int(skill["cap_radius"])
+            lines.append(f"scoreboard players set #rad ab_tmp {int(skill['base_radius'])}")
+            for cid_str, per in skill.get("card_radius", {}).items():
+                cid = int(cid_str)
+                lines += [
+                    f"scoreboard players set #t1 ab_tmp {int(per)}",
+                    f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                    "scoreboard players operation #rad ab_tmp += #t1 ab_tmp",
+                ]
+            for i, syn in enumerate(self.synergies, start=1):
+                eff = syn.get("effects", {}).get("skill_radius")
+                if eff:
+                    lines.append(f"execute if score #run ab_syn{i} matches 1 run scoreboard players add #rad ab_tmp {int(eff)}")
+            lines += [
+                f"execute if score #rad ab_tmp matches {cap_rad + 1}.. run scoreboard players set #rad ab_tmp {cap_rad}",
+                "execute if score #rad ab_tmp matches ..0 run scoreboard players set #rad ab_tmp 1",
+            ]
+        return lines
+
+    def _build_ranger_hit(self, skill: dict, p: Pack) -> None:
+        sid = skill["id"]
+        cap = int(skill["cap_damage"])
+        lines = [
+            f"# C3-3 {skill['name']} 逐目标命中：基础 #run ab_sdmg + 带印 #rm + 8 格以外 #rl，随后封顶 {cap}",
+            "scoreboard players operation #rd ab_tmp = #run ab_sdmg",
+            "execute if entity @s[tag=ab_mark] run scoreboard players operation #rd ab_tmp += #rm ab_tmp",
+        ]
+        if skill.get("card_long_damage"):
+            lines.append("execute if entity @s[distance=8.01..] run scoreboard players operation #rd ab_tmp += #rl ab_tmp")
+        lines += [
+            f"execute if score #rd ab_tmp matches {cap + 1}.. run scoreboard players set #rd ab_tmp {cap}",
+            "execute if score #rd ab_tmp matches ..0 run scoreboard players set #rd ab_tmp 1",
+        ]
+        for v in range(1, cap + 1):
+            lines.append(f"execute if score #rd ab_tmp matches {v} run function abyss:skill/{sid}/strike/{v}")
+        p.fn(f"skill/{sid}/hit", *lines)
+
+    def _build_ranger_skill(self, skill: dict, p: Pack) -> None:
+        sid = skill["id"]
+        key = skill["key"]
+        slot_obj = RANGER_CD_OBJECTIVE[skill["cooldown_slot"]]
+        name = skill["name"]
+        if key == "return_wind":
+            cast = [
+                f"# C3-3 {name}（技能 {sid}）：回复箭矢 + 速度 I；冷却槽 {slot_obj}",
+                f"scoreboard players set #ar ab_tmp {int(skill['base_arrows'])}",
+            ]
+            for cid_str, per in skill.get("card_arrows", {}).items():
+                cid = int(cid_str)
+                cast += [
+                    f"scoreboard players set #t1 ab_tmp {int(per)}",
+                    f"scoreboard players operation #t1 ab_tmp *= #run ab_lv{cid}",
+                    "scoreboard players operation #ar ab_tmp += #t1 ab_tmp",
+                ]
+            cap_arrows = int(skill["cap_arrows"])
+            cast.append(f"execute if score #ar ab_tmp matches {cap_arrows + 1}.. run scoreboard players set #ar ab_tmp {cap_arrows}")
+            for n in range(1, cap_arrows + 1):
+                cast.append(f"execute if score #ar ab_tmp matches {n} run give @s {self.arrow_item()} {n}")
+            cast += self._ranger_cooldown_lines(skill)
+            cast += [
+                f"scoreboard players operation #run {slot_obj} = #cd ab_tmp",
+                f"effect give @s minecraft:speed {int(skill.get('speed_seconds', 3))} 0 true",
+                "playsound minecraft:block.beacon.power_select master @s ~ ~ ~ 0.7 1.2",
+                "function abyss:ranger/count_arrows",
+            ]
+            p.fn(f"skill/{sid}_cast", *cast)
+            p.fn(
+                f"skill/use/{sid}",
+                f"# C3-3 {name}（技能 {sid}）：/trigger ab_skill set 1 入口；冷却槽 {slot_obj}",
+                f"execute if score #run {slot_obj} matches 0 run function abyss:skill/{sid}_cast",
+            )
+            return
+        cap = int(skill["cap_damage"])
+        cap_rad = int(skill["cap_radius"])
+        marks = bool(skill.get("mark_seconds"))
+        mark_card = skill.get("mark_card")
+        for dmg in range(1, cap + 1):
+            lines = [
+                f"# {name} 命中：{dmg} 伤害",
+                f"damage @s {dmg} minecraft:player_attack by @a[tag=ab_owner,limit=1]",
+            ]
+            if marks:
+                if mark_card:
+                    lines.append(f"execute if score #run ab_lv{int(mark_card)} matches 1.. run function abyss:ranger/mark_apply")
+                else:
+                    lines.append("function abyss:ranger/mark_apply")
+            p.fn(f"skill/{sid}/strike/{dmg}", *lines)
+        self._build_ranger_hit(skill, p)
+        cast = self._ranger_profile_lines(skill) + self._ranger_cooldown_lines(skill)
+        if key == "arrow_rain":
+            for rad in range(1, cap_rad + 1):
+                cast.append(f"execute if score #rad ab_tmp matches {rad} at @s as @e[tag=ab_enemy,distance=..{rad}] run function abyss:skill/{sid}/hit")
+            cast += [
+                f"scoreboard players operation #run {slot_obj} = #cd ab_tmp",
+                "function abyss:ranger/wind_step",
+                "function abyss:ranger/volley_tick",
+                "execute at @s run particle minecraft:crit ~ ~1.2 ~ 2.6 0.5 2.6 0.05 30 normal",
+                "playsound minecraft:entity.arrow.shoot master @s ~ ~ ~ 0.8 1.0",
+            ]
+            p.fn(f"skill/{sid}_cast", *cast)
+            cost = int(skill["ammo_cost"])
+            p.fn(
+                f"skill/use/{sid}",
+                f"# C3-3 {name}（技能 {sid}）：鱼竿右键入口；冷却槽 {slot_obj}；消耗 {cost} 支箭",
+                "function abyss:ranger/count_arrows",
+                "scoreboard players set #ok ab_tmp 0",
+                f"execute if score #run ab_arrows matches {cost}.. run scoreboard players set #ok ab_tmp 1",
+                "execute if score #ok ab_tmp matches 0 run "
+                + title("@s", "actionbar", text(f"箭矢不足：{name}需要 {cost} 支箭", "yellow")),
+                f"execute if score #ok ab_tmp matches 1 run clear @s minecraft:arrow {cost}",
+                f"execute if score #ok ab_tmp matches 1 run scoreboard players remove #run ab_arrows {cost}",
+                f"execute if score #ok ab_tmp matches 1 run function abyss:skill/{sid}_cast",
+            )
+            return
+        # stalk_arrow / pierce_cloud：索敌最近 N 个（距离由 #rad 决定）
+        targets = int(skill.get("targets", 1))
+        for rad in range(1, cap_rad + 1):
+            cast.append(
+                f"execute if score #rad ab_tmp matches {rad} at @s as "
+                f"@e[tag=ab_enemy,distance=..{rad},sort=nearest,limit={targets}] run function abyss:skill/{sid}/hit")
+        cast += [
+            f"scoreboard players operation #run {slot_obj} = #cd ab_tmp",
+            "function abyss:ranger/wind_step",
+            "function abyss:ranger/volley_tick",
+        ]
+        if key == "stalk_arrow":
+            cast.append("playsound minecraft:entity.arrow.shoot master @s ~ ~ ~ 0.8 1.1")
+        else:
+            cast.append("playsound minecraft:item.crossbow.shoot master @s ~ ~ ~ 0.8 1.0")
+        p.fn(f"skill/{sid}_cast", *cast)
+        trig_note = "ab_shot 弓射击计次" if key == "stalk_arrow" else "ab_bolt 弩射击计次"
+        p.fn(
+            f"skill/use/{sid}",
+            f"# C3-3 {name}（技能 {sid}）：{trig_note} 入口；冷却槽 {slot_obj}",
+            f"execute if score #run {slot_obj} matches 0 run function abyss:skill/{sid}_cast",
+        )
 
     def build_cleared_and_finish(self) -> None:
         p = self.pack
@@ -2758,6 +3249,8 @@ class Builder:
         ]
         p.fn("run/cleared_main", *lines)
         p.fn("run/cleared",
+             # C3-3 游侠被动「远目」：每波清空额外获得 4 支箭（普通/岔路/裂缝/首领波清都经 run/cleared 一次）
+             f"execute if score #run ab_class matches 2 run give @s {arrow_item} 4",
              "execute if score #run ab_node matches 1..2 run function abyss:route/cleared",
              # B8：裂缝战斗清场先发节点奖励（不推进阶段），随后照常结算本阶段
              "execute if score #run ab_rift_fight matches 1..2 run function abyss:rift/cleared",
@@ -2945,8 +3438,10 @@ class Builder:
             lines.append("function abyss:reward/card_random")
             lines.append("execute if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 8")
         if fx.get("arrows"):
-            # C3-1：arrows 只做数据/校验；发放运行时（ab_ev_arrows）留给 C3-3
-            lines.append("# arrows: deferred to C3-3 (ab_ev_arrows / give @s minecraft:arrow)")
+            # C3-3：事件 arrows 效果落地——累计 #run ab_ev_arrows 并直接发放悬赏箭矢（全职业可用）
+            n = int(fx["arrows"])
+            lines.append(f"scoreboard players add #run ab_ev_arrows {n}")
+            lines.append(f"give @s {self.arrow_item()} {n}")
         if not lines:
             lines.append("# no effect")
         return lines
@@ -3815,6 +4310,17 @@ class Builder:
                     f"execute in minecraft:overworld run summon minecraft:marker "
                     f"{crowd(ox + dx)} {crowd(oy + dy)} {crowd(oz + dz)} {{Tags:[\"ab_gate\"]}}")
         lines += stele_ingame.world_setup_lines(self.game)
+        # C3-3 营地选职石台：先 kill 同 tag 旧 interaction，再 summon 剑士/游侠两座命中箱
+        # （放在 verb 段之前，保持 verb 段仍紧贴 B10 word-altar 末尾 3 行）
+        lines.append("# C3-3 营地选职石台：右键选剑士/游侠（进度 class_select_blade / class_select_ranger）")
+        for cfg in C3_CLASS_SELECT.values():
+            lines.append(f"execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag={cfg['tag']}]")
+        for cfg in C3_CLASS_SELECT.values():
+            x, y, z = cfg["pos"]
+            lines.append(
+                f"execute in minecraft:overworld run summon minecraft:interaction "
+                f"{x:g} {y:g} {z:g} "
+                f'{{Tags:["{cfg["tag"]}"],width:1.0f,height:2.0f,response:1b}}')
         lines += verb_ingame.world_setup_lines(self.game)
         lines += word_altar_ingame.world_setup_lines(self.word_altar_ctx)
         p.fn("world/setup", *lines)
@@ -3983,6 +4489,11 @@ class Builder:
                 continue
             wave_start.append(f"execute {cond} run scoreboard players add @s ab_gold {int(val)}")
             wave_start.append(f"execute {cond} run scoreboard players add #run ab_gold_total {int(val)}")
+        # C3-3 游侠波始：重置回风匣每波补箭旗标，并结算被动「远目」0 箭补 8（在 9/15 波始发箭之后）
+        wave_start += [
+            "scoreboard players set #refill17 ab_relic17 0",
+            "execute if score #run ab_class matches 2 run function abyss:ranger/wave_start",
+        ]
         p.fn("run/wave_start", "scoreboard players set #run ab_beat 0", *wave_start)
 
         disp = []
@@ -4192,6 +4703,17 @@ class Builder:
                 add_lines, pi = self.spawn_group_lines(add, pi, room="boss")
                 entry += add_lines
                 entry.append(f"scoreboard players add #run ab_p3add {int(add.get('count', 1))}")
+            # C3-3 守夜灯（遗物 18）p3_buff：首领进入第三阶段时速度 I 8 秒 + 吸收 4（与 A 线 P3 各改各段）
+            for relic in self.relics:
+                pb = relic.get("effects", {}).get("p3_buff")
+                if not pb:
+                    continue
+                cond = self.relic_cond(relic["id"])
+                dur = max(1, int(pb.get("speed", 0)) // 20)
+                if int(pb.get("speed", 0)) > 0:
+                    entry.append(f"execute {cond} run effect give @s minecraft:speed {dur} 0 true")
+                if int(pb.get("absorb", 0)) >= 4:
+                    entry.append(f"execute {cond} run effect give @s minecraft:absorption {dur} {int(pb['absorb']) // 4 - 1} true")
             p.fn(f"boss/p3/{bid}", *entry)
             p3_add_fn(bid, p3)
             add_beats = beat_slots(int(p3.get("add_interval", 200)))
@@ -4451,6 +4973,36 @@ class Builder:
         """B10 投词祭坛：abyss:word_altar/*（读碑掉词 / 祭坛投词 / 桥·水·路一寸）。"""
         self.word_altar_ctx = word_altar_ingame.build(self.pack, self.game)
 
+    def build_class_select(self) -> None:
+        """C3-3 营地选职：右键石台 advancement → class/select_{blade,ranger} 写 @s ab_class。"""
+        p = self.pack
+        p.fn(
+            "class/select_blade",
+            "# C3-3 选职石台·剑士：写 @s ab_class=1（持久，非 trigger；开局复制到 #run ab_class）",
+            "advancement revoke @s only abyss:class_select_blade",
+            "scoreboard players set @s ab_class 1",
+            tellraw("@s", text("[职业] ", "gold", bold=True), text("已选择剑士，开局时生效。", "green")),
+            "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.2",
+        )
+        p.fn(
+            "class/select_ranger",
+            "# C3-3 选职石台·游侠：未解锁（缺 tag=ab_unlock_3）拒绝并提示；已解锁写 @s ab_class=2",
+            "advancement revoke @s only abyss:class_select_ranger",
+            "execute unless entity @s[tag=ab_unlock_3] run " + tellraw(
+                "@s", text("[职业] ", "gold", bold=True),
+                text("需觉醒·第二枚箭袋（30 印记）才能选择游侠。", "yellow")),
+            "execute unless entity @s[tag=ab_unlock_3] run playsound minecraft:entity.villager.no master @s ~ ~ ~ 0.7 1.0",
+            "execute if entity @s[tag=ab_unlock_3] run scoreboard players set @s ab_class 2",
+            "execute if entity @s[tag=ab_unlock_3] run " + tellraw(
+                "@s", text("[职业] ", "gold", bold=True), text("已选择游侠，开局时生效。", "green")),
+            "execute if entity @s[tag=ab_unlock_3] run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.2",
+        )
+        for cfg in C3_CLASS_SELECT.values():
+            p.data_file(
+                f"advancements/{cfg['advancement']}.json",
+                class_select_advancement(cfg["tag"], f"abyss:{cfg['function']}"),
+            )
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -4481,6 +5033,7 @@ class Builder:
         self.build_flip()
         self.build_presence()
         self.build_word_altar()
+        self.build_class_select()
         self.build_world()
         self.build_world_zones()
         self.build_rooms()

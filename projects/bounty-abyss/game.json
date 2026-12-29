@@ -5118,13 +5118,21 @@
       "cap_radius": 6,
       "min_cooldown": 70,
       "ammo_cost": 4,
+      "mark_seconds": 4,
+      "mark_card": 29,
       "desc": "以自身为中心 5 格内的敌人受到 3 点伤害；消耗 4 支箭，冷却 120 tick。",
       "card_damage": {
+        "30": 1
+      },
+      "card_mark_damage": {
         "29": 1,
-        "30": 1,
-        "35": 2,
-        "39": 2,
         "42": 2
+      },
+      "card_low_hp_damage": {
+        "35": 2
+      },
+      "card_volley_damage": {
+        "39": 2
       },
       "card_radius": {
         "42": 1
@@ -5149,11 +5157,20 @@
       "mark_seconds": 6,
       "desc": "射击时自动锁定 12 格内最近的敌人，造成 8 点伤害并挂上猎印 6 秒；冷却 100 tick。",
       "card_damage": {
+        "31": 2
+      },
+      "card_mark_damage": {
         "29": 1,
-        "31": 2,
-        "35": 2,
-        "39": 2,
         "41": 2
+      },
+      "card_low_hp_damage": {
+        "35": 2
+      },
+      "card_volley_damage": {
+        "39": 2
+      },
+      "card_long_damage": {
+        "40": 2
       },
       "card_radius": {
         "37": 2
@@ -5177,13 +5194,24 @@
       "min_cooldown": 120,
       "targets": 2,
       "marked_bonus": 2,
+      "mark_seconds": 4,
+      "mark_card": 29,
       "desc": "弩箭射出时自动锁定 14 格内最近的两个敌人，各造成 7 点伤害；对带猎印的目标 +2 伤害；冷却 160 tick。",
       "card_damage": {
+        "36": 2
+      },
+      "card_mark_damage": {
         "29": 1,
-        "35": 2,
-        "36": 2,
-        "39": 2,
         "41": 2
+      },
+      "card_low_hp_damage": {
+        "35": 2
+      },
+      "card_volley_damage": {
+        "39": 2
+      },
+      "card_long_damage": {
+        "40": 2
       },
       "card_radius": {
         "37": 2

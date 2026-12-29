@@ -282,8 +282,8 @@ def main() -> int:
         check(f"data/abyss/predicates/{required_pred}" in files, f"generated predicate {required_pred}")
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
     check("minecraft:phantom" in variant2 and "minecraft:ravager" in variant2, "act 3 stage 2 variant 2 is wired")
-    check(len(funcs) == 1125 and len(preds) == 159 and len(files) == 1336,
-          f"pack size: 1125 funcs / 159 preds / 1336 files (956+140 C3-1+6 HUD+23 P3; got {len(funcs)}/{len(preds)}/{len(files)})")
+    check(len(funcs) == 1189 and len(preds) == 159 and len(files) == 1402,
+          f"pack size: 1189 funcs / 159 preds / 1402 files (1125 + C3-3 ranger 64 + 2 advancements; got {len(funcs)}/{len(preds)}/{len(files)})")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))
@@ -668,9 +668,9 @@ def main() -> int:
           "猎获袋/回风匣: extra arrows are ranger-only; kill gold is universal")
     check("ab_relic11" in fn("skill/use/1") and "ab_relic12" in fn("skill/use/1"),
           "砺石/风铃: skill_damage +1 and skill_cooldown -8 wired into shockwave cast")
-    check("ab_class matches 2" not in fn("skill/cast")
-          and "data/abyss/functions/skill/use/2.mcfunction" not in files,
-          "ranger skills stay data-only in C3-1 (no skill/use/2, cast has no class-2 branch)")
+    check("ab_class matches 2" in fn("skill/cast")
+          and all(f"data/abyss/functions/skill/use/{sid}.mcfunction" in files for sid in (2, 3, 4, 5)),
+          "C3-3 ranger skills generated (skill/use/2..5 + class-2 cast branch)")
     check("kit/ranger" in fn("run/start") and "data/abyss/functions/kit/ranger.mcfunction" in files,
           "run/start dispatches kit/ranger for class 2")
     ranger_kit_fn = fn("kit/ranger")
@@ -698,8 +698,9 @@ def main() -> int:
           and "relic/grant_random" in fn("event/fx/14/1") and "damage @s 3 minecraft:magic" in fn("event/fx/14/1")
           and "instant_health 1 0" in fn("event/fx/17/2") and "instant_health 1 1" in fn("event/fx/18/3"),
           "C3 events: gold/marks/hp/relic fx lines follow the existing event fx pattern")
-    check(all("# arrows: deferred to C3-3" in fn(f"event/fx/{eid}/1") for eid in (13, 17)),
-          "C3 events: arrows effects are validated + marked deferred to C3-3")
+    check(all("ab_ev_arrows 6" in fn(f"event/fx/{eid}/1") and "give @s" in fn(f"event/fx/{eid}/1")
+              for eid in (13, 17)),
+          "C3 events: arrows effects grant arrows (ab_ev_arrows + give)")
     show13 = fn("event/show/13")
     check("井台绳结" in show13 and "井台的石沿上绕着三圈新绳" in show13,
           "C3 events: event/show/13 shows name + narrative text")

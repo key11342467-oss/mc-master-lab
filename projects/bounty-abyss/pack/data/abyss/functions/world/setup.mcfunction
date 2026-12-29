@@ -93,6 +93,11 @@ execute in minecraft:overworld run setblock 1878 253 2098 minecraft:chiseled_dee
 execute in minecraft:overworld run setblock 1878 254 2098 minecraft:lantern[hanging=false]
 execute in minecraft:overworld run summon minecraft:interaction 1878.5 252.0 2098.5 {Tags:["ab_stele_int_12"],width:1.6f,height:2.8f,response:1b}
 function abyss:stele/paint_all
+# C3-3 营地选职石台：右键选剑士/游侠（进度 class_select_blade / class_select_ranger）
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_class_blade_int]
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_class_ranger_int]
+execute in minecraft:overworld run summon minecraft:interaction 1860.5 252 2097.5 {Tags:["ab_class_blade_int"],width:1.0f,height:2.0f,response:1b}
+execute in minecraft:overworld run summon minecraft:interaction 1863.5 252 2094.5 {Tags:["ab_class_ranger_int"],width:1.0f,height:2.0f,response:1b}
 # B4 动词层：9 间房 × 5 触（4 触石 + 1 滑石地面）、45 个单字浮字、36 个命中箱
 # 命中箱只带一个精确 tag（advancement nbt 严格匹配），旧箱按 36 个精确 tag 逐个清除（每箱一个单 criterion 进度）
 execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_verb_m_1]

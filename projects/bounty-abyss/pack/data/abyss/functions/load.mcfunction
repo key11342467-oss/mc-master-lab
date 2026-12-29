@@ -95,6 +95,14 @@ scoreboard objectives add ab_daily_n dummy
 scoreboard objectives add ab_free_reroll dummy
 scoreboard objectives add ab_revive_used dummy
 scoreboard objectives add ab_contract dummy
+scoreboard objectives add ab_arrows dummy
+scoreboard objectives add ab_cd2 dummy
+scoreboard objectives add ab_cd3 dummy
+scoreboard objectives add ab_cd4 dummy
+scoreboard objectives add ab_lz dummy
+scoreboard objectives add ab_ev_arrows dummy
+scoreboard objectives add ab_shot_lock dummy
+scoreboard objectives add ab_sdmg dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -122,8 +130,11 @@ scoreboard objectives add ab_daily_day dummy
 scoreboard objectives add ab_daily_clear dummy
 scoreboard objectives add ab_day dummy
 scoreboard objectives add ab_daily_pending dummy
+scoreboard objectives add ab_mark dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
+scoreboard objectives add ab_shot minecraft.used:minecraft.bow
+scoreboard objectives add ab_bolt minecraft.used:minecraft.crossbow
 scoreboard objectives add ab_start trigger
 scoreboard objectives add ab_help trigger
 scoreboard objectives add ab_abandon trigger
@@ -146,6 +157,7 @@ scoreboard objectives add ab_codex trigger
 scoreboard objectives add ab_unlock trigger
 scoreboard objectives add ab_daily trigger
 scoreboard objectives add ab_contract_pick trigger
+scoreboard objectives add ab_skill trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -317,8 +329,19 @@ scoreboard players add #run ab_daily_n 0
 scoreboard players add #run ab_free_reroll 0
 scoreboard players add #run ab_revive_used 0
 scoreboard players add #run ab_contract 0
+scoreboard players add #run ab_arrows 0
+scoreboard players add #run ab_cd2 0
+scoreboard players add #run ab_cd3 0
+scoreboard players add #run ab_cd4 0
+scoreboard players add #run ab_lz 0
+scoreboard players add #run ab_ev_arrows 0
+scoreboard players add #run ab_shot_lock 0
+scoreboard players add #run ab_sdmg 0
 scoreboard players add #daily ab_day 0
 scoreboard players add #daily ab_daily_pending 0
+scoreboard players add #shot_prev ab_shot 0
+scoreboard players add #bolt_prev ab_bolt 0
+scoreboard players add #refill17 ab_relic17 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0
