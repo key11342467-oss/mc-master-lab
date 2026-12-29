@@ -40,6 +40,18 @@ scoreboard objectives add ab_relic5 dummy
 scoreboard objectives add ab_relic6 dummy
 scoreboard objectives add ab_relic7 dummy
 scoreboard objectives add ab_relic8 dummy
+scoreboard objectives add ab_relic9 dummy
+scoreboard objectives add ab_relic10 dummy
+scoreboard objectives add ab_relic11 dummy
+scoreboard objectives add ab_relic12 dummy
+scoreboard objectives add ab_relic13 dummy
+scoreboard objectives add ab_relic14 dummy
+scoreboard objectives add ab_relic15 dummy
+scoreboard objectives add ab_relic16 dummy
+scoreboard objectives add ab_relic17 dummy
+scoreboard objectives add ab_relic18 dummy
+scoreboard objectives add ab_relic19 dummy
+scoreboard objectives add ab_relic20 dummy
 scoreboard objectives add ab_bought1 dummy
 scoreboard objectives add ab_bought2 dummy
 scoreboard objectives add ab_bought3 dummy
@@ -71,6 +83,14 @@ scoreboard objectives add ab_presence dummy
 scoreboard objectives add ab_pres_pose dummy
 scoreboard objectives add ab_pres_beat dummy
 scoreboard objectives add ab_pres_done dummy
+scoreboard objectives add ab_daily_on dummy
+scoreboard objectives add ab_daily_win dummy
+scoreboard objectives add ab_daily_c dummy
+scoreboard objectives add ab_daily_p dummy
+scoreboard objectives add ab_daily_n dummy
+scoreboard objectives add ab_free_reroll dummy
+scoreboard objectives add ab_revive_used dummy
+scoreboard objectives add ab_contract dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -83,6 +103,21 @@ scoreboard objectives add ab_echo dummy
 scoreboard objectives add ab_vflag dummy
 scoreboard objectives add ab_confirm dummy
 scoreboard objectives add ab_waltar dummy
+scoreboard objectives add ab_codex_count dummy
+scoreboard objectives add ab_codex_e dummy
+scoreboard objectives add ab_codex_z dummy
+scoreboard objectives add ab_codex_b dummy
+scoreboard objectives add ab_codex_r dummy
+scoreboard objectives add ab_codex_v dummy
+scoreboard objectives add ab_stele_read dummy
+scoreboard objectives add ab_unlock_mask dummy
+scoreboard objectives add ab_daily_best dummy
+scoreboard objectives add ab_daily_bestd dummy
+scoreboard objectives add ab_daily_today dummy
+scoreboard objectives add ab_daily_day dummy
+scoreboard objectives add ab_daily_clear dummy
+scoreboard objectives add ab_day dummy
+scoreboard objectives add ab_daily_pending dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_start trigger
@@ -103,6 +138,10 @@ scoreboard objectives add ab_verb trigger
 scoreboard objectives add ab_word trigger
 scoreboard objectives add ab_soothe trigger
 scoreboard objectives add ab_altar trigger
+scoreboard objectives add ab_codex trigger
+scoreboard objectives add ab_unlock trigger
+scoreboard objectives add ab_daily trigger
+scoreboard objectives add ab_contract_pick trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -191,6 +230,18 @@ scoreboard players add #run ab_relic5 0
 scoreboard players add #run ab_relic6 0
 scoreboard players add #run ab_relic7 0
 scoreboard players add #run ab_relic8 0
+scoreboard players add #run ab_relic9 0
+scoreboard players add #run ab_relic10 0
+scoreboard players add #run ab_relic11 0
+scoreboard players add #run ab_relic12 0
+scoreboard players add #run ab_relic13 0
+scoreboard players add #run ab_relic14 0
+scoreboard players add #run ab_relic15 0
+scoreboard players add #run ab_relic16 0
+scoreboard players add #run ab_relic17 0
+scoreboard players add #run ab_relic18 0
+scoreboard players add #run ab_relic19 0
+scoreboard players add #run ab_relic20 0
 scoreboard players add #run ab_bought1 0
 scoreboard players add #run ab_bought2 0
 scoreboard players add #run ab_bought3 0
@@ -222,6 +273,16 @@ scoreboard players add #run ab_presence 0
 scoreboard players add #run ab_pres_pose 0
 scoreboard players add #run ab_pres_beat 0
 scoreboard players add #run ab_pres_done 0
+scoreboard players add #run ab_daily_on 0
+scoreboard players add #run ab_daily_win 0
+scoreboard players add #run ab_daily_c 0
+scoreboard players add #run ab_daily_p 0
+scoreboard players add #run ab_daily_n 0
+scoreboard players add #run ab_free_reroll 0
+scoreboard players add #run ab_revive_used 0
+scoreboard players add #run ab_contract 0
+scoreboard players add #daily ab_day 0
+scoreboard players add #daily ab_daily_pending 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0

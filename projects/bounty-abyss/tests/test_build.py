@@ -409,28 +409,138 @@ def main() -> int:
     check("scoreboard objectives add ab_hud" in fn("load") and "setdisplay sidebar ab_hud" in fn("run/start")
           and "setdisplay sidebar ab_hud" in fn("hud/sidebar_update") and "setdisplay sidebar" in fn("run/cleanup"),
           "sidebar HUD objective created, shown in run, hidden on cleanup")
+    hud_fns = ["stage", "hp", "gold", "marks", "runmarks", "deck", "relics", "stele",
+               "contract", "daily", "codex", "kills", "verb", "confirm"]
     check("hud/sidebar_update" in fn("run/tick_hud") and all(k in fn("hud/sidebar_update") for k in
-          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")),
-          "sidebar HUD rebuilds all eight lines from state every HUD tick")
+          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks",
+           "hud/runmarks", "hud/deck", "hud/relics", "hud/stele", "hud/contract",
+           "hud/daily", "hud/codex", "hud/kills", "hud/verb", "hud/confirm")),
+          "sidebar HUD rebuilds all 14 lines from state every HUD tick")
+    upd = fn("hud/sidebar_update").splitlines()
+    upd_calls = [ln.split("abyss:")[1] for ln in upd if ln.startswith("function abyss:hud/")]
+    check(upd_calls == [f"hud/{n}" for n in hud_fns],
+          "sidebar_update call order: stage..codex -> kills -> verb -> confirm (14 rows, C4 新行全在 kills 前)")
+    check("scoreboard players set #hud2 ab_tmp 0" in upd
+          and sum(1 for ln in upd if ln.startswith("execute if score #run ab_relic")
+                  and "scoreboard players add #hud ab_tmp 1" in ln) == 20
+          and all(f"execute if score #run ab_relic{i} matches 1 run scoreboard players add #hud ab_tmp 1" in upd
+                  for i in range(1, 21)),
+          "sidebar_update counts #run ab_relic1..20 into #hud ab_tmp")
+    deck_ops = [ln for ln in upd if ln.startswith("scoreboard players operation #hud2 ab_tmp += #run ab_lv")]
+    check(len(deck_ops) == len(game["cards"])
+          and all(f"#run ab_lv{c['id']}" in " ".join(deck_ops) for c in game["cards"])
+          and not re.search(r"ab_lv(29|30|44)\b", " ".join(deck_ops)),
+          f"sidebar_update sums all {len(game['cards'])} card levels into #hud2 ab_tmp (auto-extends with cards)")
+
     def hud_rows(key: str) -> int:
         return sum(1 for ln in fn(key).splitlines() if "ab_hud" in ln and "scoreboard players set" in ln)
 
-    check(len(fn("hud/stage").splitlines()) == 9 and len(fn("hud/hp").splitlines()) == 81
-          and len(fn("hud/gold").splitlines()) == 201 and len(fn("hud/marks").splitlines()) == 101
-          and len(fn("hud/relics").splitlines()) == 9 and len(fn("hud/kills").splitlines()) == 101
-          and hud_rows("hud/verb") == 6 and hud_rows("hud/confirm") == 3,
-          "sidebar HUD value tables cover all 8 rows (stage/hp/gold/marks/relics/kills/verb/confirm)")
+    # C4 14 行逐行假名数：9/81/201/101/101/26/21/13/11/17/61/101/6/3 = 752
+    table_counts = {"stage": 9, "hp": 81, "gold": 201, "marks": 101, "runmarks": 101,
+                    "deck": 26, "relics": 21, "stele": 13, "contract": 11, "daily": 17,
+                    "codex": 61, "kills": 101, "verb": 6, "confirm": 3}
+    check(all(hud_rows(f"hud/{k}") == v for k, v in table_counts.items()),
+          "sidebar HUD value tables cover all 14 rows " +
+          "/".join(f"{k}={v}" for k, v in table_counts.items()))
+    want_scores = {"stage": 15, "hp": 14, "gold": 13, "marks": 12, "runmarks": 11, "deck": 10,
+                   "relics": 9, "stele": 8, "contract": 7, "daily": 6, "codex": 5,
+                   "kills": 4, "verb": 3, "confirm": 2}
+    score_by_fn = {}
+    for k in hud_fns:
+        score_by_fn[k] = {int(m.group(1)) for ln in fn(f"hud/{k}").splitlines()
+                          for m in [re.search(r"scoreboard players set \S+ ab_hud (\d+)$", ln)] if m}
+    check(all(score_by_fn[k] == {s} for k, s in want_scores.items()),
+          "sidebar rows occupy scores 15..2 exactly (stage=15 .. confirm=2; title row = ab_hud displayname)")
+
+    samples = {
+        "hud/runmarks": ["§d本局§f+0", "§d本局§f+100+"],
+        "hud/deck": ["§e秘卷§f0", "§e秘卷§f25+"],
+        "hud/relics": ["§9遗物§f0/20", "§9遗物§f20/20"],
+        "hud/stele": ["§5碑词§f0§7/12", "§5碑词§f12§7/12"],
+        "hud/contract": ["§6契约§f无", "§6契约§f贪利"],
+        "hud/daily": ["§b每日§f未开启", "§b每日§f轻盈·迟滞"],
+        "hud/codex": ["§8图鉴§f0/60", "§8图鉴§f60/60"],
+    }
+    sample_missing = [f"{key}:{w}" for key, wants in samples.items() for w in wants
+                      if f"scoreboard players set {w} ab_hud " not in fn(key)]
+    check(not sample_missing, f"sidebar HUD 0/满值样例齐全 ({sample_missing[:3]})")
+    contract_want = ["无", "薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "增援", "偷闲", "贪利"]
+    check(all(f"execute if score #run ab_contract matches {i} run scoreboard players set §6契约§f{n} ab_hud 7"
+              in fn("hud/contract") for i, n in enumerate(contract_want)),
+          "hud/contract: 0→无 + 1..10 frozen 2-char names at score 7")
+    boons = ["金穗", "丰碑", "轻盈", "先手"]
+    burdens = ["枯水", "荒芜", "孤勇", "迟滞"]
+    daily_body = fn("hud/daily")
+    check(sum(1 for ln in daily_body.splitlines()
+              if ln.startswith("execute if score #run ab_daily_on matches 1 ")) == 16
+          and "execute unless score #run ab_daily_on matches 1 run " in daily_body
+          and all(f"§b每日§f{b}·{n} ab_hud 6" in daily_body for b in boons for n in burdens),
+          "hud/daily: 4 boons × 4 burdens = 16 two-char combos at score 6")
+    check("印记" not in fn("hud/runmarks"), "hud/runmarks never contains 印记 (bot regex safety)")
     # 实机教训（2026-12-29）：1.20.1 的 score_holder 解析器不接受引号内含空格的假玩家名 →
     # `Failed to load function abyss:hud/*`（6 行 HUD 全灭）；引号还会成为名字的一部分显示在侧栏。
-    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。8 行合计 9+81+201+101+9+101+6+3=511
-    # （旧断言 502 只统计前 6 行，PR-0 冻结改按全 8 行口径）。
-    hud_lines = [ln for k in ("hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills",
-                              "hud/verb", "hud/confirm")
-                 for ln in fn(k).splitlines() if "ab_hud" in ln]
+    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。14 行合计 752（C4 W4 实测）。
+    hud_lines = [ln for k in hud_fns for ln in fn(f"hud/{k}").splitlines()
+                 if "ab_hud" in ln and "scoreboard players set" in ln]
     hud_names = [m.group(1) for ln in hud_lines for m in [re.search(r'scoreboard players set (\S+) ab_hud ', ln)] if m]
-    check(len(hud_names) == len(hud_lines) == 511
+    check(len(hud_names) == len(hud_lines) == 752
           and all(nm and " " not in nm and "\t" not in nm and '"' not in nm for nm in hud_names),
-          f"sidebar HUD fake-player names are bare (no quotes/whitespace; {len(hud_names)} names checked)")
+          f"sidebar HUD 14 rows: {len(hud_names)} fake-player names are bare (no quotes/whitespace)")
+
+    # ---- C4 W4: 公共注册（§6.1 / §6.3 冻结名） ----
+    c4_new_names = (set(mod.C4_RUN_OBJECTIVES) | set(mod.C4_PERSISTENT_OBJECTIVES)
+                    | set(mod.C4_DAILY_GLOBAL_OBJECTIVES) | set(mod.C4_TRIGGERS))
+    relic_extra = {f"ab_relic{i}" for i in range(9, 21)}
+    c3_iface = set(mod.C3_INTERFACE_RUN_OBJECTIVES)
+    all_obj_names = [n for n, _ in mod.objective_specs(game)]
+    check(len(all_obj_names) == len(set(all_obj_names))
+          and all(len(n) <= 16 and re.fullmatch(r"[a-z0-9_]{1,16}", n) for n in all_obj_names),
+          f"objective names unique and <=16 chars ({len(all_obj_names)} names)")
+    old_names = (set(mod.STATE_OBJECTIVES) - set(mod.C4_RUN_OBJECTIVES) - c3_iface - relic_extra)
+    old_names |= set(mod.PLAYER_DUMMIES) | set(mod.TEMP_OBJECTIVES)
+    old_names |= (set(mod.STELE_ARCHIVE_OBJECTIVES) | set(mod.ECHO_ARCHIVE_OBJECTIVES)
+                  | set(mod.VERB_ARCHIVE_OBJECTIVES) | set(mod.CONFIRM_ARCHIVE_OBJECTIVES)
+                  | set(mod.WORD_ALTAR_ARCHIVE_OBJECTIVES) | set(mod.PLAYER_CRITERIA))
+    old_names |= (set(mod.TRIGGERS) - set(mod.C4_TRIGGERS)) | {f"ab_lv{c['id']}" for c in game["cards"]}
+    old_names |= {f"ab_relic{i}" for i in range(1, 9)}
+    check(c4_new_names.isdisjoint(old_names) and relic_extra.isdisjoint(old_names)
+          and c3_iface.isdisjoint(old_names),
+          "C4 new objective/trigger names (26 + relic9..20 + ab_contract) disjoint from pre-existing set")
+    check(len(mod.C4_RUN_OBJECTIVES) == 7 and len(mod.C4_PERSISTENT_OBJECTIVES) == 13
+          and len(mod.C4_DAILY_GLOBAL_OBJECTIVES) == 2 and len(mod.C4_TRIGGERS) == 4
+          and set(mod.C4_RUN_OBJECTIVES) <= set(mod.STATE_OBJECTIVES)
+          and not (set(mod.C4_PERSISTENT_OBJECTIVES) & set(mod.STATE_OBJECTIVES))
+          and {"ab_codex_z", "ab_unlock_mask"} <= set(mod.C4_PERSISTENT_OBJECTIVES),
+          "C4: 7 run states in STATE_OBJECTIVES; 13 persistent fields (incl ab_codex_z/ab_unlock_mask) stay out")
+    check(len(mod.TRIGGERS) == 22
+          and all(t in mod.TRIGGERS for t in ("ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick")),
+          "TRIGGERS 18 -> 22 (+ ab_codex/ab_unlock/ab_daily/ab_contract_pick; ab_skill left to C3-3)")
+    load_txt = fn("load")
+    check(all(f"scoreboard objectives add {n} " in load_txt for n in (c4_new_names | relic_extra | c3_iface)),
+          "load declares all C4 objectives (26 + ab_relic9..20 + temporary ab_contract)")
+    check("scoreboard players add #daily ab_day 0" in load_txt
+          and "scoreboard players add #daily ab_daily_pending 0" in load_txt
+          and not re.search(r"scoreboard players set #daily ab_day \d+", load_txt),
+          "load zero-inits #daily ab_day/ab_daily_pending without writing a default date")
+    check(all(f"scoreboard players add #run {o} 0" in load_txt
+              for o in mod.C4_RUN_OBJECTIVES + mod.C3_INTERFACE_RUN_OBJECTIVES),
+          "load zero-inits C4 run states + #run ab_contract with add 0")
+    reset_scores = fn("run/reset_scores")
+    check(all(f"scoreboard players set #run {o} 0" in reset_scores
+              for o in mod.C4_RUN_OBJECTIVES + mod.C3_INTERFACE_RUN_OBJECTIVES)
+          and all(p not in reset_scores for p in mod.C4_PERSISTENT_OBJECTIVES),
+          "run/reset_scores clears 7 C4 run states + ab_contract and never touches 13 persistent fields")
+    ptick = fn("player/tick")
+    check(all(f"execute unless score @s {o} matches 0.. run scoreboard players add @s {o} 0" in ptick
+              for o in mod.C4_PERSISTENT_OBJECTIVES),
+          "player/tick zero-inits all 13 C4 persistent player fields (incl ab_codex_z)")
+    cleanup_txt = fn("run/cleanup")
+    check(all(p not in cleanup_txt for p in mod.C4_PERSISTENT_OBJECTIVES),
+          "run/cleanup never touches C4 persistent fields")
+    trig_txt = fn("player/triggers")
+    check(all(f"scoreboard players set @s {t} 0" in trig_txt
+              and f"scoreboard players enable @s {t}" in trig_txt for t in mod.C4_TRIGGERS),
+          "player/triggers resets/re-enables the 4 C4 triggers (dispatch left to W1-W3)")
     check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
           and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 8)),
           "60-second inline guide: ab_guide ticks and 7 phase tips wired into the HUD")

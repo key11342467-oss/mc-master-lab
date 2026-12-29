@@ -35,6 +35,10 @@ scoreboard players set @s ab_verb 0
 scoreboard players set @s ab_word 0
 scoreboard players set @s ab_soothe 0
 scoreboard players set @s ab_altar 0
+scoreboard players set @s ab_codex 0
+scoreboard players set @s ab_unlock 0
+scoreboard players set @s ab_daily 0
+scoreboard players set @s ab_contract_pick 0
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help
 scoreboard players enable @s ab_abandon
@@ -53,3 +57,7 @@ scoreboard players enable @s ab_verb
 scoreboard players enable @s ab_word
 scoreboard players enable @s ab_soothe
 scoreboard players enable @s ab_altar
+scoreboard players enable @s ab_codex
+scoreboard players enable @s ab_unlock
+scoreboard players enable @s ab_daily
+scoreboard players enable @s ab_contract_pick

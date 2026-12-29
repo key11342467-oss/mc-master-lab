@@ -316,6 +316,9 @@ def main() -> int:
     upd = fl(files, "hud/sidebar_update")
     check(upd[-3:] == [f"function {ns}:hud/kills", f"function {ns}:hud/verb", f"function {ns}:hud/confirm"],
           "sidebar_update: hud/kills -> hud/verb -> hud/confirm (last)")
+    check(upd[-4:] == [f"function {ns}:hud/codex", f"function {ns}:hud/kills",
+                       f"function {ns}:hud/verb", f"function {ns}:hud/confirm"],
+          "sidebar_update smoke: hud/codex -> hud/kills -> hud/verb -> hud/confirm (C4 新行全在 kills 前)")
 
     # ===================================================================== 4. 接线
     src = (PROJECT / "tools" / "build.py").read_text(encoding="utf-8")
