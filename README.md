@@ -7,10 +7,10 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（死战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 8 · 存在型精英**（`4.0.0-slice.8`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 9 · 投词祭坛**（`4.0.0-slice.9`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.8.zip`（V4 切片 8 预览；切片 1–7 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.9.zip`（V4 切片 9 预览；切片 1–8 zip 保留）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 9 · 投词祭坛](docs/versions/v4-slice.9.md) · [切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -141,6 +141,21 @@
 
 > 证据与复现见 [docs/versions/v4-slice.8.md](docs/versions/v4-slice.8.md) §5；B9 实机证据 `projects/bounty-abyss/tests/evidence/b9-e2e-playthrough.txt`。
 
+### 验收结果（2026-12-29 · V4 世界化切片 9 · 投词祭坛）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线构建与语料 | `test_build.py` PASS（**949 函数 / 75 谓词 / 1,076 文件**）；`lint_corpus.py` **1,062 条**（碑文 87 / 叙事 755 / 界面 220）+ pack 1,405 组件 **0 违规 / 0 未分类**；`gen_world --check` 10/10 房 + 3/3 一寸结构 | PASS |
+| B10 投词祭坛（离线） | 新增 `test_word_altar_ingame.py` **452 PASS**：配置校验、33 个 `word_altar/*` 函数、读碑掉词（11 词 / 87 条映射 / 每槽一次磨损 / 持字 full）、祭坛两入口与固定映射（桥 / 水 / 路）、首次长出 / 重复幂等 / 消耗持字 / `apply` 复原、3 个 5×3×3 结构 NBT | PASS |
+| 全量离线回归 | `test_presence_ingame` 239、`test_confirm_ingame` 183、`test_flip_ingame` 101、`test_verb_ingame` 118、`test_stele_ingame` 456、`test_stele_echo` 645、`test_echo_ingame` 149、`test_verb_texts` 2,104/2,104、`test_lint_corpus` 178、`test_slice` PASS | PASS |
+| 实机：`e2e_v4` 自动通关稳定性 | 基线 3 轮（覆盖 3/3、6/6 通关、事件 0/4 智能）→ 改动后 3 轮（覆盖 3/3、**7/7 通关**、事件 3/3 智能、0 苹果入场 3 次全胜、Boss 战 11.7–18.5s、均轮 258.9s vs 194.5s 未提速）；`test_e2e_v4.py` **196 PASS**；B10 合入后未重跑 | PASS |
+| 切片 9 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.9.zip`（**1,092 条目，1,290,664 B**，sha256 `59e5aa3545db9d8643e746ac8e2270b5af425005223ff373de1539001e280fda`）；`test_slice.py` PASS；切片 1–8 zip 未被改动 | PASS |
+| 实机：B10 投词祭坛 | 未跑（函数/进度加载、右键祭坛、`place template` 桥/水/路、`apply` 复原、跨局/`/reload` 持久均未验；无 `e2e_b10.py`） | **未验证** |
+| 实机：B8 / B9 / B2–B5 | B8 已补 `e2e_b8.py` **647 PASS**（B9 合并包）、B9 `e2e_b9.py` **48 PASS**、B2–B5 回归 91/106/89/105（B8 轮）；本切片未重跑 | PASS（沿用） |
+| 真人观感 / 真人流程 | 未做（真人右键祭坛 / 读碑掉词链路、真人点击 `[ 安抚 ]`/`[ 摆脱 ]`、桥/水/路外观与手感） | **未验证** |
+
+> 证据与复现见 [docs/versions/v4-slice.9.md](docs/versions/v4-slice.9.md) §5；B10 报告 [docs/research/2026-12-29-b10-word-altar.md](docs/research/2026-12-29-b10-word-altar.md)；e2e_v4 稳定性报告 [docs/research/2026-12-29-e2e-v4-stability.md](docs/research/2026-12-29-e2e-v4-stability.md)。
+
 ## 仓库地图
 
 ```
@@ -161,7 +176,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
-├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + 切片 2–6）
+├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + B8 裂缝回廊 + B9 存在型精英 + B10 投词祭坛 + e2e_v4 稳定性 + 切片 2–9）
 ├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
@@ -213,9 +228,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 - [x] Day 3 追加：V4 切片 6 · 文本整肃（B7 全量语料三档 lint：1,016 条文案 + pack 1,318 组件零违规；12 旧名 + 34 处事件文案改写；实机文本探针 22 项 + B2/B3/B4/B5 回归 91/106/89/105；切片 6 已发布；见 daily/2026-12-29.md §13）
 - [x] Day 3 追加：V4 切片 7 · 裂缝回廊（B8：岔路未选两路在下一幕第一场战斗前重现；phase 7 菜单 / 战斗·精英追加敌潮 / 休整·奇遇·商店回战斗；离线全绿，切片 7 打包；**B8 未做实机**；见 daily/2026-12-29.md §14）
 - [x] Day 3 追加：V4 切片 8 · 存在型精英（B9：三幕三位存在 / 80 tick 节律姿态 / `ab_soothe` 安抚取遗物或摆脱 / 每幕一次；离线 239 PASS + 实机 E2E 48 项 PASS；切片 8 已发布；见 daily/2026-12-29.md §15）
-- [ ] `e2e_v4` 自动通关调稳：6 轮 20 次仅 1 次通关（03:16；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5），bot 生存 RNG → 防御向抽牌/走位/尝试次数，稳定后再作为回归
-- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样
-- [ ] V4 后续：B10 投词祭坛（可选）→ 卷三九室与游侠；B8 裂缝回廊实机 E2E 待补；B10 尚未开工
+- [x] Day 3 追加：V4 切片 9 · 投词祭坛（B10：读碑掉词 + 祭坛投词改桥 / 水 / 路；33 个 `word_altar/*` 函数；离线 `test_word_altar_ingame` 452 PASS；B10 实机未验证；切片 9 已发布；见 daily/2026-12-29.md §17）
+- [x] Day 3 追加：`e2e_v4` 自动通关稳定性（探针服重建 + 事件名悬挂 / 苹果保底 / Boss 压上输出 + 3+3 轮实机：基线 3/3 轮 6/6 通关 → 改动后 3/3 轮 7/7 通关、事件 3/3 智能；均轮 258.9s 未提速；B10 合入后未重跑；见 daily/2026-12-29.md §17）
+- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样；真人右键祭坛 / 读碑掉词 / 桥·水·路观感；B9 点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支
+- [ ] V4 后续：卷三「九室与游侠」（C0/C1 设计稿已交付并拍板，C2–C6 待续）；B10 投词祭坛实机 E2E 待补（B8 实机已补 647 PASS）
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线

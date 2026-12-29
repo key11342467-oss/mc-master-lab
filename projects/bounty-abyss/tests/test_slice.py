@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.8.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.9.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.8"
-SLICE_TAG = "v4.0.0-slice.8"
-SLICE_NAME = "V4 世界化切片 8 · 存在型精英"
+SLICE_VERSION = "4.0.0-slice.9"
+SLICE_TAG = "v4.0.0-slice.9"
+SLICE_NAME = "V4 世界化切片 9 · 投词祭坛"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -233,6 +233,20 @@ README_MUST = [
     "ab_pres_done",
     "48 项 PASS",
     "v4-slice.8.md",
+    # B10 投词祭坛 (slice 9 additions)
+    "投词祭坛",
+    "读碑掉词",
+    "ab_altar",
+    "/trigger ab_altar set 1",
+    "ab_waltar",
+    "word_altar",
+    "桥",
+    "水",
+    "路",
+    "452 项 PASS",
+    "647 项 PASS",
+    "7/7",
+    "v4-slice.9.md",
 ]
 
 FAILS: list[str] = []
