@@ -7,10 +7,10 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（死战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 9 · 投词祭坛**（`4.0.0-slice.9`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 10 · 九区模板**（`4.0.0-slice.10`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.9.zip`（V4 切片 9 预览；切片 1–8 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 9 · 投词祭坛](docs/versions/v4-slice.9.md) · [切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.10.zip`（V4 切片 10 预览；切片 1–9 zip 保留）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 10 · 九区模板](docs/versions/v4-slice.10.md) · [切片 9 · 投词祭坛](docs/versions/v4-slice.9.md) · [切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -156,6 +156,21 @@
 
 > 证据与复现见 [docs/versions/v4-slice.9.md](docs/versions/v4-slice.9.md) §5；B10 报告 [docs/research/2026-12-29-b10-word-altar.md](docs/research/2026-12-29-b10-word-altar.md)；e2e_v4 稳定性报告 [docs/research/2026-12-29-e2e-v4-stability.md](docs/research/2026-12-29-e2e-v4-stability.md)。
 
+### 验收结果（2026-12-29 · V4 世界化切片 10 · 九区模板）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线构建与语料 | `build.py` → **956 函数 / 75 谓词 / 1,083 build 文件**（数据包 1,127 文件 = 1,083 + 44 结构，pack 无 diff）；`lint_corpus.py --quiet` → **1,062 条**（碑文 87 / 叙事 755 / 界面 220）+ pack **1,405 组件**，0 违规 | PASS |
+| C2 九区 31 模板 + 三主题（离线） | `gen_world.py --check` → 10/10 房 + **31/31 zone templates** + 3/3 word-altar + `forceload 200+44=244/256` PASS；新增 `tests/test_gen_world.py` PASS；7 个 `world/zones_*` 入口函数已生成、`runtime_wired=false`，旧十房 `rooms/`/`world/setup`/`run/start` 零改动；`game.json["world"]["zones"]` 三幕独立翼区（x=2432..2671，z=2432..2831） | PASS |
+| B10 投词祭坛实机 + 顺序修复 | `tools/e2e_b10.py` **89 PASS / 0 FAIL**（探针服 + mineflayer 真实右键；证据 `tests/evidence/b10-e2e-*`，含 v4 复跑）；修掉成功投词后追加「祭坛上没有字可收…」空手提示（`word_altar/offer.mcfunction` 顺序）；`test_word_altar_ingame.py` **453 PASS**（含顺序回归断言） | PASS |
+| 全量离线回归 | `test_gen_world`、`test_build`、`test_resources`、`test_stele`/`_pool`/`_ingame`/`_echo`、`test_echo_ingame`、`test_verb_texts`/`_ingame`、`test_confirm_ingame`、`test_flip_ingame`、`test_presence_ingame`、`test_word_altar_ingame`、`test_lint_corpus`、`test_e2e_b8 --final`、`test_e2e_b4` 178、`test_e2e_b5` 215、`test_e2e_v4` 196（B10 复跑 2/2 通关，覆盖事件 + 商店，144.6 s / 72.9 s）、`test_slice` PASS | PASS |
+| 切片 10 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.10.zip`（**1,130 条目，1,540,649 B**，sha256 `144a75de3049e26a1f96f66ae485b1b5f43794a7223a246aa3ed98ff233bd69e`）；`test_slice.py` PASS；切片 1–9 zip 未被改动 | PASS |
+| 实机：C2 九区模板 / 三主题 | 未跑：真实 `/place template`、开顶昼夜/天气、静水不流、TPS ≥19.5、三幕实机走通、真人试玩均未验 | **未验证** |
+| 实机：B8 / B9 / B2–B5 | B8 `e2e_b8.py` 647 PASS、B9 `e2e_b9.py` 48 PASS、B2–B5 回归（B8 轮 91/106/89/105）；本切片未重跑 | PASS（沿用） |
+| 真人观感 / 真人流程 | 未做（九区模板观感、B10 真人右键手感、桥/水/路观感、`[ 安抚 ]`/`[ 摆脱 ]`、九区实机走通） | **未验证** |
+
+> 证据与复现见 [docs/versions/v4-slice.10.md](docs/versions/v4-slice.10.md)；C2 报告 [docs/research/2026-12-29-c2-nine-zone-templates.md](docs/research/2026-12-29-c2-nine-zone-templates.md)；B10 实机报告 [docs/research/2026-12-29-b10-word-altar-e2e.md](docs/research/2026-12-29-b10-word-altar-e2e.md)。
+
 ## 仓库地图
 
 ```
@@ -176,7 +191,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
-├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + B8 裂缝回廊 + B9 存在型精英 + B10 投词祭坛 + e2e_v4 稳定性 + 切片 2–9）
+├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + B8 裂缝回廊 + B9 存在型精英 + B10 投词祭坛 + e2e_v4 稳定性 + 切片 2–9；切片 10 的 C2 九区模板 / B10 实机验收见版本文档）
 ├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
@@ -229,9 +244,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 - [x] Day 3 追加：V4 切片 7 · 裂缝回廊（B8：岔路未选两路在下一幕第一场战斗前重现；phase 7 菜单 / 战斗·精英追加敌潮 / 休整·奇遇·商店回战斗；离线全绿，切片 7 打包；**B8 未做实机**；见 daily/2026-12-29.md §14）
 - [x] Day 3 追加：V4 切片 8 · 存在型精英（B9：三幕三位存在 / 80 tick 节律姿态 / `ab_soothe` 安抚取遗物或摆脱 / 每幕一次；离线 239 PASS + 实机 E2E 48 项 PASS；切片 8 已发布；见 daily/2026-12-29.md §15）
 - [x] Day 3 追加：V4 切片 9 · 投词祭坛（B10：读碑掉词 + 祭坛投词改桥 / 水 / 路；33 个 `word_altar/*` 函数；离线 `test_word_altar_ingame` 452 PASS；B10 实机未验证；切片 9 已发布；见 daily/2026-12-29.md §17）
-- [x] Day 3 追加：`e2e_v4` 自动通关稳定性（探针服重建 + 事件名悬挂 / 苹果保底 / Boss 压上输出 + 3+3 轮实机：基线 3/3 轮 6/6 通关 → 改动后 3/3 轮 7/7 通关、事件 3/3 智能；均轮 258.9s 未提速；B10 合入后未重跑；见 daily/2026-12-29.md §17）
-- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样；真人右键祭坛 / 读碑掉词 / 桥·水·路观感；B9 点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支
-- [ ] V4 后续：卷三「九室与游侠」（C0/C1 设计稿已交付并拍板，C2–C6 待续）；B10 投词祭坛实机 E2E 待补（B8 实机已补 647 PASS）
+- [x] Day 3 追加：V4 切片 10 · 九区模板（B10 实机 `e2e_b10.py` 89 PASS + 修掉成功投词后追加空手提示的顺序问题，离线 `test_word_altar_ingame` 453 PASS；卷三 C2 九区 31 模板 + 三主题 + 三幕 forceload 布局（200+44=244/256）+ `world/zones_*` 7 个入口函数，`runtime_wired=false`、实机未验证；离线 `test_gen_world` 与全量回归绿；切片 10 已发布；见 docs/versions/v4-slice.10.md）
+- [x] Day 3 追加：`e2e_v4` 自动通关稳定性（探针服重建 + 事件名悬挂 / 苹果保底 / Boss 压上输出 + 3+3 轮实机：基线 3/3 轮 6/6 通关 → 改动后 3/3 轮 7/7 通关、事件 3/3 智能；均轮 258.9s 未提速；B10 合入后复跑 2/2 通关，覆盖事件 + 商店，144.6 s / 72.9 s；见 daily/2026-12-29.md §17）
+- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样；真人右键祭坛 / 读碑掉词 / 桥·水·路观感；B9 点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支；C2 九区 31 模板/三主题观感与三幕实机走通
+- [ ] V4 后续：卷三「九室与游侠」（C0/C1 设计稿已交付并拍板，C2 九区模板离线就绪，C3–C6 待续）；B10 投词祭坛实机 E2E 已补 89 PASS（B8 实机 647 PASS）
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
@@ -244,6 +260,8 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
+| [2026-12-29-c2-nine-zone-templates.md](docs/research/2026-12-29-c2-nine-zone-templates.md) | 卷三 C2 九区 31 模板 + 三主题：31 个结构 NBT、三幕独立翼区与 forceload 布局（200+44=244/256）、`world/zones_*` 7 函数（`runtime_wired=false`）、兼容策略与离线验收 | 主代理实测（`gen_world --check` 31/31、`test_gen_world` PASS）；实机未验 |
+| [2026-12-29-b10-word-altar-e2e.md](docs/research/2026-12-29-b10-word-altar-e2e.md) | B10 投词祭坛实机 E2E：`e2e_b10.py` 89 项 PASS、首轮 77/12 修复过程、成功投词后空手提示顺序 bug 与 453 项离线回归、证据 `tests/evidence/b10-e2e-*`、未验证项 | 主代理实测；真人未验 |
 | [2026-12-29-b7-text-lint.md](docs/research/2026-12-29-b7-text-lint.md) | B7 文本 lint 全量接入：三档规则（碑文 / 叙事 / 界面）、1,016 条文案 + pack 1,318 组件零违规（首跑 54 → 0）、12 旧名 + 34 处事件文案（46 对替换）、实机文本探针 22 项、B2–B5 回归与切片 6 发布 | 主代理自写 + 实机探针 22 PASS；真人阅读手感未验 |
 | [2026-12-29-b5-confirm-flip-e2e.md](docs/research/2026-12-29-b5-confirm-flip-e2e.md) | B5/B6 实机：105 项 E2E（九房翻面格数/抽样块/保护格/浮字、确认协议、六局编排、`/reload` 词保留）、收敛过程、B2/B3/B4 回归、未验证项 | 主代理实测；子代理 b5-world-survey 世界勘察；真人未验 |
 | [2026-12-29-b5-world-survey.md](docs/research/2026-12-29-b5-world-survey.md) | B5/B6 世界勘察：9 房逐族方块清点、可换格数、保护格、建议断言与坐标 | 子代理 b5-world-survey 交付；主代理复核并用于 flip 配置 |

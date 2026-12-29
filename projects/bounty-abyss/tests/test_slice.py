@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.9.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.10.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -27,7 +27,7 @@ Covers:
   * missing --pack / --resourcepack and corrupt resourcepack fail clearly
   * refuses to write --out inside the datapack directory
   * custom --pack/--resourcepack/--out overrides build a minimal slice
-  * existing dist v1/v2/v3 release zips are untouched
+  * existing dist release zips (v1-v3 and slice.1-slice.9) are untouched
 """
 from __future__ import annotations
 
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.9"
-SLICE_TAG = "v4.0.0-slice.9"
-SLICE_NAME = "V4 世界化切片 9 · 投词祭坛"
+SLICE_VERSION = "4.0.0-slice.10"
+SLICE_TAG = "v4.0.0-slice.10"
+SLICE_NAME = "V4 世界化切片 10 · 九区模板"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -202,6 +202,8 @@ README_MUST = [
     "文本整肃",
     "三档",
     "1016 条",
+    "1,062 条",
+    "1,405 组件",
     "零违规",
     "lint_corpus",
     "12 个旧名",
@@ -243,10 +245,40 @@ README_MUST = [
     "桥",
     "水",
     "路",
-    "452 项 PASS",
+    "453 项 PASS",
     "647 项 PASS",
     "7/7",
     "v4-slice.9.md",
+    # C2 九区模板 + B10 实机验收/修复 (slice 10 additions)
+    "切片 10",
+    "九区模板",
+    "31 个卷三九区模板",
+    "三主题",
+    "叠墙聚落",
+    "肋穹厅堂",
+    "白地碑林",
+    "开顶",
+    "封顶",
+    "静水",
+    "forceload",
+    "200 区块",
+    "244/256",
+    "31/31",
+    "64 个门标记",
+    "world/zones_forceload",
+    "world/zones_setup",
+    "world/zones_cleanup",
+    "world/zones_act",
+    "world/zones_sync_act",
+    "runtime_wired=false",
+    "未接入",
+    "test_gen_world.py",
+    "89 项 PASS",
+    "0 FAIL",
+    "祭坛上没有字可收",
+    "九区模板（C2）的边界",
+    "投词祭坛已补做实机 E2E",
+    "v4-slice.10.md",
 ]
 
 FAILS: list[str] = []
