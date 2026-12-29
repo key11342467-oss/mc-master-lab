@@ -618,9 +618,21 @@ def validate_v3(game: dict) -> None:
         _require(False, f"world: {problem}")
 
 
-def card_pools(game: dict) -> dict[int, list[dict]]:
+def card_class(card: dict) -> int:
+    """卡牌职业：缺省/0 = 通用（C3 §1 口述为「0=中立」），1 = 剑士专属，2 = 游侠专属。"""
+    return int(card.get("class", 0))
+
+
+def card_pools(game: dict, class_id: int = 1) -> dict[int, list[dict]]:
+    """按稀有度分池，并按职业过滤（C3 D12 / PR-0 冻结）。
+
+    通用卡（无 class 或 class=0）进所有职业池；专属卡（class==class_id）只进本职业池。
+    因此剑士池排除 class=2，游侠池排除 class=1（draft/check 保留 class 条件作双保险）。
+    """
     pools: dict[int, list[dict]] = {1: [], 2: [], 3: []}
     for card in sorted(game["cards"], key=lambda c: c["id"]):
+        if card_class(card) not in (0, class_id):
+            continue
         pools[RARITY[card["rarity"]]["idx"]].append(card)
     return pools
 
@@ -1637,23 +1649,37 @@ class Builder:
         roll.append("execute if score #rarity ab_tmp matches 0 run scoreboard players set #rarity ab_tmp 1")
         p.fn("draft/roll_rarity", *roll)
 
-        # take functions
-        pools = card_pools(self.game)
-        for idx in (1, 2, 3):
-            pool = pools[idx]
-            lines = []
+        # take functions（C3 D12 / PR-0 冻结：按职业分池；两池相同时保持旧生成物逐字节等价）
+        pools_by_class = {1: card_pools(self.game, 1), 2: card_pools(self.game, 2)}
+
+        def take_lines(idx: int, pool: list[dict], pred_prefix: str, guard: str = "execute ") -> list[str]:
+            lines: list[str] = []
             if not pool:
-                lines.append("scoreboard players set #card ab_tmp 0")
+                if guard == "execute ":
+                    lines.append("scoreboard players set #card ab_tmp 0")
+                return lines
+            n = len(pool)
+            for i, card in enumerate(pool):
+                if i == n - 1:
+                    lines.append(f"{guard}if score #card ab_tmp matches 0 run "
+                                 f"scoreboard players set #card ab_tmp {card['id']}")
+                else:
+                    pred = f"{pred_prefix}/{idx}/{i}"
+                    self.pred_file(pred, 1.0 / (n - i))
+                    lines.append(f"{guard}if score #card ab_tmp matches 0 if predicate abyss:{pred} "
+                                 f"run scoreboard players set #card ab_tmp {card['id']}")
+            return lines
+
+        for idx in (1, 2, 3):
+            blade_pool = pools_by_class[1][idx]
+            ranger_pool = pools_by_class[2][idx]
+            if [c["id"] for c in blade_pool] == [c["id"] for c in ranger_pool]:
+                lines = take_lines(idx, blade_pool, "draft/u")
             else:
-                n = len(pool)
-                for i, card in enumerate(pool):
-                    if i == n - 1:
-                        lines.append(f"execute if score #card ab_tmp matches 0 run scoreboard players set #card ab_tmp {card['id']}")
-                    else:
-                        pred = f"draft/u/{idx}/{i}"
-                        self.pred_file(pred, 1.0 / (n - i))
-                        lines.append(f"execute if score #card ab_tmp matches 0 if predicate abyss:{pred} "
-                                     f"run scoreboard players set #card ab_tmp {card['id']}")
+                lines = take_lines(idx, blade_pool, "draft/u",
+                                   guard="execute unless score #run ab_class matches 2 ")
+                lines += take_lines(idx, ranger_pool, "draft/u/r",
+                                    guard="execute if score #run ab_class matches 2 ")
             p.fn(f"draft/take/{idx}", *lines)
 
         # check eligibility

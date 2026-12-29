@@ -131,6 +131,23 @@ def main() -> int:
         ("classes[0].kit[0].lore[0]", "ui"),
         ("skills[0].name", "narrative"), ("synergies[0].desc", "ui"),
         ("affixes.1.name", "ui"),
+        # PR-0: C3 new blocks + classes[2]
+        ("contracts[0].name", "narrative"), ("contracts[0].rule", "ui"),
+        ("contracts[0].desc", "ui"), ("contracts[0].key", None),
+        ("behaviors[0].name", "narrative"), ("behaviors[0].desc", "ui"),
+        ("bestiary.z_rust.behaviors[0].name", "narrative"),
+        ("bestiary.z_rust.behaviors[0].desc", "ui"),
+        ("bosses[0].p3.title", "narrative"), ("bosses[0].p3.announce", "narrative"),
+        ("classes[1].name", "narrative"), ("classes[1].kit[0].name", "narrative"),
+        ("classes[1].kit[0].lore[0]", "ui"),
+        # PR-0: C4 new blocks
+        ("codex.entries[0].desc", "narrative"), ("codex.entries[0].source", "narrative"),
+        ("codex.entries[0].name", None),
+        ("unlock.nodes[0].name", "ui"), ("unlock.nodes[0].effect_text", "ui"),
+        ("unlock.nodes[0].unknown", None),
+        ("daily.boons[0].name", "ui"), ("daily.boons[0].rule", "ui"),
+        ("daily.burdens[0].name", "ui"), ("daily.burdens[0].rule", "ui"),
+        ("daily.boons[0].kind", None), ("daily.unknown", None),
         ("no_such_field", None), ("events[0].options[0].unknown", None),
         ("flip.rooms.entrance.lines", None),
     ]
@@ -162,6 +179,72 @@ def main() -> int:
     for fn, path, want in tool_cases:
         got = lint_corpus.classify_tool_path(fn, path)
         check(got == want, f"{fn} 路径分类 {path}: 期望 {want}, 实际 {got}")
+
+    # ---------------- 3b. PR-0 专名白名单（textlint 规则不改，只在 lint_corpus 掩蔽） ----------------
+    check(callable(getattr(lint_corpus, "mask_proper_nouns", None)), "lint_corpus.mask_proper_nouns 存在")
+    check(callable(getattr(lint_corpus, "lint_text", None)), "lint_corpus.lint_text 存在")
+    for noun in ("肋穹厅堂", "叠墙聚落", "白地碑林", "分叉走廊", "叠墙井院", "高耸厅堂",
+                 "圆形密室", "碗状空间", "龟裂白地", "扭曲树林", "停滞水域"):
+        check(noun in lint_corpus.PROPER_NOUNS, f"白名单含专名 {noun}")
+        masked = lint_corpus.mask_proper_nouns(noun)
+        check(masked == lint_corpus.MASK_CHAR * len(noun) and len(masked) == len(noun),
+              f"专名掩蔽等长（{noun}）")
+    c1_line = "肋穹厅堂的烛火还亮着。"
+    check(not textlint.lint(c1_line, kind="narrative")["ok"],
+          "对照：裸 textlint 仍拦截「肋」（规则本身未改）")
+    wl_narr = lint_corpus.lint_text("narrative", c1_line)
+    check(wl_narr["ok"], "专名白名单：含「肋穹厅堂」的叙事句放行")
+    check(not lint_corpus.lint_text("narrative", "他的肋骨在疼。")["ok"],
+          "白名单不放过非专名的「肋」（身体词仍拦）")
+    check(lint_corpus.lint_text("narrative", "叠墙聚落的巷子很窄，墙根潮得发黑。")["ok"],
+          "专名白名单：含「叠墙聚落」的叙事句 0 违规")
+    check(lint_corpus.lint_text("narrative", "白地碑林的风吹过四池，堤道上没有脚步声。")["ok"],
+          "专名白名单：含「白地碑林」的叙事句 0 违规")
+    check(not lint_corpus.lint_text("narrative", "箱底躺着 15 枚金币。")["ok"],
+          "白名单不放宽其它叙事规则（游戏术语仍拦）")
+
+    # ---------------- 3c. PR-0 新块分类：合成 game.json 全量扫描不产生 unclassified ----------------
+    tmp_blocks = Path(tempfile.mkdtemp(prefix="abyss-pr0-blocks-"))
+    try:
+        (tmp_blocks / "tools").mkdir()
+        synth_game = {
+            "title": "悬赏深渊",
+            "contracts": [{"id": 1, "key": "dusk", "name": "薄暮",
+                           "rule": "敌人移速提高三成，金币收益提高四成。"}],
+            "behaviors": [{"id": 1, "key": "strafe", "name": "侧移游走",
+                           "desc": "向一侧横移一段距离。"}],
+            "classes": [{"id": 2, "key": "ranger", "name": "游侠",
+                         "kit": [{"name": "猎风长弓", "lore": ["林间的风声从未停过。"]}]}],
+            "bosses": [{"id": 1, "name": "劫掠督军", "title": "锈铁斗场之主",
+                        "enrage": {"announce": "墙后传来第二声闷响。"},
+                        "p3": {"title": "塌墙", "announce": "墙根传来闷响。"}}],
+            "codex": {"entries": [
+                {"key": "zone_a1s1", "source": "叠墙聚落", "desc": "层层压低的墙，门缝里透出铁锈色。"},
+                {"key": "zone_a2s1", "source": "肋穹厅堂", "desc": "高窗落下的天光很冷。"},
+            ]},
+            "unlock": {"nodes": [
+                {"id": 1, "name": "启程", "effect_text": "每局起始金币 +4"},
+                {"id": 7, "name": "日晷", "effect_text": "每日首胜印记 +5 → +8；解锁契约 6–10"},
+            ]},
+            "daily": {
+                "boons": [{"id": 1, "name": "金穗", "rule": "金币获取 ×1.3"}],
+                "burdens": [{"id": 1, "name": "枯水", "rule": "金币获取 ×0.7"}],
+            },
+        }
+        (tmp_blocks / "game.json").write_text(json.dumps(synth_game, ensure_ascii=False, indent=2),
+                                              encoding="utf-8")
+        for fn in ("stele_pool.json", "stele_echo.json", "verb_texts.json", "confirm_words.json",
+                   "flip_texts.json"):
+            (tmp_blocks / "tools" / fn).write_text("{}", encoding="utf-8")
+        rep_blocks = lint_corpus.lint_corpus(root=tmp_blocks, include_pack=False)
+        cb = rep_blocks["counts"]
+        check(rep_blocks["ok"], f"合成 C3/C4 新块全绿（problems={cb['problems']}）")
+        check(cb["unclassified"] == 0, f"合成 C3/C4 新块 0 未分类（实际 {cb['unclassified']}）")
+        check(cb["violations"] == 0, f"合成 C3/C4 新块 0 违规（实际 {cb['violations']}）")
+        check(cb["texts"] >= 16 and cb["narrative"] >= 8 and cb["ui"] >= 8,
+              f"合成新块文本全部归类（texts={cb['texts']} narrative={cb['narrative']} ui={cb['ui']}）")
+    finally:
+        _rmtree(tmp_blocks)
 
     # ---------------- 4. 真实语料（不扫包） ----------------
     rep = lint_corpus.lint_corpus(include_pack=False)

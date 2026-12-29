@@ -3,6 +3,7 @@
 > 状态：设计稿（待主会话复核；本稿只写本文件，不改 `game.json` / `build.py` / 任务板 / daily，不 commit）。
 > 基线：主树 HEAD `55d5e0f`（切片 9 已发布 `04ebb75`；实测 `game.json` 现有 28 卡 / 8 遗物 / 12 事件 / 6 词缀 / 3 Boss / 21 条 bestiary / 3 幕）。
 > 对齐：任务板 C3 行（`docs/plans/2026-12-28-v4-taskboard.md:115`）“卡 28→44、遗物 8→20、事件 12→20、契约 10、词缀 6→8、敌人行为 30+、游侠（弓弩 + 主动技能）、Boss 3 阶段”；概念稿 `2026-12-28-vnext-concept.md` 的 14 张游侠专属牌、开局 3 选 1 契约、行为档案、Boss 三阶段方向；C1 三幕主题与专名白名单。
+> **PR-0 冻结（2026-12-29）**：命名/位值/契约/计数/坐标与本文冲突处，以 `docs/design/2026-12-29-c3-c4-pr0-freeze.md` 为准；本稿已按冻结修正：`ab_contract_offer1..3` → `ab_ct_offer1..3`、`ab_unlock2` 停写并改读 `tag=ab_unlock_3`、契约 6–10 门槛（`requires_tag:ab_unlock_7` / `unlock_marks:0`）、`@s ab_contract`（持久）与 `#run ab_contract`（本局）语义、`ab_skill` 由 C3 注册并计入 trigger（18+5=23）、`ab_class` 不是 trigger、C2 已交付但未接线、`-4 印记` 正名为卡 10 深渊契约、`ab_p3add` 入 run 状态 objective、HUD/行号勘误。
 
 ## 0. 结论先行
 
@@ -15,7 +16,7 @@
 | 事件 | 12 → 20 | 8（常规池 5 = 链入口 3 + 单段 2；链尾 3） | 3 条二段链：井台→井底（幕一）、烛台→铜环（幕二）、车辙→碑背（幕三） |
 | 契约 | 0 → 10 | 10（沿用概念 5 + 新增 5） | 营地祭坛 3 选 1；默认解锁 1–5，6–10 留 C4 解锁树 |
 | 词缀 | 6 → 8 | +2（分裂、荆棘） | 与现有 6 条正交；不进入 85 个既有词缀组合重排 |
-| 敌人行为 | 30+ | 33 条 | 统一全局节拍 `ab_beat`（0..599），零逐实体计时器 |
+| 敌人行为 | 0（现无行为表） | 33 条（A1/A2 复用原版 AI） | 统一全局节拍 `ab_beat`（0..599），零逐实体计时器 |
 | 游侠 | 无 → 可玩 | 4 主动 + 1 被动 + 起手套件 + 30 印记解锁 | 主技能入口与剑士一致（9 号位鱼竿），弓/弩各自带独立冷却槽 |
 | Boss 三阶段 | 3 段二阶段 | 3 Boss × 3 阶段 | P2 承接现有狂暴（阈值 0.50→0.65），P3 新增（0.35） |
 
@@ -24,8 +25,8 @@
 1. **卡牌无费用制**：本引擎卡牌是「选到即永久生效」的被动构筑，没有能量/出牌动作，现有 28 张均无 cost 字段。任务模板里的「费用」列本稿统一填 `0` 并保留该列以对齐格式；若 C4 要引入能量制，那是新系统（不在 C3 范围）。**取舍理由**：改费用制 = 重写选牌、出牌、冷却、AI、e2e 全链，与「只扩内容」的 C3 边界冲突。
 2. **16 张新卡按「游侠 14 + 中立 2」分配，而非 8/4/4**：概念稿明确写「游侠 14 张专属牌」，且 C3 新增游侠职业必须有足够牌池才能玩；剑士通过 4 件通用新遗物、2 条新词缀、Boss 三阶段、8 个新事件、2 张中立牌获得新内容。若验收要求剑士也有新牌，可把「守约 + 积宝」换成 2 张剑士牌（机制钩子已列，见 §1.4 预留）。
 3. **通用词 `/damage` 是技能与箭技的唯一伤害通道**：余震与箭技都用 `/damage`（不吃力量、不吃护甲/抗性以外的近战加成），因此箭技卡与遗物只加技能伤害；现有力量系遗物（战旗残片）对游侠收益低，属于已知平衡取舍（见 §7.5 风险）。
-4. **契约走「营地 3 选 1 + 全局修正钩子」，不选契约 = 现版本**：`ab_contract` 缺省 0；所有契约效果仅在 `ab_contract` 匹配时生效，e2e_v4 与旧回归不选契约即等价于现状，回归面最小。
-5. **Boss P2 阈值 0.50 → 0.65，P3 = 0.35**：P2 完全复用现有 `enrage` 的 adds/effects/公告；P3 新增机制全部以 Boss 为原点的相对坐标落点，不依赖 C2 尚未落地的模板 marker（C2 落地后可切换 marker）。选择 0.35 是为了不撞 `e2e_rcon.py` 的“把 Boss 打到 ~45% 只期望 `ab_bphase==1`”断言（45% 仍处 P2）。
+4. **契约走「营地 3 选 1 + 全局修正钩子」，不选契约 = 现版本**：`#run ab_contract` 缺省 0（`@s ab_contract` 为最近选择，开局复制）；所有契约效果仅在 `#run ab_contract` 匹配时生效，e2e_v4 与旧回归不选契约即等价于现状，回归面最小。
+5. **Boss P2 阈值 0.50 → 0.65，P3 = 0.35**：P2 完全复用现有 `enrage` 的 adds/effects/公告；P3 新增机制全部以 Boss 为原点的相对坐标落点，不依赖未接线的 C2 模板 marker（C2 已交付但 `runtime_wired=false`、旧运行时仍用旧十房；后续接线时可切换 marker）。选择 0.35 是为了不撞 `e2e_rcon.py` 的“把 Boss 打到 ~45% 只期望 `ab_bphase==1`”断言（45% 仍处 P2）。
 6. **敌人行为是无状态节拍表，不是逐实体 AI**：`run/tick_fighting` 维护 `#run ab_beat`（每 tick +1，600 归零），每个行为在固定节拍点检查距离/生命并执行；一次性行为用实体 tag 防重。优点：不新增逐实体计时器分数、TPS 可控、单测可静态断言；缺点：同节拍多只怪会同时触发（用 `limit` 与随机排序缓解）。
 7. **游侠用“弓/弩射击计次”驱动两个独立冷却槽（`ab_cd2`/`ab_cd3`），回风用第 4 槽**：概念稿写“主动箭雨 + 第二冷却槽”，本稿扩展为“第一槽鱼竿箭雨 + 第二槽追猎箭（弓）+ 第三槽穿云箭（弩）+ 第四槽回风”，前三槽触发器互相独立，回风走可点击按钮/`/trigger ab_skill`；若实机 `minecraft.used:minecraft.bow/crossbow` 不可靠，按 §7.7 三级降级。
 8. **对外文本过 lint、内部设计稿放宽**：本稿所有玩家可见文本一律加直角引号（叙事档 `narrative`）或双直角引号（界面档 `ui`）标记，自检脚本成对提取后逐条跑 `textlint.lint`；内部设计说明（取舍、风险、装表）不受禁词约束（用户 17:13 口径：禁词对外不对内）。
@@ -38,7 +39,7 @@
 
 ## 1. 新卡 16 张（28 → 44）
 
-**共同规则**：费用 `0`（无费用制，见取舍 1）；等级 `L1–L3`（`max_level`，与现有牌相同的升级机制）；稀有度三档 `common / rare / epic`，对应现有 `/draft` 权重；`class`：`2`=游侠、`0`=中立（`1`=剑士本批不新增）；标签沿用现有 4 个（`hunt / shock / guard / fury`），**不新增第 5 个标签**——游侠 14 张全部 `hunt`，吃 `猎杀本能`（阈值 6）协同，避免协同表扩散与数值重算。
+**共同规则**：费用 `0`（无费用制，见取舍 1）；等级 `L1–L3`（`max_level`，与现有牌相同的升级机制）；稀有度三档 `common / rare / epic`，对应现有 `/draft` 权重；`class`：`2`=游侠专属、`0`（或缺省）=中立通用、`1`=剑士专属（本批不新增；现有 28 张中 16 张无 class、12 张 class 0，均为通用）；标签沿用现有 4 个（`hunt / shock / guard / fury`），**不新增第 5 个标签**——游侠 14 张全部 `hunt`，吃 `猎杀本能`（阈值 6）协同，避免协同表扩散与数值重算。
 
 ### 1.1 新机制（3 个，均需 C3 扩 build 钩子）
 
@@ -67,7 +68,7 @@
 | C3-13 | 「百步」 | 0 | epic | 强化 | 游侠 / hunt | 『追猎箭与穿云箭冷却 -30 tick；对带猎印的目标伤害 +2。』 | 游侠上限件；与 回响铃铛/风铃/轻装 叠加后下限 60/120 仍生效 |
 | C3-14 | 「密雨」 | 0 | epic | 强化 | 游侠 / hunt | 『箭雨范围 +1 格；对带猎印的目标伤害 +2。』 | 半径 5→6 上限；与猎印/猎印钉/鹰羽 叠加，箭雨清群上限件 |
 | C3-15 | 「守约」 | 0 | common | 机制 | 中立 / guard | 『每幕一次：生命首次不高于一半时，获得抗性提升 I 4 秒（2 级 6 秒）。』 | 补 `guard` 协同与剑士生存；每幕一次防重复触发（`ab_lv15_act`） |
-| C3-16 | 「积宝」 | 0 | epic | 机制 | 中立 / hunt | 『结算时每剩余 10 金币额外获得 1 枚印记（最多 3 枚）。』 | 金币→印记的结算转化；与 聚金磁石/商人的印章 协同；与「深渊契约 -4 印记」在 `finish` 顺序待定（§4 风险） |
+| C3-16 | 「积宝」 | 0 | epic | 机制 | 中立 / hunt | 『结算时每剩余 10 金币额外获得 1 枚印记（最多 3 枚）。』 | 金币→印记的结算转化；与 聚金磁石/商人的印章 协同；与卡 10「深渊契约」的 -4 印记在 `finish` 顺序待定（§4 风险；-4 属既有卡 10，不是 C3 契约系统） |
 
 **数值速查（新卡写入 `game.json` 时用）**
 
@@ -92,7 +93,7 @@
 
 ### 1.3 与现有 28 张不重复的核对
 
-- 现有 28 张全部为 `class 0`，其中 1–16 为通用剑士向、17–28 为扩展；**无任何游侠/箭矢/猎印/冷却槽词条**；本批 14 张游侠牌与 2 张中立牌均不重名、不重效果（`守约` 区别于 `盾皮`/`不动如山`/`重整旗鼓`；`积宝` 区别于 `聚宝`/`精算师`——前者结算换印记，后两者局内金币）。
+- 现有 28 张中 16 张无 `class` 字段、12 张 `class 0`，均按通用处理（无 class 1/2）；其中 1–16 为通用剑士向、17–28 为扩展；**无任何游侠/箭矢/猎印/冷却槽词条**；本批 14 张游侠牌与 2 张中立牌均不重名、不重效果（`守约` 区别于 `盾皮`/`不动如山`/`重整旗鼓`；`积宝` 区别于 `聚宝`/`精算师`——前者结算换印记，后两者局内金币）。
 - 与现有卡可能「同名近似」的：`箭雨铭文` vs `余震铭文`、`追猎铭文` vs `余震专精`——效果域不同（箭技 vs 余震），文案已带「箭雨/追猎箭」主语，不混淆；`猎印` 与 `猎手图腾`/`屠兽者` 同名族但无重名。
 - 不新增协同；游侠 14 张全 `hunt` 后，`猎杀本能`（hunt 阈 6）在游侠局几乎必满，需在 C3 平衡验收时确认「猎杀本能」效果游侠也能吃满（概念稿未区分职业，按现有 `hunt_instinct` 效果生效）。
 
@@ -106,11 +107,11 @@
 
 | 风险 | 说明 | 缓解 |
 |---|---|---|
-| 卡池按职业过滤缺失 | `build.py:621 card_pools` 只按稀有度分池，不按 `class` 过滤；`draft/check`（1659–1670）才对 `class!=0` 加 `ab_class` 条件。若只加卡不改池，游侠牌会出现在剑士三选一并被判无效（死选项） | 改 `card_pools(game, class_id)`（或 `draft/take` 按 `ab_class` 过滤）；同步 `tests/test_build.py` / 任何「卡池 28 张」硬编码断言 |
+| 卡池按职业过滤缺失 | `build.py:621 card_pools` 只按稀有度分池，不按 `class` 过滤；`draft/check`（1659–1670）才对 `class!=0` 加 `ab_class` 条件。若只加卡不改池，游侠牌会出现在剑士三选一并被判无效（死选项） | PR-0 已落：`card_pools(game, class_id=1)` 按职业过滤 + `draft/take` 分职业分支（剑士池排除 class 2、游侠池排除 class 1；class 0/缺省通用），`draft/check` 保留 class 条件作双保险；同步 `tests/test_build.py` / 任何「卡池 28 张」硬编码断言 |
 | 每局卡池膨胀 | 剑士池 = 28 + 2 中立 = 30；游侠池 = 28 + 14 + 2 = 44；游侠稀有度池从 14/11/3 变为 22/16/6（剑士 15/11/4）；`draft.weights` 的 `[0.7,0.25,0.05]` 等比例会稀释到更多牌 | 属可接受；C3 实测 3 局后决定是否微调权重（待决 D1） |
 | 伤害封顶与叠加顺序 | 多张加伤牌 + 遗物（鹰羽/猎印钉）+ 猎印 + 逆鳞 + 长弦 + 连珠 同时生效时会溢出 | 固定结算顺序：基础 → 加值（卡/遗物/协同）→ 猎印/长弦/逆鳞/连珠条件加值 → 取 min(上限)；全部乘区为 0，只有加法，保证可手算 |
 | 被动触发泄露到剑士 | 新卡 `class 2` 但效果钩子若写成全局（如 `run/tick` 里无 `ab_class` 判断），剑士也会吃冷却/箭矢 | 所有游侠钩子入口加 `if score #run ab_class matches 2`；`on_kills` 内 `续弦/猎风` 加 class 判断 |
-| 结算顺序（积宝） | `finish` 里金币→印记 与 深渊契约 -4 印记、通关 +5 印记的先后 | 建议顺序：基础印记 → 遗物/契约修正 → 积宝转化（按最终剩余金币）→ 下限 0；写进 `finish` 注释并单测 |
+| 结算顺序（积宝） | `finish` 里金币→印记 与卡 10「深渊契约」-4 印记、通关 +5 印记的先后 | 建议顺序：基础印记 → 遗物/契约修正 → 积宝转化（按最终剩余金币）→ 下限 0；写进 `finish` 注释并单测 |
 
 ---
 
@@ -260,12 +261,12 @@
 
 | 项 | 载体 |
 |---|---|
-| 数据 | `game.json` 新增 `contracts: [{id, key, name, rarity?, unlock_marks?, rule, hooks, effects}]`，`id` 1–10；`player.contract_pick` 等参数进 `player` 或 `contracts_meta` |
-| 选择 | 营地交互点（C4 的契约祭坛）或命令兜底 `/trigger ab_contract_pick set 1..3`；三选一 → 写 `#run ab_contract`（1–10），未选 = 0；`run/start` 从 `@s ab_contract` 复制，`run/cleanup`/`run/start` 清零 `ab_contract` 或按「重开保留」策略 |
-| 状态 | `ab_contract`（当前契约 id，0=无）；`ab_contract_offer1..3`（三选一临时槽）；`ab_contract_tier`/`ab_evnext` 同层状态；`run/reset_scores` 需清 |
+| 数据 | `game.json` 新增 `contracts: [{id, key, name, rarity?, unlock_marks?, requires_tag?, rule, hooks, effects}]`，`id` 1–10；`player.contract_pick` 等参数进 `player` 或 `contracts_meta` |
+| 选择 | 营地交互点（C4 的契约祭坛）或命令兜底 `/trigger ab_contract_pick set 1..3`（trigger 由 C4 注册；1..3 选槽、0 清/刷新、4..13 直选契约 1..10 为降级）；三选一 → 写 `@s ab_contract`（1–10，0=未选，持久）；`run/start` 在 `run/reset_scores` 之后把 `@s ab_contract` 复制到 `#run ab_contract`（本局生效值），`daily/apply` 在后覆盖；`run/cleanup`/`reset_scores` 清 `#run ab_contract`，`@s ab_contract` 保留 |
+| 状态 | `@s ab_contract`（最近选择，持久，0=无）；`#run ab_contract`（本局生效值，0=无，入 `STATE_OBJECTIVES` 随 `run/reset_scores` 清零）；`@s ab_ct_offer1..3`（三选一候选槽，持久，C3 生成、C4 读取）；`ab_evnext` 入 `STATE_OBJECTIVES`；`ab_contract_tier` 不采用 |
 | 生效 | 各钩子读 `if score #run ab_contract matches <id>`：金币倍率（`run/gold` 统一入口）、敌人生成（`spawn` 时改属性/加词缀/加数量）、选牌（`draft` 槽数）、商店（禁购/涨价）、印记（`marks_award` 统一入口）、Boss 生成（血量倍率）、技能冷却/回复/击杀等 |
-| 显示 | 侧栏 HUD 第 6 行「契约」（C4 完整 HUD；C3 可先只做聊天告知 + `ab_contract` 分数供占位）；营地祭坛 3 选 1 交互（C4 实景；C3 先 `/trigger` 兜底） |
-| 解锁 | 默认解锁 1–5（薄暮/丰饶/贫困/猎杀/复苏，沿用概念示例）；6–10 预留 `unlock_marks`（C4 解锁树接线，C3 可先全部 `unlock_marks: 0` 以便测试；发布前再定，见待决 D3） |
+| 显示 | 侧栏 HUD 契约行（C4 完整 HUD 为 14 行中的第 9 行/score 7；C3 可先只做聊天告知 + `#run ab_contract` 分数供占位）；营地祭坛 3 选 1 交互（C4 实景；C3 先 `/trigger` 兜底） |
+| 解锁 | 默认解锁 1–5（薄暮/丰饶/贫困/猎杀/复苏，沿用概念示例，无门槛）；6–10 冻结为 `unlock_marks: 0` + `requires_tag: "ab_unlock_7"`（C4 N7 日晷解锁；PR-0 冻结，替原 D3 数值） |
 | 验证 | 每条契约给「可离线脚本化」的验证方式（见下表）；`e2e_v4` 不选契约（`ab_contract=0`），零回归 |
 
 ### 4.2 契约 10 条
@@ -291,9 +292,9 @@
 | 金币倍率入口分散 | 金币来源至少 6 处：波清、路线奖励、事件、商店找零、Boss/通关、遗物/卡牌（聚金磁石/商人的印章/偷闲/贪利）；逐处乘易漏 | 先加统一 `abyss:gold/add`（`#cost` 传入）或固定“倍率只作用于波清与路线奖励”，并在契约文本写清范围（当前 1/6/10 的说明已限定来源）；待决 D4 |
 | 选牌 4 选 1（贫困） | 现有 draft 固定 3 offer + 3 个 `offer` 槽 + UI 3 行；要加第 4 槽与权重抽取顺序 | `draft` 改为 `slots = 3 + (贫困?1:0)`；`#offer4` 进 `draft/clear_offers`；`draft/check` 循环 `1..slots`；UI 生成第 4 行；单测 4 选 1 |
 | 选牌池增大（44 张） | 贫困 4 选 1 + 44 张池 + 权重硬度 | 先按原权重抽 4 个不重复；实测体验后再调（D1） |
-| 解锁与 HUD 依赖 C4 | 6–10 解锁与侧栏第 6 行属 C4；C3 若等 C4 会阻塞契约验证 | C3 先落数据 + `/trigger` 兜底 + 测试直写 `ab_contract`；祭坛实景与解锁树归 C4；发布前 `unlock_marks` 可全 0（D3） |
-| 与印记/Boss 奖励顺序 | 猎杀 ×1.5、悬赏令残页 +2、通关 +5、深渊契约 -4、积宝转化 的先后 | 固定：基础 → 遗物/契约倍率（猎杀，上取整）→ 固定加值（悬赏令残页）→ 积宝转化 → 下限 0；写进 `marks_award` 注释与单测 |
-| 与 `e2e_v4` | 不选契约即零修正；若 e2e 智能体会误点契约，需关掉入口 | `ab_contract=0` 时祭坛不出现/不自动触发；e2e 不调用 `ab_contract_pick`；回归验证 `ab_contract==0` |
+| 解锁与 HUD 依赖 C4 | 6–10 解锁与侧栏第 6 行属 C4；C3 若等 C4 会阻塞契约验证 | C3 先落数据 + `/trigger` 兜底 + 测试直写 `#run ab_contract`；祭坛实景与解锁树归 C4；6–10 固定 `unlock_marks: 0` + `requires_tag: "ab_unlock_7"`（PR-0 冻结） |
+| 与印记/Boss 奖励顺序 | 猎杀 ×1.5、悬赏令残页 +2、通关 +5、卡 10「深渊契约」-4、积宝转化 的先后 | 固定：基础 → 遗物/契约倍率（猎杀，上取整）→ 固定加值（悬赏令残页）→ 积宝转化 → 下限 0；写进 `marks_award` 注释与单测 |
+| 与 `e2e_v4` | 不选契约即零修正；若 e2e 智能体会误点契约，需关掉入口 | `#run ab_contract=0` 时祭坛不出现/不自动触发；e2e 不调用 `ab_contract_pick`；回归验证 `#run ab_contract==0` |
 
 ---
 
@@ -401,7 +402,7 @@
 | 「箭雨」 | 9 号位鱼竿（`ab_use`，与剑士余震同入口） | 120 / 70 tick | 消耗 4 支 | 以自身为中心 5 格内 3 伤 | 8 伤 / 6 格 / 70 tick | 『以自身为中心 5 格内的敌人受到 3 点伤害；消耗 4 支箭，冷却 120 tick。』 |
 | 「追猎箭」 | 弓射击计次（`ab_shot`，槽 2 `ab_cd2`） | 100 / 60 tick | 不额外耗箭（射击本身耗 1） | 12 格内最近 1 个敌人 8 伤，挂猎印 6 秒 | 16 伤 / 60 tick | 『射击时自动锁定 12 格内最近的敌人，造成 8 点伤害并挂上猎印 6 秒；冷却 100 tick。』 |
 | 「穿云箭」 | 弩射击计次（`ab_bolt`，槽 3 `ab_cd3`） | 160 / 120 tick | 不额外耗箭（射击本身耗 1） | 14 格内最近 2 个敌人各 7 伤；带印目标 +2 | 14 伤 / 120 tick | 『弩箭射出时自动锁定 14 格内最近的两个敌人，各造成 7 点伤害；对带猎印的目标 +2 伤害；冷却 160 tick。』 |
-| 「回风」 | 槽 4；可点击聊天按钮 / `/trigger ab_skill set 1`（C3 无独立物品位；C4 可绑专用物品） | 120 / 90 tick | 回复 4 支 | 4 箭 + 速度 I 3 秒 | 回 8 箭 / 90 tick | 『立即获得 4 支箭与速度 I 3 秒；冷却 120 tick。』 |
+| 「回风」 | 槽 4；可点击聊天按钮 / `/trigger ab_skill set 1`（C3 注册 trigger，计入 TRIGGERS 18+5=23；1=回风；C3 无独立物品位；C4 可绑专用物品） | 120 / 90 tick | 回复 4 支 | 4 箭 + 速度 I 3 秒 | 回 8 箭 / 90 tick | 『立即获得 4 支箭与速度 I 3 秒；冷却 120 tick。』 |
 | 被动「远目」 | 常驻 | — | — | 波清 +4 箭；波始 0 箭补到 8 | — | 『每波清空额外获得 4 支箭；每波开始时若箭矢为 0，补到 8 支。』 |
 
 **冷却槽说明**：概念稿写“第二冷却槽”，本稿扩为三个新增槽（`ab_cd2` 追猎、`ab_cd3` 穿云、`ab_cd4` 回风），第一槽仍是鱼竿 `ab_use`；若验收要严格收敛到“仅第二槽”，把穿云/回风并入槽 2 或 `/trigger`（§7.7 降级 B/C）。
@@ -438,8 +439,8 @@
 
 ### 7.3 解锁与开局选择
 
-- **解锁**：`classes` 新增 `{id:2, key:"ranger", name:"游侠", unlock_marks:30, kit:"ranger", skill:2}`；`classes[0]`（剑士）`unlock_marks:0`。累计印记 ≥30 时写 `@s ab_unlock2 = 1`（在 `marks_award`/结算处检查）；未解锁时选游侠被拒并提示。**C3 默认保持“单次解锁”最小实现**，不与 C4 解锁树耦合（C4 可接管 `ab_unlock2`）。
-- **开局选择方式**：营地石台/命令 `/trigger ab_class set 1|2`（`ab_class` 已存在且持久，见 `build.py:1268/1281` 缺省 1）；`ab_start` 把 `@s ab_class` 拷到 `#run ab_class`（`build.py:1520`）；`run/start` 按职业分支：`if ab_class == 1 → kit/blade`，`if ab_class == 2 → kit/ranger`（当前 `build.py:1523` 只有 `matches 1`，需加 2）。
+- **解锁**：`classes` 新增 `{id:2, key:"ranger", name:"游侠", unlock_marks:30, kit:"ranger", skill:2}`（`unlock_marks` 仅作数据/提示）；`classes` 中 id=1（剑士）`unlock_marks:0`。**不写 `ab_unlock2`、不自动写解锁**：唯一判定真相为 N3 解锁 tag `tag=ab_unlock_3`（C4 `unlock/buy_do` 在 30 印记节点同时写 `ab_unlock_3` 与 `ab_unlock_mask += 4`，位 2=4）；选职入口读 `tag=ab_unlock_3`（或 `ab_unlock_mask` 位 2）决定放行，未解锁选游侠被拒并提示。
+- **开局选择方式**：营地石台（交互 advancement 奖励函数写 `@s ab_class`）或管理员命令 `/scoreboard players set @s ab_class 1|2`（`ab_class` 是持久 dummy 分数、**不是 trigger**，不占 trigger 名额；旧稿 `/trigger ab_class` 不可用）；`ab_start` 把 `@s ab_class` 拷到 `#run ab_class`（`build.py:1520`）；`run/start` 按职业分支：`if ab_class == 1 → kit/blade`，`if ab_class == 2 → kit/ranger`（当前 `build.py:1523` 只有 `matches 1`，需加 2；`classes[2].skill` 走 `skill/use/{id}` 分发）。
 - **默认与旧流程**：未设置 `ab_class` 的玩家（旧存档、e2e、旧测试）恒为 1（剑士），行为与现在完全一致；`classes[1]` 的 `skill` 字段让 `build.py:1933` 的技能分发自动生效（当前只认 class 1 的余震；class 2 走 `skill/use/rarity` 下新分支，入口按 `skill` id 映射到 4 个游侠技能）。
 - **HUD/提示**：C4 完整 HUD 前，C3 用现有 `guide`/聊天提示当前职业；侧栏职业显示排 C4。
 
@@ -477,7 +478,7 @@
 
 ## 8. Boss 三阶段
 
-**现状**（`game.json.bosses`）：3 个 Boss 均 `enrage.threshold = 0.5`，`boss/check` 仅 `ab_bphase==0` 时扫描（`build.py:1372`），`enrage` 触发后 `ab_bphase=1` 并执行现有 `effects/adds/announce`（`build.py:3410–3439`）；无 P3。e2e 相关：`tests/e2e_rcon.py:210–220` 把 Boss 打到 ~45% 期望 `ab_bphase==1` 且 `adds>=1`；`e2e_v4.py:23` 以“首领已陨落”标题判通关，不读 `ab_bphase`。
+**现状**（`game.json.bosses`）：3 个 Boss 均 `enrage.threshold = 0.5`，`boss/check` 仅 `ab_bphase==0` 时扫描（`build.py:1372`），`enrage` 触发后 `ab_bphase=1` 并执行现有 `effects/adds/announce`（`build.py:3479–3508`）；无 P3。e2e 相关：`tests/e2e_rcon.py:208–221` 把 Boss 打到 ~45% 期望 `ab_bphase==1` 且 `adds>=1`；`e2e_v4.py:23` 以“首领已陨落”标题判通关，不读 `ab_bphase`。
 
 **本稿改动**：
 
@@ -542,7 +543,7 @@
 | `e2e_v2/v3` | 有 `tag=ab_boss` 假人与旧 Boss 流程；不依赖 50% 阈值 | 不受影响；P3 只在真实 Boss 战且 `ab_bphase=2` 触发；假人无 `ab_bossid` 不触发 |
 | `boss/check` 触发条件 | 从 `matches 0` 改 `matches 0..1`；`boss/check_{id}` 内分两条：`ab_bphase==0` 且 `hp ≤ P2 阈值` → `boss/enrage/{id}`；`ab_bphase==1` 且 `hp ≤ P3 阈值` → `boss/p3/{id}`；P3 后 `ab_bphase=2` 不再进 check | 防重复：`enrage` 只在 0→1 时进（不会每 tick 重放 adds），`p3` 只在 1→2 时进；若一击从 >65% 打到 <35%，下一 tick 先 P2 再 P3（P3 延迟 ≤1 tick），既不跳过 P3 也不连放两次 |
 | HUD/Boss 条 | 现有 bossbar 名字/颜色不变；P3 可选改 `bossbar set ... color red` 或名字加「·三阶段」 | 默认不改（降风险）；若要改，C4 HUD 一并做 |
-| 存档兼容 | `ab_bphase` 从 0/1 扩 0/1/2，`run/reset_scores` 已清 `ab_bphase`；中途重进/abandon 不受影响 | 检查 `run/reset_scores`/`boss/spawn` 均置 0；P3 相关临时分（`ab_p3add` 计数用 `#run ab_tmp` 临时）不需存档 |
+| 存档兼容 | `ab_bphase` 从 0/1 扩 0/1/2，`run/reset_scores` 已清 `ab_bphase`；中途重进/abandon 不受影响 | 检查 `run/reset_scores`/`boss/spawn` 均置 0；P3 增援计数冻结为 run 状态 objective `#run ab_p3add`（入 `STATE_OBJECTIVES`，`boss/spawn` 归零，跨局不存档） |
 | 总时长/TPS | P3 落点+每 100 tick 扫描；`ab_beat` 与行为共用 | TPS 实测；P3 落点用 `schedule`/节拍判断，避免每 tick 扫全实体；目标 ≥19.5 |
 | 是否破坏「三幕可走通」 | 不改幕/阶段/节点/门/通关条件；P3 只加战斗内容 | 风险在「时间更长/增援更多」导致的失败率，已给降级旋钮；不改 `finish/victory` |
 
@@ -564,10 +565,10 @@
 | 1 新卡 16 张 | `validate`（id 连续、class∈{0,2}、max_level、rarity、字段齐全）；`test_build` 全量生成；`draft` 池按 class 过滤；卡牌效果静态断言（`#run` 行文本/触发函数存在）；`lint_corpus` 增 `cards[*].name/desc` 规则；新卡数值表单测 | 猎印挂/消/加伤；箭雨/追猎/穿云实际伤害与封顶；逆鳞/长弦/连珠条件；续弦/猎风击杀计数；积宝结算 | 卡池尺寸断言（28→30/44）；draft 权重/池大小断言；`ab_lv` 新 id 29–44；`#run ab_class` 判定；`test_build` 函数数/断言数变化 | D1 权重；D12 卡池过滤放 `card_pools` 还是 `draft/take` |
 | 2 新遗物 12 件 | 字段/效果键校验；`owned_relics` 上限 8→20；事件/安抚池随机覆盖；lint 名称/描述；`shop` 18 金不变 | 各效果的触发时机（波开始/清空/击杀/Boss 战/P3）；与 8 件旧遗物叠加；剑士/游侠收益差异 | `owned_relics` 计数断言；商店随机池；存在安抚「集齐 +10 金」；`skill_damage` 与协同同名累加 | D2 是否按职业过滤遗物池；D13 epic 是否仍 18 金 |
 | 3 新事件 8 个 | `validate`：`next` 指向存在、`chain_only` 不入池、`acts` 合法、效果键合法；`run/event_roll` 逻辑单测（无 next 不出链尾、next 后必出链尾并清零）；`lint_corpus` events 规则；`effect` 新键 `arrows` 单测 | 实机奇遇房 3 次（覆盖链与不链）；`card`/`relic` 随机；升级/金币/生命边界（生命不足不致死、金币不足不扣） | 事件随机池 12→17；`event_choose` 的 effects 分支；e2e 智能选择启发式；`event` 房 e2e 记录 | D14 事件 `acts` 归属与 C2 幕名迁移的先后 |
-| 4 契约 10 条 | 每条契约钩子的离线断言（`ab_contract=1..10` 时生成/价格/选牌槽/印记/金币值）；契约池 3 选 1 不重复；`ab_contract=0` 时所有钩子零改动；lint 名称/规则 | 祭坛 3 选 1 实机交互（C4）；每幕开局与 Boss 血量倍率；金币倍率全来源；`4 选 1` UI 第 4 行；三阶段与复苏同时触发 | 不选契约零回归（e2e 关键）；`draft` 改槽数；`shop` 改价格；`run/start`/`run/tick` 钩子；`marks_award` 统一入口；`reset_scores` 清 `ab_contract*` | D3 解锁默认值；D4 金币倍率范围；D15 契约祭坛归 C3 还是 C4 |
+| 4 契约 10 条 | 每条契约钩子的离线断言（`#run ab_contract=1..10` 时生成/价格/选牌槽/印记/金币值）；契约池 3 选 1 不重复；`#run ab_contract=0` 时所有钩子零改动；lint 名称/规则 | 祭坛 3 选 1 实机交互（C4）；每幕开局与 Boss 血量倍率；金币倍率全来源；`4 选 1` UI 第 4 行；三阶段与复苏同时触发 | 不选契约零回归（e2e 关键）；`draft` 改槽数；`shop` 改价格；`run/start`/`run/tick` 钩子；`marks_award` 统一入口；`reset_scores` 只清 `#run ab_contract`（`@s ab_contract`/`@s ab_ct_offer1..3` 持久） | D3 解锁默认值；D4 金币倍率范围；D15 契约祭坛归 C3 还是 C4 |
 | 5 词缀 +2 | 枚举/组合断言（6→8）；`affix/split`、`affix/thorns` 函数存在与生成 NBT 校验；`lint` 名称 | 分裂子体属性/不分裂/不继承词缀；荆棘触发频率与 4 格范围、反伤类型；与 6 旧词缀实机组合 | `test_build` 词缀枚举数；`elite` 生成 NBT；击杀计数因分裂子体偏多（饮锋者/猎手图腾/续弦/猎风/贪利） | D5 反伤伤害类型；D16 子体是否给击杀金币/印记（建议只算击杀计数，不算金币） |
 | 6 行为 33 条 | `behaviors` 校验（beat 范围、tag、函数存在、适用 bestiary 合法）；`test_build` 生成 NBT/tag 断言；`ab_beat` 节拍单测；静态断言每个行为有 `beh/*` 或原版标记 | 实机逐类抽检：位移类不卡墙、落点类可躲、增援上限、同节拍多怪、TPS；3 幕各抽 3–4 行为 | 现有 bestiary NBT 断言；`run/tick_fighting` 加 `ab_beat` 与扫描；`on_kills` 计数；e2e 战斗时长/死亡 | D6 strike 函数复用还是新写；D7 距离阈值；D17 行为同节拍错峰是否首版就做 |
-| 7 游侠 | `classes` 校验（解锁 30、kit、skill）；`kit/ranger` 物品 NBT 断言；4 技能函数存在与 cd/箭矢/伤害静态断言；`run/start` 分支；`ab_class` 默认 1；lint 名称/技能描述 | 弓/弩 `used` 触发；`clear 0` 计数；猎印与箭技连招手感；0 箭保底；解锁与切换；与剑士对比 DPS/生存；3 局 | `ab_class`/`classes` 断言；`run/start` 分支；`run/tick` 冷却槽；`skill/use` 分发；`kit` 白名单；e2e 默认 1 不回归 | D9 数值；D10 索敌视线；D18 解锁存 `ab_unlock2` 还是 C4 树 |
+| 7 游侠 | `classes` 校验（解锁 30、kit、skill）；`kit/ranger` 物品 NBT 断言；4 技能函数存在与 cd/箭矢/伤害静态断言；`run/start` 分支；`ab_class` 默认 1；lint 名称/技能描述 | 弓/弩 `used` 触发；`clear 0` 计数；猎印与箭技连招手感；0 箭保底；解锁与切换；与剑士对比 DPS/生存；3 局 | `ab_class`/`classes` 断言；`run/start` 分支；`run/tick` 冷却槽；`skill/use` 分发；`kit` 白名单；e2e 默认 1 不回归 | D9 数值；D10 索敌视线；D18 已冻结：C4 N3 解锁树（读 `tag=ab_unlock_3` / `ab_unlock_mask` 位 2=4），停写 `ab_unlock2` |
 | 8 Boss 三阶段 | `enrage.threshold` 0.65 / `p3.threshold` 0.35 校验；`boss/check` 条件；`boss/p3/{id}` 函数存在；阈值边界单测（65%→P2、35%→P3、45% 只 P2）；`ab_beat` 落点计划 | P3 实机：三 Boss 各打一次进 P3；落点可躲；增援上限；`e2e_rcon` 45% 断言；e2e_v4 3 轮通关与时长；TPS | `e2e_rcon`（必须过）；`test_build` 阈值断言；e2e_v4 时长/失败率；`boss/check` 触发链 | D11 C2 marker 替换；D19 P3 数值与增援上限；D20 是否改 bossbar 颜色/名称 |
 | 9 文本与 lint | 本稿自检 + 落库后 `lint_corpus`（新增 contracts/behaviors/boss p3 等分类）；`test_lint_corpus` 全量 | 实机文本探针（C4/后续）；Boss 公告/动作栏观感 | `lint_corpus` 条数断言（1,062 条 → 新条数）；`test_lint_corpus` 数量硬编码 | D21 新字段分类（行为名/契约名归 narrative 还是 ui） |
 
@@ -607,7 +608,7 @@
 | D15 | 契约祭坛实景与解锁树归 C3 还是 C4 | C3 数据+`/trigger` 兜底；C4 祭坛/HUD/解锁 | 排期 |
 | D16 | 分裂子体是否给金币/印记（击杀计数 vs 奖励） | 只计击杀（喂卡），不给金币/印记 | 平衡/契约 |
 | D17 | 行为同节拍错峰是否首版就做 | 首版 `limit` 控制落点；错峰后置 | TPS/体感 |
-| D18 | 游侠解锁写 `ab_unlock2` 还是交给 C4 解锁树 | 先 `ab_unlock2`（>=30 自动置 1），C4 可接管 | 排期 |
+| D18 | 游侠解锁写 `ab_unlock2` 还是交给 C4 解锁树 | **已冻结（PR-0）**：交 C4 N3 解锁树；唯一判定 `tag=ab_unlock_3`，`ab_unlock_mask` 位 2=4；停写 `ab_unlock2` | 排期 |
 | D19 | P3 数值与增援上限（尤其 101 的 4 只行尸） | 按本稿；e2e_v4 若失败先砍增援上限 | 通关率 |
 | D20 | P3 是否改 bossbar 颜色/名称 | 不改（C4 统一 HUD） | 观感 |
 | D21 | 新字段（契约名/规则、行为名、Boss 阶段名/公告）在 `lint_corpus` 的档位 | 名称+公告归 narrative；规则/描述归 ui；与 C1 一致 | lint 条数 |
@@ -624,7 +625,7 @@
 | `docs/design/2026-12-29-c1-nine-zones.md` | 三幕主题与九区（叠墙聚落/肋穹厅堂/白地碑林）；游侠路线与站位（外廊/窗台/隔井/柱列/浅沟/堤道）；专名白名单；`narrative`/`ui` 双档与 `textlint` 自检方法；待决 3（Boss 名迁移） | :9–16、:88–90、:98、:155、:173、:230、:248、:305、:319–352 |
 | `docs/design/2026-12-28-vnext-concept.md` | 游侠 14 张专属牌 + 弓弩箭矢 + 主动箭雨 + 第二冷却槽 + 30 印记解锁；契约「开局 3 选 1」5 示例（薄暮/丰饶/贫困/猎杀/复苏）；Boss 三阶段方向；敌人行为档案数据驱动；词缀 6→8 示例（分裂/荆棘） | :22–25、:71–89、:121–151、:138–143、:146–148 |
 | `projects/bounty-abyss/game.json` | 28 卡（id/name/rarity/max_level/class/tags/desc）；8 遗物（effects 8 键与文案）；12 事件（name/text/options[label/desc/effects/chance/success/fail/result]）；6 词缀；3 Boss（hp 80/120/180、enrage 0.5 与 adds）；21 条 bestiary；3 幕；4 协同；draft/shop/routes/classes/skills/player 现状 | 全文件（只读） |
-| `projects/bounty-abyss/tools/build.py` | 卡池/选牌/职业门控（`card_pools` 621–625、`draft/take` 1641–1657、`draft/check` 1659–1670、`ab_class` 1268/1281/1520–1523、skill 分发 1933、class 校验 338/3055）；击杀与战斗 tick（1367–1392、`on_kills` 1194–1204）；Boss 阶段（1372、boss/check 3410–3439、bossbar 1411–1416） | 只读定位 |
+| `projects/bounty-abyss/tools/build.py` | 卡池/选牌/职业门控（`card_pools` 621–625、`draft/take` 1641–1657、`draft/check` 1659–1670、`ab_class` 1268/1281/1520–1523、skill 分发 1933、class 校验 338/3055）；击杀与战斗 tick（1367–1392、`on_kills` 1194–1204）；Boss 阶段（1372、boss/check 3479–3508、bossbar 1411–1416） | 只读定位 |
 | `projects/bounty-abyss/tools/textlint.py`、`tools/lint_corpus.py` | 叙事档禁词表（肉体/游戏术语/比喻/顿悟/解释/史诗/加强词）与界面档 4 条风格规则；玩家可见字段分类 | 只读；本稿自检见 §10.2 |
 | `docs/research/2026-12-29-b10-word-altar.md` | 九词（灯门影火石水字风归）与三幕碑族词义（桥/水/路）；一局一字、祭坛投词；事件 E18 的「碑背刻痕」与 E13/E14 的「井/石」意象取材 | 摘录 |
 | `projects/bounty-abyss/tools/confirm_words.json` | 九词表 | 只读 |
@@ -654,7 +655,7 @@
 12. Boss P3 三场实机（可躲性、增援上限、通关率、e2e_v4 3 轮、e2e_rcon 45% 断言）。
 13. 新字段的 `lint_corpus` 分类与条数断言；`test_build`/`test_e2e_v4`/`test_lint_corpus` 全量回归。
 14. 真人试玩 ≥3 局与观感（P3 公告/动作栏/音效、游侠手感）。
-15. 游侠解锁（累计 30 印记自动解锁）在现有 `marks_award` 路径上的落点与持久性（`ab_unlock2` 是否随存档保留）。
+15. 游侠解锁（C4 N3 购买，`tag=ab_unlock_3` + `ab_unlock_mask` 位 2）的持久性（PR-0 冻结停写 `ab_unlock2`；实施后需验证 reload 保留）。
 
 **待决**：见 §9.3 D1–D21（建议默认已给，待主会话/用户拍板）。
 

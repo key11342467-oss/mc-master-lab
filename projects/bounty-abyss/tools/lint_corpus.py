@@ -38,6 +38,50 @@ import textlint  # noqa: E402  (本目录模块)
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 PACK_TEXT_RE = re.compile(r'"text"\s*:\s*"((?:[^"\\]|\\.)*)"')
 ESCAPE_RE = re.compile(r"\\(.)")
+MASK_CHAR = "山"  # 既非肉体/术语/解释/比喻词根，又保留 CJK 字数与 span（专名掩蔽用）
+
+# ---- 专名白名单（C1 已决 2 / PR-0 冻结） ---------------------------------------- #
+# 叙事/碑文档先掩蔽这些专名再送 textlint（textlint.py 规则本身不改）。
+# 覆盖：C1 三幕/九区、现有三幕/三 Boss、C3 契约 10、C3 新遗物 12、C3 新事件 8、
+# C3 新卡 16、游侠套件名；C3 不新增敌人（无新怪名）。
+PROPER_NOUNS = (
+    # C1 三幕 / 九区
+    "叠墙聚落", "分叉走廊", "叠墙井院", "高耸厅堂", "圆形密室", "碗状空间",
+    "龟裂白地", "扭曲树林", "停滞水域", "肋穹厅堂", "白地碑林",
+    # 现有三幕 / 三 Boss
+    "锈铁斗场", "余烬回廊", "永夜王座", "劫掠督军", "烈焰君王", "深渊领主",
+    "锈铁斗场之主", "余烬回廊之主", "永夜王座之主",
+    # C3 契约 10（C3 §4.2 / C4 §4.3）
+    "薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "增援", "偷闲", "贪利",
+    # C3 新遗物 12（C3 §2）
+    "弦音盒", "猎获袋", "砺石", "风铃", "鹰羽", "赤铜哨", "铜弦匣", "猎印钉", "回风匣",
+    "守夜灯", "悬赏令残页", "备份弦",
+    # C3 新事件 8（C3 §3：E13–E20）
+    "井台绳结", "井底回音", "烛台余温", "铜环下的名字", "白地车辙", "碑背的刻痕",
+    "无人收的灯", "池边的空舟",
+    # C3 新卡 16（C3 §1.2）
+    "猎印", "箭雨铭文", "追猎铭文", "续弦", "猎风", "踏风", "逆鳞", "穿云",
+    "鹰眼", "回风铭文", "连珠", "长弦", "百步", "密雨", "守约", "积宝",
+    # C3 游侠套件 / Boss P3 标题（C3 §7.2 / §8）
+    "游侠", "剑士", "猎风长弓", "回风轻弩", "箭雨符文", "塌墙", "圣咏", "碑影",
+)
+
+
+def mask_proper_nouns(text: str, nouns: tuple[str, ...] = PROPER_NOUNS) -> str:
+    """把白名单专名逐字替换为安全字（等长）：保留字数/span，只放行专名内部字根。"""
+    if not text:
+        return text
+    for noun in sorted(set(nouns), key=len, reverse=True):
+        if noun and noun in text:
+            text = text.replace(noun, MASK_CHAR * len(noun))
+    return text
+
+
+def lint_text(profile: str, text: str) -> dict:
+    """按档位 lint；叙事/碑文档先掩蔽白名单专名（C1 已决 2：textlint 规则不改）。"""
+    probe = mask_proper_nouns(text) if profile in ("narrative", "stele") else text
+    return textlint.lint(probe, kind=profile)
+
 
 # ---- game.json 显式分类表（路径先归一化：索引 → [*]） -------------------------- #
 NARRATIVE_PATTERNS = (
@@ -46,9 +90,15 @@ NARRATIVE_PATTERNS = (
     r"acts\[\*\]\.stages\.[^.]+\.name",
     r"acts\[\*\]\.stages\.[^.]+\.variants\[\*\]\.name",
     r"bestiary\.[^.]+\.name",
+    r"bestiary\.[^.]+\.behaviors\[\*\]\.name",
     r"bosses\[\*\]\.(name|title|enrage\.announce)",
+    r"bosses\[\*\]\.p3\.(title|announce)",
     r"cards\[\*\]\.name",
     r"classes\[\*\]\.(name|kit\[\*\]\.name)",
+    r"contracts\[\*\]\.name",
+    r"behaviors\[\*\]\.name",
+    # C4 图鉴条目：名称从来源块取，desc/source 进行叙事档（C4 §6.5）
+    r"codex\.entries\[\*\]\.(desc|source)",
     r"events\[\*\]\.(name|text|options\[\*\]\.(label|result|result_fail))",
     r"stele\.(families\.[^.]+|messages\.[^.]+|title_format)",
     r"echo\.wanderer\.name",
@@ -75,6 +125,14 @@ UI_PATTERNS = (
     r"affixes\.[^.]+\.(name|prefix)",
     r"presence\.acts\.[^.]+\.(actionbar|spawn_line|prompt|soothe_ok|disturb|dismiss|vanish|none)",
     r"word_altar\.messages\.[^.]+",
+    # C3 契约规则 / 行为描述（名称归叙事、规则/描述归界面，C3 D21）
+    r"contracts\[\*\]\.(rule|desc)",
+    r"behaviors\[\*\]\.desc",
+    r"bestiary\.[^.]+\.behaviors\[\*\]\.desc",
+    # C4 解锁树 / 每日（C4 §6.5：短文案归界面档）
+    r"unlock\.nodes\[\*\]\.(effect_text|name)",
+    r"daily\.boons\[\*\]\.(name|rule)",
+    r"daily\.burdens\[\*\]\.(name|rule)",
 )
 _NARRATIVE_RE = tuple(re.compile("^" + p + "$") for p in NARRATIVE_PATTERNS)
 _UI_RE = tuple(re.compile("^" + p + "$") for p in UI_PATTERNS)
@@ -150,7 +208,7 @@ def _unescape_pack_text(raw: str) -> str:
 
 def _lint_report(profile: str, path: str, text: str, source: str, problems: list[dict]) -> dict:
     """对单个文本按档位 lint；违规写入 problems。返回 {"ok":..., "violations": n}。"""
-    result = textlint.lint(text, kind=profile)
+    result = lint_text(profile, text)
     for v in result["violations"]:
         problems.append({
             "source": source,

@@ -347,6 +347,53 @@ def main() -> int:
     check("ab_room" in fn("room/enter/0") and "ab_room" in fn("load"),
           "ab_room objective is created and set on room entry")
 
+    # ---- PR-0: 卡池 class 过滤（C3 D12；class 0/缺省=通用、1=剑士专属、2=游侠专属） ----
+    import copy as _copy
+    from collections import Counter as _Counter
+
+    raw_classes = _Counter(c.get("class", 0) for c in game["cards"])
+    check(raw_classes == {0: 28},
+          f"current 28 cards are all universal (16 no class + 12 class 0; got {dict(raw_classes)})")
+    blade_ids = [c["id"] for pool in mod.card_pools(game, 1).values() for c in pool]
+    ranger_ids = [c["id"] for pool in mod.card_pools(game, 2).values() for c in pool]
+    check(sorted(blade_ids) == sorted(cards) and sorted(ranger_ids) == sorted(cards),
+          "current data: blade and ranger pools both contain all 28 universal cards (blade behavior equivalent)")
+    syn = _copy.deepcopy(game)
+    # 在内存副本里把两张现有卡临时改成专属卡（不新增 key，不落盘）：
+    # id 1 rage → class 2 游侠；id 2 bulwark → class 1 剑士专属
+    for c in syn["cards"]:
+        if c["id"] == 1:
+            c["class"] = 2
+        elif c["id"] == 2:
+            c["class"] = 1
+    blade_pools = mod.card_pools(syn, 1)
+    ranger_pools = mod.card_pools(syn, 2)
+    blade_all = [c["id"] for pool in blade_pools.values() for c in pool]
+    ranger_all = [c["id"] for pool in ranger_pools.values() for c in pool]
+    check(1 not in blade_all and 2 in blade_all, "blade pool excludes class 2 ranger cards, keeps class 1")
+    check(2 not in ranger_all and 1 in ranger_all, "ranger pool excludes class 1 blade-only cards, keeps class 2")
+    check(all(i in blade_all and i in ranger_all for i in cards if i not in (1, 2)),
+          "class 0 / missing-class cards stay universal in both pools")
+    syn_files = mod.build_pack(syn)
+    take_all = "\n".join(syn_files[f"data/abyss/functions/draft/take/{idx}.mcfunction"] for idx in (1, 2, 3))
+    blade_lines = [ln for ln in take_all.splitlines() if "ab_class matches 2" not in ln or
+                   ln.startswith("execute unless score #run ab_class matches 2 ")]
+    ranger_lines = [ln for ln in take_all.splitlines() if ln.startswith("execute if score #run ab_class matches 2 ")]
+    def offers(lines: list[str], cid: int) -> bool:
+        return any(ln.endswith(f"scoreboard players set #card ab_tmp {cid}") for ln in lines)
+
+    check(not offers(blade_lines, 1) and offers(ranger_lines, 1),
+          "ranger card 1 only appears in ranger take branch (blade three-pick never offers it)")
+    check(offers(blade_lines, 2) and not offers(ranger_lines, 2),
+          "blade-only card 2 only appears in blade take branch")
+    check(all(offers(blade_lines, cid) for cid in cards if cid not in (1, 2)),
+          "all 26 universal cards remain selectable in blade take branch")
+    syn_check = syn_files["data/abyss/functions/draft/check.mcfunction"]
+    check("if score #card ab_tmp matches 1" in syn_check and "if score #run ab_class matches 2" in syn_check,
+          "draft/check keeps class gate as double insurance for fallback path")
+    check(cards[1].get("class", 0) == 0 and cards[2].get("class", 0) == 0,
+          "synthetic class changes are in-memory only (game.json cards 1/2 untouched)")
+
     # ---- M1-3 / M1-4: presentation wiring (icons, sounds, BGM, sidebar HUD) ----
     check("bounty_abyss:icons" in fn("hud") and "bounty_abyss:icons" in fn("draft/show"),
           "icons use the bounty_abyss:icons font in HUD and draft header")
@@ -364,18 +411,24 @@ def main() -> int:
           "sidebar HUD objective created, shown in run, hidden on cleanup")
     check("hud/sidebar_update" in fn("run/tick_hud") and all(k in fn("hud/sidebar_update") for k in
           ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")),
-          "sidebar HUD rebuilds all six lines from state every HUD tick")
+          "sidebar HUD rebuilds all eight lines from state every HUD tick")
+    def hud_rows(key: str) -> int:
+        return sum(1 for ln in fn(key).splitlines() if "ab_hud" in ln and "scoreboard players set" in ln)
+
     check(len(fn("hud/stage").splitlines()) == 9 and len(fn("hud/hp").splitlines()) == 81
           and len(fn("hud/gold").splitlines()) == 201 and len(fn("hud/marks").splitlines()) == 101
-          and len(fn("hud/relics").splitlines()) == 9 and len(fn("hud/kills").splitlines()) == 101,
-          "sidebar HUD value tables cover hp/gold/marks/kills/relics with overflow buckets")
+          and len(fn("hud/relics").splitlines()) == 9 and len(fn("hud/kills").splitlines()) == 101
+          and hud_rows("hud/verb") == 6 and hud_rows("hud/confirm") == 3,
+          "sidebar HUD value tables cover all 8 rows (stage/hp/gold/marks/relics/kills/verb/confirm)")
     # 实机教训（2026-12-29）：1.20.1 的 score_holder 解析器不接受引号内含空格的假玩家名 →
     # `Failed to load function abyss:hud/*`（6 行 HUD 全灭）；引号还会成为名字的一部分显示在侧栏。
-    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。
-    hud_lines = [ln for k in ("hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")
+    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。8 行合计 9+81+201+101+9+101+6+3=511
+    # （旧断言 502 只统计前 6 行，PR-0 冻结改按全 8 行口径）。
+    hud_lines = [ln for k in ("hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills",
+                              "hud/verb", "hud/confirm")
                  for ln in fn(k).splitlines() if "ab_hud" in ln]
     hud_names = [m.group(1) for ln in hud_lines for m in [re.search(r'scoreboard players set (\S+) ab_hud ', ln)] if m]
-    check(len(hud_names) == len(hud_lines) == 502
+    check(len(hud_names) == len(hud_lines) == 511
           and all(nm and " " not in nm and "\t" not in nm and '"' not in nm for nm in hud_names),
           f"sidebar HUD fake-player names are bare (no quotes/whitespace; {len(hud_names)} names checked)")
     check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
