@@ -173,6 +173,7 @@
 | C4 W3 每日/日晷（离线） | `test_c4_daily.py` **209 PASS / 0 FAIL** | **PASS** |
 | 文本 lint | `[OK] texts=1474 (stele=87 narrative=1026 ui=361) violations=0 unclassified=0 problems=0 pack_components=2305`（出现 8,253）；`test_lint_corpus.py` **270 PASS** | **PASS** |
 | 全量离线回归 | `.tools/round-6/run_suite.py` **27/27 PASS**（`5a9eef9` 后主会话复跑；本切片另单跑相关项：c3_data/c32/c33/w1/c4_unlock/c4_daily/pack_static/build/lint/b8 --final/e2e_v4 离线/test_slice 全过） | **PASS** |
+| CI | run `52545351255`（`e2d1100`）**success**（2026-12-29 22:52）；首发 `60845ee` 两次红灯（①CI 缺 node/npm，bot 离线单测跑不了 ②`test_e2e_v4.py` §3/§8 依赖本机探针服/Java/世界目录）均已修：`8f07922`（+`setup-node`/`npm ci`/拆步）、`ce09da2`/`e2d1100`（`test_e2e_v4` 自带假环境 + `::error` 注解） | **PASS** |
 | 切片 12 包 | **1,730 条目 / 1,852,070 B**，sha256 `5a1d45dc…`；`test_slice.py` PASS；README 325 项必须串全中；切片 1–11 zip 未改动 | **PASS** |
 | 实机：e2e_v4 | `5a9eef9` 后 **2/2 覆盖 PASS**（attempt1 78.2 s event→goal；attempt2 68.9 s shop→defeat_boss，覆盖满足）；failed_load **PASS/0**；attempt2 首领战败北 | **PASS（覆盖）/ 通关部分未验** |
 | 实机：b4 / b5 | `e2e_b4` 89 PASS / 0 FAIL；`e2e_b5` 105 PASS / 0 FAIL | **PASS** |
@@ -240,5 +241,5 @@ python -X utf8 projects\bounty-abyss\tests\test_e2e_v4.py
 
 - `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.12.zip`：**1,730 条目**，**1,852,070 B**，sha256 `5a1d45be371d42b85e2d6f96ce1e2937c0e5dac2455514e7b2c28f8c1b5054de`
 - `docs/versions/v4-slice.12.md`（本文）
-- git tag `v4.0.0-slice.12`（由主会话复核后提交并打标签）
+- git tag `v4.0.0-slice.12`（指向收口提交：含 CI 修复与 CI 记录；门禁验证运行 `52545351255` 对应 `e2d1100`，代码与 tag 一致）
 - 切片 1–11 的 zip 保留在 `projects/bounty-abyss/dist/`，不再单独发 tag；切片 11 文档见 [v4-slice.11.md](v4-slice.11.md)
