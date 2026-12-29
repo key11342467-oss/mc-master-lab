@@ -13,7 +13,7 @@
     - B5 确认协议：9 词（灯门影火石水字风归=1..9）、9 簇 × 12 词、额度 2、4 条消息；confirm 23 函数
       （save/record/bad/hint/reset + on_wait 1..9 + go 1..9）；`confirm/record` 按 `ab_room`→`#cw`
       映射（1→1,2→2,3→3,4→5,5→6,6→7,7→8,8→4,9→9，即 cw 序=动词层 RUN_ROOMS 序）登记 `@s ab_word`；
-      `confirm/on_wait` 条件（phase 1..6 / fl=0 / c_cnt≤1 / cw 1..9）；`confirm/go` 置 fl、额度+1、
+      `confirm/on_wait` 条件（phase 1..7 / fl=0 / c_cnt≤1 / cw 1..9）；`confirm/go` 置 fl、额度+1、
       调 `flip/{r}` 与 9 条 `flip/text` 分派、清 cw、刷 HUD；`hud/confirm` 三档 holder；
       `player/triggers` 的 `ab_word 1..9→save`、`10..→bad`、清零与 enable；`lobby/help` 含说词帮助；
       `run/start` 顺序（world/setup→reset_scores→verb/reset→confirm/reset→echo/apply；末尾
@@ -325,10 +325,10 @@ def test_sut() -> None:
                                  "reset.mcfunction"} <= set(cfiles),
           f"confirm/ 23 个函数（save/record/bad/hint/reset + on_wait×9 + go×9）：{len(cfiles)}")
     save = _func("confirm/save.mcfunction")
-    check("execute if score #run ab_phase matches 1..6 run function abyss:confirm/record" in save
-          and "execute unless score #run ab_phase matches 1..6 run tellraw @s" in save
+    check("execute if score #run ab_phase matches 1..7 run function abyss:confirm/record" in save
+          and "execute unless score #run ab_phase matches 1..7 run tellraw @s" in save
           and msgs["outside"] in save,
-          "confirm/save：局内(phase 1..6)静默登记；局外 tellraw「不是说话的时候…」")
+          "confirm/save：局内(phase 1..7)静默登记；局外 tellraw「不是说话的时候…」")
     rec = _func("confirm/record.mcfunction")
     rec_ok = all(
         f"execute if score #run ab_room matches {ab} run scoreboard players operation #cw{cw} ab_confirm = @s ab_word" in rec
@@ -339,10 +339,10 @@ def test_sut() -> None:
     check(msgs["hint"] in _func("confirm/hint.mcfunction"), "confirm/hint：tellraw hint（开场提示）")
     for r in range(1, 10):
         ow = _func(f"confirm/on_wait/{r}.mcfunction")
-        check(all(s in ow for s in ("#run ab_phase matches 1..6", f"#fl{r} ab_confirm matches 0",
+        check(all(s in ow for s in ("#run ab_phase matches 1..7", f"#fl{r} ab_confirm matches 0",
                                     "#c_cnt ab_confirm matches ..1", f"#cw{r} ab_confirm matches 1..9",
                                     f"function abyss:confirm/go/{r}")),
-              f"confirm/on_wait/{r}：phase 1..6 + fl=0 + 额度≤1 + cw 1..9 → go/{r}")
+              f"confirm/on_wait/{r}：phase 1..7 + fl=0 + 额度≤1 + cw 1..9 → go/{r}")
     for r in range(1, 10):
         go = _func(f"confirm/go/{r}.mcfunction")
         disp = [f"execute if score #cw{r} ab_confirm matches {w} run function abyss:flip/text/{r}/{w}" for w in range(1, 10)]

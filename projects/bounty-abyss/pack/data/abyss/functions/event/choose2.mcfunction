@@ -10,4 +10,5 @@ execute if score #run ab_event matches 9 run function abyss:event/opt/9/2
 execute if score #run ab_event matches 10 run function abyss:event/opt/10/2
 execute if score #run ab_event matches 11 run function abyss:event/opt/11/2
 execute if score #run ab_event matches 12 run function abyss:event/opt/12/2
-function abyss:route/complete
+execute unless score #run ab_rift_on matches 1 run function abyss:route/complete
+execute if score #run ab_rift_on matches 1 run function abyss:rift/event_done

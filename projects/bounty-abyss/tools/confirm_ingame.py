@@ -188,9 +188,9 @@ def _save_lines(ctx: dict) -> list[str]:
     """局内登记、局外提示（「不是说话的时候」）。"""
     msg = ctx["messages"]["outside"]
     return [
-        "# B5 确认协议 save：局内（ab_phase 1..6）静默登记；局外只提示",
-        f"execute if score #run ab_phase matches 1..6 run function {ctx['ns']}:confirm/record",
-        "execute unless score #run ab_phase matches 1..6 run tellraw @s " + _J({"text": msg, "color": "gray"}),
+        "# B5 确认协议 save：局内（ab_phase 1..7）静默登记；局外只提示",
+        f"execute if score #run ab_phase matches 1..7 run function {ctx['ns']}:confirm/record",
+        "execute unless score #run ab_phase matches 1..7 run tellraw @s " + _J({"text": msg, "color": "gray"}),
     ]
 
 
@@ -207,7 +207,7 @@ def _on_wait_lines(ctx: dict, r: int) -> list[str]:
     cap = int(ctx["max_flips"])
     return [
         f"# B5 确认协议：{RUN_ROOMS[r - 1]} 的「等」是否翻面（有词 1..9 / 未翻 / 额度 {cap}）",
-        f"execute if score #run ab_phase matches 1..6 if score #fl{r} ab_confirm matches 0 "
+        f"execute if score #run ab_phase matches 1..7 if score #fl{r} ab_confirm matches 0 "
         f"if score #c_cnt ab_confirm matches ..{cap - 1} if score #cw{r} ab_confirm matches 1..9 "
         f"run function {ctx['ns']}:confirm/go/{r}",
     ]
@@ -257,7 +257,7 @@ def _hud_lines(ctx: dict) -> list[str]:
     lines = ["# B5 确认协议侧栏行：本局已翻面数（分数 2，在「已触」之下）"]
     for c in range(0, cap + 1):
         lines.append(
-            f"execute if score #run ab_phase matches 1..6 if score #c_cnt ab_confirm matches {c} run "
+            f"execute if score #run ab_phase matches 1..7 if score #c_cnt ab_confirm matches {c} run "
             f"scoreboard players set §8里侧§f{c}§8/{cap} ab_hud 2"
         )
     return lines

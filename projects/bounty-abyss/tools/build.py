@@ -69,6 +69,8 @@ STATE_OBJECTIVES = [
     "ab_node", "ab_event", "ab_relic1", "ab_relic2", "ab_relic3", "ab_relic4",
     "ab_relic5", "ab_relic6", "ab_relic7", "ab_relic8",
     "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next", "ab_bgm", "ab_guide",
+    # B8 裂缝回廊：未选的两条岔路（ab_rift1/2）、当前选择、正在打的裂缝战斗、裂缝奇遇/商店标记、菜单闸门
+    "ab_rift1", "ab_rift2", "ab_rift_sel", "ab_rift_fight", "ab_rift_on", "ab_rift_gate",
 ]
 # B2 碑林：运行态追踪（随 run/reset_scores 清零）+ 档案分数（objective ab_stele，跨局保留）
 STELE_STATE_OBJECTIVES = [
@@ -885,7 +887,7 @@ class Builder:
             p.fn("load", f"scoreboard players add #st{slot} ab_stele 0")
         p.fn("load", "scoreboard players add #st_sel ab_stele 0",
              "scoreboard players add #st_read ab_stele 0", "scoreboard players add #st_mode ab_stele 0")
-        p.fn("load", "execute if score #run ab_phase matches 1..6 unless entity @a[tag=ab_owner] run function abyss:stele/quiet")
+        p.fn("load", "execute if score #run ab_phase matches 1..7 unless entity @a[tag=ab_owner] run function abyss:stele/quiet")
         p.fn("load", "execute if score #run ab_phase matches 8 unless entity @a[tag=ab_owner] run function abyss:stele/quiet")
         # 区块加载竞态（2026-12-29 实测）：load / schedule 2t 执行时，营地 forceload 区块的实体尚未
         # 载入世界（约 Done 后 2~3 秒才可见）；此时 kill @e 看不到存档里的旧碑文实体，summon 却照常
@@ -1314,7 +1316,7 @@ class Builder:
             "run/tick",
             "execute if score @s ab_deaths > @s ab_death_seen run function abyss:run/death_detect",
             "execute if score #run ab_cooldown matches 1.. run scoreboard players remove #run ab_cooldown 1",
-            "execute if score #run ab_phase matches 1..6 if score #run ab_act matches 1 run function abyss:run/bgm_tick",
+            "execute if score #run ab_phase matches 1..7 if score #run ab_act matches 1 run function abyss:run/bgm_tick",
             "execute if score #run ab_phase matches 1 run function abyss:run/tick_fighting",
             "execute if score #run ab_phase matches 6 run function abyss:room/gate_tick",
             "execute if score #run ab_phase matches 8 run function abyss:run/tick_respawn",
@@ -1375,6 +1377,7 @@ class Builder:
             "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 4 run function abyss:hud/guide/4",
             "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 5 run function abyss:hud/guide/5",
             "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 6 run function abyss:hud/guide/6",
+            "execute if score #run ab_guide matches ..1200 if score #run ab_phase matches 7 run function abyss:hud/guide/7",
         ]
         for boss in self.bosses:
             hud_lines.append(
@@ -1407,6 +1410,7 @@ class Builder:
             4: "  做出选择",
             5: "  买完点 [ 离开商店 ]",
             6: "  走进铁栅门 →",
+            7: "  在裂缝前做出选择",
         }
         for phase, tip in guide_tips.items():
             p.fn(f"hud/guide/{phase}", title("@s", "actionbar", *(hud + [text(tip, "yellow")])))
@@ -1765,7 +1769,7 @@ class Builder:
             p.fn(
                 f"run/pick{s}",
                 "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
-                "execute if entity @s[tag=ab_owner] unless score #run ab_phase matches 2..4 run "
+                "execute if entity @s[tag=ab_owner] unless score #run ab_phase matches 2..4 unless score #run ab_phase matches 7 run "
                 + tellraw("@s", text("现在没有可以选择的选项。", "gray")),
                 f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #offer{s} ab_tmp matches 0 run "
                 + tellraw("@s", text("这个选项是空的，请选择其他秘卷。", "yellow")),
@@ -1776,6 +1780,8 @@ class Builder:
                 # would auto-pick event option 1 in the same trigger call.
                 f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 4 run function abyss:event/pick{s}",
                 f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 3 run function abyss:route/pick{s}",
+                # 裂缝回廊（phase 7）必须放最后：选完事件/商店会把 phase 改走
+                f"execute if entity @s[tag=ab_owner] if score #run ab_phase matches 7 run function abyss:rift/pick{s}",
             )
             p.fn(
                 f"run/take_offer{s}",
@@ -2197,6 +2203,8 @@ class Builder:
         p.fn("run/cleared_main", *lines)
         p.fn("run/cleared",
              "execute if score #run ab_node matches 1..2 run function abyss:route/cleared",
+             # B8：裂缝战斗清场先发节点奖励（不推进阶段），随后照常结算本阶段
+             "execute if score #run ab_rift_fight matches 1..2 run function abyss:rift/cleared",
              "execute if score #run ab_phase matches 1 run function abyss:run/cleared_main")
         p.fn("run/next_stage",
              "scoreboard players add #run ab_stage 1",
@@ -2513,8 +2521,12 @@ class Builder:
                 f"execute if score #run ab_phase matches 3 if score #offer{s} ab_tmp matches 1.. "
                 f"run function abyss:route/take{s}",
             )
+            others = [x for x in range(1, slots + 1) if x != s]
+            # B8 裂缝回廊：记下未选的两条路，下一幕第一间战斗房前以裂缝重现（取前两条）
             p.fn(f"route/take{s}",
                  f"scoreboard players operation #run ab_node = #offer{s} ab_tmp",
+                 f"scoreboard players operation #run ab_rift1 = #offer{others[0]} ab_tmp",
+                 f"scoreboard players operation #run ab_rift2 = #offer{others[1]} ab_tmp",
                  "function abyss:route/enter")
         node_rooms = {"fight": "combat_a", "elite": "elite", "rest": "rest",
                       "event": "event", "shop": "shop"}
@@ -2708,7 +2720,9 @@ class Builder:
             for ev in events:
                 if s <= len(ev["options"]):
                     choose.append(f"execute if score #run ab_event matches {ev['id']} run function abyss:event/opt/{ev['id']}/{s}")
-            choose.append("function abyss:route/complete")
+            # B8：裂缝里的奇遇（ab_rift_on=1）选完回到本幕战斗，不走岔路收尾
+            choose.append("execute unless score #run ab_rift_on matches 1 run function abyss:route/complete")
+            choose.append("execute if score #run ab_rift_on matches 1 run function abyss:rift/event_done")
             p.fn(f"event/choose{s}", *choose)
         for ev in events:
             eid = ev["id"]
@@ -2764,6 +2778,229 @@ class Builder:
                  "execute if score #ok ab_tmp matches 1 run function abyss:draft/apply",
                  "execute if score #ok ab_tmp matches 1 run function abyss:draft/picked",
                  "execute if score #ok ab_tmp matches 1 run scoreboard players set #ok ab_tmp 2")
+
+    # ----- B8 裂缝回廊：岔路未选的两条路，在下一幕第一间战斗房前以裂缝重现
+
+    def build_rift(self) -> None:
+        """B8: unchosen fork roads become a rift choice before the next act's first fight."""
+        p = self.pack
+        nodes = self.route_nodes
+        slots = int(self.routes.get("slots", 3))
+        abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
+        deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数、协同与遗物")
+
+        def reward_text(node: dict) -> str:
+            reward = node.get("reward", {})
+            parts = []
+            if reward.get("gold"):
+                parts.append(f"金币 +{reward['gold']}")
+            if reward.get("marks"):
+                parts.append(f"印记 +{reward['marks']}")
+            if reward.get("relic"):
+                parts.append("遗物 +1")
+            if reward.get("heal_amp"):
+                parts.append(f"回复 {4 * (int(reward['heal_amp']) + 1)} 生命")
+            return " · ".join(parts) if parts else "无额外奖励"
+
+        show = [
+            "execute store result score @s ab_vita run data get entity @s Health 1",
+            tellraw("@s",
+                    text("◆ ", "light_purple"), text("裂缝回廊", "light_purple", bold=True), text(" ◆  ", "light_purple"),
+                    ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
+                    text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"),
+                    text("/", "dark_gray"), sc("#run", "ab_maxhp"),
+                    text("   第 ", "gray"), sc("#run", "ab_act"), text(" 幕", "gray")),
+            tellraw("@s", text("未选择的路在裂缝中回响——借其难度，或拾其馈赠；也可绕开，继续前行。", "gray")),
+        ]
+        for s, obj in ((1, "ab_rift1"), (2, "ab_rift2")):
+            for node in nodes:
+                show.append(f"execute if score #run {obj} matches {node['id']} run "
+                            f"function abyss:rift/line/{s}/{node['key']}")
+        show.append(tellraw("@s",
+                            text("  [ ", "dark_gray"), text("3", "yellow", bold=True), text(" ] ", "dark_gray"),
+                            text("【绕开】", "gray", bold=True), text("不入裂缝，继续前行", "gray"),
+                            text("   "),
+                            click("[ 绕开 ]", "green", "/trigger ab_pick3 set 1", "不取裂缝中的路，直接开始战斗")))
+        show.append(tellraw("@s", text("点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择：", "yellow")))
+        show.append(tellraw("@s", text("可选：", "dark_gray"), abandon_btn, text("   "), deck_btn))
+        p.fn("rift/show", *show)
+        p.fn("rift/open",
+             "scoreboard players set #run ab_rift_gate 1",
+             "scoreboard players set #run ab_phase 7",
+             "function abyss:rift/show",
+             "title @s times 5 40 10",
+             title("@s", "title", text("裂缝回廊", "light_purple", bold=True)),
+             title("@s", "subtitle", text("未选择的路在低语", "gray")),
+             "playsound minecraft:entity.enderman.teleport master @s ~ ~ ~ 0.6 1.2",
+             "playsound bounty_abyss:sfx_event master @s ~ ~ ~ 0.6 0.9")
+        for s in (1, 2):
+            for node in nodes:
+                p.fn(f"rift/line/{s}/{node['key']}",
+                     tellraw("@s",
+                             text("  [ ", "dark_gray"), text(str(s), "yellow", bold=True), text(" ] ", "dark_gray"),
+                             text("【" + node["label"] + "】", node["color"], bold=True),
+                             text(node["name"], node["color"], bold=True),
+                             text("   "),
+                             click("[ 选择 ]", "green", f"/trigger ab_pick{s} set 1", f"走这条未选的路：{node['name']}")),
+                     tellraw("@s", text("        " + node["desc"], "gray"),
+                             text("  奖励：", "dark_gray"), text(reward_text(node), "yellow")))
+        for s in range(1, slots + 1):
+            if s <= 2:
+                pick = [
+                    f"execute if score #run ab_phase matches 7 if score #run ab_rift{s} matches 0 run "
+                    + tellraw("@s", text("裂缝的这一侧是空的。", "yellow")),
+                    f"execute if score #run ab_phase matches 7 if score #run ab_rift{s} matches 1.. "
+                    f"run function abyss:rift/select{s}",
+                ]
+            else:
+                pick = ["execute if score #run ab_phase matches 7 run function abyss:rift/dismiss"]
+            p.fn(f"rift/pick{s}", *pick)
+        for s in (1, 2):
+            p.fn(f"rift/select{s}",
+                 f"scoreboard players operation #run ab_rift_sel = #run ab_rift{s}",
+                 "function abyss:rift/dispatch")
+        targets = {"fight": "start_fight", "elite": "start_fight", "rest": "start_rest",
+                   "event": "start_event", "shop": "start_shop"}
+        p.fn("rift/dispatch",
+             *[f"execute if score #run ab_rift_sel matches {node['id']} run function abyss:rift/{targets[node['key']]}"
+               for node in nodes])
+        clear = [
+            "scoreboard players set #run ab_rift1 0",
+            "scoreboard players set #run ab_rift2 0",
+            "scoreboard players set #run ab_rift_gate 0",
+            "scoreboard players set #run ab_rift_on 0",
+        ]
+        p.fn("rift/dismiss",
+             "scoreboard players set #run ab_rift1 0",
+             "scoreboard players set #run ab_rift2 0",
+             "scoreboard players set #run ab_rift_gate 0",
+             "function abyss:rift/resume_fight",
+             tellraw("@s", text("[裂缝] ", "light_purple", bold=True), text("你绕开了裂缝，继续前行。", "gray")))
+        p.fn("rift/resume_fight", "function abyss:room/fight_begin")
+
+        # 战斗类裂缝：借用该节点本幕敌潮，清场后额外发放节点奖励（不跳过正常阶段）
+        p.fn("rift/start_fight",
+             "scoreboard players operation #run ab_rift_fight = #run ab_rift_sel",
+             *clear,
+             "function abyss:draft/clear_offers",
+             "scoreboard players set #run ab_phase 1",
+             "function abyss:run/effects",
+             "execute if score #run ab_newact matches 1 run function abyss:run/act_intro",
+             "function abyss:run/wave_start",
+             "function abyss:rift/wave",
+             "title @s times 5 40 10",
+             title("@s", "title", text("裂缝回廊", "light_purple", bold=True)),
+             title("@s", "subtitle", text("裂隙中的敌潮", "red")),
+             tellraw("@s", text("[裂缝] ", "light_purple", bold=True), text("未选择的路在此回响——清空敌人！", "gold")),
+             "playsound minecraft:entity.wither.spawn master @s ~ ~ ~ 0.5 0.8")
+        for nid in (1, 2):
+            node = self.node_by_id[nid]
+            disp = []
+            for act in range(1, self.max_acts + 1):
+                disp.append(f"execute if score #run ab_act matches {act} run function abyss:rift/wave/{nid}/{act}")
+                spawn_lines = []
+                pi = 0
+                for group in node["waves"][str(act)]:
+                    sl, pi = self.spawn_group_lines(group, pi, room="combat_a")
+                    spawn_lines += sl
+                p.fn(f"rift/wave/{nid}/{act}", *spawn_lines)
+            p.fn(f"rift/wave/{nid}", *disp)
+        p.fn("rift/wave",
+             *[f"execute if score #run ab_rift_fight matches {nid} run function abyss:rift/wave/{nid}"
+               for nid in (1, 2)])
+        cl = [
+            "scoreboard players set #gold ab_tmp 0",
+            "scoreboard players set #marks ab_tmp 0",
+        ]
+        for nid in (1, 2):
+            reward = self.node_by_id[nid].get("reward", {})
+            cl.append(f"execute if score #run ab_rift_fight matches {nid} run scoreboard players set #gold ab_tmp {int(reward.get('gold', 0))}")
+            cl.append(f"execute if score #run ab_rift_fight matches {nid} run scoreboard players set #marks ab_tmp {int(reward.get('marks', 0))}")
+        if 7 in self.card_by_id:
+            cl += [
+                "scoreboard players set #t1 ab_tmp 2",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_lv7",
+                "scoreboard players operation #gold ab_tmp += #t1 ab_tmp",
+            ]
+        for _, cond, val in self.active_synergy_flags("wave_gold"):
+            cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
+        for _, cond, val in self.relics_with("wave_gold"):
+            cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
+        cl.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
+        cl += [
+            "scoreboard players operation @s ab_gold += #gold ab_tmp",
+            "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
+            "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
+        ]
+        for _, cond, val in self.relics_with("wave_heal"):
+            for _ in range(int(val)):
+                cl.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
+        if self.node_by_id[2].get("reward", {}).get("relic"):
+            cl += [
+                "execute if score #run ab_rift_fight matches 2 run function abyss:relic/grant_random",
+                "execute if score #run ab_rift_fight matches 2 if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10",
+                "execute if score #run ab_rift_fight matches 2 if score #ok ab_tmp matches 0 run "
+                + tellraw("@s", text("[裂缝] ", "light_purple", bold=True), text("遗物已集齐，改为获得 10 金币。", "yellow")),
+            ]
+        cl += [
+            "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.5 0.5 0.5 0.02 6 normal",
+            tellraw("@s",
+                    text("[裂缝] ", "light_purple", bold=True), text("裂隙肃清！", "green"),
+                    text("  金币 +", "gray"), sc("#gold", "ab_tmp"),
+                    text("  印记 +", "gray"), sc("#marks", "ab_tmp")),
+            "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
+            "playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0",
+            "scoreboard players set #run ab_rift_fight 0",
+        ]
+        p.fn("rift/cleared", *cl)
+
+        # 休整类裂缝：治疗 + 回到本幕第一场战斗
+        rest = self.node_by_id[3]
+        rest_amp = int(rest.get("reward", {}).get("heal_amp", 0))
+        rest_hp = 4 * (rest_amp + 1) if rest_amp else 0
+        p.fn("rift/start_rest",
+             *clear,
+             "function abyss:draft/clear_offers",
+             *([f"effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
+             "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal",
+             "playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
+             tellraw("@s", text("[裂缝] ", "light_purple", bold=True),
+                     text(f"你在裂缝中的余烬营地休整，回复 {rest_hp} 点生命。" if rest_amp else "你在裂缝中的余烬营地休整了片刻。", "green")),
+             "function abyss:rift/resume_fight")
+
+        # 奇遇类裂缝：复用奇遇系统，选完经 event_done 回到本幕战斗
+        p.fn("rift/start_event",
+             *clear,
+             "scoreboard players set #run ab_rift_on 1",
+             "function abyss:draft/clear_offers",
+             "scoreboard players set #run ab_phase 4",
+             "function abyss:event/roll",
+             "function abyss:event/show",
+             "title @s times 5 40 10",
+             title("@s", "title", text("裂缝回廊", "light_purple", bold=True)),
+             title("@s", "subtitle", text("另一条路上的奇遇", "gray")),
+             "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.5 1.6",
+             "playsound bounty_abyss:sfx_event master @s ~ ~ ~ 0.8 1.0")
+        p.fn("rift/start_shop",
+             *clear,
+             "scoreboard players set #run ab_rift_on 1",
+             "function abyss:draft/clear_offers",
+             "scoreboard players set #run ab_phase 5",
+             "scoreboard players set #run ab_bought1 0",
+             "scoreboard players set #run ab_bought2 0",
+             "scoreboard players set #run ab_bought3 0",
+             "function abyss:shop/show",
+             "title @s times 5 40 10",
+             title("@s", "title", text("裂缝回廊", "light_purple", bold=True)),
+             title("@s", "subtitle", text("流浪商人停在另一条路上", "gray")),
+             "playsound minecraft:entity.villager.ambient master @s ~ ~ ~ 0.7 1.0")
+        p.fn("rift/event_done",
+             "scoreboard players set #run ab_event 0",
+             "scoreboard players set #run ab_rift_on 0",
+             "function abyss:rift/resume_fight")
+        p.fn("rift/shop_done",
+             "scoreboard players set #run ab_rift_on 0",
+             "function abyss:rift/resume_fight")
 
     def build_shop(self) -> None:
         p = self.pack
@@ -2900,7 +3137,8 @@ class Builder:
              + tellraw("@s", text(f"花费 {hcost} 金币，回复 {hhp} 点生命。", "green")),
              "function abyss:shop/show")
         p.fn("shop/leave",
-             "function abyss:route/complete",
+             "execute unless score #run ab_rift_on matches 1 run function abyss:route/complete",
+             "execute if score #run ab_rift_on matches 1 run function abyss:rift/shop_done",
              tellraw("@s", text("[商店] ", "aqua", bold=True), text("你带着货物离开了流浪商人。", "gray")))
         p.fn("run/leave",
              "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
@@ -2982,6 +3220,11 @@ class Builder:
              *[f"execute if score #run ab_room matches {idx[name]} run function abyss:room/arrive_fight"
                for name in ("combat_a", "combat_b", "boss")])
         p.fn("room/arrive_fight",
+             # B8 裂缝回廊：下一幕第一间战斗房（combat_a）前，若带着上幕未选的岔路，先开裂缝菜单
+             f"execute if score #run ab_room matches {idx['combat_a']} if score #run ab_newact matches 1 "
+             "if score #run ab_rift1 matches 1..5 run function abyss:rift/open",
+             "execute if score #run ab_rift_gate matches 0 run function abyss:room/fight_begin")
+        p.fn("room/fight_begin",
              "scoreboard players set #run ab_phase 1",
              "function abyss:run/effects",
              "execute if score #run ab_newact matches 1 run function abyss:run/act_intro",
@@ -3286,6 +3529,7 @@ class Builder:
         self.build_relics()
         self.build_routes()
         self.build_events()
+        self.build_rift()
         self.build_shop()
         self.build_presentation()
         self.build_stele()

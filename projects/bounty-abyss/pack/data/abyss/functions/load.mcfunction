@@ -47,6 +47,12 @@ scoreboard objectives add ab_room dummy
 scoreboard objectives add ab_next dummy
 scoreboard objectives add ab_bgm dummy
 scoreboard objectives add ab_guide dummy
+scoreboard objectives add ab_rift1 dummy
+scoreboard objectives add ab_rift2 dummy
+scoreboard objectives add ab_rift_sel dummy
+scoreboard objectives add ab_rift_fight dummy
+scoreboard objectives add ab_rift_on dummy
+scoreboard objectives add ab_rift_gate dummy
 scoreboard objectives add ab_paint_wait dummy
 scoreboard objectives add ab_quiet dummy
 scoreboard objectives add ab_orphan dummy
@@ -185,6 +191,12 @@ scoreboard players add #run ab_room 0
 scoreboard players add #run ab_next 0
 scoreboard players add #run ab_bgm 0
 scoreboard players add #run ab_guide 0
+scoreboard players add #run ab_rift1 0
+scoreboard players add #run ab_rift2 0
+scoreboard players add #run ab_rift_sel 0
+scoreboard players add #run ab_rift_fight 0
+scoreboard players add #run ab_rift_on 0
+scoreboard players add #run ab_rift_gate 0
 scoreboard players add #run ab_paint_wait 0
 scoreboard players add #run ab_quiet 0
 scoreboard players add #run ab_orphan 0
@@ -244,7 +256,7 @@ scoreboard players add #st12 ab_stele 0
 scoreboard players add #st_sel ab_stele 0
 scoreboard players add #st_read ab_stele 0
 scoreboard players add #st_mode ab_stele 0
-execute if score #run ab_phase matches 1..6 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
+execute if score #run ab_phase matches 1..7 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
 execute if score #run ab_phase matches 8 unless entity @a[tag=ab_owner] run function abyss:stele/quiet
 scoreboard players set #run ab_paint_wait 1
 scoreboard players add #echo_pid ab_echo 0

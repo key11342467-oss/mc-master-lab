@@ -19,8 +19,8 @@
   - 刻碑时机：finish/{victory,defeat,abandon} 顺序 carve -> cleanup -> notify；
   - 追踪：relic/obtain、shop/buy*_do、route/arrive_*、event/opt/* 的 avoid/choose 记分；
   - quiet_pick：商店 > 回避 > 事件(选项+分支) > 遗物 > 节点 > 到访 > 白碑 的优先级与逐条映射；
-  - quiet：phase 8 -> mode 2、phase 1..6 -> mode 4、carve + reset_scores + quiet=1；
-    quiet_tick：有主清零、无主 phase 1..6/8 累计、200 触发；quiet_greet 清场重绘 + 提示；
+  - quiet：phase 8 -> mode 2、phase 1..7 -> mode 4、carve + reset_scores + quiet=1；
+    quiet_tick：有主清零、无主 phase 1..7/8 累计、200 触发；quiet_greet 清场重绘 + 提示；
   - 静态语法：无 `ab_best` 残留、无 `data modify/merge`、无字面量比较、文本 JSON 可解码。
 """
 from __future__ import annotations
@@ -433,8 +433,8 @@ def main() -> int:
           "load does NOT repaint or schedule a repaint directly (would duplicate texts before chunk entity load)")
     check("world/setup" not in load, "load does NOT replay world/setup (would duplicate templates)")
     quiet_checks = [ln for ln in load.splitlines() if "stele/quiet" in ln]
-    check(any("ab_phase matches 1..6" in ln and "unless entity @a[tag=ab_owner]" in ln for ln in quiet_checks),
-          "load carves quiet stele when a run was in phase 1..6 with no owner")
+    check(any("ab_phase matches 1..7" in ln and "unless entity @a[tag=ab_owner]" in ln for ln in quiet_checks),
+          "load carves quiet stele when a run was in phase 1..7 with no owner")
     check(any("ab_phase matches 8" in ln and "unless entity @a[tag=ab_owner]" in ln for ln in quiet_checks),
           "load carves quiet stele when an unowned run was in phase 8")
     tick = fn(files, "tick")
@@ -579,8 +579,8 @@ def main() -> int:
     check("scoreboard players set #st_mode ab_stele 0" in quiet, "quiet: clears #st_mode first")
     check("execute if score #run ab_phase matches 8 run scoreboard players set #st_mode ab_stele 2" in quiet,
           "quiet: phase 8 (dead waiting respawn) -> mode 2 (death)")
-    check("execute if score #run ab_phase matches 1..6 run scoreboard players set #st_mode ab_stele 4" in quiet,
-          "quiet: phase 1..6 -> mode 4 (quiet)")
+    check("execute if score #run ab_phase matches 1..7 run scoreboard players set #st_mode ab_stele 4" in quiet,
+          "quiet: phase 1..7 -> mode 4 (quiet)")
     check(quiet.count("if score #st_mode ab_stele matches 1.. run function abyss:stele/carve") == 1
           and "function abyss:run/reset_scores" in quiet
           and "scoreboard players set #run ab_quiet 1" in quiet,
@@ -590,11 +590,11 @@ def main() -> int:
     qtl = [ln for ln in qt.splitlines() if ln.strip() and not ln.startswith("#")]
     check(qtl[0] == "execute if entity @a[tag=ab_owner] run scoreboard players set #run ab_orphan 0",
           "quiet_tick: any owner resets ab_orphan (skipped cycles do not accumulate)")
-    check("execute unless entity @a[tag=ab_owner] if score #run ab_phase matches 1..6 run scoreboard players add #run ab_orphan 1" in qt,
-          "quiet_tick: unowned phase 1..6 increments ab_orphan")
+    check("execute unless entity @a[tag=ab_owner] if score #run ab_phase matches 1..7 run scoreboard players add #run ab_orphan 1" in qt,
+          "quiet_tick: unowned phase 1..7 increments ab_orphan")
     check("execute unless entity @a[tag=ab_owner] if score #run ab_phase matches 8 run scoreboard players add #run ab_orphan 1" in qt,
           "quiet_tick: unowned phase 8 increments ab_orphan")
-    check("execute unless entity @a[tag=ab_owner] unless score #run ab_phase matches 1..6 unless score #run ab_phase matches 8 run scoreboard players set #run ab_orphan 0" in qt,
+    check("execute unless entity @a[tag=ab_owner] unless score #run ab_phase matches 1..7 unless score #run ab_phase matches 8 run scoreboard players set #run ab_orphan 0" in qt,
           "quiet_tick: unowned idle/lobby/other resets ab_orphan")
     check("execute if score #run ab_orphan matches 200.. run function abyss:stele/quiet" in qt,
           "quiet_tick: ab_orphan >= 200 ticks triggers quiet carve")

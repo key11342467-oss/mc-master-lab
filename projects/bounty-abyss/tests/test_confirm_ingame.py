@@ -206,8 +206,8 @@ def main() -> int:
     # --- save：局内静默登记 / 局外一句提示
     ls = fl(files, "confirm/save")
     check(len(ls) == 3 and ls[0].startswith("# "), f"confirm/save = 3 lines ({len(ls)})")
-    check(f"execute if score #run ab_phase matches 1..6 run function {ns}:confirm/record" in ls,
-          "save: in-run (phase 1..6) -> confirm/record, silent")
+    check(f"execute if score #run ab_phase matches 1..7 run function {ns}:confirm/record" in ls,
+          "save: in-run (phase 1..7) -> confirm/record, silent")
     check(sum(1 for ln in ls if "tellraw" in ln) == 1, "save: exactly one tellraw (outside-run only)")
     tails = [ln for ln in ls if "tellraw" in ln]
     json_ok = False
@@ -217,7 +217,7 @@ def main() -> int:
             json_ok = t == {"text": ctx["messages"]["outside"], "color": "gray"}
         except Exception:
             json_ok = False
-    check(json_ok and tails[0].startswith("execute unless score #run ab_phase matches 1..6 run "),
+    check(json_ok and tails[0].startswith("execute unless score #run ab_phase matches 1..7 run "),
           "save: outside-run tellraw says messages.outside in gray")
 
     # --- record：9 条 ab_room → #cw{r}，零回执
@@ -257,7 +257,7 @@ def main() -> int:
         room = ROOMS[r - 1]
         ls = fl(files, f"confirm/on_wait/{r}")
         check(len(ls) == 2 and room in ls[0], f"on_wait/{r}: comment + 1 guard ({len(ls)} lines)")
-        want = (f"execute if score #run ab_phase matches 1..6 if score #fl{r} ab_confirm matches 0 "
+        want = (f"execute if score #run ab_phase matches 1..7 if score #fl{r} ab_confirm matches 0 "
                 f"if score #c_cnt ab_confirm matches ..1 if score #cw{r} ab_confirm matches 1..9 "
                 f"run function {ns}:confirm/go/{r}")
         check(ls[1] == want, f"on_wait/{r}: guard = in-run & unflipped & quota<2 & word 1..9 -> go/{r}")
@@ -308,7 +308,7 @@ def main() -> int:
 
     hud = fl(files, "hud/confirm")
     check(len(hud) == 4 and hud[0].startswith("# "), "hud/confirm = comment + 3 quota rows (0/2, 1/2, 2/2)")
-    hud_want = [f"execute if score #run ab_phase matches 1..6 if score #c_cnt ab_confirm matches {c} run "
+    hud_want = [f"execute if score #run ab_phase matches 1..7 if score #c_cnt ab_confirm matches {c} run "
                 f"scoreboard players set §8里侧§f{c}§8/2 ab_hud 2" for c in range(3)]
     check(hud[1:] == hud_want, "hud/confirm: 3 rows (§8里侧§f0..2§8/2 -> ab_hud 2), in-run only")
     check(all(" " not in ln.split("scoreboard players set ")[1].split(" ab_hud")[0] for ln in hud[1:]),

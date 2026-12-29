@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.6.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.7.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.6"
-SLICE_TAG = "v4.0.0-slice.6"
-SLICE_NAME = "V4 世界化切片 6 · 文本整肃"
+SLICE_VERSION = "4.0.0-slice.7"
+SLICE_TAG = "v4.0.0-slice.7"
+SLICE_NAME = "V4 世界化切片 7 · 裂缝回廊"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -208,7 +208,16 @@ README_MUST = [
     "34 处事件文案",
     "46 对替换",
     "b7-text-lint.md",
-    "v4-slice.6.md",
+    # B8 裂缝回廊 (slice 7 additions)
+    "裂缝回廊",
+    "未选的路",
+    "借其难度",
+    "拾其馈赠",
+    "ab_rift1",
+    "ab_rift2",
+    "ab_rift_gate",
+    "裂缝回廊未做实机验收",
+    "v4-slice.7.md",
 ]
 
 FAILS: list[str] = []

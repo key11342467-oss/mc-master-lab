@@ -7,10 +7,10 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（死战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 6 · 文本整肃**（`4.0.0-slice.6`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 7 · 裂缝回廊**（`4.0.0-slice.7`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.6.zip`（V4 切片 6 预览；切片 1–5 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.7.zip`（V4 切片 7 预览；切片 1–6 zip 保留）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -115,6 +115,19 @@
 
 > 证据与复现见 [docs/versions/v4-slice.6.md](docs/versions/v4-slice.6.md) §5；B7 探针与语料证据 `projects/bounty-abyss/tests/evidence/b7-text-probe.txt`、`b7-lint-corpus.txt`；报告 [docs/research/2026-12-29-b7-text-lint.md](docs/research/2026-12-29-b7-text-lint.md)。
 
+### 验收结果（2026-12-29 · V4 世界化切片 7 · 裂缝回廊）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线构建与计数 | `test_build.py` PASS（**895 函数 / 75 谓词 / 1,021 文件**）；`lint_corpus.py` 1,016 条 + pack 1,336 组件 0 违规；`gen_world --check` 10/10 rooms OK | PASS |
+| B8 裂缝回廊状态流（离线） | 岔路未选两路记入 `ab_rift1/2`；二、三幕进战斗房 A 前 phase 7 菜单（`ab_pick1/2` 选 / `3` 绕开）；战斗/精英裂缝追加节点本幕敌潮并在 `run/cleared` 先结算 `rift/cleared`；休整治疗回战斗；奇遇/商店经 `ab_rift_on` 返回战斗；`test_build.py` 断言覆盖 | PASS |
+| 离线回归 | `test_confirm_ingame` 183、`test_flip_ingame` 101、`test_verb_ingame` 118、`test_stele_ingame` 458、`test_echo_ingame` 149、`test_verb_texts` 2104/2104、`test_lint_corpus` 178、`test_e2e_v4` / `test_e2e_b4` / `test_e2e_b5` PASS | PASS |
+| 切片 7 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.7.zip`（1,034 条目，1,259,890 B，sha256 见版本文档）；`test_slice.py` PASS；切片 1–6 zip 未改动 | PASS |
+| 实机：裂缝回廊 | 未跑（未启动探针服；菜单点击、双波清场、额外奖励、奇遇/商店返回战斗均未在实机验证） | **未验证** |
+| 真人观感 / 真人流程 | 未做 | **未验证** |
+
+> 证据与复现见 [docs/versions/v4-slice.7.md](docs/versions/v4-slice.7.md) §5；B8 为离线验证，切片 6 的 B2–B5 实机回归记录见 [v4-slice.6.md](docs/versions/v4-slice.6.md)。
+
 ## 仓库地图
 
 ```
@@ -185,9 +198,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 - [x] Day 3 追加：V4 切片 4 · 动词层（B4 九室五动词：摸 / 听 / 等 / 说 / 读；45 组 90 条文本；HUD「已触 x/5」；e2e_b4 89 项 + B2/B3 回归；切片 4 已发布；见 daily/2026-12-29.md §11）
 - [x] Day 3 追加：V4 切片 5 · 确认与翻面（B5 确认协议：九词说词不确认 + B6 里侧翻面：九房三类 1,372 格 / 每局最多 2 间 / 翻字 + 保护格 / HUD「里侧 x/2」；e2e_b5 105 项 + B2/B3/B4 回归；切片 5 已发布；见 daily/2026-12-29.md §12）
 - [x] Day 3 追加：V4 切片 6 · 文本整肃（B7 全量语料三档 lint：1,016 条文案 + pack 1,318 组件零违规；12 旧名 + 34 处事件文案改写；实机文本探针 22 项 + B2/B3/B4/B5 回归 91/106/89/105；切片 6 已发布；见 daily/2026-12-29.md §13）
+- [x] Day 3 追加：V4 切片 7 · 裂缝回廊（B8：岔路未选两路在下一幕第一场战斗前重现；phase 7 菜单 / 战斗·精英追加敌潮 / 休整·奇遇·商店回战斗；离线全绿，切片 7 打包；**B8 未做实机**；见 daily/2026-12-29.md §14）
 - [ ] `e2e_v4` 自动通关调稳：6 轮 20 次仅 1 次通关（03:16；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5），bot 生存 RNG → 防御向抽牌/走位/尝试次数，稳定后再作为回归
 - [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样
-- [ ] V4 后续：B8 裂缝回廊 → B9 存在型精英 → B10 投词祭坛（可选）→ 卷三九室与游侠
+- [ ] V4 后续：B9 存在型精英 → B10 投词祭坛（可选）→ 卷三九室与游侠；B8 裂缝回廊实机 E2E 待补
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线

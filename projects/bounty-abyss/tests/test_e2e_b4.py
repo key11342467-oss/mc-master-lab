@@ -5,7 +5,7 @@
 
   * 驱动 `tools/e2e_b4.py`：存在、可编译、有 `__main__`、证据四件套文件名、关键 SUT 契约词
     （world/setup、ab_verb_* 命中箱/浮字/标牌、ab_vflag 运行时分数 #v_show/#v_first/#v_wait/#v_onpad、
-    ab_hud HUD 已触行、trigger ab_verb 兜底 1..6 与局外提示、滑石 50/80 tick、跨房 room/enter、
+    ab_hud HUD 已触行、trigger ab_verb 兜底 1..7 与局外提示、滑石 50/80 tick、跨房 room/enter、
     新局 run/start、终局 finish/abandon、verb/reset、run/cleanup、advancement verb_touch、真实右键
     use_entity、停服/恢复主 pack、服务端日志扫描、安全约束（无 taskkill/Stop-Process））；
   * bot `tools/bot-e2e/b4_verb_bot.mjs`：存在、`node --check`、stdin 命令/事件/use_entity/JSONL 输出；
@@ -318,7 +318,7 @@ def test_sut() -> None:
         check(f"score @s ab_verb matches {n} run function abyss:verb/touch/1/{v}" in req,
               f"/trigger ab_verb {n} → touch/1/{v}（entrance 映射）")
     check("score @s ab_verb matches 6.. run tellraw @s" in req, "verb/request：6.. 走 tellraw 提示")
-    check("unless score #run ab_phase matches 1..6 run tellraw @s" in req, "verb/request：局外走 tellraw outside")
+    check("unless score #run ab_phase matches 1..7 run tellraw @s" in req, "verb/request：局外走 tellraw outside")
     reset = _func("verb/reset.mcfunction")
     check(len(re.findall(r"scoreboard players set #v\d+[mlswr] ab_vflag 0", reset)) == 45
           and len(re.findall(r"scoreboard players set #v\dc ab_vflag 0", reset)) == 9

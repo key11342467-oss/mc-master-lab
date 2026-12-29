@@ -317,8 +317,9 @@ def main() -> int:
           "room/enter/8 arrives and is reachable through room/travel")
     check("ab_room matches 8" in fn("room/arrive_stage") and "run/open_fork" in fn("room/arrive_stage"),
           "fork hall arrival calls run/open_fork")
-    check("run/act_intro" in fn("room/arrive_fight") and "spawn/current" in fn("room/arrive_fight"),
-          "combat arrival sets phase 1, effects and spawns the wave")
+    check("room/fight_begin" in fn("room/arrive_fight") and "rift/open" in fn("room/arrive_fight")
+          and "run/act_intro" in fn("room/fight_begin") and "spawn/current" in fn("room/fight_begin"),
+          "combat arrival gates the B8 rift, then fight_begin sets phase 1, effects and spawns the wave")
     check(all(k in fn("room/arrive_route") for k in ("route/arrive_fight", "route/arrive_elite", "route/arrive_rest",
                                                      "route/arrive_event", "route/arrive_shop")),
           "room/arrive_route covers all 5 fork nodes")
@@ -378,8 +379,35 @@ def main() -> int:
           and all(nm and " " not in nm and "\t" not in nm and '"' not in nm for nm in hud_names),
           f"sidebar HUD fake-player names are bare (no quotes/whitespace; {len(hud_names)} names checked)")
     check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
-          and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 7)),
-          "60-second inline guide: ab_guide ticks and 6 phase tips wired into the HUD")
+          and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 8)),
+          "60-second inline guide: ab_guide ticks and 7 phase tips wired into the HUD")
+    # ---- B8 裂缝回廊：岔路未选的两条路，在下一幕第一间战斗房前以裂缝重现 ----
+    check(all(k in fn("room/arrive_fight") for k in ("ab_newact matches 1", "ab_rift1 matches 1..5", "ab_rift_gate matches 0")),
+          "B8 rift trigger: first fight of the next act, only when an unchosen road exists")
+    check("ab_phase 7" in fn("rift/open") and "rift/dismiss" in fn("rift/pick3")
+          and "rift/select1" in fn("rift/pick1") and "rift/select2" in fn("rift/pick2"),
+          "B8 rift is phase 7 with two picks and one skip")
+    check(all(k in fn("run/pick1") for k in ("ab_phase matches 7", "rift/pick1"))
+          and "unless score #run ab_phase matches 7" in fn("run/pick1"),
+          "run/pick1 dispatches phase-7 rift picks and warns outside phases 2..4/7")
+    check("ab_rift1" in fn("route/take1") and "ab_rift2" in fn("route/take1")
+          and "ab_rift1" in fn("route/take2") and "ab_rift2" in fn("route/take3"),
+          "route/take records the two unchosen offers as ab_rift1/ab_rift2")
+    check("ab_phase 4" in fn("rift/start_event") and "event/show" in fn("rift/start_event")
+          and "ab_phase 5" in fn("rift/start_shop") and "shop/show" in fn("rift/start_shop"),
+          "B8 event/shop rifts reuse the existing phase-4/5 systems")
+    check("ab_rift_on matches 1" in fn("event/choose1") and "rift/event_done" in fn("event/choose1")
+          and "ab_rift_on matches 1" in fn("shop/leave") and "rift/shop_done" in fn("shop/leave"),
+          "event/shop exits branch back to the rift when it was opened from one")
+    check("rift/cleared" in fn("run/cleared") and fn("run/cleared").index("rift/cleared") < fn("run/cleared").index("cleared_main"),
+          "run/cleared pays the rift reward before the normal stage clear")
+    check("rift/wave/1" in fn("rift/wave") and "rift/wave/1/1" in fn("rift/wave/1")
+          and "1962.0 252.0 2090.0" in fn("rift/wave/1/1") and "rift/wave/2/1" in fn("rift/wave/2"),
+          "B8 rift fights spawn the node's own waves in combat_a")
+    check(all(f"data/abyss/functions/{f}.mcfunction" in files for f in
+              ("rift/show", "rift/dispatch", "rift/start_fight", "rift/start_rest", "rift/event_done", "rift/shop_done",
+               "rift/resume_fight", "rift/dismiss", "rift/line/1/fight", "rift/line/2/elite")),
+          "B8 rift functions and per-node lines exist")
     assets = PROJECT / "assets" / "resourcepack"
     font = json.loads((assets / "assets" / "bounty_abyss" / "font" / "icons.json").read_text(encoding="utf-8"))
     provider = font["providers"][0]

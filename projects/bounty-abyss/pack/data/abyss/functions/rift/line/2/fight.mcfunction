@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"【战斗】","color":"red","bold":true},{"text":"死战岔路","color":"red","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"走这条未选的路：死战岔路"}}]
+tellraw @s [{"text":"        又一批敌人拦路，清空后继续前行。","color":"gray"},{"text":"  奖励：","color":"dark_gray"},{"text":"金币 +12 · 印记 +1","color":"yellow"}]

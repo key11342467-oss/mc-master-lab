@@ -257,7 +257,7 @@ def validate_config(game: dict, root: Path | str = DEFAULT_ROOT) -> dict:
     _require(isinstance(pad, dict), "verb.pad must be an object")
     for key in ("wait_ticks", "repeat_ticks"):
         _require(key in pad and isinstance(pad[key], int) and not isinstance(pad[key], bool)
-                 and 1 <= pad[key] <= 600, f"verb.pad.{key} must be an int 1..600")
+                 and 1 <= pad[key] <= 600, f"verb.pad.{key} must be an int 1..700")
     _require(pad["repeat_ticks"] > pad["wait_ticks"], "verb.pad.repeat_ticks must exceed wait_ticks")
 
     # ---- 文案
@@ -568,13 +568,13 @@ def _request_lines(ctx: dict) -> list[str]:
         for v in ("m", "l", "w", "s", "r"):
             n = VERB_TRIGGER[v]
             lines.append(
-                f"execute if score #run ab_phase matches 1..6 if score #run ab_room matches {_ab_room_of(r)} "
+                f"execute if score #run ab_phase matches 1..7 if score #run ab_room matches {_ab_room_of(r)} "
                 f"if score @s ab_verb matches {n} run function {ns}:verb/touch/{r}/{v}"
             )
     lines += [
-        "execute if score #run ab_phase matches 1..6 if score @s ab_verb matches 6.. run tellraw @s "
+        "execute if score #run ab_phase matches 1..7 if score @s ab_verb matches 6.. run tellraw @s "
         + _J({"text": msg["trigger_hint"], "color": "yellow"}),
-        "execute unless score #run ab_phase matches 1..6 run tellraw @s "
+        "execute unless score #run ab_phase matches 1..7 run tellraw @s "
         + _J({"text": msg["outside"], "color": "gray"}),
     ]
     return lines
@@ -617,7 +617,7 @@ def _hud_verb_lines(ctx: dict) -> list[str]:
         )
     for c in range(0, 6):
         lines.append(
-            f"execute if score #run ab_phase matches 1..6 if score #v_show ab_vflag matches {c} run "
+            f"execute if score #run ab_phase matches 1..7 if score #v_show ab_vflag matches {c} run "
             f"scoreboard players set §8已触§f{c}§8/5 ab_hud 3"
         )
     return lines

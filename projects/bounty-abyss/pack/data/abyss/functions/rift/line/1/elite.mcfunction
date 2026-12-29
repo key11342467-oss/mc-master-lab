@@ -1,0 +1,2 @@
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"【精英】","color":"gold","bold":true},{"text":"精英伏击","color":"gold","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"走这条未选的路：精英伏击"}}]
+tellraw @s [{"text":"        精英带着词缀挡路，击败后额外获得一件遗物。","color":"gray"},{"text":"  奖励：","color":"dark_gray"},{"text":"金币 +8 · 印记 +2 · 遗物 +1","color":"yellow"}]

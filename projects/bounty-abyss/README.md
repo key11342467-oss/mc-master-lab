@@ -4,21 +4,21 @@
 
 - 当前稳定版本：**V3 奇遇与遗物**（`3.0.0`）
 - 发布包：`dist/bounty-abyss-v3.0.0.zip`（放进 `<存档>/datapacks/` 即可）
-- **V4 世界化切片 6（预览，`4.0.0-slice.6`）**：`dist/bounty-abyss-v4.0.0-slice.6.zip` — 切片 1–5 全部内容（十间真 3D 房间、侧边栏 HUD、资源包、**营地碑林**、**世界三回响**、**B4 五动词**、**B5 确认协议**、**B6 里侧翻面**）+ **B7 文本整肃**（三档 `textlint`：碑文 / 叙事 / 界面；全量 1,016 条文案 + 数据包内 1,318 组件零违规；12 个旧名与 34 处事件文案改写；玩法、数值、结构、ID 与命令不变）；试玩与限制见 [docs/versions/v4-slice.6.md](../../docs/versions/v4-slice.6.md)
-- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 6](../../docs/versions/v4-slice.6.md) · [V4 切片 5](../../docs/versions/v4-slice.5.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
+- **V4 世界化切片 7（预览，`4.0.0-slice.7`）**：`dist/bounty-abyss-v4.0.0-slice.7.zip` — 切片 1–6 全部内容（十间真 3D 房间、侧边栏 HUD、资源包、**营地碑林**、**世界三回响**、**B4 五动词**、**B5 确认协议**、**B6 里侧翻面**、**B7 文本整肃**）+ **B8 裂缝回廊**（上一幕岔路未选的两条路在下一幕第一场战斗前重现：选一条借其难度或拾其馈赠，或绕开；离线全绿，**未做实机 E2E**）；试玩与限制见 [docs/versions/v4-slice.7.md](../../docs/versions/v4-slice.7.md)
+- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 7](../../docs/versions/v4-slice.7.md) · [V4 切片 6](../../docs/versions/v4-slice.6.md) · [V4 切片 5](../../docs/versions/v4-slice.5.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
 - V1–V6 路线与进度：[docs/versions/README.md](../../docs/versions/README.md)
 
-## V4 世界化切片 6 试玩（预览）
+## V4 世界化切片 7 试玩（预览）
 
-切片 6 在切片 5（**十间 3D 房间**与走门推进、侧边栏 HUD、资源包与 BGM、**营地碑林**、**世界三回响**、**B4 五动词**、**B5 确认协议**、**B6 里侧翻面**）之上，完成 **B7 文本整肃**：全游戏文字（碑文、事件、卡牌/遗物/敌人/首领/引言、动词层、确认与翻面、界面与数据包内提示）统一过三档 `textlint`（碑文 8–40 字 + 硬规则；叙事同硬规则不查字数；界面只查比喻 / 不是X是Y / 顿悟句 / 解释词 4 条风格规则），**1,016 条文案 + 数据包内 1,318 组件零违规**；**12 个旧名**（饮血者→饮锋者、血契→赤契、血泉→赤泉、血战岔路→死战岔路、金币磁石→聚金磁石、老兵遗物→老兵旧物…）与 **34 处事件文案**重写（叙述里金币→金片、遗物→旧物、秘卷→卷轴，比喻改动作、解释腔改可见现象）；**玩法、数值、结构、ID 与命令均未改动**，机制与界面文案照旧保留「金币/遗物/秘卷」。切片 5 起可用的 B5/B6 玩法不变：除了营地，每一间房都有一个属于它的**词**（入口「灯」、战斗房「门」「影」、岔路「风」、精英房「火」、休整房「石」、事件房「水」、商店「字」、王座「归」）。在房里用 `/trigger ab_word set 1..9` 说出这个词——**它不应声、不确认、不判对错**，只是记下了。然后走到那间房的 2×2 **滑石**上「等」（站满 2.5 秒）：整间房翻到**里侧**——入口的金块长铜绿、战斗房的檐灯换成魂灯、精英房的红石灯全灭、王座的绯幡换白、商店的红白旗互换……翻面时会浮出两行字、响起一声钟，侧栏第 8 行显示「里侧 x/2」。**每局最多翻两间**；已经翻过的房再站不会重翻；翻面在收局后保留到下一局开局（重放世界复位）——而 `/reload` 不会丢掉你说过的词。规则、卡牌、敌人、事件、遗物与 V3 完全相同（内容冻结）。
+切片 7 在切片 6（十间 3D 房间、B1–B7：碑林 / 三回响 / 五动词 / 确认与翻面 / 文本整肃）之上加入 **B8 裂缝回廊**：每幕在岔路三选一后，没选的那两条路会被记成「裂缝」；第二、三幕第一次走进战斗房 A 时弹出「裂缝回廊」菜单——`ab_pick1` / `ab_pick2` 选一条裂缝，`ab_pick3` 绕开。战斗/精英裂缝会在本场正常敌潮之外再刷出该节点本幕的一波敌人，清完后额外给金币、印记（精英另有遗物），再继续本场战斗；休整裂缝先治疗；奇遇/商店裂缝处理完自动回到战斗。选完或绕开都会清空这两条记录，下一幕重新由上一幕岔路记录。`ab_phase` 多了第 7 阶段（裂缝菜单）；不新增 `/trigger`，不改原有岔路奖励与阶段推进。**本切片只做了离线验证，未做实机 E2E。**
 
-1. 解压 `dist/bounty-abyss-v4.0.0-slice.6.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
+1. 解压 `dist/bounty-abyss-v4.0.0-slice.7.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
 2. 把 `datapack/` 里的内容放进存档的 `<世界>/datapacks/bounty_abyss/`；把 `resourcepack/BountyAbyssResources.zip` 复制成 `<世界>/resources.zip`。
 3. 用 1.20.1 进世界，聊天栏点「开始挑战」或 `/trigger ab_start set 1`；首次开始会在远处自动放置十间房并传送，**等 2–3 秒**。
-4. 清光房间里的敌人，等聊天栏提示「前路已开」，再走进**铁栅门 / 裂隙**进入下一间；岔路、事件、商店与抽秘卷照旧用聊天栏按钮或 `/trigger`。
+4. 清光房间里的敌人，等聊天栏提示「前路已开」，再走进**铁栅门 / 裂隙**进入下一间；岔路、事件、商店与抽秘卷照旧用聊天栏按钮或 `/trigger`。第二、三幕第一次进战斗房 A 时会先弹裂缝回廊（点击或 `ab_pick1/2/3`）。
 5. 每间房先做旧的五件事（摸 / 听 / 等 / 说 / 读，`/trigger ab_verb set 1..5` 兜底）；然后**说词**：`/trigger ab_word set 1..9`（1 灯 2 门 3 影 4 火 5 石 6 水 7 字 8 风 9 归）——说错了没关系，同一房再说不覆盖别的房，后说的词覆盖本房旧词。再去房中央的 2×2 滑石上站 2.5 秒 → 翻到里侧；侧栏第 8 行「里侧 x/2」。
 6. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）；下一局入口大厅会浮着上一碑的实词，游荡的灯按碑的类别换节律，到过岔路会让岔路地板多一道裂纹。翻过的房在下局开局前仍是里侧，开局 `world/setup` 复位。
-7. 已知限制：只有第一幕、没有游侠与 B8+（裂缝回廊 / 存在型精英 / 投词祭坛）；自动通关脚本仍在调稳；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；说词不是自由聊天输入（只认 `/trigger ab_word set 1..9`）；**尚未真人试玩**，里侧材质观感、翻面浮字/音效、HUD 第 8 行、真机右键/踩踏未验收。细节与验证状态见 [docs/versions/v4-slice.6.md](../../docs/versions/v4-slice.6.md)。
+7. 已知限制：只有第一幕、没有游侠与 B8+ 后续内容（存在型精英 / 投词祭坛）；自动通关脚本仍在调稳；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；说词不是自由聊天输入（只认 `/trigger ab_word set 1..9`）；**尚未真人试玩**，里侧材质观感、翻面浮字/音效、HUD 第 8 行、真机右键/踩踏未验收；**B8 裂缝回廊未做实机 E2E**。细节与验证状态见 [docs/versions/v4-slice.7.md](../../docs/versions/v4-slice.7.md)。
 
 ## 一分钟上手
 
@@ -118,24 +118,23 @@
 
 证据：`tests/evidence/b2-e2e-playthrough.txt`（91 项）、`b2-e2e-rcon.jsonl`、`b2-e2e-bot.jsonl`、`b2-e2e-server.log`、`tests/evidence/v4-e2e-*`、`docs/research/2026-12-29-b2-stele-grove.md`、`docs/research/2026-12-29-b2-stele-pool.md`、`docs/versions/v4-slice.2.md`。
 
-## 验证状态（V4 切片 6 · 文本整肃）
+## 验证状态（V4 切片 7 · 裂缝回廊）
 
 | 判据 | 实测 | 结论 |
 |---|---|---|
-| 全量语料三档 lint | `python tools/lint_corpus.py`：**1,016 条**（碑文 87 / 叙事 740 / 界面 189）+ `pack/` 1,318 组件 → **0 违规 / 0 未分类**；`tests/test_lint_corpus.py` **178 PASS**；证据 `tests/evidence/b7-lint-corpus.txt` | PASS |
-| 离线：构建 + 文本 + 回归 | `test_build.py` PASS（`BUILD: 857 functions, 75 predicates, 983 files`，结构不变）；`test_lint_corpus.py` 178；`test_confirm_ingame.py` 183；`test_flip_ingame.py` 101；`test_verb_ingame.py` 118；`test_stele_ingame.py` 456；`test_echo_ingame.py` 149；`test_verb_texts.py` 9/9 节 2104/2104；`test_stele.py` 282；`test_stele_pool.py` 9/9；`test_stele_echo.py` 645；`test_resources.py` PASS；`gen_world.py --check` 10/10；`test_e2e_v4.py` 175；`test_e2e_b4.py --final` 178；`test_e2e_b5.py --final` 215 | PASS |
-| 实机文本探针（Fabric 1.20.1 + Mineflayer + RCON） | `tools/b7_text_probe.py`：**22 PASS / 0 FAIL**（赤泉 / 受伤的冒险者 / 石碑低语 / 死战岔路 改后文案真实上屏；12 旧词 0 命中；服务端日志无错；`Done (2.309s)` 干净停服）；证据 `tests/evidence/b7-text-probe.txt` | PASS |
-| B2 / B3 / B4 / B5 回归（B7 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL；`tools/e2e_b3.py`：106 PASS / 0 FAIL；`tools/e2e_b4.py`：89 PASS / 0 FAIL；`tools/e2e_b5.py`：105 PASS / 0 FAIL | PASS |
-| 切片 6 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.6.zip`（996 条目，1,240,265 B，sha256 `d8a42185…72cba`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1–5 zip 未被改动 | PASS |
-| 真人观感 / 文案阅读手感 / 真人流程 | 未做（新事件文案的阅读手感与语义、界面档放行后的界面语气、真人试玩） | **未验证** |
-| `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定），切片 6 未重跑；`test_e2e_v4.py` 175 PASS 仍在 | **部分验证（不稳定）** |
+| 离线：构建 + 文本 + 回归 | `test_build.py` PASS（**895 函数 / 75 谓词 / 1,021 文件**）；`lint_corpus.py` 1,016 条 + pack 1,336 组件 0 违规；`test_lint_corpus.py` 178；`test_confirm_ingame.py` 183；`test_flip_ingame.py` 101；`test_verb_ingame.py` 118；`test_stele_ingame.py` 458；`test_echo_ingame.py` 149；`test_verb_texts.py` 2104/2104；`gen_world.py --check` 10/10；`test_e2e_v4.py` / `test_e2e_b4.py` / `test_e2e_b5.py` PASS | PASS |
+| B8 裂缝回廊（离线） | `test_build.py` 断言：phase 7 分发、裂缝门与 `room/fight_begin`、`route/take` 记录未选两路、`event/choose` / `shop/leave` 的 `ab_rift_on` 分支、`run/cleared` 先 `rift/cleared` 后正常结算、`rift/wave` 坐标 | PASS |
+| 切片 7 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.7.zip`（1,034 条目，1,259,890 B）；`test_slice.py` PASS；切片 1–6 zip 未被改动 | PASS |
+| 实机：裂缝回廊 | 未跑（未启动探针服；交互、双波清场、额外奖励、奇遇/商店返回战斗未实机验证） | **未验证** |
+| 实机：B2–B5 / 文本探针回归 | 本切片未重跑；沿用切片 6 记录（91/106/89/105/22） | **未验证（本切片）** |
+| 真人观感 / 真人流程 | 未做 | **未验证** |
 
-证据：`tests/evidence/b7-text-probe.txt`（22 项）、`tests/evidence/b7-lint-corpus.txt`、`tests/evidence/b2-e2e-*`、`b3-e2e-*`、`b4-e2e-*`、`b5-e2e-*`、`docs/research/2026-12-29-b7-text-lint.md`、`docs/versions/v4-slice.6.md`。
+证据：切片 6 的 `tests/evidence/b7-text-probe.txt`、`b7-lint-corpus.txt`、`tests/evidence/b2-e2e-*`、`b3-e2e-*`、`b4-e2e-*`、`b5-e2e-*`、`docs/versions/v4-slice.6.md`；本切片 `docs/versions/v4-slice.7.md`。
 
-## 已知限制（V3 / V4 切片 6）
+## 已知限制（V3 / V4 切片 7）
 
 - 仅 1 个职业（剑士），无第二职业（游侠在 V4）、无局外解锁树/热度/每日契约（V5）、无第四幕/无尽回廊/觉醒终极技/全量图鉴（V6）。
-- V4 切片 6 仍只有第一幕；无 B8+ 碑名系统（裂缝回廊 / 存在型精英 / 投词祭坛）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定；确认/翻面 `ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 均为全局单份（多人未定义）；说词只认 `/trigger ab_word set 1..9`（无自由文本解析，词簇 108 只是归纳词表）；满额或已翻时静默不提示；B5/B6 实机用 RCON 模拟进房与收局（说词与翻面链路真实），真人客户端观感/操作未验。
+- V4 切片 7 仍只有第一幕；无 B8 之后的碑名系统（存在型精英 / 投词祭坛）；B8 裂缝回廊未做实机 E2E（菜单点击、双波清场、额外奖励、奇遇/商店返回战斗）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定；确认/翻面 `ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 均为全局单份（多人未定义）；说词只认 `/trigger ab_word set 1..9`（无自由文本解析，词簇 108 只是归纳词表）；满额或已翻时静默不提示；B5/B6 实机用 RCON 模拟进房与收局（说词与翻面链路真实），真人客户端观感/操作未验。
 - B7 只改文字与 lint 分档：`textlint` 是规则表 + 正则，规则外的比喻/术语可能漏检；英文、数字、符号、命令/ID 不查；`pack/` 内文案只走 4 条风格规则（界面的宽松档）；事件叙述已按叙事档清零「金币/遗物/秘卷」，机制与界面文案仍保留这些术语；旧名留在历史文档与历史证据中；新事件文案为人工重写 + 机检通过，未做读者测试与语感评测，B1 的 18 条双读法仍待人工抽样。
 - 真实客户端自动化原型仍有 2 项未过（actionbar HUD、真实战斗击杀归因），且未对 V3 复测；真人手感、平衡和时长仍需试玩校准。
 - 事件/商店/遗物数值为手调，尚未做自动平衡模拟。

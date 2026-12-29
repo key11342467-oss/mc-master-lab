@@ -14,7 +14,7 @@
   load 不直接重绘（区块实体载入竞态，见 build.py load 注释）：置 ab_paint_wait=1，
   tick 等 4 个角点 interaction 都出现后调 paint_ready（清标记 + paint_all）；
 - 随机选择用「前缀和 + 谓词」：n 选 1 时第 i 个概率 1/(n-i+1)，最后一个兜底；
-- 静默：无 owner 但有进行中 run（phase 1..6 或 8）满 200 tick（或 /reload 时发现）刻一块；
+- 静默：无 owner 但有进行中 run（phase 1..7 或 8）满 200 tick（或 /reload 时发现）刻一块；
   phase 8（死亡待重生）记作 death_{幕}，其余记作 abandon；
 - 生成器不含自由碑文：所有可见碑文只来自池；game.json 只提供标题/家族/提示语。
 
@@ -631,11 +631,11 @@ def _quiet_greet_lines(stele: dict, ns: str) -> list[str]:
 
 def _quiet_tick_lines(ns: str) -> list[str]:
     return [
-        "# 无主进行中（无 ab_owner 但有 run）：phase 1..6 或 8 累计 200 tick 即静默刻碑；有主/其它阶段清零",
+        "# 无主进行中（无 ab_owner 但有 run）：phase 1..7 或 8 累计 200 tick 即静默刻碑；有主/其它阶段清零",
         "execute if entity @a[tag=ab_owner] run scoreboard players set #run ab_orphan 0",
-        "execute unless entity @a[tag=ab_owner] if score #run ab_phase matches 1..6 run scoreboard players add #run ab_orphan 1",
+        "execute unless entity @a[tag=ab_owner] if score #run ab_phase matches 1..7 run scoreboard players add #run ab_orphan 1",
         "execute unless entity @a[tag=ab_owner] if score #run ab_phase matches 8 run scoreboard players add #run ab_orphan 1",
-        "execute unless entity @a[tag=ab_owner] unless score #run ab_phase matches 1..6 unless score #run ab_phase matches 8 "
+        "execute unless entity @a[tag=ab_owner] unless score #run ab_phase matches 1..7 unless score #run ab_phase matches 8 "
         "run scoreboard players set #run ab_orphan 0",
         f"execute if score #run ab_orphan matches {QUIET_TICKS}.. run function {ns}:stele/quiet",
     ]
@@ -643,11 +643,11 @@ def _quiet_tick_lines(ns: str) -> list[str]:
 
 def _quiet_lines(ns: str) -> list[str]:
     return [
-        "# 静默刻碑：phase 8（死亡待重生）记作 death_{幕}（mode 2），phase 1..6 记作 abandon（mode 4）",
+        "# 静默刻碑：phase 8（死亡待重生）记作 death_{幕}（mode 2），phase 1..7 记作 abandon（mode 4）",
         "# 不提示；玩家回来时由 quiet_greet 告知（/reload 后由 load 调 quiet_greet via player/tick）",
         "scoreboard players set #st_mode ab_stele 0",
         "execute if score #run ab_phase matches 8 run scoreboard players set #st_mode ab_stele 2",
-        "execute if score #run ab_phase matches 1..6 run scoreboard players set #st_mode ab_stele 4",
+        "execute if score #run ab_phase matches 1..7 run scoreboard players set #st_mode ab_stele 4",
         f"execute if score #st_mode ab_stele matches 1.. run function {ns}:stele/carve",
         f"execute if score #st_mode ab_stele matches 1.. run function abyss:run/reset_scores",
         f"execute if score #st_mode ab_stele matches 1.. run scoreboard players set #run ab_quiet 1",

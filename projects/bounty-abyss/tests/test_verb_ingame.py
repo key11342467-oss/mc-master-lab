@@ -249,8 +249,8 @@ def main() -> int:
     check(files == files2, "build_pack is deterministic (two builds byte-identical)")
     fn_files = sorted(k for k in files if f"data/{ns}/functions/" in k)
     verb_files = sorted(k for k in files if f"data/{ns}/functions/verb/" in k)
-    check(len(fn_files) == 857, f"pack has 857 abyss functions (743 B4 + 24 B5 + 90 B6; got {len(fn_files)})")
-    check(len(files) == 983, f"pack has 983 files (869 B4 + 24 B5 + 90 B6; got {len(files)})")
+    check(len(fn_files) == 895, f"pack has 895 abyss functions (743 B4 + 24 B5 + 90 B6 + 38 B8; got {len(fn_files)})")
+    check(len(files) == 1021, f"pack has 1021 files (869 B4 + 24 B5 + 90 B6 + 38 B8; got {len(files)})")
     check(len(verb_files) == 60, f"abyss:verb/* has 60 functions ({len(verb_files)})")
     expected_verb = ["touch_adv", "tick", "request", "reset", "cleanup", "hint"]
     expected_verb += [f"touch/{r}/{v}" for r in range(1, 10) for v in VERB_KEYS]
@@ -414,18 +414,18 @@ def main() -> int:
     for r in range(1, 10):
         for j, (v, n) in enumerate(TRIGGER_ORDER):
             exp = (
-                f"execute if score #run ab_phase matches 1..6 if score #run ab_room matches {verb_ingame._ab_room_of(r)} "
+                f"execute if score #run ab_phase matches 1..7 if score #run ab_room matches {verb_ingame._ab_room_of(r)} "
                 f"if score @s ab_verb matches {n} run function {ns}:verb/touch/{r}/{v}"
             )
             if req[1 + (r - 1) * 5 + j] != exp:
                 ok_req = False
                 print(f"  [bad request] {r}/{v}: {req[1 + (r - 1) * 5 + j]}")
     ok_req &= req[-2] == (
-        "execute if score #run ab_phase matches 1..6 if score @s ab_verb matches 6.. run tellraw @s "
+        "execute if score #run ab_phase matches 1..7 if score @s ab_verb matches 6.. run tellraw @s "
         + json.dumps({"text": msg["trigger_hint"], "color": "yellow"}, ensure_ascii=False, separators=(",", ":"))
     )
     ok_req &= req[-1] == (
-        "execute unless score #run ab_phase matches 1..6 run tellraw @s "
+        "execute unless score #run ab_phase matches 1..7 run tellraw @s "
         + json.dumps({"text": msg["outside"], "color": "gray"}, ensure_ascii=False, separators=(",", ":"))
     )
     check(ok_req, "verb/request maps /trigger ab_verb 1..5 to 摸/听/等/说/读 for the current room, with hints")
@@ -457,9 +457,9 @@ def main() -> int:
     exp_hv = ["# B4 动词层侧栏行：当前房间已触层数（分数 3，在「连杀」之下）", "scoreboard players set #v_show ab_vflag 0"]
     for r in range(1, 10):
         exp_hv.append(f"execute if score #run ab_room matches {verb_ingame._ab_room_of(r)} run scoreboard players operation #v_show ab_vflag = #v{r}c ab_vflag")
-    exp_hv.append("execute if score #run ab_phase matches 1..6 if score #v_show ab_vflag matches 0 run scoreboard players set §8已触§f0§8/5 ab_hud 3")
+    exp_hv.append("execute if score #run ab_phase matches 1..7 if score #v_show ab_vflag matches 0 run scoreboard players set §8已触§f0§8/5 ab_hud 3")
     for c in range(1, 6):
-        exp_hv.append(f"execute if score #run ab_phase matches 1..6 if score #v_show ab_vflag matches {c} run scoreboard players set §8已触§f{c}§8/5 ab_hud 3")
+        exp_hv.append(f"execute if score #run ab_phase matches 1..7 if score #v_show ab_vflag matches {c} run scoreboard players set §8已触§f{c}§8/5 ab_hud 3")
     check(hv == exp_hv, "hud/verb shows 已触 x/5 for the current room (in-run only)")
 
     # ===================================================================== 5. world/setup

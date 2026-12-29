@@ -47,6 +47,12 @@ scoreboard players set #run ab_room 0
 scoreboard players set #run ab_next 0
 scoreboard players set #run ab_bgm 0
 scoreboard players set #run ab_guide 0
+scoreboard players set #run ab_rift1 0
+scoreboard players set #run ab_rift2 0
+scoreboard players set #run ab_rift_sel 0
+scoreboard players set #run ab_rift_fight 0
+scoreboard players set #run ab_rift_on 0
+scoreboard players set #run ab_rift_gate 0
 scoreboard players set #run ab_paint_wait 0
 scoreboard players set #run ab_quiet 0
 scoreboard players set #run ab_orphan 0
