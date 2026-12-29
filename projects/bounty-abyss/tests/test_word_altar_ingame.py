@@ -315,10 +315,14 @@ def main() -> int:
 
     # --- 祭坛投词入口
     offer = fl("word_altar/offer")
-    check(f"execute if score @s ab_waltar matches 1..11 run function {ns}:word_altar/offer_word" in offer,
-          "offer: held word 1..11 -> offer_word")
-    check(f"execute unless score @s ab_waltar matches 1..11 run function {ns}:word_altar/empty" in offer,
-          "offer: empty/unset hand -> empty")
+    offer_if = f"execute if score @s ab_waltar matches 1..11 run function {ns}:word_altar/offer_word"
+    offer_unless = f"execute unless score @s ab_waltar matches 1..11 run function {ns}:word_altar/empty"
+    check(offer_if in offer, "offer: held word 1..11 -> offer_word")
+    check(offer_unless in offer, "offer: empty/unset hand -> empty")
+    # 回归（2026-12-29 实机 E2E）：offer_word 成功会清 @s ab_waltar；empty 判定必须在其之前，
+    # 否则成功后追加空手提示。见 docs/research/2026-12-29-b10-word-altar-e2e.md。
+    check(offer.index(offer_unless) < offer.index(offer_if),
+          "offer: empty check precedes offer_word (success must not append empty message)")
     offer_adv = fl("word_altar/offer_adv")
     check(offer_adv[1] == f"function {ns}:word_altar/offer"
           and offer_adv[2] == f"advancement revoke @s only {word_altar_ingame.ADVANCEMENT}",

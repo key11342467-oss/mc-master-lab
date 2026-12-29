@@ -396,10 +396,13 @@ def _empty_lines(ctx: dict) -> list[str]:
 def _offer_lines(ctx: dict) -> list[str]:
     ns = ctx["ns"]
     max_id = max(ctx["id_to_word"])
+    # 顺序敏感：offer_word 成功后会清 @s ab_waltar，empty 判定必须放在 offer_word 之前，
+    # 否则成功投词后会追加一条空手提示（2026-12-29 B10 实机 E2E 抓到的顺序求值缺陷）。
     return [
         "# B10 祭坛投词入口：/trigger ab_altar set 1 或右键祭坛 interaction（进度 altar_offer）",
-        f"execute if score @s ab_waltar matches 1..{max_id} run function {ns}:word_altar/offer_word",
+        "# 顺序敏感：先判空手（empty），再判持字（offer_word 末尾清 @s ab_waltar）",
         f"execute unless score @s ab_waltar matches 1..{max_id} run function {ns}:word_altar/empty",
+        f"execute if score @s ab_waltar matches 1..{max_id} run function {ns}:word_altar/offer_word",
     ]
 
 

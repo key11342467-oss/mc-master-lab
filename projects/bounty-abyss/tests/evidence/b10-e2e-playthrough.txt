@@ -1,0 +1,161 @@
+# B10 投词祭坛实机 E2E 报告（e2e_b10.py）
+
+- 时间：2026-12-29 18:25:12（Asia/Shanghai），耗时 103.9s
+- 环境：探针服 `.tools/probe-server`（Fabric 1.20.1 + Fabric API + Carpet，46 mods，1G 堆，25567/RCON 25577，世界 bounty-demo-v3-world-20261228）；真实登录 mineflayer 玩家 AltarB10Bot（tools/bot-e2e/b4_verb_bot.mjs）发 /trigger 与 use_entity；RCON 用于清场/置碑槽/读状态/tp 到祭坛/fill 破坏/reload/stop。
+- 配置来源：`game.json` 的 `word_altar`（word_altar_ingame.validate_config 校验）；祭坛 interaction (2057.0, 252.0, 1949.5) 宽 1.8 高 2.8；地块 bridge=(2063, 252, 1946)桥，water=(2063, 252, 1949)水，road=(2063, 252, 1952)路
+- 结果：**89 PASS / 0 FAIL / 89 项**（exit=0）
+
+## 判据与结果
+
+### A 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 4 | A0 mineflayer 真实登录并 spawn（AltarB10Bot） | PASS | spawn=True 127.0.0.1:25567 |
+| 5 | A1 pack 生成 word_altar 函数 = 33 个（read_map/read1..12/drop/worn/full/empty/offer/offer_adv/offer_word/offer\|raise\|again\|place×3/apply） | PASS | found=33 missing=[] extra=[] |
+| 6 | A2 pack 含 3 个一寸结构 NBT（bridge/water/road）与 altar_offer 进度 | PASS | nbt=['bridge.nbt', 'road.nbt', 'water.nbt'] adv=True |
+| 7 | A3 部署到探针世界的 bounty_abyss 数据包与主树 pack 文件数一致且含 33 个 word_altar 函数 | PASS | main=1089 deployed=1089 word_altar_fns=33 dst=D:\Workspace\Mcproj\.tools\probe-server\bounty-demo-v3-world-20261228\datapacks\bounty_abyss |
+| 8 | A4 接线静态：读碑挂接顺序 / ab_altar 分派 / run/start apply / world/setup interaction / load 声明 | PASS | 5 项全部命中 |
+| 9 | A5 game.json 词→效果固定映射与 read_map 计划一致（11 词全覆盖 3 效果；槽 1..11 代表条目落位正确） | PASS | mismatch={} plan_ok=True |
+| 10 | A6 load 已声明 objective ab_waltar(dummy) 与 ab_altar(trigger) | PASS | There are 134 objective(s): [ab_visit_fight], [ab_last_stele], [ab_pres_beat], [ab_bphase], [ab_orphan], [ab_tick], [ab_last_relic], [ab_read], [ab_choose_br], [深渊印记], [ab_syn2], [ab_syn3], [ab_syn4], [ab_hit_fork], [ab_relic4], [ab_relic3], [ab_relic2], [ab_r |
+| 11 | A7 初始档案清零：#worn1..12=0、#raised_*=0、#st1..12=0、@s ab_waltar 未设置 | PASS | worn=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] raised={'bridge': 0, 'water': 0, 'road': 0} st=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] @s=None |
+| 12 | A8 长出一寸之前：三块地块采样格均为 air | PASS | 非 air=[] |
+| 13 | A9 真实 bot /trigger ab_start set 1 → phase=2、ab_owner 就位（run/start 执行 world/setup + apply） | PASS | phase=2 |
+| 14 | A10 run/start 的 world/setup 在 (2057,252,1949.5) 召唤恰好 1 个 ab_altar_int（宽 1.8/高 2.8/response 1b），总 interaction=49 | PASS | cnt=1 total=49 pos=(2057.0, 252.0, 1949.5) fields_ok=True raw='Interaction has the following entity data: {Motion: [0.0d, 0.0d, 0.0d], Invulnerable: 0b, Air: 300s, OnGround: 0b, PortalCooldown: 0, Rotation: [0.0f, 0.0f], FallDistance: 0.0f, Pos: [2057.0d, 252.0d,' |
+| 15 | A11 真实 bot 传送到奇遇房祭坛旁 (2057,252,1951)（站在祭坛前） | PASS | pos=(2057.0, 252.0, 1951.0) |
+| 17 | A12 测试用碑槽布置（RCON setup）：#st1..11=条目 1/5/11/17/20/32/56/80/82/84/86（11 词各一），#st12=0 | PASS | #st1..11=[1, 5, 11, 17, 20, 32, 56, 80, 82, 84, 86] |
+
+### B 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 18 | B1 真实 bot /trigger ab_read set 1（槽 1/条目 1/无字，未设置分数=空手）→ 题名→掉字「字」→正文顺序；@s=1、#worn1=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：字，这一字收下了。'] other=[] @s=1 #worn1=1 msgs=['【第 1 碑 · 无字】', '碑名磨掉末字：字，这一字收下了。', '  此处长眠者，只是路过。'] |
+| 19 | B2 同槽再读槽 1（已磨损且持字）→ 题名→worn 提示→正文（worn 优先于 full），不再掉字；@s 仍 1、#worn1=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} worn=True gain=[] full=[] @s=1 #worn1=1 msgs=['【第 1 碑 · 无字】', '这一块碑名已经磨掉一字，再读也掉不出字了。', '  此处长眠者，只是路过。'] |
+| 20 | B3 持字读未磨损槽 2（条目 5/未竟）→ 题名→full 提示→正文，不磨损不掉字；@s 仍 1、#worn2=0 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} full=True gain=[] worn=[] @s=1 #worn2=0 msgs=['【第 2 碑 · 未竟】', '随身已有一字，先投进祭坛，再来取字。', '  它把名字留在了第一幕。'] |
+| 21 | B4 持字读空槽 12 → 仅空碑提示「（第 12 块碑还空着。）」，无磨损/掉字/full 提示；@s 仍 1、#worn12=0 | PASS | msgs=['（第 12 块碑还空着。）'] hints=[] @s=1 #worn12=0 |
+
+### C 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 22 | C1 /reload 后档案保留：@s ab_waltar=1、#worn1=1、#worn2=0、#worn12=0、#raised_*=0（load add 0 不覆盖） | PASS | reload_banner=True n=1->2 @s=1 worn=(1,0,0) raised={'bridge': 0, 'water': 0, 'road': 0} |
+| 23 | C2 /reload 后读碑挂接仍生效：真实 bot 持字读槽 2 → full 提示，不掉字不磨损（@s=1、#worn2=0） | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain=[] @s=1 #worn2=0 msgs=['【第 2 碑 · 未竟】', '随身已有一字，先投进祭坛，再来取字。', '  它把名字留在了第一幕。'] |
+| 24 | C3 下一局（cleanup→真实 bot /trigger ab_start → run/start 调 run/reset_scores）后仍持字：@s=1、#worn1=1、#worn2=0、#raised_*=0 | PASS | clean=True start=True @s=1 worn1=1 worn2=0 raised={'bridge': 0, 'water': 0, 'road': 0} |
+
+### D 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 25 | D0 新局后再次传送到祭坛旁（真实 bot 在祭坛前发 /trigger ab_altar） | PASS | pos=(2057.0, 252.0, 1951.0) |
+| 26 | D1 祭坛旁 /trigger ab_altar set 1 投「字」（桥首次）→ 主回执 raised「祭坛收下字，桥长出一寸。」、@s=0、#raised_bridge=1（水/路仍 0） | PASS | receipt=['祭坛收下字，桥长出一寸。'] hits=['祭坛收下字，桥长出一寸。'] @s=0 raised={'bridge': 1, 'water': 0, 'road': 0} |
+| 27 | D2 投「字」（桥首次）成功后不应再出现空手 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下字，桥长出一寸。'] |
+| 28 | D3 桥首次长出：45 格方块与 gen_world.build_word_altar('bridge') 模板一致（橡木木板 15 + 橡木栅栏 10 + air 20） | PASS | 匹配 45/45 缺=[] |
+| 29 | D4 桥结构状态：栅栏 east/west/north/south 连接态与 waterlogged=false 与模板一致 | PASS | 状态不符=[] |
+| 30 | D5 投「字」（桥）后 water 地块采样格仍为 air（未提前/错位长出） | PASS | 非 air=[] |
+| 31 | D6 投「字」（桥）后 road 地块采样格仍为 air（未提前/错位长出） | PASS | 非 air=[] |
+| 32 | D7 读槽 2（条目 5/death）空手首次 → 掉字「竟」(id=5)，题名→掉字→正文顺序；#worn2=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：竟，这一字收下了。'] other=[] @s=5 #worn2=1 msgs=['【第 2 碑 · 未竟】', '碑名磨掉末字：竟，这一字收下了。', '  它把名字留在了第一幕。'] |
+| 33 | D8 投「竟」(water/raised) → 主回执 [raised]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 0} | PASS | receipt=['祭坛收下竟，水长出一寸。'] hits=['祭坛收下竟，水长出一寸。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 0} expect_raised={'bridge': 1, 'water': 1, 'road': 0} |
+| 34 | D9 投「竟」(water/raised) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下竟，水长出一寸。'] |
+| 35 | D10 首次投「竟」(water) 长出：45 格方块与 gen_world 模板一致 | PASS | 匹配 45/45 缺=[] |
+| 36 | D11 首次投「竟」(water) 结构状态与模板一致（栅栏连接态/水 level=0/土径） | PASS | 状态不符=[] |
+| 37 | D12 水首次长出后池外两侧 (2062/2068,252,1950) 仍为 air（无溢流） | PASS | 非 air=[] |
+| 38 | D13 读槽 3（条目 11/abandon）空手首次 → 掉字「去」(id=4)，题名→掉字→正文顺序；#worn3=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：去，这一字收下了。'] other=[] @s=4 #worn3=1 msgs=['【第 3 碑 · 自去】', '碑名磨掉末字：去，这一字收下了。', '  第一幕还没走完，它先停了。'] |
+| 39 | D14 投「去」(water/already) → 主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 0} | PASS | receipt=['祭坛收下去，水已有一寸，不再长。'] hits=['祭坛收下去，水已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 0} expect_raised={'bridge': 1, 'water': 1, 'road': 0} |
+| 40 | D15 投「去」(water/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下去，水已有一寸，不再长。'] |
+| 41 | D16 读槽 4（条目 17/boss）空手首次 → 掉字「章」(id=7)，题名→掉字→正文顺序；#worn4=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：章，这一字收下了。'] other=[] @s=7 #worn4=1 msgs=['【第 4 碑 · 终章】', '碑名磨掉末字：章，这一字收下了。', '  第三个尽头的灰，落了一半。'] |
+| 42 | D17 投「章」(road/raised) → 主回执 [raised]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下章，路长出一寸。'] hits=['祭坛收下章，路长出一寸。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 43 | D18 投「章」(road/raised) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下章，路长出一寸。'] |
+| 44 | D19 首次投「章」(road) 长出：45 格方块与 gen_world 模板一致 | PASS | 匹配 45/45 缺=[] |
+| 45 | D20 首次投「章」(road) 结构状态与模板一致（栅栏连接态/水 level=0/土径） | PASS | 状态不符=[] |
+| 46 | D21 读槽 5（条目 20/avoid）空手首次 → 掉字「取」(id=8)，题名→掉字→正文顺序；#worn5=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：取，这一字收下了。'] other=[] @s=8 #worn5=1 msgs=['【第 5 碑 · 未取】', '碑名磨掉末字：取，这一字收下了。', '  它走到泉边，又绕开了。'] |
+| 47 | D22 投「取」(road/already) → 主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下取，路已有一寸，不再长。'] hits=['祭坛收下取，路已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 48 | D23 投「取」(road/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下取，路已有一寸，不再长。'] |
+| 49 | D24 读槽 6（条目 32/event）空手首次 → 掉字「遇」(id=2)，题名→掉字→正文顺序；#worn6=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：遇，这一字收下了。'] other=[] @s=2 #worn6=1 msgs=['【第 6 碑 · 逢遇】', '碑名磨掉末字：遇，这一字收下了。', '  它饮过泉，泉浅了一寸。'] |
+| 50 | D25 重复投前先用 RCON 挖掉桥面 (2063,252,1946) 一格（验证重复投不重铺） | PASS | hole_air=True |
+| 54 | D26 重复投桥（遇）后被挖掉的桥面 (2063,252,1946) 仍为 air（未重铺模板） | PASS | hole_air=True |
+| 55 | D27 读槽 7（条目 56/relic）空手首次 → 掉字「遗」(id=3)，题名→掉字→正文顺序；#worn7=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：遗，这一字收下了。'] other=[] @s=3 #worn7=1 msgs=['【第 7 碑 · 拾遗】', '碑名磨掉末字：遗，这一字收下了。', '  它带走一块暗石，没有惊动谁。'] |
+| 59 | D28 读槽 8（条目 80/shop）空手首次 → 掉字「物」(id=9)，题名→掉字→正文顺序；#worn8=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：物，这一字收下了。'] other=[] @s=9 #worn8=1 msgs=['【第 8 碑 · 易物】', '碑名磨掉末字：物，这一字收下了。', '  商人的秤低了一格。'] |
+| 60 | D29 投「物」(road/already) → 主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下物，路已有一寸，不再长。'] hits=['祭坛收下物，路已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 61 | D30 投「物」(road/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下物，路已有一寸，不再长。'] |
+| 62 | D31 读槽 9（条目 82/elite）空手首次 → 掉字「伏」(id=10)，题名→掉字→正文顺序；#worn9=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：伏，这一字收下了。'] other=[] @s=10 #worn9=1 msgs=['【第 9 碑 · 破伏】', '碑名磨掉末字：伏，这一字收下了。', '  它走过之后，伏击的旗倒了。'] |
+| 63 | D32 投「伏」(road/already) → 主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下伏，路已有一寸，不再长。'] hits=['祭坛收下伏，路已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 64 | D33 投「伏」(road/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下伏，路已有一寸，不再长。'] |
+| 65 | D34 读槽 10（条目 84/rest）空手首次 → 掉字「歇」(id=6)，题名→掉字→正文顺序；#worn10=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：歇，这一字收下了。'] other=[] @s=6 #worn10=1 msgs=['【第 10 碑 · 暂歇】', '碑名磨掉末字：歇，这一字收下了。', '  它添了一根柴，火没熄。'] |
+| 66 | D35 投「歇」(water/already) → 主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下歇，水已有一寸，不再长。'] hits=['祭坛收下歇，水已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 67 | D36 投「歇」(water/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下歇，水已有一寸，不再长。'] |
+| 68 | D37 读槽 11（条目 86/fight）空手首次 → 掉字「刃」(id=11)，题名→掉字→正文顺序；#worn11=1 | PASS | order={'title': 0, 'tip': 1, 'body': [2]} gain_hits=['碑名磨掉末字：刃，这一字收下了。'] other=[] @s=11 #worn11=1 msgs=['【第 11 碑 · 交刃】', '碑名磨掉末字：刃，这一字收下了。', '  它清空了那条岔路。'] |
+| 69 | D38 投「刃」(road/already) → 主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下刃，路已有一寸，不再长。'] hits=['祭坛收下刃，路已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 70 | D39 投「刃」(road/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下刃，路已有一寸，不再长。'] |
+| 71 | D40 11 词全部投完：三种一寸均已长出（#raised_*=1），@s 空手，槽 1..11 全部磨损=1 | PASS | raised={'bridge': 1, 'water': 1, 'road': 1} @s=0 worn1..11=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] |
+| 72 | D41 多次重复投后水/路结构仍与模板 45 格一致（未叠加/未错位） | PASS | water=匹配 45/45 road=匹配 45/45 |
+
+### E 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 51 | E1 真实右键祭坛 interaction 投「遇」(bridge/already) → altar_offer → offer_adv → offer，收到 [already] 回执 | PASS | tracked=True hit_mouse=0 tries=[{"mouse": 2, "use": [{"t": "2026-12-29T10:24:38.162Z", "ev": "use", "ok": true, "name": "interaction", "mouse": 2, "id": 581, "pos": {"x": 2057, "y": 252, "z": 1949.5}, "botPos": {"x": 2057, "y": 252, "z": 1951}, "payload": {"target": 581, "mouse": 2, "x": 0, "y": 1, "z": 0.5, "hand": 0, |
+| 52 | E2 投「遇」后状态：主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下遇，桥已有一寸，不再长。'] hits=['祭坛收下遇，桥已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 53 | E3 投「遇」(bridge/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下遇，桥已有一寸，不再长。'] |
+| 56 | E4 真实右键祭坛 interaction 投「遗」(bridge/already) → altar_offer → offer_adv → offer，收到 [already] 回执 | PASS | tracked=True hit_mouse=0 tries=[{"mouse": 2, "use": [{"t": "2026-12-29T10:24:41.392Z", "ev": "use", "ok": true, "name": "interaction", "mouse": 2, "id": 581, "pos": {"x": 2057, "y": 252, "z": 1949.5}, "botPos": {"x": 2057, "y": 252, "z": 1951}, "payload": {"target": 581, "mouse": 2, "x": 0, "y": 1, "z": 0.5, "hand": 0, |
+| 57 | E5 投「遗」后状态：主回执 [already]、@s=0、#raised={'bridge': 1, 'water': 1, 'road': 1} | PASS | receipt=['祭坛收下遗，桥已有一寸，不再长。'] hits=['祭坛收下遗，桥已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} expect_raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 58 | E6 投「遗」(bridge/already) 成功后无额外 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下遗，桥已有一寸，不再长。'] |
+
+### F 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 16 | F1 空手（@s ab_waltar 未设置）在祭坛旁 /trigger ab_altar set 1 → 回执 empty「祭坛上没有字可收。先去碑林读一块碑。」；无标记变化 | PASS | @s None->None hits=['祭坛上没有字可收。先去碑林读一块碑。'] raised={'bridge': 0, 'water': 0, 'road': 0} msgs=['祭坛上没有字可收。先去碑林读一块碑。'] |
+| 73 | F2 空手（@s ab_waltar=0）在祭坛旁 /trigger ab_altar set 1 → 回执 empty，无标记/持字变化 | PASS | @s 0->0 hits=['祭坛上没有字可收。先去碑林读一块碑。'] raised {'bridge': 1, 'water': 1, 'road': 1}->{'bridge': 1, 'water': 1, 'road': 1} |
+| 74 | F3 无祭坛前置：槽 12 置条目 11（自去→去/水）空手真实读碑 → 掉字「去」（@s=4、#worn12=1） | PASS | order={'title': 0, 'tip': 1, 'body': [2]} @s=4 #worn12=1 msgs=['【第 12 碑 · 自去】', '碑名磨掉末字：去，这一字收下了。', '  第一幕还没走完，它先停了。'] |
+| 75 | F4 移除 ab_altar_int interaction（RCON kill）→ 服务端 0 个、bot 客户端不再追踪该位置 interaction | PASS | gone=True client_altar=[] ents_interactions=[{'name': 'interaction', 'id': 516, 'pos': {'x': 2052.5, 'y': 252, 'z': 2036.5}}, {'name': 'interaction', 'id': 517, 'pos': {'x': 2070.5, 'y': 252, 'z': 2036.5}}, {'name': 'interaction', 'id': 518, 'pos': {'x': 2052.5, 'y': 252, 'z': 2054.5}}, {'name': 'interaction', 'id': 51 |
+| 76 | F5 无祭坛（无 ab_altar_int）时真实右键 use_entity → 不触发 altar_offer、无回执、仍持字「去」(@s=4) | PASS | tries=[{"mouse": 2, "use": [{"t": "2026-12-29T10:24:53.022Z", "ev": "use", "ok": true, "name": "interaction", "mouse": 2, "id": 526, "pos": {"x": 2051.5, "y": 252, "z": 1959.5}, "botPos": {"x": 2057, "y": 252, "z": 1951}, "payload": {"target": 526, "mouse": 2, "x": 0, "y": 1, "z": 0.5, "hand": 0, "sneaking": false}}]}, |
+| 77 | F6 无祭坛 interaction 时 /trigger ab_altar set 1 仍投词成功（实现无距离/实体门控，与设计一致）→ 主回执 already「水」、@s→0、#raised_*=1 | PASS | receipt=['祭坛收下去，水已有一寸，不再长。'] hits=['祭坛收下去，水已有一寸，不再长。'] @s=0 raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 78 | F7 无祭坛时成功投词同样不应追加 empty 文案（offer.mcfunction 顺序求值缺陷检查） | PASS | extra_empty=[] all_msgs=['祭坛收下去，水已有一寸，不再长。'] |
+
+### G 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 79 | G1 三块地块被 RCON fill 清空（每块 2 采样格 air），#raised_* 仍全 1 | PASS | 非 air=[] raised={'bridge': 1, 'water': 1, 'road': 1} |
+| 80 | G2 新局（cleanup→真实 bot ab_start→run/start）后 #raised_* 保留、@s 不持字、#worn1..12=1；开局无祭坛播报（apply 静默） | PASS | clean=True start=True offer_msgs=[] raised={'bridge': 1, 'water': 1, 'road': 1} @s=0 worn=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] |
+| 81 | G3 apply 复原桥：45 格方块与模板一致（含此前被挖掉的 (2063,252,1946)） | PASS | 匹配 45/45 |
+| 82 | G4 apply 复原桥：栅栏连接态与模板一致 | PASS | 状态不符=[] |
+| 83 | G5 apply 复原水：45 格方块与模板一致 | PASS | 匹配 45/45 |
+| 84 | G6 apply 复原水：水源 level=0 且池外两侧仍 air（无溢流） | PASS | 状态不符=[] 外侧非air=[] |
+| 85 | G7 apply 复原路：45 格方块与模板一致 | PASS | 匹配 45/45 |
+| 86 | G8 run/start 后 world/setup 重召 ab_altar_int：恰好 1 个 @(2057,252,1949.5)、宽 1.8/高 2.8/response 1b，总 interaction=49 | PASS | cnt=1 total=49 pos=(2057.0, 252.0, 1949.5) fields_ok=True raw='Interaction has the following entity data: {Motion: [0.0d, 0.0d, 0.0d], Invulnerable: 0b, Air: 300s, OnGround: 0b, PortalCooldown: 0, Rotation: [0.0f, 0.0f], FallDistance: 0.0f, Pos: [2057.0d, 252.0d,' |
+
+### H 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 87 | H1 收尾清场：三块地块 fill air、#st/#worn/#raised/@s ab_waltar 清零、run/cleanup（phase=0、无 ab_owner） | PASS | phase=0 raised={'bridge': 0, 'water': 0, 'road': 0} |
+| 88 | H2 服务端日志体检：0 条函数/命令/结构加载或执行错误、0 ERROR | PASS | 0 命中；WARN 行数=6；Can't keep up=0 |
+
+### 其他 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 1 | 部署 B2 数据包到探针服 | PASS | 1089 files -> bounty_abyss |
+| 2 | 服务端启动（b10-a） | PASS | Done +32.8s |
+| 3 | 数据包 banner 出现（b10-a） | PASS | [18:24:08] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 89 | 服务端干净停止且端口释放（b10-clean） | PASS | clean=True released=True rc=0 |
+
+## 口径与边界
+
+- 真实玩家动作：`/trigger ab_start set 1`、`/trigger ab_read set K`、`/trigger ab_altar set 1` 由 mineflayer 客户端以聊天命令发送；右键祭坛由 mineflayer 客户端发 `use_entity`（先 mouse=2 再 mouse=0，协议层真实交互包）；聊天回执顺序取 bot 的 message 事件序列。
+- RCON 用于：清场与初始状态（`#stK ab_stele` 直接置条目代表 11 词、`ab_waltar` 档案清零）、读分数/方块/实体/NBT、`tp` 到祭坛旁、`function abyss:world/setup|run/cleanup` 模拟房间重放/收局、`reload`、`fill`/`setblock` 破坏地块以验证重复投不重铺与 `apply` 复原、`stop`。未走真实战斗刻碑（碑文展示实体未重绘；读碑只依赖 `#stK` 与 `stele/read/K`）。
+- 入口门控：实现不按距离/实体门控（`word_altar/offer` 由 `player/triggers` 直接分派），F5/F6 实测记录了这一设计边界；物理右键入口在 `ab_altar_int` 存在时有效。
+- **未验证**：① 真人客户端鼠标右键祭坛的手感与命中箱观感（anchor 为估算）；② 真实走完整流程到奇遇房并投词的动线；③ 真实战斗/终局刻碑后读碑（本脚本用 RCON 置 `#stK` 模拟已刻碑文）；④ 桥/水/路的肉眼外观与流水 tick；⑤ 多人并发（`#worn*`/`#raised_*` 全局共享）；⑥ 跨服务端重启后的持久（本脚本验了 `/reload` 与下一局，未额外停服重启）。
+- 数据包证据：`b10-e2e-rcon.jsonl`、`b10-e2e-bot.jsonl`、`b10-e2e-server.log`。
+
+## 备注 / 观察
+
+- 真实右键祭坛命中方式（遇）：tracked=True hit_mouse=0 tries=[{"mouse": 2, "use": [{"t": "2026-12-29T10:24:38.162Z", "ev": "use", "ok": true, "name": "interaction", "mouse": 2, "id": 581, "pos": {"x": 2057, "y": 252, "z": 1949.5}, "botPos": {"x": 2057, "y": 252, "z": 1951}, "payload": {"target": 581, "mouse": 2, "x": 0, "y": 1, "z": 0.5, "hand": 0, "sneaking": false}}]}, {"mouse": 0, "use": [{"t": "2026-12-29T10:24:40.381Z", "ev": "use", "ok": true, "name": "interaction", "mouse": 0, "id": 581, "pos": {"x": 2057, "y": 252, "z": 1949.5}, "botPos": {"x": 2057, "y": 252, "z": 1951}, "payload": {"target": 581, "mouse": 0, "hand": 0, "sneaking": false}}]}] msgs=['祭坛收下遇，桥已有一寸，不再长。']
+- 服务端日志中 word_altar/altar_offer/ab_altar/ab_waltar 行数: 49；样例: ['[18:24:13] [Server thread/INFO]: [Rcon: Reset [ab_waltar] for AltarB10Bot]', '[18:24:13] [Server thread/INFO]: [Rcon: Set [ab_waltar] for #worn1 to 0]']
+- 已把主树 main 的 pack 部署回探针服（B2 包已被替换回去）
+
+## 清理
+
+- 探针服已 RCON stop 并确认 25567/25577 释放；bot 进程退出；`gamerule sendCommandFeedback` 已恢复 true；三块地块与 B10 档案分数在 H1 清零。
+
