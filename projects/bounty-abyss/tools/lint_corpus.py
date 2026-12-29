@@ -95,6 +95,8 @@ NARRATIVE_PATTERNS = (
     r"bosses\[\*\]\.p3\.(title|announce)",
     r"cards\[\*\]\.name",
     r"classes\[\*\]\.(name|kit\[\*\]\.name)",
+    # C3-1 游侠被动（远目）：名称归叙事档
+    r"classes\[\*\]\.passive\.name",
     r"contracts\[\*\]\.name",
     r"behaviors\[\*\]\.name",
     # C4 图鉴条目：名称从来源块取，desc/source 进行叙事档（C4 §6.5）
@@ -122,7 +124,10 @@ UI_PATTERNS = (
     r"routes\.nodes\[\*\]\.(label|desc)",
     r"events\[\*\]\.options\[\*\]\.desc",
     r"classes\[\*\]\.kit\[\*\]\.lore\[\*\]",
-    r"affixes\.[^.]+\.(name|prefix)",
+    # C3-1 游侠被动说明 / 游侠技能说明 / 新词缀规则文本（界面档）
+    r"classes\[\*\]\.passive\.desc",
+    r"skills\[\*\]\.desc",
+    r"affixes\.[^.]+\.(name|prefix|desc)",
     r"presence\.acts\.[^.]+\.(actionbar|spawn_line|prompt|soothe_ok|disturb|dismiss|vanish|none)",
     r"word_altar\.messages\.[^.]+",
     # C3 契约规则 / 行为描述（名称归叙事、规则/描述归界面，C3 D21）

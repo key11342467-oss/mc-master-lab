@@ -64,7 +64,9 @@ def grant_relic(owned: set[int], relic_ids: list[int], rng: random.Random) -> in
 
 
 def roll_event(events: list[dict], rng: random.Random) -> dict:
-    return events[rng.randrange(len(events))]
+    """Regular pool = events without chain_only (C3 §3: chain tails never enter the random pool)."""
+    pool = [e for e in events if not e.get("chain_only")]
+    return pool[rng.randrange(len(pool))]
 
 
 def verify_config(game: dict) -> None:
@@ -73,7 +75,7 @@ def verify_config(game: dict) -> None:
     assert game["routes"]["slots"] == 3, "fork shows 3 choices"
     assert int(game["routes"]["attempts"]) >= 1
     events = sorted(game["events"], key=lambda e: e["id"])
-    assert [e["id"] for e in events] == list(range(1, 13)), "events must be 1..12"
+    assert [e["id"] for e in events] == list(range(1, 21)), "events must be 1..20"
     for e in events:
         assert 2 <= len(e["options"]) <= 3, f"event {e['key']} options"
         assert any("chance" not in o for o in e["options"]), f"event {e['key']} has no safe option"
@@ -82,8 +84,14 @@ def verify_config(game: dict) -> None:
             if "chance" in o:
                 assert 0 < float(o["chance"]) < 1, f"event {e['key']} chance range"
                 assert "success" in o and "fail" in o and "result_fail" in o
+            if "next" in o:
+                assert o["next"] in {x["id"] for x in events}, f"event {e['key']} next target exists"
+                assert "chance" not in o, f"event {e['key']} chance option cannot chain"
+    chain_ids = {e["id"] for e in events if e.get("chain_only")}
+    assert chain_ids == {o["next"] for e in events for o in e["options"] if "next" in o}, \
+        "chain_only events must be exactly the next targets"
     relics = game["relics"]
-    assert [r["id"] for r in relics] == list(range(1, 9)), "relics must be 1..8"
+    assert [r["id"] for r in relics] == list(range(1, 21)), "relics must be 1..20"
 
 
 def simulate(game: dict, runs: int, seed: int) -> dict:
@@ -91,11 +99,12 @@ def simulate(game: dict, runs: int, seed: int) -> dict:
     nodes = sorted(game["routes"]["nodes"], key=lambda n: n["id"])
     attempts = int(game["routes"]["attempts"])
     events = sorted(game["events"], key=lambda e: e["id"])
+    regular_events = [e for e in events if not e.get("chain_only")]
     relic_ids = [r["id"] for r in game["relics"]]
     rng = random.Random(seed)
 
     node_counts = {n["id"]: 0 for n in nodes}
-    event_counts = {e["id"]: 0 for e in events}
+    event_counts = {e["id"]: 0 for e in regular_events}
     relic_counts = {rid: 0 for rid in relic_ids}
     reward_paths = 0
     forks: dict[tuple[int, int, int], int] = {}
@@ -131,10 +140,10 @@ def simulate(game: dict, runs: int, seed: int) -> dict:
                     got = grant_relic(owned, relic_ids, rng)
                     relic_counts[got] += 1
 
-    # relic walk must be able to collect all 8 in sequence without dead ends
+    # relic walk must be able to collect all 20 in sequence without dead ends
     owned: set[int] = set()
     order: list[int] = []
-    for _ in range(8):
+    for _ in range(len(relic_ids)):
         got = grant_relic(owned, relic_ids, rng)
         owned.add(got)
         order.append(got)

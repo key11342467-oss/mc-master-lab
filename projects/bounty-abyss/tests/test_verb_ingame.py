@@ -249,8 +249,8 @@ def main() -> int:
     check(files == files2, "build_pack is deterministic (two builds byte-identical)")
     fn_files = sorted(k for k in files if f"data/{ns}/functions/" in k)
     verb_files = sorted(k for k in files if f"data/{ns}/functions/verb/" in k)
-    check(len(fn_files) == 956, f"pack has 956 abyss functions (743 B4 + 24 B5 + 90 B6 + 38 B8 + 21 B9 + 33 B10 + 7 C2; got {len(fn_files)})")
-    check(len(files) == 1083, f"pack has 1083 files (869 B4 + 24 B5 + 90 B6 + 38 B8 + 21 B9 + 34 B10 + 7 C2; got {len(files)})")
+    check(len(fn_files) == 1096, f"pack has 1096 abyss functions (956 baseline + 140 C3-1; got {len(fn_files)})")
+    check(len(files) == 1307, f"pack has 1307 files (1083 baseline + 224 C3-1; got {len(files)})")
     check(len(verb_files) == 60, f"abyss:verb/* has 60 functions ({len(verb_files)})")
     expected_verb = ["touch_adv", "tick", "request", "reset", "cleanup", "hint"]
     expected_verb += [f"touch/{r}/{v}" for r in range(1, 10) for v in VERB_KEYS]

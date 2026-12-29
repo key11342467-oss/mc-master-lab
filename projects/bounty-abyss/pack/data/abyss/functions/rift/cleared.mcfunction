@@ -13,6 +13,13 @@ execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tm
 scoreboard players operation @s ab_gold += #gold ab_tmp
 scoreboard players operation #run ab_gold_total += #gold ab_tmp
 scoreboard players operation #run ab_run_marks += #marks ab_tmp
+scoreboard players set #h ab_tmp 0
+execute store result score #h ab_tmp run data get entity @s Health 1
+scoreboard players set #t1 ab_tmp 50
+scoreboard players operation #t1 ab_tmp *= #run ab_maxhp
+scoreboard players set #t2 ab_tmp 100
+scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp
+execute if score #run ab_relic14 matches 1 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 1 true
 execute if score #run ab_relic1 matches 1 run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_rift_fight matches 2 run function abyss:relic/grant_random
 execute if score #run ab_rift_fight matches 2 if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10

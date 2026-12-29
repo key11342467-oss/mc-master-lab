@@ -1,12 +1,29 @@
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/0 run scoreboard players set #card ab_tmp 7
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/1 run scoreboard players set #card ab_tmp 8
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/2 run scoreboard players set #card ab_tmp 9
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/3 run scoreboard players set #card ab_tmp 10
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/4 run scoreboard players set #card ab_tmp 13
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/5 run scoreboard players set #card ab_tmp 14
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/6 run scoreboard players set #card ab_tmp 17
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/7 run scoreboard players set #card ab_tmp 18
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/8 run scoreboard players set #card ab_tmp 20
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/9 run scoreboard players set #card ab_tmp 21
-execute if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/10 run scoreboard players set #card ab_tmp 23
-execute if score #card ab_tmp matches 0 run scoreboard players set #card ab_tmp 28
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/0 run scoreboard players set #card ab_tmp 7
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/1 run scoreboard players set #card ab_tmp 8
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/2 run scoreboard players set #card ab_tmp 9
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/3 run scoreboard players set #card ab_tmp 10
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/4 run scoreboard players set #card ab_tmp 13
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/5 run scoreboard players set #card ab_tmp 14
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/6 run scoreboard players set #card ab_tmp 17
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/7 run scoreboard players set #card ab_tmp 18
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/8 run scoreboard players set #card ab_tmp 20
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/9 run scoreboard players set #card ab_tmp 21
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/2/10 run scoreboard players set #card ab_tmp 23
+execute unless score #run ab_class matches 2 if score #card ab_tmp matches 0 run scoreboard players set #card ab_tmp 28
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/0 run scoreboard players set #card ab_tmp 7
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/1 run scoreboard players set #card ab_tmp 8
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/2 run scoreboard players set #card ab_tmp 9
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/3 run scoreboard players set #card ab_tmp 10
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/4 run scoreboard players set #card ab_tmp 13
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/5 run scoreboard players set #card ab_tmp 14
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/6 run scoreboard players set #card ab_tmp 17
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/7 run scoreboard players set #card ab_tmp 18
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/8 run scoreboard players set #card ab_tmp 20
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/9 run scoreboard players set #card ab_tmp 21
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/10 run scoreboard players set #card ab_tmp 23
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/11 run scoreboard players set #card ab_tmp 28
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/12 run scoreboard players set #card ab_tmp 29
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/13 run scoreboard players set #card ab_tmp 35
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/14 run scoreboard players set #card ab_tmp 36
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 if predicate abyss:draft/u/r/2/15 run scoreboard players set #card ab_tmp 39
+execute if score #run ab_class matches 2 if score #card ab_tmp matches 0 run scoreboard players set #card ab_tmp 40

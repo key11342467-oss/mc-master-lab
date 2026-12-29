@@ -517,15 +517,15 @@ def main() -> int:
     check(f"if score #run ab_bought matches 1 run scoreboard players set #st_sel ab_stele {shop_ids[0]}" in qp
           and f"if score #run ab_bought matches 2 run scoreboard players set #st_sel ab_stele {shop_ids[1]}" in qp,
           f"quiet_pick: shop purchase -> shop bucket ({shop_ids})")
-    # avoid
-    for eid, ev in enumerate(game["events"], 1):
+    # avoid（B2 碑文池只覆盖基线 12 事件：C3 新事件 13..20 待扩池，不进 quiet_pick）
+    for eid, ev in enumerate(stele_ingame.covered_events(game), 1):
         key = ev["key"]
         avoid_ids = buckets[f"avoid_{key}"]
         want = f"if score #run ab_avoid_ev matches {eid} run scoreboard players set #st_sel ab_stele {avoid_ids[0]}"
         check(want in qp, f"quiet_pick: avoid event {eid} ({key}) -> {avoid_ids[0]}")
     # event exact match
     ok = True
-    for eid, ev in enumerate(game["events"], 1):
+    for eid, ev in enumerate(stele_ingame.covered_events(game), 1):
         key = ev["key"]
         for e in entries:
             if e["bucket"] != f"event_{key}":
@@ -537,9 +537,9 @@ def main() -> int:
                 ok = False
                 print(f"  missing: {want}")
     check(ok, "quiet_pick: each event entry maps exact (ev, option, branch) -> pid")
-    # relic
+    # relic（B2 碑文池只覆盖基线 8 遗物：C3 新遗物 9..20 待扩池）
     ok = True
-    for rid, rec in enumerate(game["relics"], 1):
+    for rid, rec in enumerate(stele_ingame.covered_relics(game), 1):
         key = rec["key"]
         for suffix, cnt in (("1", "1"), ("2", "2"), ("many", "3..")):
             pid = buckets[f"relic_{key}_{suffix}"][0]

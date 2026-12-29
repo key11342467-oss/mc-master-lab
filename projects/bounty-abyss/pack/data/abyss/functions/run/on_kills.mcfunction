@@ -6,3 +6,7 @@ execute if score #run ab_lv8 matches 1.. run function abyss:run/blood_tick
 execute if score #run ab_lv19 matches 1 run effect give @s minecraft:speed 3 0 true
 execute if score #run ab_lv19 matches 2 run effect give @s minecraft:speed 4 1 true
 execute if score #run ab_relic8 matches 1 run function abyss:relic/kill_heal_8
+execute if score #run ab_relic10 matches 1 run function abyss:relic/kill_gold_10
+execute if score #run ab_relic17 matches 1 run function abyss:relic/kill_gold_17
+execute if score #run ab_relic10 matches 1 run function abyss:relic/kill_arrows_10
+execute if score #run ab_relic17 matches 1 run function abyss:relic/kill_arrows_17

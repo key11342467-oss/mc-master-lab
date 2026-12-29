@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"碑背的刻痕","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"断碑的背面刻着几行小字，笔画被水汽洇得发灰。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"逐字读完","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 3 生命，获得 1 件随机遗物。"}}]
+tellraw @s [{"text":"        失去 3 生命，获得 1 件随机遗物。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"抄下能认的字","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 4 金币与 2 枚印记。"}}]
+tellraw @s [{"text":"        获得 4 金币与 2 枚印记。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"把碑背转向土里","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"回复 8 生命。"}}]
+tellraw @s [{"text":"        回复 8 生命。","color":"gray"}]

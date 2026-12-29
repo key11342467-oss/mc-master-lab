@@ -285,8 +285,8 @@ def main() -> int:
     # ------------------------------------------------------------------ 5. pack wiring
     files = mod.build_pack(GAME)
     funcs = sorted(k for k in files if k.endswith(".mcfunction"))
-    check(len(funcs) == 956 and len(files) == 1083,
-          f"build_pack: 956 functions / 1083 files (949+7 / 1076+7; got {len(funcs)}/{len(files)})")
+    check(len(funcs) == 1096 and len(files) == 1307,
+          f"build_pack: 1096 functions / 1307 files (949+7 / 1076+7; got {len(funcs)}/{len(files)})")
     fn = lambda name: files.get(f"data/abyss/functions/{name}.mcfunction", "")
     zones_setup = fn("world/zones_setup")
     zones_fl = fn("world/zones_forceload")

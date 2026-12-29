@@ -82,3 +82,51 @@ execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scor
 execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 28
 execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
 execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 28
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 29
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 29
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 30
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 30
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 31
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 31
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 32
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 32
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 33
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 33
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 34
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 34
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 35
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 35
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 36
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 36
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 37
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 37
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 38
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 38
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 39
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 39
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 40
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 40
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 41
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 41
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 42
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 42
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 43
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 43
+execute if score #offer3 ab_tmp matches 0 run scoreboard players set #card ab_tmp 44
+execute if score #offer3 ab_tmp matches 0 run function abyss:draft/check
+execute if score #offer3 ab_tmp matches 0 if score #ok ab_tmp matches 1 run scoreboard players set #offer3 ab_tmp 44

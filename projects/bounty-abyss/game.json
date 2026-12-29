@@ -4967,6 +4967,110 @@
           }
         }
       ]
+    },
+    {
+      "id": 2,
+      "key": "ranger",
+      "name": "游侠",
+      "unlock_marks": 30,
+      "skill": 2,
+      "unlock_tag": "ab_unlock_3",
+      "passive": {
+        "key": "far_sight",
+        "name": "远目",
+        "desc": "每波清空额外获得 4 支箭；每波开始时若箭矢为 0，补到 8 支。",
+        "effects": {
+          "wave_clear_arrows": 4,
+          "wave_start_refill": {
+            "below": 1,
+            "to": 8
+          }
+        }
+      },
+      "kit": [
+        {
+          "slot": "armor.head",
+          "item": "minecraft:chainmail_helmet",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "armor.chest",
+          "item": "minecraft:leather_chestplate",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "armor.legs",
+          "item": "minecraft:chainmail_leggings",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "armor.feet",
+          "item": "minecraft:leather_boots",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "weapon.offhand",
+          "item": "minecraft:crossbow",
+          "count": 1,
+          "name": "回风轻弩",
+          "color": "gray",
+          "nbt": {
+            "unbreakable": true
+          }
+        },
+        {
+          "slot": "hotbar.0",
+          "item": "minecraft:bow",
+          "count": 1,
+          "name": "猎风长弓",
+          "color": "gray",
+          "nbt": {
+            "unbreakable": true,
+            "enchant": {
+              "minecraft:power": 1
+            }
+          }
+        },
+        {
+          "slot": "hotbar.1",
+          "item": "minecraft:golden_apple",
+          "count": 2
+        },
+        {
+          "slot": "hotbar.2",
+          "item": "minecraft:cooked_beef",
+          "count": 8
+        },
+        {
+          "slot": "hotbar.3",
+          "item": "minecraft:arrow",
+          "count": 24,
+          "name": "悬赏箭矢"
+        },
+        {
+          "slot": "hotbar.8",
+          "item": "minecraft:fishing_rod",
+          "count": 1,
+          "name": "箭雨符文",
+          "color": "aqua",
+          "lore": [
+            "右键：箭雨",
+            "基础：3 伤 / 5 格 / 6 秒冷却",
+            "升级上限：8 伤 / 6 格 / 3.5 秒"
+          ],
+          "nbt": {
+            "unbreakable": true
+          }
+        }
+      ]
     }
   ],
   "skills": [
@@ -4999,6 +5103,120 @@
       "cap_damage": 10,
       "cap_radius": 6,
       "min_cooldown": 60
+    },
+    {
+      "id": 2,
+      "key": "arrow_rain",
+      "name": "箭雨",
+      "kind": "ranger",
+      "trigger": "ab_use",
+      "cooldown_slot": "ab_cd",
+      "base_damage": 3,
+      "base_radius": 5,
+      "base_cooldown": 120,
+      "cap_damage": 8,
+      "cap_radius": 6,
+      "min_cooldown": 70,
+      "ammo_cost": 4,
+      "desc": "以自身为中心 5 格内的敌人受到 3 点伤害；消耗 4 支箭，冷却 120 tick。",
+      "card_damage": {
+        "29": 1,
+        "30": 1,
+        "35": 2,
+        "39": 2,
+        "42": 2
+      },
+      "card_radius": {
+        "42": 1
+      },
+      "card_cooldown": {
+        "30": 10
+      }
+    },
+    {
+      "id": 3,
+      "key": "stalk_arrow",
+      "name": "追猎箭",
+      "kind": "ranger",
+      "trigger": "ab_shot",
+      "cooldown_slot": "ab_cd2",
+      "base_damage": 8,
+      "base_radius": 12,
+      "base_cooldown": 100,
+      "cap_damage": 16,
+      "cap_radius": 18,
+      "min_cooldown": 60,
+      "mark_seconds": 6,
+      "desc": "射击时自动锁定 12 格内最近的敌人，造成 8 点伤害并挂上猎印 6 秒；冷却 100 tick。",
+      "card_damage": {
+        "29": 1,
+        "31": 2,
+        "35": 2,
+        "39": 2,
+        "41": 2
+      },
+      "card_radius": {
+        "37": 2
+      },
+      "card_cooldown": {
+        "41": 30
+      }
+    },
+    {
+      "id": 4,
+      "key": "pierce_cloud",
+      "name": "穿云箭",
+      "kind": "ranger",
+      "trigger": "ab_bolt",
+      "cooldown_slot": "ab_cd3",
+      "base_damage": 7,
+      "base_radius": 14,
+      "base_cooldown": 160,
+      "cap_damage": 14,
+      "cap_radius": 20,
+      "min_cooldown": 120,
+      "targets": 2,
+      "marked_bonus": 2,
+      "desc": "弩箭射出时自动锁定 14 格内最近的两个敌人，各造成 7 点伤害；对带猎印的目标 +2 伤害；冷却 160 tick。",
+      "card_damage": {
+        "29": 1,
+        "35": 2,
+        "36": 2,
+        "39": 2,
+        "41": 2
+      },
+      "card_radius": {
+        "37": 2
+      },
+      "card_cooldown": {
+        "36": 10,
+        "41": 30
+      }
+    },
+    {
+      "id": 5,
+      "key": "return_wind",
+      "name": "回风",
+      "kind": "ranger",
+      "trigger": "ab_skill",
+      "trigger_value": 1,
+      "cooldown_slot": "ab_cd4",
+      "base_damage": 0,
+      "base_radius": 0,
+      "base_cooldown": 120,
+      "cap_damage": 0,
+      "cap_radius": 0,
+      "min_cooldown": 90,
+      "base_arrows": 4,
+      "cap_arrows": 8,
+      "speed_seconds": 3,
+      "desc": "立即获得 4 支箭与速度 I 3 秒；冷却 120 tick。",
+      "card_arrows": {
+        "38": 2
+      },
+      "card_cooldown": {
+        "38": 10
+      }
     }
   ],
   "cards": [
@@ -5320,6 +5538,198 @@
         "guard"
       ],
       "desc": "每波清空时若生命不高于一半，回复 4 点生命；2 级回复 8 点。",
+      "class": 0
+    },
+    {
+      "id": 29,
+      "key": "hunt_mark",
+      "name": "猎印",
+      "rarity": "rare",
+      "max_level": 3,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "箭雨与穿云箭命中后给目标挂上猎印 4 秒；对带猎印的目标，箭技伤害 +1/级。",
+      "class": 2
+    },
+    {
+      "id": 30,
+      "key": "rain_inscription",
+      "name": "箭雨铭文",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "箭雨伤害 +1/级、冷却 -10 tick/级（不突破上限 8 伤 / 6 格 / 70 tick）。",
+      "class": 2
+    },
+    {
+      "id": 31,
+      "key": "stalk_inscription",
+      "name": "追猎铭文",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "追猎箭伤害 +2/级，猎印持续 +2 秒/级。",
+      "class": 2
+    },
+    {
+      "id": 32,
+      "key": "restring",
+      "name": "续弦",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "每击杀 3 个敌人回复 1 支箭（2 级为每 2 个敌人）。",
+      "class": 2
+    },
+    {
+      "id": 33,
+      "key": "hunt_wind",
+      "name": "猎风",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "每次击杀使追猎箭冷却 -10 tick/级（不低过 30 tick）。",
+      "class": 2
+    },
+    {
+      "id": 34,
+      "key": "wind_step",
+      "name": "踏风",
+      "rarity": "common",
+      "max_level": 3,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "每次释放箭技后，获得速度 I 2 秒（2 级 3 秒，3 级 4 秒）。",
+      "class": 2
+    },
+    {
+      "id": 35,
+      "key": "reverse_scale",
+      "name": "逆鳞",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "生命不高于一半时，箭技伤害 +2/级。",
+      "class": 2
+    },
+    {
+      "id": 36,
+      "key": "pierce_cloud",
+      "name": "穿云",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "穿云箭伤害 +2/级、冷却 -10 tick/级（不突破 14 伤 / 120 tick）。",
+      "class": 2
+    },
+    {
+      "id": 37,
+      "key": "eagle_eye",
+      "name": "鹰眼",
+      "rarity": "common",
+      "max_level": 3,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "追猎箭与穿云箭索敌距离 +2 格/级；猎印持续 +1 秒/级。",
+      "class": 2
+    },
+    {
+      "id": 38,
+      "key": "gale_inscription",
+      "name": "回风铭文",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "回风回复的箭矢 +2/级，冷却 -10 tick/级（最低 90 tick）。",
+      "class": 2
+    },
+    {
+      "id": 39,
+      "key": "volley",
+      "name": "连珠",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "每释放 3 次箭技，下一次箭技伤害 +2/级（最多叠 1 层）。",
+      "class": 2
+    },
+    {
+      "id": 40,
+      "key": "long_string",
+      "name": "长弦",
+      "rarity": "rare",
+      "max_level": 2,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "对 8 格以外的目标，追猎箭与穿云箭伤害 +2/级。",
+      "class": 2
+    },
+    {
+      "id": 41,
+      "key": "hundred_steps",
+      "name": "百步",
+      "rarity": "epic",
+      "max_level": 1,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "追猎箭与穿云箭冷却 -30 tick；对带猎印的目标伤害 +2。",
+      "class": 2
+    },
+    {
+      "id": 42,
+      "key": "dense_rain",
+      "name": "密雨",
+      "rarity": "epic",
+      "max_level": 1,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "箭雨范围 +1 格；对带猎印的目标伤害 +2。",
+      "class": 2
+    },
+    {
+      "id": 43,
+      "key": "keep_oath",
+      "name": "守约",
+      "rarity": "common",
+      "max_level": 2,
+      "tags": [
+        "guard"
+      ],
+      "desc": "每幕一次：生命首次不高于一半时，获得抗性提升 I 4 秒（2 级 6 秒）。",
+      "class": 0
+    },
+    {
+      "id": 44,
+      "key": "hoard",
+      "name": "积宝",
+      "rarity": "epic",
+      "max_level": 1,
+      "tags": [
+        "hunt"
+      ],
+      "desc": "结算时每剩余 10 金币额外获得 1 枚印记（最多 3 枚）。",
       "class": 0
     }
   ],
@@ -6094,6 +6504,24 @@
           "amp": 0
         }
       ]
+    },
+    "split": {
+      "name": "分裂",
+      "prefix": "分裂",
+      "desc": "首次生命降到一半以下时，原地分出 2 只小体（小体不带词缀，不再分裂）。",
+      "trigger_hp_ratio": 0.5,
+      "spawn": 2,
+      "child_hp_mult": 0.4,
+      "child_atk_mult": 0.7,
+      "once": true
+    },
+    "thorns": {
+      "name": "荆棘",
+      "prefix": "荆棘",
+      "desc": "受到伤害后，对 4 格内的玩家反弹 2 点伤害（每 20 tick 最多一次）。",
+      "reflect_damage": 2,
+      "radius": 4,
+      "cooldown_ticks": 20
     }
   },
   "relics": [
@@ -6101,6 +6529,7 @@
       "id": 1,
       "key": "blood_stone",
       "name": "赤石护符",
+      "rarity": "common",
       "desc": "每波清空后回复 4 点生命",
       "effects": {
         "wave_heal": 1
@@ -6110,6 +6539,7 @@
       "id": 2,
       "key": "gold_magnet",
       "name": "聚金磁石",
+      "rarity": "common",
       "desc": "每波清空额外获得 3 金币",
       "effects": {
         "wave_gold": 3
@@ -6119,6 +6549,7 @@
       "id": 3,
       "key": "echo_bell",
       "name": "回响铃铛",
+      "rarity": "rare",
       "desc": "主动技能冷却缩短 10 tick",
       "effects": {
         "skill_cooldown": 10
@@ -6128,6 +6559,7 @@
       "id": 4,
       "key": "war_banner",
       "name": "战旗残片",
+      "rarity": "rare",
       "desc": "战斗中获得力量 I",
       "effects": {
         "strength": 1
@@ -6137,6 +6569,7 @@
       "id": 5,
       "key": "giant_heart",
       "name": "巨人炉芯",
+      "rarity": "rare",
       "desc": "最大生命 +4",
       "effects": {
         "max_hp": 4
@@ -6146,6 +6579,7 @@
       "id": 6,
       "key": "merchant_seal",
       "name": "商人的印章",
+      "rarity": "common",
       "desc": "进入新的一幕时获得 6 金币",
       "effects": {
         "act_gold": 6
@@ -6155,6 +6589,7 @@
       "id": 7,
       "key": "lucky_coin",
       "name": "幸运硬币",
+      "rarity": "common",
       "desc": "重抽费用减少 2 金币",
       "effects": {
         "reroll_discount": 2
@@ -6164,12 +6599,164 @@
       "id": 8,
       "key": "hunter_totem",
       "name": "猎手图腾",
+      "rarity": "rare",
       "desc": "每击杀 8 个敌人回复 4 点生命",
       "effects": {
         "kill_heal": {
           "every": 8,
           "heal_amp": 0
         }
+      }
+    },
+    {
+      "id": 9,
+      "key": "string_box",
+      "name": "弦音盒",
+      "rarity": "common",
+      "desc": "每波开始时获得 3 支箭与 1 金币",
+      "effects": {
+        "wave_arrows": 3,
+        "wave_gold": 1
+      }
+    },
+    {
+      "id": 10,
+      "key": "hunt_bag",
+      "name": "猎获袋",
+      "rarity": "common",
+      "desc": "每击杀 6 个敌人获得 1 金币；游侠额外获得 2 支箭",
+      "effects": {
+        "kill_gold": {
+          "every": 6,
+          "amount": 1
+        },
+        "kill_arrows": {
+          "every": 6,
+          "amount": 2
+        }
+      }
+    },
+    {
+      "id": 11,
+      "key": "whetstone",
+      "name": "砺石",
+      "rarity": "common",
+      "desc": "余震与箭技伤害 +1",
+      "effects": {
+        "skill_damage": 1
+      }
+    },
+    {
+      "id": 12,
+      "key": "wind_chime",
+      "name": "风铃",
+      "rarity": "rare",
+      "desc": "全部主动技能冷却缩短 8 tick（与回响铃铛叠加）",
+      "effects": {
+        "skill_cooldown": 8
+      }
+    },
+    {
+      "id": 13,
+      "key": "eagle_feather",
+      "name": "鹰羽",
+      "rarity": "rare",
+      "desc": "猎印持续 +2 秒；对带猎印的目标，箭技伤害 +1",
+      "effects": {
+        "mark_duration": 40,
+        "mark_damage": 1
+      }
+    },
+    {
+      "id": 14,
+      "key": "bronze_whistle",
+      "name": "赤铜哨",
+      "rarity": "rare",
+      "desc": "每波清空时，若生命不高于一半，额外回复 8 生命",
+      "effects": {
+        "low_wave_heal": {
+          "threshold": 0.5,
+          "heal": 8
+        }
+      }
+    },
+    {
+      "id": 15,
+      "key": "bronze_string_box",
+      "name": "铜弦匣",
+      "rarity": "rare",
+      "desc": "每波开始时获得 2 支箭与 2 金币",
+      "effects": {
+        "wave_arrows": 2,
+        "wave_gold": 2
+      }
+    },
+    {
+      "id": 16,
+      "key": "mark_nail",
+      "name": "猎印钉",
+      "rarity": "epic",
+      "desc": "猎印持续 +3 秒；对带猎印的目标，箭技伤害 +2",
+      "effects": {
+        "mark_duration": 60,
+        "mark_damage": 2
+      }
+    },
+    {
+      "id": 17,
+      "key": "gale_box",
+      "name": "回风匣",
+      "rarity": "epic",
+      "desc": "每击杀 4 个敌人获得 1 金币；游侠额外获得 2 支箭；每波首次箭矢少于 4 支时补到 8 支",
+      "effects": {
+        "kill_gold": {
+          "every": 4,
+          "amount": 1
+        },
+        "kill_arrows": {
+          "every": 4,
+          "amount": 2
+        },
+        "arrow_refill": {
+          "below": 4,
+          "to": 8
+        }
+      }
+    },
+    {
+      "id": 18,
+      "key": "night_lamp",
+      "name": "守夜灯",
+      "rarity": "epic",
+      "desc": "首领战开始时获得 8 点伤害吸收；首领进入第三阶段时获得速度 I 8 秒与 4 点伤害吸收",
+      "effects": {
+        "boss_absorb": 8,
+        "p3_buff": {
+          "speed": 160,
+          "absorb": 4
+        }
+      }
+    },
+    {
+      "id": 19,
+      "key": "bounty_fragment",
+      "name": "悬赏令残页",
+      "rarity": "epic",
+      "desc": "击败首领时额外获得 2 枚印记；每幕首领战开始时回复 4 生命",
+      "effects": {
+        "boss_marks": 2,
+        "boss_heal": 4
+      }
+    },
+    {
+      "id": 20,
+      "key": "backup_string",
+      "name": "备份弦",
+      "rarity": "common",
+      "desc": "每幕开始时获得 6 支箭与 1 金币",
+      "effects": {
+        "act_arrows": 6,
+        "act_gold": 1
       }
     }
   ],
@@ -6725,6 +7312,307 @@
           "desc": "继续赶路",
           "result": "你向篝火添了根柴，继续赶路。",
           "effects": {}
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "key": "well_knot",
+      "name": "井台绳结",
+      "acts": [
+        1
+      ],
+      "text": "井台的石沿上绕着三圈新绳，绳头垂进水里，井口腾着凉气。",
+      "options": [
+        {
+          "label": "提起井绳",
+          "desc": "获得 2 金币与 6 支箭；随后进入下一段。",
+          "result": "绳头出水，串着两枚铜扣。你把它们收进褡裢，又拢了拢箭囊。",
+          "effects": {
+            "gold": 2,
+            "arrows": 6
+          },
+          "next": 14
+        },
+        {
+          "label": "往井里丢一枚铜钱",
+          "desc": "失去 1 金币，回复 4 生命。",
+          "result": "铜钱落水，响了一声才到底。井沿的凉气慢慢收了。",
+          "effects": {
+            "gold": -1,
+            "hp": 4
+          }
+        },
+        {
+          "label": "把绳结系回原处",
+          "desc": "获得 1 枚印记。",
+          "result": "你照原样绕好三圈，绳头仍旧垂在水里。",
+          "effects": {
+            "marks": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "key": "well_echo",
+      "name": "井底回音",
+      "chain_only": true,
+      "acts": [
+        1
+      ],
+      "text": "石壁里传来一声闷响，井底的石块挪了半寸。",
+      "options": [
+        {
+          "label": "攀绳下井",
+          "desc": "失去 3 生命，获得 1 件随机遗物。",
+          "result": "你顺着绳滑下去。井底堆着旧砖，砖缝里卡着一只油布包，包角压着一截铜环。",
+          "effects": {
+            "hp": -3,
+            "relic": true
+          }
+        },
+        {
+          "label": "朝井底喊一声",
+          "desc": "获得 2 枚印记。",
+          "result": "你朝井底喊了一声。回声撞上石壁，折回来时短了一截，井口的绳结自己转了一圈。",
+          "effects": {
+            "marks": 2
+          }
+        },
+        {
+          "label": "把井口盖好",
+          "desc": "回复 4 生命。",
+          "result": "你把井口盖好，坐回石沿。凉气从板缝里漏出来，过了一会儿也散了。",
+          "effects": {
+            "hp": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "key": "candle_warmth",
+      "name": "烛台余温",
+      "acts": [
+        2
+      ],
+      "text": "长厅尽头的烛台还留着一点热气，蜡油顺着铜沿淌成一堆。",
+      "options": [
+        {
+          "label": "添一截新烛",
+          "desc": "失去 2 金币，回复 8 生命；随后进入下一段。",
+          "result": "你添了一截新烛。火苗稳住，厅里的暗处往后退了半尺。",
+          "effects": {
+            "gold": -2,
+            "hp": 8
+          },
+          "next": 16
+        },
+        {
+          "label": "数一遍烛台",
+          "desc": "获得 2 枚印记。",
+          "result": "你数了一遍烛台，一共九座。数到第九座时，最边上那支自己矮了一截。",
+          "effects": {
+            "marks": 2
+          }
+        },
+        {
+          "label": "取走半截残烛",
+          "desc": "获得 3 金币。",
+          "result": "你取走半截残烛。铜台底下压着一枚铜钱，铜钱边沿磨得发亮。",
+          "effects": {
+            "gold": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "key": "ring_name",
+      "name": "铜环下的名字",
+      "chain_only": true,
+      "acts": [
+        2
+      ],
+      "text": "铜环嵌在厅中，环下压着一层薄灰，灰里露出半行刻字。",
+      "options": [
+        {
+          "label": "照念刻字",
+          "desc": "失去 2 生命，获得 1 张随机卡牌。",
+          "result": "你照着刻字念了一遍。厅里的回声齐了一拍，刻字却淡了下去。你记下那一页，扶着铜环缓了一会儿。",
+          "effects": {
+            "hp": -2,
+            "card": true
+          }
+        },
+        {
+          "label": "把灰重新抹平",
+          "desc": "获得 2 枚印记。",
+          "result": "你把灰重新抹平。铜环上的刻字不见了，环沿却亮了一分。",
+          "effects": {
+            "marks": 2
+          }
+        },
+        {
+          "label": "撬开铜环",
+          "desc": "失去 3 生命，获得 6 金币。",
+          "result": "铜环底下压着一小袋碎银。你把铜环挪回原处，灰落了一地。",
+          "effects": {
+            "hp": -3,
+            "gold": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "key": "white_ruts",
+      "name": "白地车辙",
+      "acts": [
+        3
+      ],
+      "text": "白地上两道车辙一直伸进林子里，辙沟里积着浅浅的水。",
+      "options": [
+        {
+          "label": "顺着车辙走",
+          "desc": "获得 3 金币与 6 支箭；随后进入下一段。",
+          "result": "辙沟引你绕过两棵歪树。尽头横着一块断碑，碑背朝上。",
+          "effects": {
+            "gold": 3,
+            "arrows": 6
+          },
+          "next": 18
+        },
+        {
+          "label": "掬一捧辙沟水",
+          "desc": "回复 4 生命。",
+          "result": "你蹲下掬了一捧水。水是凉的，咽下去后人清醒了些。",
+          "effects": {
+            "hp": 4
+          }
+        },
+        {
+          "label": "横穿白地",
+          "desc": "失去 2 生命，获得 6 金币。",
+          "result": "白地比看着更软，鞋底陷下去半寸。你走得急，还是被碎石划了一下。",
+          "effects": {
+            "hp": -2,
+            "gold": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "key": "stele_back",
+      "name": "碑背的刻痕",
+      "chain_only": true,
+      "acts": [
+        3
+      ],
+      "text": "断碑的背面刻着几行小字，笔画被水汽洇得发灰。",
+      "options": [
+        {
+          "label": "逐字读完",
+          "desc": "失去 3 生命，获得 1 件随机遗物。",
+          "result": "你逐字读完。碑面渗出一层水光，碑边的草叶伏了下去。",
+          "effects": {
+            "hp": -3,
+            "relic": true
+          }
+        },
+        {
+          "label": "抄下能认的字",
+          "desc": "获得 4 金币与 2 枚印记。",
+          "result": "你抄下能认出的几个字。纸页折好时，边角已经洇湿。",
+          "effects": {
+            "gold": 4,
+            "marks": 2
+          }
+        },
+        {
+          "label": "把碑背转向土里",
+          "desc": "回复 8 生命。",
+          "result": "你把碑背转向土里。土是松的，碑只陷进去半尺就停住了。",
+          "effects": {
+            "hp": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "key": "untended_lamp",
+      "name": "无人收的灯",
+      "acts": [
+        1,
+        2,
+        3
+      ],
+      "text": "岔口的石台上搁着一盏还亮着的灯，灯下压着一张折好的纸。",
+      "options": [
+        {
+          "label": "提灯就走",
+          "desc": "获得 1 件随机遗物。",
+          "result": "你提起灯。灯柄是凉的，灯罩里却烫，走出一段路才看到袖口被燎了一角。",
+          "effects": {
+            "relic": true
+          }
+        },
+        {
+          "label": "展开那张纸",
+          "desc": "获得 2 枚印记。",
+          "result": "你展开那张纸。纸上只画着一道弯线，线尾点了三个墨点。",
+          "effects": {
+            "marks": 2
+          }
+        },
+        {
+          "label": "吹灭灯",
+          "desc": "回复 4 生命，获得 2 金币。",
+          "result": "你吹灭了灯。灯灭时，石台缝里钻出一线细风，把纸角掀了掀。",
+          "effects": {
+            "hp": 4,
+            "gold": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "key": "pool_boat",
+      "name": "池边的空舟",
+      "acts": [
+        3
+      ],
+      "text": "静水边系着一条空舟，缆绳松了半扣，舟里积着浅浅一层水。",
+      "options": [
+        {
+          "label": "舀干舟里的水",
+          "desc": "获得 5 金币与 1 枚印记。",
+          "result": "水舀到一半，舟底露出一只油布包。包里有几枚铜钱和一张旧契。",
+          "effects": {
+            "gold": 5,
+            "marks": 1
+          }
+        },
+        {
+          "label": "下水推舟",
+          "desc": "失去 2 生命，获得 1 张随机卡牌。",
+          "result": "水很快渗进鞋里，凉得人打了个颤。舟底滑出一卷油纸包好的旧页。",
+          "effects": {
+            "hp": -2,
+            "card": true
+          }
+        },
+        {
+          "label": "在舟里坐一会儿",
+          "desc": "回复 4 生命。",
+          "result": "你把缆绳重新系好，坐在舟沿看水。水面没有一丝波纹。",
+          "effects": {
+            "hp": 4
+          }
         }
       ]
     }
@@ -8064,5 +8952,168 @@
       "already": "祭坛收下{word}，{label}已有一寸，不再长。",
       "help_line": "14. 读碑会磨掉碑名末字，掉下的字随身带着（一次一字）。到奇遇房的祭坛投下（右键祭坛或 /trigger ab_altar set 1），世界会长出桥、水或路的一寸。"
     }
-  }
+  },
+  "contracts": [
+    {
+      "id": 1,
+      "key": "dusk",
+      "name": "薄暮",
+      "unlock_marks": 0,
+      "requires_tag": null,
+      "rule": "敌人移速 +30%，金币收益 +40%。",
+      "hooks": [
+        "spawn_speed_mult",
+        "gold_mult"
+      ],
+      "effects": {
+        "enemy_speed_mult": 1.3,
+        "gold_mult": 1.4
+      }
+    },
+    {
+      "id": 2,
+      "key": "bounty",
+      "name": "丰饶",
+      "unlock_marks": 0,
+      "requires_tag": null,
+      "rule": "精英房、存在安抚与事件的遗物回报各多 1 件；敌人生命 +25%。",
+      "hooks": [
+        "relic_grant_bonus",
+        "spawn_hp_mult"
+      ],
+      "effects": {
+        "relic_bonus": 1,
+        "enemy_hp_mult": 1.25
+      }
+    },
+    {
+      "id": 3,
+      "key": "poverty",
+      "name": "贫困",
+      "unlock_marks": 0,
+      "requires_tag": null,
+      "rule": "商店不能购买；选牌改为 4 选 1。",
+      "hooks": [
+        "shop_block",
+        "draft_slots"
+      ],
+      "effects": {
+        "shop_blocked": true,
+        "draft_slots": 4
+      }
+    },
+    {
+      "id": 4,
+      "key": "hunt",
+      "name": "猎杀",
+      "unlock_marks": 0,
+      "requires_tag": null,
+      "rule": "精英词缀 +1；印记收益 ×1.5（向上取整）。",
+      "hooks": [
+        "affix_count_bonus",
+        "marks_mult"
+      ],
+      "effects": {
+        "elite_affix_bonus": 1,
+        "marks_mult": 1.5
+      }
+    },
+    {
+      "id": 5,
+      "key": "revive",
+      "name": "复苏",
+      "unlock_marks": 0,
+      "requires_tag": null,
+      "rule": "每幕一次：生命掉到三成以下时自动回复 8 生命；首领生命 +30%。",
+      "hooks": [
+        "low_hp_revive",
+        "boss_hp_mult"
+      ],
+      "effects": {
+        "revive_threshold": 0.3,
+        "revive_heal": 8,
+        "boss_hp_mult": 1.3
+      }
+    },
+    {
+      "id": 6,
+      "key": "reward",
+      "name": "重赏",
+      "unlock_marks": 0,
+      "requires_tag": "ab_unlock_7",
+      "rule": "战斗与精英房金币 +50%；商店价格 +50%。",
+      "hooks": [
+        "cleared_gold_mult",
+        "shop_price_mult"
+      ],
+      "effects": {
+        "battle_gold_mult": 1.5,
+        "shop_price_mult": 1.5
+      }
+    },
+    {
+      "id": 7,
+      "key": "light",
+      "name": "轻装",
+      "unlock_marks": 0,
+      "requires_tag": "ab_unlock_7",
+      "rule": "最大生命 -6；全部主动技能冷却缩短 15 tick。",
+      "hooks": [
+        "max_hp_delta",
+        "skill_cooldown_delta"
+      ],
+      "effects": {
+        "max_hp_delta": -6,
+        "skill_cooldown_delta": -15
+      }
+    },
+    {
+      "id": 8,
+      "key": "reinforce",
+      "name": "增援",
+      "unlock_marks": 0,
+      "requires_tag": "ab_unlock_7",
+      "rule": "每波每种敌人多 1 只；每波清空金币 +4。",
+      "hooks": [
+        "wave_count_add",
+        "cleared_gold_add"
+      ],
+      "effects": {
+        "wave_count_add": 1,
+        "wave_clear_gold_add": 4
+      }
+    },
+    {
+      "id": 9,
+      "key": "idle",
+      "name": "偷闲",
+      "unlock_marks": 0,
+      "requires_tag": "ab_unlock_7",
+      "rule": "休整回复减半；每幕开始时获得 6 金币。",
+      "hooks": [
+        "rest_heal_mult",
+        "act_gold_add"
+      ],
+      "effects": {
+        "rest_heal_mult": 0.5,
+        "act_gold_add": 6
+      }
+    },
+    {
+      "id": 10,
+      "key": "greed",
+      "name": "贪利",
+      "unlock_marks": 0,
+      "requires_tag": "ab_unlock_7",
+      "rule": "每击杀 1 个敌人获得 1 金币；每幕开始时失去 2 生命。",
+      "hooks": [
+        "kill_gold_add",
+        "act_hp_loss"
+      ],
+      "effects": {
+        "kill_gold_add": 1,
+        "act_hp_loss": 2
+      }
+    }
+  ]
 }

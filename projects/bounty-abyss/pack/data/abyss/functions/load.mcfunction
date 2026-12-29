@@ -53,6 +53,20 @@ scoreboard objectives add ab_rift_sel dummy
 scoreboard objectives add ab_rift_fight dummy
 scoreboard objectives add ab_rift_on dummy
 scoreboard objectives add ab_rift_gate dummy
+scoreboard objectives add ab_evnext dummy
+scoreboard objectives add ab_lv15_act dummy
+scoreboard objectives add ab_relic9 dummy
+scoreboard objectives add ab_relic10 dummy
+scoreboard objectives add ab_relic11 dummy
+scoreboard objectives add ab_relic12 dummy
+scoreboard objectives add ab_relic13 dummy
+scoreboard objectives add ab_relic14 dummy
+scoreboard objectives add ab_relic15 dummy
+scoreboard objectives add ab_relic16 dummy
+scoreboard objectives add ab_relic17 dummy
+scoreboard objectives add ab_relic18 dummy
+scoreboard objectives add ab_relic19 dummy
+scoreboard objectives add ab_relic20 dummy
 scoreboard objectives add ab_paint_wait dummy
 scoreboard objectives add ab_quiet dummy
 scoreboard objectives add ab_orphan dummy
@@ -131,6 +145,22 @@ scoreboard objectives add ab_lv25 dummy
 scoreboard objectives add ab_lv26 dummy
 scoreboard objectives add ab_lv27 dummy
 scoreboard objectives add ab_lv28 dummy
+scoreboard objectives add ab_lv29 dummy
+scoreboard objectives add ab_lv30 dummy
+scoreboard objectives add ab_lv31 dummy
+scoreboard objectives add ab_lv32 dummy
+scoreboard objectives add ab_lv33 dummy
+scoreboard objectives add ab_lv34 dummy
+scoreboard objectives add ab_lv35 dummy
+scoreboard objectives add ab_lv36 dummy
+scoreboard objectives add ab_lv37 dummy
+scoreboard objectives add ab_lv38 dummy
+scoreboard objectives add ab_lv39 dummy
+scoreboard objectives add ab_lv40 dummy
+scoreboard objectives add ab_lv41 dummy
+scoreboard objectives add ab_lv42 dummy
+scoreboard objectives add ab_lv43 dummy
+scoreboard objectives add ab_lv44 dummy
 scoreboard objectives modify ab_marks displayname {"text":"深渊印记","color":"light_purple","bold":true}
 scoreboard objectives add ab_hud dummy {"text":"悬赏深渊","color":"gold","bold":true}
 scoreboard objectives setdisplay sidebar
@@ -204,6 +234,20 @@ scoreboard players add #run ab_rift_sel 0
 scoreboard players add #run ab_rift_fight 0
 scoreboard players add #run ab_rift_on 0
 scoreboard players add #run ab_rift_gate 0
+scoreboard players add #run ab_evnext 0
+scoreboard players add #run ab_lv15_act 0
+scoreboard players add #run ab_relic9 0
+scoreboard players add #run ab_relic10 0
+scoreboard players add #run ab_relic11 0
+scoreboard players add #run ab_relic12 0
+scoreboard players add #run ab_relic13 0
+scoreboard players add #run ab_relic14 0
+scoreboard players add #run ab_relic15 0
+scoreboard players add #run ab_relic16 0
+scoreboard players add #run ab_relic17 0
+scoreboard players add #run ab_relic18 0
+scoreboard players add #run ab_relic19 0
+scoreboard players add #run ab_relic20 0
 scoreboard players add #run ab_paint_wait 0
 scoreboard players add #run ab_quiet 0
 scoreboard players add #run ab_orphan 0
@@ -250,6 +294,22 @@ scoreboard players add #run ab_lv25 0
 scoreboard players add #run ab_lv26 0
 scoreboard players add #run ab_lv27 0
 scoreboard players add #run ab_lv28 0
+scoreboard players add #run ab_lv29 0
+scoreboard players add #run ab_lv30 0
+scoreboard players add #run ab_lv31 0
+scoreboard players add #run ab_lv32 0
+scoreboard players add #run ab_lv33 0
+scoreboard players add #run ab_lv34 0
+scoreboard players add #run ab_lv35 0
+scoreboard players add #run ab_lv36 0
+scoreboard players add #run ab_lv37 0
+scoreboard players add #run ab_lv38 0
+scoreboard players add #run ab_lv39 0
+scoreboard players add #run ab_lv40 0
+scoreboard players add #run ab_lv41 0
+scoreboard players add #run ab_lv42 0
+scoreboard players add #run ab_lv43 0
+scoreboard players add #run ab_lv44 0
 scoreboard players add #run ab_head 0
 scoreboard players add #run ab_last_stele 0
 scoreboard players add #st1 ab_stele 0

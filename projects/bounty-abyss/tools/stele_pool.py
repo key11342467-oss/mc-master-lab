@@ -146,9 +146,18 @@ def ensure(cond: bool, msg: str) -> None:
 # ---------------------------------------------------------------------------
 
 def _enrich_raw(raw: dict[str, Any]) -> dict[str, Any]:
-    """把 game.json 原始结构整理成按 key 索引的视图（load_game 与 _coerce_game 共用）。"""
-    events_raw = raw["events"]
-    relics_raw = raw["relics"]
+    """把 game.json 原始结构整理成按 key 索引的视图（load_game 与 _coerce_game 共用）。
+
+    B2 碑文池只覆盖基线 12 事件 / 8 遗物（stele.EVENT_KEYS / stele.RELIC_KEYS）：
+    C3 新增的事件 13..20 / 遗物 9..20 尚未扩碑文池，这里过滤掉，池契约保持 60 桶 87 条；
+    all_event_keys / all_relic_keys 保留完整列表供一致性检查确认基线 key 仍在 game.json 里。
+    """
+    all_events = raw["events"]
+    all_relics = raw["relics"]
+    ev_keys = set(stele.EVENT_KEYS)
+    rel_keys = set(stele.RELIC_KEYS)
+    events_raw = [e for e in all_events if e["key"] in ev_keys]
+    relics_raw = [r for r in all_relics if r["key"] in rel_keys]
     nodes_raw = raw["routes"]["nodes"]
     return {
         "raw": raw,
@@ -156,6 +165,8 @@ def _enrich_raw(raw: dict[str, Any]) -> dict[str, Any]:
         "events_raw": events_raw,
         "relics": {r["key"]: r for r in relics_raw},
         "relics_raw": relics_raw,
+        "all_event_keys": tuple(e["key"] for e in all_events),
+        "all_relic_keys": tuple(r["key"] for r in all_relics),
         "nodes_raw": nodes_raw,
         "event_keys": tuple(e["key"] for e in events_raw),
         "relic_keys": tuple(r["key"] for r in relics_raw),
@@ -226,10 +237,12 @@ def validate_game_consistency(game: dict[str, Any]) -> None:
     game = _coerce_game(game)
     ev = list(game["event_keys"])
     rel = list(game["relic_keys"])
+    all_ev = set(game.get("all_event_keys", ev))
+    all_rel = set(game.get("all_relic_keys", rel))
     nodes = list(game["node_keys"])
-    ensure(len(ev) == 12 and set(ev) == set(stele.EVENT_KEYS),
+    ensure(len(ev) == 12 and set(ev) == set(stele.EVENT_KEYS) and set(stele.EVENT_KEYS) <= all_ev,
            f"game.json 事件 key 与 stele.EVENT_KEYS 不一致：{ev} vs {list(stele.EVENT_KEYS)}")
-    ensure(len(rel) == 8 and set(rel) == set(stele.RELIC_KEYS),
+    ensure(len(rel) == 8 and set(rel) == set(stele.RELIC_KEYS) and set(stele.RELIC_KEYS) <= all_rel,
            f"game.json 遗物 key 与 stele.RELIC_KEYS 不一致：{rel} vs {list(stele.RELIC_KEYS)}")
     ensure(len(nodes) == 5 and set(nodes) == set(EXPECTED_NODE_KEYS),
            f"game.json routes.nodes key 应为 {list(EXPECTED_NODE_KEYS)}，实际 {nodes}")
