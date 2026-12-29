@@ -11,6 +11,7 @@ scoreboard players operation #gold ab_tmp += #t1 ab_tmp
 execute if score #run ab_syn4 matches 1 run scoreboard players add #gold ab_tmp 3
 execute if score #run ab_relic2 matches 1 run scoreboard players add #gold ab_tmp 3
 execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0
+function abyss:daily/gold_mod
 scoreboard players operation @s ab_gold += #gold ab_tmp
 scoreboard players operation #run ab_gold_total += #gold ab_tmp
 scoreboard players operation #run ab_run_marks += #marks ab_tmp

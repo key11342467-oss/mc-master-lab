@@ -34,6 +34,7 @@ scoreboard players set #s ab_tmp 10
 scoreboard players operation #t2 ab_tmp *= #s ab_tmp
 execute if score #run ab_lv14 matches 1 if score #t2 ab_tmp >= #t1 ab_tmp run scoreboard players add #gold ab_tmp 4
 execute if score #run ab_lv14 matches 2 if score #t2 ab_tmp >= #t1 ab_tmp run scoreboard players add #gold ab_tmp 8
+function abyss:daily/gold_mod
 scoreboard players operation @s ab_gold += #gold ab_tmp
 scoreboard players operation #run ab_gold_total += #gold ab_tmp
 scoreboard players set #marks ab_tmp 0
@@ -47,6 +48,9 @@ execute if score #run ab_act matches 3 if score #run ab_stage matches 1 run scor
 execute if score #run ab_act matches 3 if score #run ab_stage matches 2 run scoreboard players set #marks ab_tmp 3
 execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run scoreboard players set #marks ab_tmp 6
 execute if score #run ab_relic19 matches 1 if score #run ab_stage matches 3 run scoreboard players add #marks ab_tmp 2
+execute if score #run ab_daily_on matches 1 if score #run ab_daily_p matches 2 run scoreboard players add #marks ab_tmp 1
+execute if score #run ab_daily_on matches 1 if score #run ab_daily_n matches 2 run scoreboard players remove #marks ab_tmp 1
+execute if score #run ab_daily_on matches 1 if score #marks ab_tmp matches ..0 run scoreboard players set #marks ab_tmp 0
 scoreboard players operation #run ab_run_marks += #marks ab_tmp
 execute if score #run ab_lv15 matches 1 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 4
 execute if score #run ab_lv15 matches 2 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 8

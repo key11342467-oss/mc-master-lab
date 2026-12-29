@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """C4 W4 离线断言：侧栏 HUD 14 行 + C4 公共注册（只测 HUD / 注册，不含 codex/unlock/daily 逻辑）。
+W3 更新（2026-12-29）：ab_daily 已接线 daily/show(1)/daily/start(2)，本文件同步放宽该 trigger 的 dispatch 断言；
+其余 3 个 C4 trigger（codex/unlock/contract_pick）仍待 W1/W2。
 
 Run:  python projects/bounty-abyss/tests/test_c4_systems.py
 """
@@ -174,8 +176,10 @@ def main() -> int:
     check(all(f"scoreboard players set @s {t} 0" in trig and f"scoreboard players enable @s {t}" in trig
               for t in mod.C4_TRIGGERS),
           "player/triggers 清零并 enable 4 个 C4 trigger")
-    check(not any(re.search(rf"@s {t} .*run function", trig) for t in mod.C4_TRIGGERS),
-          "player/triggers 未写 4 个 trigger 的 dispatch 分支（留给 W1/W2/W3 接线）")
+    check(not any(re.search(rf"@s {t} .*run function", trig) for t in ("ab_codex", "ab_unlock", "ab_contract_pick"))
+          and "execute if score @s ab_daily matches 1 run function abyss:daily/show" in trig
+          and "execute if score @s ab_daily matches 2 run function abyss:daily/start" in trig,
+          "player/triggers：ab_daily 接线 daily/show(1) / daily/start(2)（C4 W3）；其余 3 个 trigger 仍待 W1/W2")
 
     print(f"RESULT: {'PASS' if not FAILS else f'FAIL ({len(FAILS)})'}")
     return 0 if not FAILS else 1

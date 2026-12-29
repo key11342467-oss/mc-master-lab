@@ -19,3 +19,4 @@ scoreboard players operation @s ab_death_seen = @s ab_deaths
 tag @s remove ab_owner
 function abyss:run/reset_scores
 execute store result score @s ab_vita run data get entity @s Health 1
+scoreboard players set #daily ab_daily_pending 0

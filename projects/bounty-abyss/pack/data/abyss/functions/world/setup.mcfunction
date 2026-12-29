@@ -289,3 +289,6 @@ execute in minecraft:overworld run summon minecraft:text_display 2109.0 254.55 1
 # B10 投词祭坛：奇遇房祭坛前的 interaction 命中箱（右键投词，进度 abyss:altar_offer）
 execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_altar_int]
 execute in minecraft:overworld run summon minecraft:interaction 2057.0 252.0 1949.5 {Tags:["ab_altar_int"],width:1.8f,height:2.8f,response:1b}
+# C4 W3 日晷：旧 camp 南墙 (1876,252,2103) 的 interaction 命中箱（先 kill 同 tag 再 summon；右键 → 进度 abyss:daily_open → daily/show）
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_daily_int]
+execute in minecraft:overworld run summon minecraft:interaction 1876.5 252.0 2103.5 {Tags:["ab_daily_int"],width:1.6f,height:2.4f,response:1b}

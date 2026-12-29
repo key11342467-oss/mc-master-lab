@@ -249,8 +249,8 @@ def main() -> int:
     check(files == files2, "build_pack is deterministic (two builds byte-identical)")
     fn_files = sorted(k for k in files if f"data/{ns}/functions/" in k)
     verb_files = sorted(k for k in files if f"data/{ns}/functions/verb/" in k)
-    check(len(fn_files) == 1125, f"pack has 1125 abyss functions (956 baseline + 140 C3-1 + 6 HUD + 23 P3; got {len(fn_files)})")
-    check(len(files) == 1336, f"pack has 1336 files (1083 baseline + 224 C3-1 + 6 HUD + 23 P3; got {len(files)})")
+    check(len(fn_files) == 1136, f"pack has 1136 abyss functions (956 baseline + 140 C3-1 + 6 HUD + 23 P3 + 11 C4 W3 daily; got {len(fn_files)})")
+    check(len(files) == 1348, f"pack has 1348 files (1083 baseline + 224 C3-1 + 6 HUD + 23 P3 + 11 funcs + 1 advancement; got {len(files)})")
     check(len(verb_files) == 60, f"abyss:verb/* has 60 functions ({len(verb_files)})")
     expected_verb = ["touch_adv", "tick", "request", "reset", "cleanup", "hint"]
     expected_verb += [f"touch/{r}/{v}" for r in range(1, 10) for v in VERB_KEYS]
@@ -465,11 +465,11 @@ def main() -> int:
     # ===================================================================== 5. world/setup
     ws = fl("world/setup")
     vlines = verb_ingame.world_setup_lines(game)
-    check(len(ws) == 291, f"world/setup has 291 lines ({len(ws)})")
+    check(len(ws) == 294, f"world/setup has 294 lines ({len(ws)})")
     check(len(vlines) == 193, f"verb contributes 193 world/setup lines ({len(vlines)})")
-    # B10 在其后追加 3 行（注释 + 清旧 interaction + 召唤祭坛 interaction）
-    check(ws[-3 - len(vlines):-3] == vlines,
-          "verb world lines are appended right before the B10 word-altar setup lines")
+    # B10 在其后追加 3 行（注释 + 清旧 interaction + 召唤祭坛 interaction），C4 W3 daily 再追加 3 行
+    check(ws[-6 - len(vlines):-6] == vlines,
+          "verb world lines are appended right before the B10 word-altar setup lines (+ C4 W3 daily tail)")
 
     from collections import Counter
 
