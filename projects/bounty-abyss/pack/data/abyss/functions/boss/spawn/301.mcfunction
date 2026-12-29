@@ -6,6 +6,8 @@ scoreboard players set #run ab_p3add 0
 execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_p3warn]
 scoreboard players set #run ab_bossid 301
 execute in minecraft:overworld run summon minecraft:wither_skeleton 2109.0 252.0 1908.0 {Tags:["ab_enemy","ab_boss"],PersistenceRequired:1b,CustomName:'{"text":"深渊领主","color":"red","italic":false}',Health:180f,Attributes:[{Name:"generic.max_health",Base:180d},{Name:"generic.attack_damage",Base:9d},{Name:"generic.movement_speed",Base:0.3d},{Name:"generic.armor",Base:10d},{Name:"generic.knockback_resistance",Base:0.7d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty",HandItems:[{id:"minecraft:iron_sword",Count:1b},{}],ActiveEffects:[{Id:5b,Amplifier:1b,Duration:999999,ShowParticles:0b,ShowIcon:1b}]}
+execute if score #run ab_relic18 matches 1 run effect give @s minecraft:absorption 300 1 true
+execute if score #run ab_relic19 matches 1 run effect give @s minecraft:instant_health 1 0 true
 function abyss:boss/bar/301
 title @s times 5 40 10
 title @s title [{"text":"首领战 · 深渊领主","color":"red","bold":true}]

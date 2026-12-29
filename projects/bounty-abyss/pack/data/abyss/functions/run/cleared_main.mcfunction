@@ -46,6 +46,7 @@ execute if score #run ab_act matches 2 if score #run ab_stage matches 3 run scor
 execute if score #run ab_act matches 3 if score #run ab_stage matches 1 run scoreboard players set #marks ab_tmp 3
 execute if score #run ab_act matches 3 if score #run ab_stage matches 2 run scoreboard players set #marks ab_tmp 3
 execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run scoreboard players set #marks ab_tmp 6
+execute if score #run ab_relic19 matches 1 if score #run ab_stage matches 3 run scoreboard players add #marks ab_tmp 2
 scoreboard players operation #run ab_run_marks += #marks ab_tmp
 execute if score #run ab_lv15 matches 1 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 4
 execute if score #run ab_lv15 matches 2 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 8
@@ -60,6 +61,13 @@ scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp
 execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv28 matches 1 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true
+scoreboard players set #h ab_tmp 0
+execute store result score #h ab_tmp run data get entity @s Health 1
+scoreboard players set #t1 ab_tmp 50
+scoreboard players operation #t1 ab_tmp *= #run ab_maxhp
+scoreboard players set #t2 ab_tmp 100
+scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp
+execute if score #run ab_relic14 matches 1 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 1 true
 execute if score #run ab_lv6 matches 1 run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv6 matches 2 run effect give @s minecraft:instant_health 1 0 true
 execute if score #run ab_lv6 matches 2 run effect give @s minecraft:instant_health 1 0 true

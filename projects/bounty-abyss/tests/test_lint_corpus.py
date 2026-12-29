@@ -140,6 +140,16 @@ def main() -> int:
         ("bosses[0].p3.title", "narrative"), ("bosses[0].p3.announce", "narrative"),
         ("classes[1].name", "narrative"), ("classes[1].kit[0].name", "narrative"),
         ("classes[1].kit[0].lore[0]", "ui"),
+        # C3-1: ranger passive / ranger skill desc / new affix desc
+        ("classes[1].passive.name", "narrative"), ("classes[1].passive.desc", "ui"),
+        ("classes[1].passive.key", None),
+        ("skills[1].desc", "ui"), ("skills[1].trigger", None), ("skills[1].cooldown_slot", None),
+        ("affixes.split.name", "ui"), ("affixes.split.prefix", "ui"), ("affixes.split.desc", "ui"),
+        ("affixes.thorns.desc", "ui"), ("affixes.split.rule", None),
+        ("events[12].options[0].next", None), ("events[13].chain_only", None),
+        ("contracts[0].hooks", None), ("contracts[0].effects", None),
+        ("relics[8].rarity", None), ("relics[8].effects", None),
+        ("cards[28].class", None), ("cards[28].max_level", None),
         # PR-0: C4 new blocks
         ("codex.entries[0].desc", "narrative"), ("codex.entries[0].source", "narrative"),
         ("codex.entries[0].name", None),
@@ -200,6 +210,35 @@ def main() -> int:
           "专名白名单：含「叠墙聚落」的叙事句 0 违规")
     check(lint_corpus.lint_text("narrative", "白地碑林的风吹过四池，堤道上没有脚步声。")["ok"],
           "专名白名单：含「白地碑林」的叙事句 0 违规")
+    # C3-1：冻结 §6.1 全量专名（契约 10 / 遗物 12 / 事件 8 / 卡 16 / 游侠套件 8 + 九区/旧 Boss）都在白名单
+    freeze_names = (
+        # 九区 11
+        "叠墙聚落", "分叉走廊", "叠墙井院", "高耸厅堂", "圆形密室", "碗状空间",
+        "龟裂白地", "扭曲树林", "停滞水域", "肋穹厅堂", "白地碑林",
+        # 现有三幕 / 三 Boss / 称号 9
+        "锈铁斗场", "余烬回廊", "永夜王座", "劫掠督军", "烈焰君王", "深渊领主",
+        "锈铁斗场之主", "余烬回廊之主", "永夜王座之主",
+        # 契约 10
+        "薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "增援", "偷闲", "贪利",
+        # 遗物 12
+        "弦音盒", "猎获袋", "砺石", "风铃", "鹰羽", "赤铜哨", "铜弦匣", "猎印钉", "回风匣",
+        "守夜灯", "悬赏令残页", "备份弦",
+        # 事件 8
+        "井台绳结", "井底回音", "烛台余温", "铜环下的名字", "白地车辙", "碑背的刻痕",
+        "无人收的灯", "池边的空舟",
+        # 卡 16
+        "猎印", "箭雨铭文", "追猎铭文", "续弦", "猎风", "踏风", "逆鳞", "穿云",
+        "鹰眼", "回风铭文", "连珠", "长弦", "百步", "密雨", "守约", "积宝",
+        # 游侠套件 / Boss P3 标题 8
+        "游侠", "剑士", "猎风长弓", "回风轻弩", "箭雨符文", "塌墙", "圣咏", "碑影",
+    )
+    missing_nouns = [n for n in freeze_names if n not in lint_corpus.PROPER_NOUNS]
+    check(not missing_nouns, f"白名单覆盖冻结 §6.1 全量 {len(freeze_names)} 个专名（缺 {missing_nouns}）")
+    check(len(lint_corpus.PROPER_NOUNS) == len(set(lint_corpus.PROPER_NOUNS)) == 74,
+          f"PROPER_NOUNS 为 74 项且无重复（实际 {len(lint_corpus.PROPER_NOUNS)}）")
+    for noun in ("猎风长弓", "回风轻弩", "箭雨符文", "游侠", "守约", "积宝", "分裂", "荆棘"):
+        check(lint_corpus.mask_proper_nouns(noun) == lint_corpus.MASK_CHAR * len(noun) or noun in ("分裂", "荆棘"),
+              f"新专名掩蔽等长（{noun}）")
     check(not lint_corpus.lint_text("narrative", "箱底躺着 15 枚金币。")["ok"],
           "白名单不放宽其它叙事规则（游戏术语仍拦）")
 
@@ -276,7 +315,9 @@ def main() -> int:
         rep_pack = lint_corpus.lint_corpus(pack_root=tmp_pack)
         cp = rep_pack["counts"]
         check(rep_pack["ok"], f"临时重建包全绿（problems={cp['problems']}）")
-        check(cp["pack_files"] == 962, f"生成包函数文件 962（956 + 6 C4 HUD，实际 {cp['pack_files']}）")
+        check(cp["pack_files"] == 1125, f"生成包函数文件 1125（956 + 140 C3-1 + 6 HUD + 23 P3，实际 {cp['pack_files']}）")
+        check(cp["pack_components"] == 1605 and cp["pack_occurrences"] == 5965,
+              f"生成包组件 1605 / 出现 5965（实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
         check(cp["pack_components"] >= 1300, f"包文本组件 ≥1300（实际 {cp['pack_components']}）")
         check(cp["pack_occurrences"] >= 5000, f"包文本出现 ≥5000（实际 {cp['pack_occurrences']}）")
         pack_text = "\n".join(

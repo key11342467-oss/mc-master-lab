@@ -31,6 +31,22 @@ scoreboard players operation #run ab_tag_hunt += #run ab_lv25
 scoreboard players operation #run ab_tag_hunt += #run ab_lv26
 scoreboard players operation #run ab_tag_hunt += #run ab_lv27
 scoreboard players operation #run ab_tag_guard += #run ab_lv28
+scoreboard players operation #run ab_tag_hunt += #run ab_lv29
+scoreboard players operation #run ab_tag_hunt += #run ab_lv30
+scoreboard players operation #run ab_tag_hunt += #run ab_lv31
+scoreboard players operation #run ab_tag_hunt += #run ab_lv32
+scoreboard players operation #run ab_tag_hunt += #run ab_lv33
+scoreboard players operation #run ab_tag_hunt += #run ab_lv34
+scoreboard players operation #run ab_tag_hunt += #run ab_lv35
+scoreboard players operation #run ab_tag_hunt += #run ab_lv36
+scoreboard players operation #run ab_tag_hunt += #run ab_lv37
+scoreboard players operation #run ab_tag_hunt += #run ab_lv38
+scoreboard players operation #run ab_tag_hunt += #run ab_lv39
+scoreboard players operation #run ab_tag_hunt += #run ab_lv40
+scoreboard players operation #run ab_tag_hunt += #run ab_lv41
+scoreboard players operation #run ab_tag_hunt += #run ab_lv42
+scoreboard players operation #run ab_tag_guard += #run ab_lv43
+scoreboard players operation #run ab_tag_hunt += #run ab_lv44
 scoreboard players set #run ab_syn1 0
 execute if score #run ab_tag_fury matches 8.. run scoreboard players set #run ab_syn1 1
 scoreboard players set #run ab_syn2 0

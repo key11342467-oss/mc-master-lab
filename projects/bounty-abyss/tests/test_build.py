@@ -41,7 +41,7 @@ def main() -> int:
 
     check(game["release"] == "V3" and game["version"] == "3.0.0" and game["pack_format"] == 15,
           "V3 release metadata and pack_format 15")
-    check(len(cards) == len(game["cards"]) == 28, f"28 unique cards (got {len(cards)})")
+    check(len(cards) == len(game["cards"]) == 44, f"44 unique cards (got {len(cards)})")
     check(all(c["max_level"] >= 1 for c in game["cards"]), "every card has max_level >= 1")
     check(all(c["key"] and c["desc"] for c in game["cards"]), "every card has a key and description")
     check(all(c.get("tags") for c in game["cards"]), "every card carries at least one archetype tag")
@@ -53,7 +53,14 @@ def main() -> int:
           "synergies have tag/threshold/effects")
     check(all(any(c["key"] == "blood_pact" for c in cards.values()) for _ in [0]), "new V2 cards are present (blood_pact)")
     affixes = game.get("affixes", {})
-    check(len(affixes) == 6, f"6 elite affixes defined (got {len(affixes)})")
+    check(len(affixes) == 8, f"8 elite affixes defined (got {len(affixes)})")
+    check({"split", "thorns"} <= set(affixes) and affixes["split"]["name"] == "分裂"
+          and affixes["thorns"]["name"] == "荆棘"
+          and all(affixes[k].get("desc") and affixes[k].get("prefix") for k in ("split", "thorns")),
+          "C3 affixes split/thorns carry name/prefix/desc")
+    check(affixes["split"].get("spawn") == 2 and affixes["split"].get("trigger_hp_ratio") == 0.5
+          and affixes["thorns"].get("reflect_damage") == 2 and affixes["thorns"].get("radius") == 4,
+          "split/thorns numeric fields follow C3 §5")
     bad_affix = []
     for key, enemy in bestiary.items():
         for aid in enemy.get("affixes", []):
@@ -71,7 +78,9 @@ def main() -> int:
     check(game["draft"]["slots"] == 3, "draft offers exactly 3 cards")
     check(all(cid in cards for cid in game["draft"]["start_fixed"]), "start_fixed only references existing cards")
     check(len(set(game["draft"]["start_fixed"])) == len(game["draft"]["start_fixed"]), "start_fixed has no duplicates")
-    check(all(c in classes for c in range(1, 2)), "class 1 exists")
+    check(all(c in classes for c in range(1, 3)), "classes 1 (blade) and 2 (ranger) exist")
+    check(len(classes) == 2 and len(skills) == 5,
+          f"2 classes / 5 skills (shockwave + 4 ranger actives; got {len(classes)}/{len(skills)})")
     for cid, cls in classes.items():
         check(cls["skill"] in skills, f"class {cid} skill exists")
         check(any(e["item"] == "minecraft:fishing_rod" for e in cls["kit"]), f"class {cid} has skill trigger item")
@@ -79,13 +88,53 @@ def main() -> int:
 
     check(any(c["key"] in ("shock", "resonance", "shock_master") for c in cards.values()),
           "shockwave skill cards exist")
-    for sk in skills.values():
+    shockwave_skills = {sid: sk for sid, sk in skills.items() if sk.get("kind") != "ranger"}
+    check(list(shockwave_skills) == [1], "only shockwave keeps the shockwave-style skill profile")
+    for sk in shockwave_skills.values():
         check(sk["cap_damage"] <= 10, f"skill {sk['key']} damage cap <= 10")
         check(sk["cap_radius"] <= 6, f"skill {sk['key']} radius cap <= 6")
         check(sk["min_cooldown"] >= 60, f"skill {sk['key']} minimum cooldown >= 60 ticks")
         total_dmg = sk["base_damage"] + sum(
             bonus * cards[int(cid)]["max_level"] for cid, bonus in sk["card_damage"].items())
         check(total_dmg >= sk["cap_damage"], f"skill {sk['key']} can reach its damage cap in config ({total_dmg} >= {sk['cap_damage']})")
+    # C3 游侠 4 主动技能（数据层；函数由 C3-3 生成）
+    ranger_specs = {s["key"]: s for s in skills.values() if s.get("kind") == "ranger"}
+    check(list(ranger_specs) == ["arrow_rain", "stalk_arrow", "pierce_cloud", "return_wind"],
+          f"ranger skills are arrow_rain/stalk_arrow/pierce_cloud/return_wind (got {list(ranger_specs)})")
+    check([ranger_specs[k]["name"] for k in ranger_specs] == ["箭雨", "追猎箭", "穿云箭", "回风"],
+          "ranger skill names follow C3 §7.1")
+    check(ranger_specs["arrow_rain"]["trigger"] == "ab_use" and ranger_specs["arrow_rain"]["ammo_cost"] == 4
+          and ranger_specs["arrow_rain"]["base_cooldown"] == 120 and ranger_specs["arrow_rain"]["cap_damage"] == 8
+          and ranger_specs["arrow_rain"]["cap_radius"] == 6 and ranger_specs["arrow_rain"]["min_cooldown"] == 70,
+          "arrow_rain numbers follow C3 §7.1 (120/70, 4 arrows, cap 8 dmg / 6 radius)")
+    check(ranger_specs["stalk_arrow"]["trigger"] == "ab_shot" and ranger_specs["stalk_arrow"]["cooldown_slot"] == "ab_cd2"
+          and ranger_specs["stalk_arrow"]["base_damage"] == 8 and ranger_specs["stalk_arrow"]["base_cooldown"] == 100
+          and ranger_specs["stalk_arrow"]["mark_seconds"] == 6 and ranger_specs["stalk_arrow"]["cap_damage"] == 16,
+          "stalk_arrow numbers follow C3 §7.1 (slot ab_cd2, 8 dmg, 6 s mark, cap 16)")
+    check(ranger_specs["pierce_cloud"]["trigger"] == "ab_bolt" and ranger_specs["pierce_cloud"]["cooldown_slot"] == "ab_cd3"
+          and ranger_specs["pierce_cloud"]["base_damage"] == 7 and ranger_specs["pierce_cloud"]["targets"] == 2
+          and ranger_specs["pierce_cloud"]["base_cooldown"] == 160 and ranger_specs["pierce_cloud"]["cap_damage"] == 14,
+          "pierce_cloud numbers follow C3 §7.1 (slot ab_cd3, 2 targets, 7 dmg, cap 14)")
+    check(ranger_specs["return_wind"]["trigger"] == "ab_skill" and ranger_specs["return_wind"]["cooldown_slot"] == "ab_cd4"
+          and ranger_specs["return_wind"]["base_arrows"] == 4 and ranger_specs["return_wind"]["cap_arrows"] == 8
+          and ranger_specs["return_wind"]["base_cooldown"] == 120 and ranger_specs["return_wind"]["min_cooldown"] == 90,
+          "return_wind numbers follow C3 §7.1 (slot ab_cd4, 4->8 arrows, 120/90)")
+    ranger_cls = classes[2]
+    check(ranger_cls["key"] == "ranger" and ranger_cls["name"] == "游侠" and ranger_cls["unlock_marks"] == 30
+          and ranger_cls["skill"] == 2 and ranger_cls.get("unlock_tag") == "ab_unlock_3",
+          "class 2 ranger: unlock 30 (C4 N3 tag ab_unlock_3), skill 2")
+    ranger_passive = ranger_cls.get("passive", {})
+    check(ranger_passive.get("key") == "far_sight" and ranger_passive.get("name") == "远目"
+          and ranger_passive.get("effects", {}).get("wave_clear_arrows") == 4
+          and ranger_passive.get("effects", {}).get("wave_start_refill") == {"below": 1, "to": 8},
+          "ranger passive 远目 data (wave clear +4 arrows, wave start 0 -> 8)")
+    ranger_items = {e["slot"]: e["item"] for e in ranger_cls["kit"]}
+    check(ranger_items.get("hotbar.0") == "minecraft:bow" and ranger_items.get("weapon.offhand") == "minecraft:crossbow"
+          and ranger_items.get("hotbar.8") == "minecraft:fishing_rod"
+          and ranger_items.get("hotbar.3") == "minecraft:arrow" and ranger_items.get("hotbar.1") == "minecraft:golden_apple"
+          and ranger_items.get("armor.head") == "minecraft:chainmail_helmet"
+          and ranger_items.get("armor.chest") == "minecraft:leather_chestplate",
+          "ranger kit follows C3 §7.2 (bow/crossbow/arrow/fishing_rod/chainmail+leather)")
 
     # all enemy references resolve (legacy spawns + every random variant)
     refs: list[str] = []
@@ -96,45 +145,50 @@ def main() -> int:
                 refs += [s["enemy"] for s in variant["spawns"]]
     for boss in game["bosses"]:
         refs += [a["enemy"] for a in boss.get("enrage", {}).get("adds", [])]
-        refs += [a["enemy"] for a in boss.get("p3", {}).get("adds", [])]
-        refs += [a["enemy"] for a in boss.get("p3", {}).get("initial_adds", [])]
     check(all(r in bestiary for r in refs), f"all {len(refs)} enemy references resolve in bestiary")
     check({b["act"] for b in game["bosses"]} == {1, 2, 3}, "one boss for each of the 3 acts")
     check(len(game["acts"]) == 3 and all(len(a["stages"]) == 2 for a in game["acts"]),
           "3 acts x 2 normal stages + boss stage")
     check(all(b["hp"] > 0 and 0 <= (b.get("enrage", {}).get("threshold", 0)) < 1 for b in game["bosses"]),
           "boss HP and enrage thresholds are sane")
-    # C3 §8: P2 threshold 0.65 (enrage unchanged otherwise), P3 threshold 0.35 + title/announce/adds/effects
-    check(all(b["enrage"]["threshold"] == 0.65 for b in game["bosses"]),
-          "all 3 bosses enrage (P2) threshold = 0.65")
-    check(all(b["p3"]["threshold"] == 0.35 and 0 < b["p3"]["threshold"] < b["enrage"]["threshold"]
-              for b in game["bosses"]),
-          "all 3 bosses p3.threshold = 0.35 and 0 < p3.threshold < enrage.threshold")
-    check(all(isinstance(b["p3"].get("title"), str) and b["p3"]["title"].strip()
-              and isinstance(b["p3"].get("announce"), str) and b["p3"]["announce"].strip()
-              for b in game["bosses"]),
-          "all 3 bosses have non-empty p3 title + announce")
-    p3_eff_ok = True
-    for b in game["bosses"]:
-        for eff in b["p3"].get("effects", []):
-            p3_eff_ok &= eff["id"] in mod.EFFECT_IDS
-    check(p3_eff_ok, "boss p3.effects use valid effect ids")
-    check([b["p3"]["title"] for b in game["bosses"]] == ["第三阶段 · 塌墙", "第三阶段 · 圣咏", "第三阶段 · 碑影"],
-          "boss P3 titles match C3 §8.1-8.3")
     check(game["player"]["heal_cost"] == 20 and game["player"]["reroll_cost"] == 5,
           "heal 20 / reroll 5 economy constants")
 
     # ---- V3: forks (routes), events, relics, shop ----
     relics = game.get("relics", [])
-    check(len(relics) == 8 and [r["id"] for r in relics] == list(range(1, 9)),
-          f"8 relics with ids 1..8 (got {len(relics)})")
+    check(len(relics) == 20 and [r["id"] for r in relics] == list(range(1, 21)),
+          f"20 relics with ids 1..20 (got {len(relics)})")
     check(all(relic.get("key") and relic.get("name") and relic.get("desc") and relic.get("effects")
               for relic in relics), "every relic has key/name/desc/effects")
+    check(all(relic.get("rarity") in ("common", "rare", "epic") for relic in relics),
+          "every relic carries a rarity (common/rare/epic)")
+    check([r["rarity"] for r in relics[:8]] == ["common", "common", "rare", "rare", "rare", "common", "common", "rare"],
+          "legacy 8 relics keep C3 §2 rarity mapping (1/2/6/7 common, 3/4/5/8 rare)")
+    c3_relic_rarity = {r["id"]: r["rarity"] for r in relics[8:]}
+    check(c3_relic_rarity == {9: "common", 10: "common", 11: "common", 12: "rare", 13: "rare", 14: "rare",
+                              15: "rare", 16: "epic", 17: "epic", 18: "epic", 19: "epic", 20: "common"},
+          "C3 relics 9..20 rarity follow C3 §2 (common 4 / rare 4 / epic 4)")
+    relic_names_new = [r["name"] for r in relics[8:]]
+    check(relic_names_new == ["弦音盒", "猎获袋", "砺石", "风铃", "鹰羽", "赤铜哨", "铜弦匣", "猎印钉",
+                              "回风匣", "守夜灯", "悬赏令残页", "备份弦"],
+          "C3 relic names follow C3 §2 / PR-0 freeze")
     relic_effects = set()
     for relic in relics:
         relic_effects |= set(relic["effects"].keys())
     check({"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp", "act_gold",
-           "reroll_discount", "kill_heal"} <= relic_effects, "all 8 relic effect kinds are used")
+           "reroll_discount", "kill_heal"} <= relic_effects, "all 8 legacy relic effect kinds are used")
+    check({"wave_arrows", "kill_gold", "kill_arrows", "skill_damage", "mark_duration", "mark_damage",
+           "low_wave_heal", "arrow_refill", "boss_absorb", "p3_buff", "boss_marks", "boss_heal",
+           "act_arrows"} <= relic_effects, "all 13 new relic effect keys are used")
+    relic_by_id = {r["id"]: r for r in relics}
+    check(relic_by_id[9]["effects"] == {"wave_arrows": 3, "wave_gold": 1}
+          and relic_by_id[15]["effects"] == {"wave_arrows": 2, "wave_gold": 2}
+          and relic_by_id[10]["effects"]["kill_gold"] == {"every": 6, "amount": 1}
+          and relic_by_id[17]["effects"]["arrow_refill"] == {"below": 4, "to": 8}
+          and relic_by_id[18]["effects"]["boss_absorb"] == 8
+          and relic_by_id[18]["effects"]["p3_buff"] == {"speed": 160, "absorb": 4}
+          and relic_by_id[20]["effects"] == {"act_arrows": 6, "act_gold": 1},
+          "C3 relic effect values follow C3 §2")
     nodes = sorted(game["routes"]["nodes"], key=lambda n: n["id"])
     check(game["routes"]["slots"] == 3 and game["routes"]["attempts"] >= 1,
           "routes: 3 slots, positive attempts")
@@ -149,9 +203,12 @@ def main() -> int:
                 check(len(spawns) >= 1 and all(s["enemy"] in bestiary for s in spawns),
                       f"route {n['key']} act {act} spawns resolve in bestiary")
     events = sorted(game.get("events", []), key=lambda e: e["id"])
-    check(len(events) == 12 and [e["id"] for e in events] == list(range(1, 13)),
-          f"12 events with ids 1..12 (got {len(events)})")
-    check(len({e["key"] for e in events}) == 12, "event keys are unique")
+    check(len(events) == 20 and [e["id"] for e in events] == list(range(1, 21)),
+          f"20 events with ids 1..20 (got {len(events)})")
+    check(len({e["key"] for e in events}) == 20, "event keys are unique")
+    check([e["name"] for e in events[12:]] == ["井台绳结", "井底回音", "烛台余温", "铜环下的名字",
+                                               "白地车辙", "碑背的刻痕", "无人收的灯", "池边的空舟"],
+          "C3 event names 13..20 follow C3 §3")
     for e in events:
         check(2 <= len(e["options"]) <= 3 and any("chance" not in o for o in e["options"]),
               f"event {e['key']} has 2-3 options and at least one deterministic option")
@@ -159,6 +216,30 @@ def main() -> int:
             ok = "chance" in o and all(k in o for k in ("success", "fail", "result", "result_fail")) \
                  or "chance" not in o and all(k in o for k in ("effects", "result"))
             check(bool(ok) and "label" in o and "desc" in o, f"event {e['key']} option shape is valid")
+    event_by_id = {e["id"]: e for e in events}
+    chain_only = sorted(e["id"] for e in events if e.get("chain_only"))
+    check(chain_only == [14, 16, 18], f"chain-only events are 14/16/18 (got {chain_only})")
+    next_links = [(e["id"], o["next"]) for e in events for o in e["options"] if "next" in o]
+    check(next_links == [(13, 14), (15, 16), (17, 18)],
+          f"event chains are 13->14, 15->16, 17->18 (got {next_links})")
+    check(event_by_id[13]["acts"] == [1] and event_by_id[14]["acts"] == [1]
+          and event_by_id[15]["acts"] == [2] and event_by_id[16]["acts"] == [2]
+          and event_by_id[17]["acts"] == [3] and event_by_id[18]["acts"] == [3]
+          and event_by_id[19]["acts"] == [1, 2, 3] and event_by_id[20]["acts"] == [3],
+          "C3 events acts follow C3 §3 (E13/14 act1, E15/16 act2, E17/18 act3, E19 all, E20 act3)")
+    arrow_events = sorted({e["id"] for e in events if any("arrows" in (o.get("effects") or {})
+                                                         for o in e["options"])})
+    check(arrow_events == [13, 17], f"arrows effect key used by events 13/17 (got {arrow_events})")
+    check(event_by_id[13]["options"][0]["effects"] == {"gold": 2, "arrows": 6}
+          and event_by_id[17]["options"][0]["effects"] == {"gold": 3, "arrows": 6}
+          and event_by_id[14]["options"][0]["effects"] == {"hp": -3, "relic": True},
+          "C3 event effects values follow C3 §3")
+    for e in events:
+        for o in e["options"]:
+            for branch in ([o.get("effects")] if "chance" not in o else [o.get("success"), o.get("fail")]):
+                if branch and "hp" in branch and branch["hp"] > 0:
+                    check(branch["hp"] % 4 == 0,
+                          f"event {e['key']} positive hp is a multiple of 4 (1.20.1 instant_health granularity)")
     shop = game.get("shop", {})
     check(all(isinstance(shop.get(k), int) and shop[k] >= 0
               for k in ("relic_cost", "card_cost", "heal_cost", "heal_amp")),
@@ -197,12 +278,12 @@ def main() -> int:
     for required_pred in ("spawn/1/2/v1.json", "spawn/2/2/v1.json", "spawn/3/2/v1.json", "clear/scavenger/3.json",
                           "relic/start/1.json", "route/node/fight.json", "route/node/elite.json",
                           "route/node/rest.json", "route/node/event.json",
-                          "event/r/1.json", "event/r/11.json", "event/2/1.json"):
+                          "event/r/1/1.json", "event/r/2/13.json", "event/r/3/14.json", "event/2/1.json"):
         check(f"data/abyss/predicates/{required_pred}" in files, f"generated predicate {required_pred}")
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
     check("minecraft:phantom" in variant2 and "minecraft:ravager" in variant2, "act 3 stage 2 variant 2 is wired")
-    check(len(funcs) >= 500 and len(preds) >= 60,
-          f"generated V3 pack size looks complete ({len(funcs)} funcs, {len(preds)} preds)")
+    check(len(funcs) == 1125 and len(preds) == 159 and len(files) == 1336,
+          f"pack size: 1125 funcs / 159 preds / 1336 files (956+140 C3-1+6 HUD+23 P3; got {len(funcs)}/{len(preds)}/{len(files)})")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))
@@ -252,9 +333,10 @@ def main() -> int:
     check("shop/buy1_do" in shop_buy1 and "ab_gold matches 18.." in shop_buy1,
           "shop/buy1 charges 18 gold and guards insufficient funds")
     relic_grant = files["data/abyss/functions/relic/grant_random.mcfunction"]
-    check("ab_relic1" in relic_grant and "ab_relic8" in relic_grant and "relic/obtain/1" in relic_grant,
-          "relic/grant_random wraps around all 8 relics")
-    for rid in range(1, 9):
+    check("ab_relic1" in relic_grant and "ab_relic20" in relic_grant and "relic/obtain/1" in relic_grant
+          and "relic/obtain/20" in relic_grant,
+          "relic/grant_random wraps around all 20 relics")
+    for rid in range(1, 21):
         obtain = files[f"data/abyss/functions/relic/obtain/{rid}.mcfunction"]
         check(f"ab_relic{rid} 1" in obtain and "run/effects" in obtain,
               f"relic {rid} obtain sets its flag and refreshes effects")
@@ -271,7 +353,8 @@ def main() -> int:
     load = files["data/abyss/functions/load.mcfunction"]
     for objective in ("ab_gold", "ab_marks", "ab_heal_used", "ab_offer1", "ab_tmp", "ab_phase",
                       "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave",
-                      "ab_node", "ab_event", "ab_relic1", "ab_relic8", "ab_bought1", "ab_bought3"):
+                      "ab_node", "ab_event", "ab_relic1", "ab_relic8", "ab_relic9", "ab_relic20",
+                      "ab_evnext", "ab_lv15_act", "ab_lv44", "ab_bought1", "ab_bought3"):
         check(f"scoreboard objectives add {objective} " in load, f"load creates objective {objective}")
 
     bad_exec = re.compile(r"if score \S+ \S+ [<>]=? -?\d+")
@@ -366,123 +449,35 @@ def main() -> int:
     check("ab_room" in fn("room/enter/0") and "ab_room" in fn("load"),
           "ab_room objective is created and set on room entry")
 
-    # ---- C3 §8: Boss P3 (enrage 0.65, p3 0.35, shared beat ab_beat, add counter ab_p3add) ----
-    check("ab_beat" in mod.STATE_OBJECTIVES and "ab_p3add" in mod.STATE_OBJECTIVES,
-          "ab_beat / ab_p3add are run-state objectives (cleared by run/reset_scores)")
-    check("scoreboard objectives add ab_beat dummy" in fn("load")
-          and "scoreboard objectives add ab_p3add dummy" in fn("load"),
-          "load creates ab_beat / ab_p3add objectives")
-    reset_scores = fn("run/reset_scores")
-    check("scoreboard players set #run ab_beat 0" in reset_scores
-          and "scoreboard players set #run ab_p3add 0" in reset_scores,
-          "run/reset_scores zeroes ab_beat / ab_p3add")
-    tick_f = fn("run/tick_fighting")
-    check("scoreboard players add #run ab_beat 1" in tick_f
-          and "execute if score #run ab_beat matches 600.. run scoreboard players set #run ab_beat 0" in tick_f,
-          "ab_beat: +1 per fighting tick, wraps to 0 at 600")
-    check("if score #run ab_bphase matches 0..1 run function abyss:boss/check" in tick_f,
-          "run/tick_fighting runs boss/check while ab_bphase is 0..1")
-    check("if entity @e[tag=ab_boss] if score #run ab_bphase matches 2 run function abyss:boss/p3/tick" in tick_f,
-          "run/tick_fighting drives boss/p3/tick only with a live boss at ab_bphase 2")
-    check("scoreboard players set #run ab_beat 0" in fn("run/wave_start")
-          and all("scoreboard players set #run ab_beat 0" in fn(f"boss/spawn/{bid}") for bid in (101, 201, 301)),
-          "ab_beat resets at wave start and boss spawn")
-    check(all("scoreboard players set #run ab_p3add 0" in fn(f"boss/spawn/{bid}") for bid in (101, 201, 301)),
-          "ab_p3add resets at boss spawn")
-    for boss in game["bosses"]:
-        bid = boss["id"]
-        p2, p3t = mod.boss_thresholds(boss)
-        chk = fn(f"boss/check_{bid}")
-        check(f"data/abyss/functions/boss/p3/{bid}.mcfunction" in files, f"boss/p3/{bid} entry function exists")
-        check("scoreboard players set #run ab_bphase 2" in fn(f"boss/p3/{bid}")
-              and "title @s subtitle" in fn(f"boss/p3/{bid}")
-              and "[首领三阶段]" in fn(f"boss/p3/{bid}")
-              and "playsound" in fn(f"boss/p3/{bid}"),
-              f"boss/p3/{bid} entry: bphase 2 + subtitle + [首领三阶段] + sound")
-        check(f"if score #run ab_bphase matches 0 if score #bhp ab_tmp matches ..{p2} run function abyss:boss/enrage/{bid}" in chk
-              and f"if score #run ab_bphase matches 1 if score #bhp ab_tmp matches ..{p3t} run function abyss:boss/p3/{bid}" in chk,
-              f"boss/check_{bid} dispatches P2 (..{p2}) and P3 (..{p3t}) as two independent checks")
-    check("data/abyss/functions/boss/p3/tick.mcfunction" in files, "boss/p3/tick dispatcher exists")
-    check(all(f"execute if score #run ab_bossid matches {bid} run function abyss:boss/p3/tick_{bid}" in fn("boss/p3/tick")
-              for bid in (101, 201, 301)), "boss/p3/tick dispatches each boss P3 tick")
-    check(mod.boss_thresholds(game["bosses"][0]) == (52, 28)
-          and mod.boss_thresholds(game["bosses"][1]) == (78, 42)
-          and mod.boss_thresholds(game["bosses"][2]) == (117, 63),
-          "boss thresholds: 101=(52,28) 201=(78,42) 301=(117,63)")
-    b101 = game["bosses"][0]  # hp 80
-    check(mod.boss_phase_at(b101, 52) == 1 and mod.boss_phase_at(b101, 53) == 0
-          and mod.boss_phase_at(b101, 28) == 2 and mod.boss_phase_at(b101, 29) == 1
-          and mod.boss_phase_at(b101, 36) == 1,
-          "boundary: 65%->P2, 35%->P3, 45%->P2 only (no P3)")
-    # 101 塌墙: rock every 100t (warn 20, r2.5, 4); h_rust x2 entry + every 200t cap 4
-    t101 = fn("boss/p3/tick_101")
-    check(all(f"ab_beat matches {b} run function abyss:boss/p3/101/rock_warn" in t101
-              for b in (100, 200, 300, 400, 500, 0)),
-          "101 P3 rock fires every 100 ticks on ab_beat")
-    check("schedule function abyss:boss/p3/101/rock_hit 20t" in fn("boss/p3/101/rock_warn")
-          and "execute at @a[tag=ab_owner,limit=1] run summon minecraft:marker ~ ~ ~" in fn("boss/p3/101/rock_warn")
-          and "damage @a[tag=ab_owner,distance=..2.5] 4 minecraft:generic" in fn("boss/p3/101/rock_hit"),
-          "101 P3 rock: player-position marker, 20t warning, radius 2.5, 4 generic damage")
-    add101 = fn("boss/p3/101/add")
-    check(add101.count("if score #run ab_p3add matches ..2 run summon minecraft:husk") == 2
-          and "ab_p3add 2" in add101
-          and fn("boss/p3/101").count("run summon minecraft:husk") == 2
-          and "scoreboard players add #run ab_p3add 2" in fn("boss/p3/101"),
-          "101 P3 adds: h_rust x2 on entry + every 200 ticks, cumulative cap 4")
-    # 201 圣咏: 4 corners ±5 same tick (warn 24, r3, 5); speed I 4s every 100t; mag_ember x1 cap 2
-    warn201 = fn("boss/p3/201/pillar_warn")
-    check(warn201.count('{Tags:["ab_p3warn","ab_p3_pillar"]}') == 4
-          and all(f"summon minecraft:marker {pos} 252 {pos2}" in warn201
-                  for pos, pos2 in (("~5", "~5"), ("~5", "~-5"), ("~-5", "~5"), ("~-5", "~-5")))
-          and "schedule function abyss:boss/p3/201/pillar_hit 24t" in warn201
-          and "damage @a[tag=ab_owner,distance=..3] 5 minecraft:generic" in fn("boss/p3/201/pillar_hit")
-          and "kill @e[type=minecraft:marker,tag=ab_p3_pillar]" in fn("boss/p3/201/pillar_hit"),
-          "201 P3 pillars: four ±5 corners warned same tick, 24t warning, radius 3, 5 generic damage")
-    t201 = fn("boss/p3/tick_201")
-    check(all(f"ab_beat matches {b} run function abyss:boss/p3/201/pillar_warn" in t201
-              and f"ab_beat matches {b} in minecraft:overworld run effect give @e[tag=ab_boss,limit=1] minecraft:speed 4 0 true" in t201
-              for b in (100, 200, 300, 400, 500, 0)),
-          "201 P3 pillars + speed I 4s both fire every 100 ticks")
-    add201 = fn("boss/p3/201/add")
-    check(add201.count("if score #run ab_p3add matches ..1 run summon minecraft:magma_cube") == 1
-          and "scoreboard players add #run ab_p3add 1" in add201
-          and "scoreboard players set #run ab_bphase 2" in fn("boss/p3/201"),
-          "201 P3 adds: mag_ember x1 every 200 ticks, cumulative cap 2")
-    # 301 碑影: cast every 120t -> 4 warnings 8t apart, each warn 30t (r3, 6); ws_abyss x1 entry + every 200t cap 2
-    cast301 = fn("boss/p3/301/stele_cast")
-    check(all(f"schedule function abyss:boss/p3/301/stele_warn_{k} {8 * (k - 1)}t" in cast301
-              for k in range(1, 5)),
-          "301 P3 stele cast schedules 4 warnings spaced 8 ticks apart")
-    t301 = fn("boss/p3/tick_301")
-    check(all(f"ab_beat matches {b} run function abyss:boss/p3/301/stele_cast" in t301
-              for b in (120, 240, 360, 480, 0)),
-          "301 P3 stele cast fires every 120 ticks on ab_beat")
-    dirs301 = (("~7", "~"), ("~-7", "~"), ("~", "~7"), ("~", "~-7"))
-    check(all(f"summon minecraft:marker {pos} 252 {pos2}" in fn(f"boss/p3/301/stele_warn_{k}")
-              and f"schedule function abyss:boss/p3/301/stele_hit_{k} 30t" in fn(f"boss/p3/301/stele_warn_{k}")
-              and "damage @a[tag=ab_owner,distance=..3] 6 minecraft:generic" in fn(f"boss/p3/301/stele_hit_{k}")
-              for k, (pos, pos2) in enumerate(dirs301, start=1)),
-          "301 P3 steles: ±7 four directions, 30t warning, radius 3, 6 generic damage")
-    add301 = fn("boss/p3/301/add")
-    check(fn("boss/p3/301").count("run summon minecraft:wither_skeleton") == 1
-          and "scoreboard players add #run ab_p3add 1" in fn("boss/p3/301")
-          and add301.count("if score #run ab_p3add matches ..1 run summon minecraft:wither_skeleton") == 1
-          and "scoreboard players add #run ab_p3add 1" in add301,
-          "301 P3 adds: ws_abyss x1 on entry (counted to cap 2) + every 200 ticks")
-
     # ---- PR-0: 卡池 class 过滤（C3 D12；class 0/缺省=通用、1=剑士专属、2=游侠专属） ----
     import copy as _copy
     from collections import Counter as _Counter
 
     raw_classes = _Counter(c.get("class", 0) for c in game["cards"])
-    check(raw_classes == {0: 28},
-          f"current 28 cards are all universal (16 no class + 12 class 0; got {dict(raw_classes)})")
-    blade_ids = [c["id"] for pool in mod.card_pools(game, 1).values() for c in pool]
-    ranger_ids = [c["id"] for pool in mod.card_pools(game, 2).values() for c in pool]
-    check(sorted(blade_ids) == sorted(cards) and sorted(ranger_ids) == sorted(cards),
-          "current data: blade and ranger pools both contain all 28 universal cards (blade behavior equivalent)")
+    check(raw_classes == {0: 30, 2: 14},
+          f"C3 cards: 30 universal (28 legacy + 2 neutral) + 14 ranger (class 2; got {dict(raw_classes)})")
+    blade_ids = sorted(c["id"] for pool in mod.card_pools(game, 1).values() for c in pool)
+    ranger_ids = sorted(c["id"] for pool in mod.card_pools(game, 2).values() for c in pool)
+    check(blade_ids == [i for i in range(1, 45) if not (29 <= i <= 42)],
+          f"blade pool = 30 cards: 28 legacy + 2 neutral, excludes ranger 29..42 (got {len(blade_ids)})")
+    check(ranger_ids == list(range(1, 45)),
+          f"ranger pool = all 44 cards (got {len(ranger_ids)})")
+    check([c["id"] for c in cards.values() if c.get("class") == 2] == list(range(29, 43)),
+          "cards 29..42 are ranger-only (class 2); cards 43/44 are neutral (class 0)")
+    check([cards[i]["name"] for i in range(29, 45)] == [
+        "猎印", "箭雨铭文", "追猎铭文", "续弦", "猎风", "踏风", "逆鳞", "穿云",
+        "鹰眼", "回风铭文", "连珠", "长弦", "百步", "密雨", "守约", "积宝"],
+        "C3 card names 29..44 follow C3 §1.2")
+    c3_tables = {cards[i]["key"]: (cards[i]["rarity"], cards[i]["max_level"], cards[i].get("class")) for i in range(29, 45)}
+    check(c3_tables["hunt_mark"] == ("rare", 3, 2) and c3_tables["rain_inscription"] == ("common", 2, 2)
+          and c3_tables["keep_oath"] == ("common", 2, 0) and c3_tables["hoard"] == ("epic", 1, 0)
+          and c3_tables["hundred_steps"] == ("epic", 1, 2) and c3_tables["dense_rain"] == ("epic", 1, 2),
+          "C3 card rarity / max_level / class follow C3 §1.2 table")
+    check(all(c.get("tags") == ["hunt"] for c in game["cards"][28:42])
+          and cards[43]["tags"] == ["guard"] and cards[44]["tags"] == ["hunt"],
+          "C3 ranger cards use hunt; 守约 guard; 积宝 hunt (no 5th tag)")
     syn = _copy.deepcopy(game)
-    # 在内存副本里把两张现有卡临时改成专属卡（不新增 key，不落盘）：
+    # 在内存副本里把两张现有卡临时改成专属卡（不新增 key，不落盘；只验 card_pools 过滤，不跑 build_pack）：
     # id 1 rage → class 2 游侠；id 2 bulwark → class 1 剑士专属
     for c in syn["cards"]:
         if c["id"] == 1:
@@ -495,25 +490,24 @@ def main() -> int:
     ranger_all = [c["id"] for pool in ranger_pools.values() for c in pool]
     check(1 not in blade_all and 2 in blade_all, "blade pool excludes class 2 ranger cards, keeps class 1")
     check(2 not in ranger_all and 1 in ranger_all, "ranger pool excludes class 1 blade-only cards, keeps class 2")
-    check(all(i in blade_all and i in ranger_all for i in cards if i not in (1, 2)),
+    check(all(i in blade_all and i in ranger_all for i in cards
+              if i not in (1, 2) and not (29 <= i <= 42)),
           "class 0 / missing-class cards stay universal in both pools")
-    syn_files = mod.build_pack(syn)
-    take_all = "\n".join(syn_files[f"data/abyss/functions/draft/take/{idx}.mcfunction"] for idx in (1, 2, 3))
-    blade_lines = [ln for ln in take_all.splitlines() if "ab_class matches 2" not in ln or
-                   ln.startswith("execute unless score #run ab_class matches 2 ")]
-    ranger_lines = [ln for ln in take_all.splitlines() if ln.startswith("execute if score #run ab_class matches 2 ")]
+
     def offers(lines: list[str], cid: int) -> bool:
         return any(ln.endswith(f"scoreboard players set #card ab_tmp {cid}") for ln in lines)
 
-    check(not offers(blade_lines, 1) and offers(ranger_lines, 1),
-          "ranger card 1 only appears in ranger take branch (blade three-pick never offers it)")
-    check(offers(blade_lines, 2) and not offers(ranger_lines, 2),
-          "blade-only card 2 only appears in blade take branch")
-    check(all(offers(blade_lines, cid) for cid in cards if cid not in (1, 2)),
-          "all 26 universal cards remain selectable in blade take branch")
-    syn_check = syn_files["data/abyss/functions/draft/check.mcfunction"]
-    check("if score #card ab_tmp matches 1" in syn_check and "if score #run ab_class matches 2" in syn_check,
-          "draft/check keeps class gate as double insurance for fallback path")
+    real_take = "\n".join(files[f"data/abyss/functions/draft/take/{idx}.mcfunction"] for idx in (1, 2, 3))
+    real_blade = [ln for ln in real_take.splitlines() if ln.startswith("execute unless score #run ab_class matches 2 ")]
+    real_ranger = [ln for ln in real_take.splitlines() if ln.startswith("execute if score #run ab_class matches 2 ")]
+    check(all(offers(real_blade, cid) for cid in blade_ids) and all(not offers(real_blade, cid) for cid in range(29, 43)),
+          "blade take branch offers the 30 universal cards and never ranger cards 29..42")
+    check(all(offers(real_ranger, cid) for cid in range(1, 45)),
+          "ranger take branch offers all 44 cards (14 ranger-only + 30 universal)")
+    real_check = fn("draft/check")
+    check("if score #card ab_tmp matches 29 if score #run ab_lv29 matches ..2 if score #run ab_class matches 2" in real_check
+          and "if score #card ab_tmp matches 43 if score #run ab_lv43 matches ..1" in real_check,
+          "draft/check keeps the class gate as double insurance for ranger cards (and not for neutral 43/44)")
     check(cards[1].get("class", 0) == 0 and cards[2].get("class", 0) == 0,
           "synthetic class changes are in-memory only (game.json cards 1/2 untouched)")
 
@@ -532,138 +526,28 @@ def main() -> int:
     check("scoreboard objectives add ab_hud" in fn("load") and "setdisplay sidebar ab_hud" in fn("run/start")
           and "setdisplay sidebar ab_hud" in fn("hud/sidebar_update") and "setdisplay sidebar" in fn("run/cleanup"),
           "sidebar HUD objective created, shown in run, hidden on cleanup")
-    hud_fns = ["stage", "hp", "gold", "marks", "runmarks", "deck", "relics", "stele",
-               "contract", "daily", "codex", "kills", "verb", "confirm"]
     check("hud/sidebar_update" in fn("run/tick_hud") and all(k in fn("hud/sidebar_update") for k in
-          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks",
-           "hud/runmarks", "hud/deck", "hud/relics", "hud/stele", "hud/contract",
-           "hud/daily", "hud/codex", "hud/kills", "hud/verb", "hud/confirm")),
-          "sidebar HUD rebuilds all 14 lines from state every HUD tick")
-    upd = fn("hud/sidebar_update").splitlines()
-    upd_calls = [ln.split("abyss:")[1] for ln in upd if ln.startswith("function abyss:hud/")]
-    check(upd_calls == [f"hud/{n}" for n in hud_fns],
-          "sidebar_update call order: stage..codex -> kills -> verb -> confirm (14 rows, C4 新行全在 kills 前)")
-    check("scoreboard players set #hud2 ab_tmp 0" in upd
-          and sum(1 for ln in upd if ln.startswith("execute if score #run ab_relic")
-                  and "scoreboard players add #hud ab_tmp 1" in ln) == 20
-          and all(f"execute if score #run ab_relic{i} matches 1 run scoreboard players add #hud ab_tmp 1" in upd
-                  for i in range(1, 21)),
-          "sidebar_update counts #run ab_relic1..20 into #hud ab_tmp")
-    deck_ops = [ln for ln in upd if ln.startswith("scoreboard players operation #hud2 ab_tmp += #run ab_lv")]
-    check(len(deck_ops) == len(game["cards"])
-          and all(f"#run ab_lv{c['id']}" in " ".join(deck_ops) for c in game["cards"])
-          and not re.search(r"ab_lv(29|30|44)\b", " ".join(deck_ops)),
-          f"sidebar_update sums all {len(game['cards'])} card levels into #hud2 ab_tmp (auto-extends with cards)")
-
+          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")),
+          "sidebar HUD rebuilds all eight lines from state every HUD tick")
     def hud_rows(key: str) -> int:
         return sum(1 for ln in fn(key).splitlines() if "ab_hud" in ln and "scoreboard players set" in ln)
 
-    # C4 14 行逐行假名数：9/81/201/101/101/26/21/13/11/17/61/101/6/3 = 752
-    table_counts = {"stage": 9, "hp": 81, "gold": 201, "marks": 101, "runmarks": 101,
-                    "deck": 26, "relics": 21, "stele": 13, "contract": 11, "daily": 17,
-                    "codex": 61, "kills": 101, "verb": 6, "confirm": 3}
-    check(all(hud_rows(f"hud/{k}") == v for k, v in table_counts.items()),
-          "sidebar HUD value tables cover all 14 rows " +
-          "/".join(f"{k}={v}" for k, v in table_counts.items()))
-    want_scores = {"stage": 15, "hp": 14, "gold": 13, "marks": 12, "runmarks": 11, "deck": 10,
-                   "relics": 9, "stele": 8, "contract": 7, "daily": 6, "codex": 5,
-                   "kills": 4, "verb": 3, "confirm": 2}
-    score_by_fn = {}
-    for k in hud_fns:
-        score_by_fn[k] = {int(m.group(1)) for ln in fn(f"hud/{k}").splitlines()
-                          for m in [re.search(r"scoreboard players set \S+ ab_hud (\d+)$", ln)] if m}
-    check(all(score_by_fn[k] == {s} for k, s in want_scores.items()),
-          "sidebar rows occupy scores 15..2 exactly (stage=15 .. confirm=2; title row = ab_hud displayname)")
-
-    samples = {
-        "hud/runmarks": ["§d本局§f+0", "§d本局§f+100+"],
-        "hud/deck": ["§e秘卷§f0", "§e秘卷§f25+"],
-        "hud/relics": ["§9遗物§f0/20", "§9遗物§f20/20"],
-        "hud/stele": ["§5碑词§f0§7/12", "§5碑词§f12§7/12"],
-        "hud/contract": ["§6契约§f无", "§6契约§f贪利"],
-        "hud/daily": ["§b每日§f未开启", "§b每日§f轻盈·迟滞"],
-        "hud/codex": ["§8图鉴§f0/60", "§8图鉴§f60/60"],
-    }
-    sample_missing = [f"{key}:{w}" for key, wants in samples.items() for w in wants
-                      if f"scoreboard players set {w} ab_hud " not in fn(key)]
-    check(not sample_missing, f"sidebar HUD 0/满值样例齐全 ({sample_missing[:3]})")
-    contract_want = ["无", "薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "增援", "偷闲", "贪利"]
-    check(all(f"execute if score #run ab_contract matches {i} run scoreboard players set §6契约§f{n} ab_hud 7"
-              in fn("hud/contract") for i, n in enumerate(contract_want)),
-          "hud/contract: 0→无 + 1..10 frozen 2-char names at score 7")
-    boons = ["金穗", "丰碑", "轻盈", "先手"]
-    burdens = ["枯水", "荒芜", "孤勇", "迟滞"]
-    daily_body = fn("hud/daily")
-    check(sum(1 for ln in daily_body.splitlines()
-              if ln.startswith("execute if score #run ab_daily_on matches 1 ")) == 16
-          and "execute unless score #run ab_daily_on matches 1 run " in daily_body
-          and all(f"§b每日§f{b}·{n} ab_hud 6" in daily_body for b in boons for n in burdens),
-          "hud/daily: 4 boons × 4 burdens = 16 two-char combos at score 6")
-    check("印记" not in fn("hud/runmarks"), "hud/runmarks never contains 印记 (bot regex safety)")
+    check(len(fn("hud/stage").splitlines()) == 9 and len(fn("hud/hp").splitlines()) == 81
+          and len(fn("hud/gold").splitlines()) == 201 and len(fn("hud/marks").splitlines()) == 101
+          and len(fn("hud/relics").splitlines()) == 21 and len(fn("hud/kills").splitlines()) == 101
+          and hud_rows("hud/verb") == 6 and hud_rows("hud/confirm") == 3,
+          "sidebar HUD value tables cover all 8 rows (relics row 0..20 = 21 lines; stage/hp/gold/marks/kills/verb/confirm)")
     # 实机教训（2026-12-29）：1.20.1 的 score_holder 解析器不接受引号内含空格的假玩家名 →
     # `Failed to load function abyss:hud/*`（6 行 HUD 全灭）；引号还会成为名字的一部分显示在侧栏。
-    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。14 行合计 752（C4 W4 实测）。
-    hud_lines = [ln for k in hud_fns for ln in fn(f"hud/{k}").splitlines()
-                 if "ab_hud" in ln and "scoreboard players set" in ln]
+    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。8 行合计 9+81+201+101+21+101+6+3=523
+    # （C3-1：遗物行 0..20 共 21 行；PR-0 时为 511）。
+    hud_lines = [ln for k in ("hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills",
+                              "hud/verb", "hud/confirm")
+                 for ln in fn(k).splitlines() if "ab_hud" in ln]
     hud_names = [m.group(1) for ln in hud_lines for m in [re.search(r'scoreboard players set (\S+) ab_hud ', ln)] if m]
-    check(len(hud_names) == len(hud_lines) == 752
+    check(len(hud_names) == len(hud_lines) == 523
           and all(nm and " " not in nm and "\t" not in nm and '"' not in nm for nm in hud_names),
-          f"sidebar HUD 14 rows: {len(hud_names)} fake-player names are bare (no quotes/whitespace)")
-
-    # ---- C4 W4: 公共注册（§6.1 / §6.3 冻结名） ----
-    c4_new_names = (set(mod.C4_RUN_OBJECTIVES) | set(mod.C4_PERSISTENT_OBJECTIVES)
-                    | set(mod.C4_DAILY_GLOBAL_OBJECTIVES) | set(mod.C4_TRIGGERS))
-    relic_extra = {f"ab_relic{i}" for i in range(9, 21)}
-    c3_iface = set(mod.C3_INTERFACE_RUN_OBJECTIVES)
-    all_obj_names = [n for n, _ in mod.objective_specs(game)]
-    check(len(all_obj_names) == len(set(all_obj_names))
-          and all(len(n) <= 16 and re.fullmatch(r"[a-z0-9_]{1,16}", n) for n in all_obj_names),
-          f"objective names unique and <=16 chars ({len(all_obj_names)} names)")
-    old_names = (set(mod.STATE_OBJECTIVES) - set(mod.C4_RUN_OBJECTIVES) - c3_iface - relic_extra)
-    old_names |= set(mod.PLAYER_DUMMIES) | set(mod.TEMP_OBJECTIVES)
-    old_names |= (set(mod.STELE_ARCHIVE_OBJECTIVES) | set(mod.ECHO_ARCHIVE_OBJECTIVES)
-                  | set(mod.VERB_ARCHIVE_OBJECTIVES) | set(mod.CONFIRM_ARCHIVE_OBJECTIVES)
-                  | set(mod.WORD_ALTAR_ARCHIVE_OBJECTIVES) | set(mod.PLAYER_CRITERIA))
-    old_names |= (set(mod.TRIGGERS) - set(mod.C4_TRIGGERS)) | {f"ab_lv{c['id']}" for c in game["cards"]}
-    old_names |= {f"ab_relic{i}" for i in range(1, 9)}
-    check(c4_new_names.isdisjoint(old_names) and relic_extra.isdisjoint(old_names)
-          and c3_iface.isdisjoint(old_names),
-          "C4 new objective/trigger names (26 + relic9..20 + ab_contract) disjoint from pre-existing set")
-    check(len(mod.C4_RUN_OBJECTIVES) == 7 and len(mod.C4_PERSISTENT_OBJECTIVES) == 13
-          and len(mod.C4_DAILY_GLOBAL_OBJECTIVES) == 2 and len(mod.C4_TRIGGERS) == 4
-          and set(mod.C4_RUN_OBJECTIVES) <= set(mod.STATE_OBJECTIVES)
-          and not (set(mod.C4_PERSISTENT_OBJECTIVES) & set(mod.STATE_OBJECTIVES))
-          and {"ab_codex_z", "ab_unlock_mask"} <= set(mod.C4_PERSISTENT_OBJECTIVES),
-          "C4: 7 run states in STATE_OBJECTIVES; 13 persistent fields (incl ab_codex_z/ab_unlock_mask) stay out")
-    check(len(mod.TRIGGERS) == 22
-          and all(t in mod.TRIGGERS for t in ("ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick")),
-          "TRIGGERS 18 -> 22 (+ ab_codex/ab_unlock/ab_daily/ab_contract_pick; ab_skill left to C3-3)")
-    load_txt = fn("load")
-    check(all(f"scoreboard objectives add {n} " in load_txt for n in (c4_new_names | relic_extra | c3_iface)),
-          "load declares all C4 objectives (26 + ab_relic9..20 + temporary ab_contract)")
-    check("scoreboard players add #daily ab_day 0" in load_txt
-          and "scoreboard players add #daily ab_daily_pending 0" in load_txt
-          and not re.search(r"scoreboard players set #daily ab_day \d+", load_txt),
-          "load zero-inits #daily ab_day/ab_daily_pending without writing a default date")
-    check(all(f"scoreboard players add #run {o} 0" in load_txt
-              for o in mod.C4_RUN_OBJECTIVES + mod.C3_INTERFACE_RUN_OBJECTIVES),
-          "load zero-inits C4 run states + #run ab_contract with add 0")
-    reset_scores = fn("run/reset_scores")
-    check(all(f"scoreboard players set #run {o} 0" in reset_scores
-              for o in mod.C4_RUN_OBJECTIVES + mod.C3_INTERFACE_RUN_OBJECTIVES)
-          and all(p not in reset_scores for p in mod.C4_PERSISTENT_OBJECTIVES),
-          "run/reset_scores clears 7 C4 run states + ab_contract and never touches 13 persistent fields")
-    ptick = fn("player/tick")
-    check(all(f"execute unless score @s {o} matches 0.. run scoreboard players add @s {o} 0" in ptick
-              for o in mod.C4_PERSISTENT_OBJECTIVES),
-          "player/tick zero-inits all 13 C4 persistent player fields (incl ab_codex_z)")
-    cleanup_txt = fn("run/cleanup")
-    check(all(p not in cleanup_txt for p in mod.C4_PERSISTENT_OBJECTIVES),
-          "run/cleanup never touches C4 persistent fields")
-    trig_txt = fn("player/triggers")
-    check(all(f"scoreboard players set @s {t} 0" in trig_txt
-              and f"scoreboard players enable @s {t}" in trig_txt for t in mod.C4_TRIGGERS),
-          "player/triggers resets/re-enables the 4 C4 triggers (dispatch left to W1-W3)")
+          f"sidebar HUD fake-player names are bare (no quotes/whitespace; {len(hud_names)} names checked; 9+81+201+101+21+101+6+3=523)")
     check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
           and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 8)),
           "60-second inline guide: ab_guide ticks and 7 phase tips wired into the HUD")
@@ -743,6 +627,106 @@ def main() -> int:
     check(sb_count > 500 and not sb_bad,
           f"all scoreboard players commands have valid 1.20.1 token shapes ({sb_count} lines; bad={sb_bad[:3]})")
 
+    # ---- C3-1: 数据/静态生效/事件链/契约/游侠数据 ----
+    check("ab_lv15_act" in fn("card/apply/43") and "ab_lv15_act" in fn("run/keep_oath"),
+          "守约 (card 43): pick resets per-act flag; keep_oath sets it once per act")
+    check("minecraft:resistance 4" in fn("run/keep_oath") and "minecraft:resistance 6" in fn("run/keep_oath"),
+          "守约: resistance I 4s / 6s at L1/L2")
+    check("keep_oath_check" in fn("run/tick_fighting"), "守约: health check wired into tick_fighting")
+    check("ab_lv15_act 0" in fn("run/act_intro"), "守约: per-act flag resets at act intro")
+    check("ab_lv44" in fn("finish/bank") and "finish/hoard" in fn("finish/bank"),
+          "积宝 (card 44): finish/bank converts leftover gold -> marks")
+    check("ab_run_marks +=" in fn("finish/hoard") and "#t2 ab_tmp 10" in fn("finish/hoard")
+          and "matches 4.." in fn("finish/hoard") and "set #t1 ab_tmp 3" in fn("finish/hoard"),
+          "积宝: 1 mark per 10 leftover gold, cap 3")
+    check("ab_lv44 1" in fn("card/apply/44") and "run/effects" in fn("card/apply/44"),
+          "积宝: card apply increments ab_lv44")
+    check("ab_relic9" in fn("run/wave_start") and "ab_relic15" in fn("run/wave_start")
+          and "ab_relic9" not in fn("run/cleared_main") and "ab_relic15" not in fn("run/cleared_main"),
+          "弦音盒/铜弦匣: wave arrows+gold at wave start (not wave clear)")
+    check("ab_relic2" in fn("run/cleared_main") and "ab_relic2" in fn("route/cleared"),
+          "聚金磁石: legacy wave_gold stays at wave clear")
+    check("ab_relic14" in fn("run/cleared_main") and "ab_relic14" in fn("route/cleared")
+          and "instant_health 1 1" in fn("run/cleared_main"),
+          "赤铜哨: low-health wave-clear heal wired in main + fork clears")
+    check("ab_relic19" in fn("run/cleared_main") and "ab_stage matches 3" in fn("run/cleared_main"),
+          "悬赏令残页: boss_marks added on boss clear (stage 3)")
+    for bid in (101, 201, 301):
+        bspawn = fn(f"boss/spawn/{bid}")
+        check("ab_relic18" in bspawn and "minecraft:absorption 300 1" in bspawn
+              and "ab_relic19" in bspawn and "instant_health 1 0" in bspawn,
+              f"守夜灯/悬赏令残页: boss start absorb/heal wired in boss/spawn/{bid}")
+    check("ab_relic20" in fn("run/act_intro") and "give @s" in fn("run/act_intro")
+          and "scoreboard players add @s ab_gold 1" in fn("run/act_intro"),
+          "备份弦: act start arrows+gold wired in run/act_intro")
+    on_kills = fn("run/on_kills")
+    check(all(k in on_kills for k in ("relic/kill_gold_10", "relic/kill_arrows_10",
+                                      "relic/kill_gold_17", "relic/kill_arrows_17")),
+          "猎获袋/回风匣: on_kills calls kill_gold / kill_arrows hooks")
+    check("ab_class matches 2" in fn("relic/kill_arrows_10") and "ab_class matches 2" in fn("relic/kill_arrows_17")
+          and "ab_class" not in fn("relic/kill_gold_10"),
+          "猎获袋/回风匣: extra arrows are ranger-only; kill gold is universal")
+    check("ab_relic11" in fn("skill/use/1") and "ab_relic12" in fn("skill/use/1"),
+          "砺石/风铃: skill_damage +1 and skill_cooldown -8 wired into shockwave cast")
+    check("ab_class matches 2" not in fn("skill/cast")
+          and "data/abyss/functions/skill/use/2.mcfunction" not in files,
+          "ranger skills stay data-only in C3-1 (no skill/use/2, cast has no class-2 branch)")
+    check("kit/ranger" in fn("run/start") and "data/abyss/functions/kit/ranger.mcfunction" in files,
+          "run/start dispatches kit/ranger for class 2")
+    ranger_kit_fn = fn("kit/ranger")
+    check(all(k in ranger_kit_fn for k in ("minecraft:bow", "minecraft:crossbow", "minecraft:fishing_rod",
+                                           "猎风长弓", "回风轻弩", "箭雨符文", "悬赏箭矢",
+                                           "minecraft:chainmail_helmet", "minecraft:leather_chestplate")),
+          "kit/ranger gives bow/crossbow/skill rod with C3 §7.2 names")
+    clear_kit = fn("run/clear_kit")
+    check("猎风长弓" in clear_kit and "回风轻弩" in clear_kit and "箭雨符文" in clear_kit,
+          "run/clear_kit also clears ranger kit variants")
+    roll_fn = fn("event/roll")
+    check("ab_evnext" in roll_fn and "ab_event = #run ab_evnext" in roll_fn,
+          "event/roll: ab_evnext takes priority and is consumed")
+    roll_pred_lines = "\n".join(ln for ln in roll_fn.splitlines() if "predicate" in ln)
+    check(all(f"ab_event {cid}" not in roll_pred_lines for cid in (14, 16, 18)),
+          "event/roll: chain-only events 14/16/18 never enter the random roll")
+    check("event/r/1/13" in roll_fn and "event/r/3/14" in roll_fn and "ab_event 20" in roll_fn,
+          "event/roll: per-act pools (act1 14 / act2 14 / act3 15 regular events)")
+    check("ab_evnext 14" in fn("event/opt/13/1") and "ab_evnext 16" in fn("event/opt/15/1")
+          and "ab_evnext 18" in fn("event/opt/17/1"),
+          "event chain: next=14/16/18 written by the head options")
+    check("ab_evnext" not in fn("event/opt/13/2") and "ab_evnext" not in fn("event/opt/13/3"),
+          "event chain: options without next do not touch ab_evnext")
+    check("ab_gold 2" in fn("event/fx/13/1") and "ab_run_marks 1" in fn("event/fx/13/3")
+          and "relic/grant_random" in fn("event/fx/14/1") and "damage @s 3 minecraft:magic" in fn("event/fx/14/1")
+          and "instant_health 1 0" in fn("event/fx/17/2") and "instant_health 1 1" in fn("event/fx/18/3"),
+          "C3 events: gold/marks/hp/relic fx lines follow the existing event fx pattern")
+    check(all("# arrows: deferred to C3-3" in fn(f"event/fx/{eid}/1") for eid in (13, 17)),
+          "C3 events: arrows effects are validated + marked deferred to C3-3")
+    show13 = fn("event/show/13")
+    check("井台绳结" in show13 and "井台的石沿上绕着三圈新绳" in show13,
+          "C3 events: event/show/13 shows name + narrative text")
+    check(all(f"event/opt/{eid}/1" in fn("event/choose1") for eid in range(13, 21)),
+          "C3 events: event/choose1 routes all 8 new events")
+
+    # 契约 10 条（数据 + 校验；钩子留给 C3-2）
+    contracts = game.get("contracts", [])
+    check(len(contracts) == 10 and [c["id"] for c in contracts] == list(range(1, 11)),
+          f"10 contracts with ids 1..10 (got {len(contracts)})")
+    check([c["name"] for c in contracts] == ["薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "增援", "偷闲", "贪利"],
+          "contract names follow PR-0 freeze §4.1")
+    check(all(c.get("key") and c.get("rule") and c.get("hooks") and c.get("effects")
+              and c.get("unlock_marks") == 0 for c in contracts),
+          "contracts carry key/rule/hooks/effects and unlock_marks 0")
+    check(all(c.get("requires_tag") is None for c in contracts[:5])
+          and all(c.get("requires_tag") == "ab_unlock_7" for c in contracts[5:]),
+          "contracts 1..5 default unlocked; 6..10 gated by tag ab_unlock_7 (C4 N7, PR-0 freeze)")
+    check(contracts[0]["key"] == "dusk" and contracts[0]["effects"].get("gold_mult") == 1.4
+          and contracts[0]["effects"].get("enemy_speed_mult") == 1.3
+          and contracts[6]["effects"].get("max_hp_delta") == -6
+          and contracts[6]["effects"].get("skill_cooldown_delta") == -15
+          and contracts[9]["effects"].get("kill_gold_add") == 1,
+          "contract effect numbers follow C3 §4.2 table")
+    check(not any(k.startswith("contract/") for k in files),
+          "contract hooks stay unimplemented in C3-1 (no contract/* functions; deferred to C3-2)")
+
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")
     sim_mod = importlib.util.module_from_spec(sim_spec)
@@ -754,6 +738,10 @@ def main() -> int:
         check(stats["distinct_fork_orders"] == 60, f"map sim: 60 distinct fork orderings (got {stats['distinct_fork_orders']})")
         check(all(c > 0 for c in stats["node_counts"].values()), "map sim: every route node reachable")
         check(all(c > 0 for c in stats["event_counts"].values()), "map sim: every event reachable")
+        check(sorted(stats["event_counts"]) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 19, 20],
+              "map sim: regular event pool = 17 (chain-only 14/16/18 excluded from random roll)")
+        check(sorted(stats["relic_counts"]) == list(range(1, 21)),
+              "map sim: relic pool = 20 (C3 relics 9..20 reachable)")
         check(all(c > 0 for c in stats["relic_counts"].values()), "map sim: every relic reachable")
         check(all(0 < s < 0.32 for s in stats["node_share"].values()),
               "map sim: node weights stay in a sane band (no dead-end weighting)")

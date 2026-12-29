@@ -27,3 +27,19 @@ execute if score #card ab_tmp matches 25 if score #run ab_lv25 matches ..2 run s
 execute if score #card ab_tmp matches 26 if score #run ab_lv26 matches ..1 run scoreboard players set #ok ab_tmp 1
 execute if score #card ab_tmp matches 27 if score #run ab_lv27 matches ..0 run scoreboard players set #ok ab_tmp 1
 execute if score #card ab_tmp matches 28 if score #run ab_lv28 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 29 if score #run ab_lv29 matches ..2 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 30 if score #run ab_lv30 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 31 if score #run ab_lv31 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 32 if score #run ab_lv32 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 33 if score #run ab_lv33 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 34 if score #run ab_lv34 matches ..2 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 35 if score #run ab_lv35 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 36 if score #run ab_lv36 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 37 if score #run ab_lv37 matches ..2 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 38 if score #run ab_lv38 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 39 if score #run ab_lv39 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 40 if score #run ab_lv40 matches ..1 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 41 if score #run ab_lv41 matches ..0 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 42 if score #run ab_lv42 matches ..0 if score #run ab_class matches 2 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 43 if score #run ab_lv43 matches ..1 run scoreboard players set #ok ab_tmp 1
+execute if score #card ab_tmp matches 44 if score #run ab_lv44 matches ..0 run scoreboard players set #ok ab_tmp 1

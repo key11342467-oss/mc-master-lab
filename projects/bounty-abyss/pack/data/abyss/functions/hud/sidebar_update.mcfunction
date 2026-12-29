@@ -50,6 +50,22 @@ scoreboard players operation #hud2 ab_tmp += #run ab_lv25
 scoreboard players operation #hud2 ab_tmp += #run ab_lv26
 scoreboard players operation #hud2 ab_tmp += #run ab_lv27
 scoreboard players operation #hud2 ab_tmp += #run ab_lv28
+scoreboard players operation #hud2 ab_tmp += #run ab_lv29
+scoreboard players operation #hud2 ab_tmp += #run ab_lv30
+scoreboard players operation #hud2 ab_tmp += #run ab_lv31
+scoreboard players operation #hud2 ab_tmp += #run ab_lv32
+scoreboard players operation #hud2 ab_tmp += #run ab_lv33
+scoreboard players operation #hud2 ab_tmp += #run ab_lv34
+scoreboard players operation #hud2 ab_tmp += #run ab_lv35
+scoreboard players operation #hud2 ab_tmp += #run ab_lv36
+scoreboard players operation #hud2 ab_tmp += #run ab_lv37
+scoreboard players operation #hud2 ab_tmp += #run ab_lv38
+scoreboard players operation #hud2 ab_tmp += #run ab_lv39
+scoreboard players operation #hud2 ab_tmp += #run ab_lv40
+scoreboard players operation #hud2 ab_tmp += #run ab_lv41
+scoreboard players operation #hud2 ab_tmp += #run ab_lv42
+scoreboard players operation #hud2 ab_tmp += #run ab_lv43
+scoreboard players operation #hud2 ab_tmp += #run ab_lv44
 function abyss:hud/stage
 function abyss:hud/hp
 function abyss:hud/gold

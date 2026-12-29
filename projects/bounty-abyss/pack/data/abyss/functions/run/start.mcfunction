@@ -15,6 +15,7 @@ scoreboard players operation #run ab_class = @s ab_class
 function abyss:run/clear_kit
 function abyss:run/clear_run_effects
 execute if score #run ab_class matches 1 run function abyss:kit/blade
+execute if score #run ab_class matches 2 run function abyss:kit/ranger
 execute in minecraft:overworld run tp @s 1917.5 252.0 2093.5 0 0
 effect give @s minecraft:instant_health 1 20 true
 scoreboard players set @s ab_use 0

@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"烛台余温","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"长厅尽头的烛台还留着一点热气，蜡油顺着铜沿淌成一堆。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"添一截新烛","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 2 金币，回复 8 生命；随后进入下一段。"}}]
+tellraw @s [{"text":"        失去 2 金币，回复 8 生命；随后进入下一段。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"数一遍烛台","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 2 枚印记。"}}]
+tellraw @s [{"text":"        获得 2 枚印记。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"取走半截残烛","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 3 金币。"}}]
+tellraw @s [{"text":"        获得 3 金币。","color":"gray"}]

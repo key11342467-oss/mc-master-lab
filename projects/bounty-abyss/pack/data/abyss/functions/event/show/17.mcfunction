@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"白地车辙","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"白地上两道车辙一直伸进林子里，辙沟里积着浅浅的水。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"顺着车辙走","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 3 金币与 6 支箭；随后进入下一段。"}}]
+tellraw @s [{"text":"        获得 3 金币与 6 支箭；随后进入下一段。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"掬一捧辙沟水","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"回复 4 生命。"}}]
+tellraw @s [{"text":"        回复 4 生命。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"横穿白地","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 2 生命，获得 6 金币。"}}]
+tellraw @s [{"text":"        失去 2 生命，获得 6 金币。","color":"gray"}]

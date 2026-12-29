@@ -76,6 +76,10 @@ STATE_OBJECTIVES = [
     "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next", "ab_bgm", "ab_guide",
     # B8 裂缝回廊：未选的两条岔路（ab_rift1/2）、当前选择、正在打的裂缝战斗、裂缝奇遇/商店标记、菜单闸门
     "ab_rift1", "ab_rift2", "ab_rift_sel", "ab_rift_fight", "ab_rift_on", "ab_rift_gate",
+    # C3-1：事件链下一段（ab_evnext，PR-0 冻结名）、守约每幕一次标记（ab_lv15_act，PR-0 冻结名）、遗物 9..20 旗标
+    "ab_evnext", "ab_lv15_act",
+    "ab_relic9", "ab_relic10", "ab_relic11", "ab_relic12", "ab_relic13", "ab_relic14",
+    "ab_relic15", "ab_relic16", "ab_relic17", "ab_relic18", "ab_relic19", "ab_relic20",
 ]
 # B2 碑林：运行态追踪（随 run/reset_scores 清零）+ 档案分数（objective ab_stele，跨局保留）
 STELE_STATE_OBJECTIVES = [
@@ -643,13 +647,20 @@ def validate_config(game: dict) -> None:
 
 
 V3_RELIC_EFFECTS = {"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp",
-                    "act_gold", "reroll_discount", "kill_heal"}
+                    "act_gold", "reroll_discount", "kill_heal",
+                    # C3-1 新遗物效果键（C3 §2）：静态项在 build 里接线，动态项仅数据/校验
+                    "wave_arrows", "kill_gold", "kill_arrows", "skill_damage", "mark_duration",
+                    "mark_damage", "low_wave_heal", "arrow_refill", "boss_absorb", "p3_buff",
+                    "boss_marks", "boss_heal", "act_arrows"}
+# C3-1 结构化遗物效果（字典值，由 validate_c3_data 校验形状）
+C3_RELIC_DICT_EFFECTS = {"kill_gold", "kill_arrows", "low_wave_heal", "arrow_refill", "p3_buff"}
 V3_NODE_KEYS = {1: "fight", 2: "elite", 3: "rest", 4: "event", 5: "shop"}
 V3_NODE_REWARDS = {"gold", "marks", "relic", "heal_amp"}
 V3_CHAT_COLORS = {"red", "blue", "green", "yellow", "purple", "pink", "white", "gold", "aqua",
                   "light_purple", "gray", "dark_gray", "dark_green", "dark_aqua", "dark_red",
                   "dark_purple", "dark_blue", "black"}
-V3_EVENT_FX = {"gold", "hp", "marks", "relic", "card"}
+# C3 §3：事件新效果键 arrows（给箭）；运行时由 C3-3 接（C3-1 只做数据/校验）
+V3_EVENT_FX = {"gold", "hp", "marks", "relic", "card", "arrows"}
 
 
 def _validate_event_fx(event_key: str, fx: dict) -> None:
@@ -659,8 +670,12 @@ def _validate_event_fx(event_key: str, fx: dict) -> None:
         if k in ("relic", "card"):
             _require(v is True, f"event {event_key} {k} must be true")
         elif k == "hp":
+            # 正数回血受 1.20.1 instant_health 4 HP 粒度约束（4 的倍数）；负数扣血走 /damage，任意非零整数
             _require(isinstance(v, int) and not isinstance(v, bool) and v != 0 and (v < 0 or v % 4 == 0),
                      f"event {event_key} bad hp {v}")
+        elif k == "arrows":
+            _require(isinstance(v, int) and not isinstance(v, bool) and v > 0,
+                     f"event {event_key} bad arrows {v}")
         else:
             _require(isinstance(v, int) and not isinstance(v, bool) and v != 0,
                      f"event {event_key} bad {k} {v}")
@@ -668,9 +683,9 @@ def _validate_event_fx(event_key: str, fx: dict) -> None:
 
 def validate_v3(game: dict) -> None:
     relics = game["relics"]
-    _require(len(relics) == 8, "V3 defines exactly 8 relics")
-    _require([r["id"] for r in relics] == list(range(1, 9)), "relic ids must be 1..8 in order")
-    _require(len({r["key"] for r in relics}) == 8, "duplicate relic keys")
+    _require(len(relics) == 20, "V3 + C3 defines exactly 20 relics")
+    _require([r["id"] for r in relics] == list(range(1, 21)), "relic ids must be 1..20 in order")
+    _require(len({r["key"] for r in relics}) == 20, "duplicate relic keys")
     for r in relics:
         for key in ("id", "key", "name", "desc", "effects"):
             _require(key in r, f"relic {r.get('id')} missing {key}")
@@ -682,6 +697,8 @@ def validate_v3(game: dict) -> None:
                 _require(isinstance(v, dict) and isinstance(v.get("every"), int) and v["every"] >= 1
                          and isinstance(v.get("heal_amp"), int) and v["heal_amp"] >= 0,
                          f"relic {r['key']} bad kill_heal")
+            elif k in C3_RELIC_DICT_EFFECTS:
+                pass  # C3-1：形状在 validate_c3_data 里校验
             else:
                 _require(isinstance(v, (int, float)) and v >= 0, f"relic {r['key']} bad effect value {k}")
     routes = game["routes"]
@@ -713,9 +730,9 @@ def validate_v3(game: dict) -> None:
                              f"route node {n['key']} unknown enemy {spawn.get('enemy')}")
                     _require(int(spawn.get("count", 1)) >= 1, "route spawn count must be >= 1")
     events = game["events"]
-    _require(len(events) == 12, "V3 defines exactly 12 events")
-    _require([e["id"] for e in events] == list(range(1, 13)), "event ids must be 1..12 in order")
-    _require(len({e["key"] for e in events}) == 12, "duplicate event keys")
+    _require(len(events) == 20, "V3 + C3 defines exactly 20 events")
+    _require([e["id"] for e in events] == list(range(1, 21)), "event ids must be 1..20 in order")
+    _require(len({e["key"] for e in events}) == 20, "duplicate event keys")
     for e in events:
         for key in ("id", "key", "name", "text", "options"):
             _require(key in e, f"event {e.get('id')} missing {key}")
@@ -744,6 +761,289 @@ def validate_v3(game: dict) -> None:
     _require(isinstance(world, dict), "world must be an object")
     for problem in gen_world.validate_world_config(world):
         _require(False, f"world: {problem}")
+    validate_c3_data(game)
+
+
+# --------------------------------------------------------------------------- C3-1 data layer
+
+C3_CONTRACT_TAGS = {6: "ab_unlock_7", 7: "ab_unlock_7", 8: "ab_unlock_7", 9: "ab_unlock_7", 10: "ab_unlock_7"}
+C3_CONTRACT_KEYS = {1: "dusk", 2: "bounty", 3: "poverty", 4: "hunt", 5: "revive",
+                    6: "reward", 7: "light", 8: "reinforce", 9: "idle", 10: "greed"}
+C3_CONTRACT_NAMES = {1: "薄暮", 2: "丰饶", 3: "贫困", 4: "猎杀", 5: "复苏",
+                     6: "重赏", 7: "轻装", 8: "增援", 9: "偷闲", 10: "贪利"}
+C3_RELIC_KEYS_NEW = ("string_box", "hunt_bag", "whetstone", "wind_chime", "eagle_feather",
+                     "bronze_whistle", "bronze_string_box", "mark_nail", "gale_box", "night_lamp",
+                     "bounty_fragment", "backup_string")
+C3_RANGER_SKILL_KEYS = ("arrow_rain", "stalk_arrow", "pierce_cloud", "return_wind")
+C3_SKILL_TRIGGERS = {"ab_use", "ab_shot", "ab_bolt", "ab_skill"}
+C3_SKILL_CD_SLOTS = {"ab_cd", "ab_cd2", "ab_cd3", "ab_cd4"}
+C3_EVENT_KEYS_ORDER = ("well_knot", "well_echo", "candle_warmth", "ring_name",
+                       "white_ruts", "stele_back", "untended_lamp", "pool_boat")
+
+
+def _is_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _validate_c3_relic_effect(relic_key: str, k: str, v) -> None:
+    """C3 新遗物效果键的形状/数值校验（C3 §2）。"""
+    if k in ("kill_gold", "kill_arrows"):
+        _require(isinstance(v, dict) and _is_int(v.get("every")) and v["every"] >= 1
+                 and _is_int(v.get("amount")) and v["amount"] >= 1,
+                 f"relic {relic_key} bad {k} (need {{every>=1, amount>=1}})")
+    elif k == "low_wave_heal":
+        _require(isinstance(v, dict) and isinstance(v.get("threshold"), (int, float))
+                 and not isinstance(v.get("threshold"), bool) and 0 < float(v["threshold"]) < 1
+                 and _is_int(v.get("heal")) and v["heal"] >= 4 and v["heal"] % 4 == 0,
+                 f"relic {relic_key} bad low_wave_heal (heal must be a positive multiple of 4 HP)")
+    elif k == "arrow_refill":
+        _require(isinstance(v, dict) and _is_int(v.get("below")) and _is_int(v.get("to"))
+                 and 1 <= v["below"] < v["to"], f"relic {relic_key} bad arrow_refill (need below < to)")
+    elif k == "p3_buff":
+        _require(isinstance(v, dict) and _is_int(v.get("speed")) and v["speed"] >= 0
+                 and _is_int(v.get("absorb")) and v["absorb"] >= 0,
+                 f"relic {relic_key} bad p3_buff (need speed/absorb ticks/points)")
+    elif k in ("wave_arrows", "skill_damage", "mark_duration", "mark_damage", "boss_absorb",
+               "boss_marks", "boss_heal", "act_arrows"):
+        _require(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0,
+                 f"relic {relic_key} bad effect value {k}")
+        if k in ("boss_absorb", "boss_heal"):
+            _require(int(v) % 4 == 0 and int(v) >= 4,
+                     f"relic {relic_key} {k} must be a positive multiple of 4 HP")
+    else:
+        _require(False, f"relic {relic_key} unexpected C3 effect {k}")
+
+
+def validate_c3_data(game: dict) -> None:
+    """C3-1 数据层校验（独立函数；在 validate_v3 末尾调用一次）。
+
+    覆盖：44 卡（id 连续/class∈{0,2}/稀有度/等级/字段）、20 遗物（rarity + 新效果键形状）、
+    20 事件（next/chain_only/acts/arrows 合法 + 链完整性）、10 契约（冻结名单/解锁字段/hooks/effects）、
+    8 词缀（split/thorns 字段 + desc）、游侠职业（技能/被动/kit）与 4 个游侠技能字段、引用完整性。
+    """
+    # ---- cards 1..44 ----
+    cards = game["cards"]
+    _require(len(cards) == 44, "C3 defines exactly 44 cards")
+    _require([c["id"] for c in cards] == list(range(1, 45)), "card ids must be 1..44 in order")
+    card_ids = {c["id"] for c in cards}
+    _require(len({c["name"] for c in cards}) == 44, "duplicate card names")
+    card_by_id = {c["id"]: c for c in cards}
+    for c in cards:
+        if c["id"] >= 29:
+            for key in ("id", "key", "name", "rarity", "max_level", "desc", "tags", "class"):
+                _require(key in c, f"card {c['id']} missing {key}")
+            _require(card_class(c) in (0, 2), f"card {c['id']} class must be 0 (neutral) or 2 (ranger)")
+            _require(card_tags(c), f"card {c['id']} needs at least one tag")
+            _require(1 <= c["max_level"] <= 3, f"card {c['id']} max_level must be 1..3")
+            _require(isinstance(c["desc"], str) and c["desc"], f"card {c['id']} empty desc")
+    ranger_card_ids = sorted(c["id"] for c in cards if card_class(c) == 2)
+    _require(ranger_card_ids == list(range(29, 43)),
+             f"ranger cards must be ids 29..42 (got {ranger_card_ids})")
+    _require([c["id"] for c in cards if c["id"] >= 43 and card_class(c) == 0] == [43, 44],
+             "cards 43/44 (keep_oath/hoard) are the 2 neutral C3 cards")
+    c3_keys = {c["key"] for c in cards if c["id"] >= 29}
+    _require(len(c3_keys) == 16, "C3 card keys must be unique")
+
+    # ---- relics 1..20 ----
+    relics = game["relics"]
+    _require(len(relics) == 20, "C3 defines exactly 20 relics")
+    _require([r["id"] for r in relics] == list(range(1, 21)), "relic ids must be 1..20 in order")
+    _require(len({r["name"] for r in relics}) == 20, "duplicate relic names")
+    for r in relics:
+        _require(r.get("rarity") in RARITY, f"relic {r['id']} needs rarity in {sorted(RARITY)}")
+        for k, v in r["effects"].items():
+            if k in C3_RELIC_DICT_EFFECTS or k in ("wave_arrows", "skill_damage", "mark_duration",
+                                                   "mark_damage", "boss_absorb", "boss_marks",
+                                                   "boss_heal", "act_arrows"):
+                _validate_c3_relic_effect(r["key"], k, v)
+            else:
+                _require(k in ("wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp",
+                               "act_gold", "reroll_discount", "kill_heal"),
+                         f"relic {r['key']} bad effect {k}")
+    _require(tuple(r["key"] for r in relics[8:]) == C3_RELIC_KEYS_NEW,
+             "relic 9..20 keys must match the C3 table order")
+    new_relic_keys = set()
+    for r in relics[8:]:
+        new_relic_keys |= set(r["effects"])
+    _require({"wave_arrows", "kill_gold", "kill_arrows", "skill_damage", "mark_duration", "mark_damage",
+              "low_wave_heal", "arrow_refill", "boss_absorb", "p3_buff", "boss_marks", "boss_heal",
+              "act_arrows"} <= new_relic_keys, "C3 relic effect keys are not all used")
+
+    # ---- events 1..20 ----
+    events = game["events"]
+    _require(len(events) == 20, "C3 defines exactly 20 events")
+    _require([e["id"] for e in events] == list(range(1, 21)), "event ids must be 1..20 in order")
+    _require(len({e["name"] for e in events}) == 20, "duplicate event names")
+    event_by_id = {e["id"]: e for e in events}
+    for e in events:
+        if "acts" in e:
+            acts = e["acts"]
+            _require(isinstance(acts, list) and len(acts) >= 1 and len(set(acts)) == len(acts)
+                     and all(_is_int(a) and 1 <= a <= game["max_acts"] for a in acts),
+                     f"event {e['key']} bad acts {acts!r}")
+        if "chain_only" in e:
+            _require(isinstance(e["chain_only"], bool), f"event {e['key']} chain_only must be bool")
+        for o in e["options"]:
+            if "next" not in o:
+                continue
+            _require("chance" not in o, f"event {e['key']} next is only allowed on deterministic options")
+            nxt = o["next"]
+            _require(_is_int(nxt) and nxt in event_by_id,
+                     f"event {e['key']} next references unknown event {nxt!r}")
+            _require(event_by_id[nxt].get("chain_only") is True,
+                     f"event {e['key']} next must target a chain_only event (got {nxt})")
+            _require(nxt != e["id"], f"event {e['key']} cannot chain to itself")
+            target_acts = set(event_by_id[nxt].get("acts", range(1, game["max_acts"] + 1)))
+            head_acts = set(e.get("acts", range(1, game["max_acts"] + 1)))
+            _require(target_acts <= head_acts,
+                     f"event {e['key']} next={nxt} acts must be a subset of the head acts")
+    chain_ids = {e["id"] for e in events if e.get("chain_only")}
+    next_targets = {o["next"] for e in events for o in e["options"] if "next" in o}
+    _require(chain_ids == next_targets, "every chain_only event must be targeted by exactly one next")
+    _require(tuple(e["key"] for e in events[12:]) == C3_EVENT_KEYS_ORDER,
+             "event 13..20 keys must match the C3 table order")
+    chain_map = [(e["key"], o["next"]) for e in events for o in e["options"] if "next" in o]
+    _require(chain_map == [("well_knot", 14), ("candle_warmth", 16), ("white_ruts", 18)],
+             "event chains must be well_knot->14, candle_warmth->16, white_ruts->18")
+    for e in events[12:]:
+        _require(2 <= len(e["options"]) <= 3, f"event {e['key']} needs 2-3 options")
+        _require(any("chance" not in o for o in e["options"]), f"event {e['key']} needs a safe option")
+
+    # ---- contracts 1..10 (PR-0 冻结名单/门槛) ----
+    contracts = game.get("contracts")
+    _require(isinstance(contracts, list) and len(contracts) == 10, "C3 defines exactly 10 contracts")
+    _require([c["id"] for c in contracts] == list(range(1, 11)), "contract ids must be 1..10 in order")
+    _require(len({c["key"] for c in contracts}) == 10, "duplicate contract keys")
+    _require(len({c["name"] for c in contracts}) == 10, "duplicate contract names")
+    for c in contracts:
+        cid = c["id"]
+        for key in ("id", "key", "name", "rule", "hooks", "effects", "unlock_marks"):
+            _require(key in c, f"contract {cid} missing {key}")
+        _require(re.fullmatch(r"[a-z0-9_]+", c["key"]) is not None, f"bad contract key {c['key']}")
+        _require(c["key"] == C3_CONTRACT_KEYS[cid], f"contract {cid} key must be {C3_CONTRACT_KEYS[cid]}")
+        _require(c["name"] == C3_CONTRACT_NAMES[cid], f"contract {cid} name must be {C3_CONTRACT_NAMES[cid]}")
+        _require(isinstance(c["rule"], str) and c["rule"], f"contract {cid} needs rule text")
+        if "rarity" in c:
+            _require(c["rarity"] in RARITY, f"contract {cid} bad rarity")
+        _require(_is_int(c["unlock_marks"]) and c["unlock_marks"] == 0, f"contract {cid} unlock_marks must be 0")
+        req = c.get("requires_tag")
+        if cid in C3_CONTRACT_TAGS:
+            _require(req == C3_CONTRACT_TAGS[cid], f"contract {cid} requires_tag must be {C3_CONTRACT_TAGS[cid]}")
+        else:
+            _require(req is None, f"contract {cid} must not carry requires_tag")
+            _require(c.get("unlock_marks", 0) == 0, f"contract {cid} default unlock")
+        _require(isinstance(c["hooks"], list) and len(c["hooks"]) >= 1
+                 and all(isinstance(h, str) and re.fullmatch(r"[a-z0-9_]+", h) for h in c["hooks"]),
+                 f"contract {cid} hooks must be a non-empty list of snake_case names")
+        _require(len(set(c["hooks"])) == len(c["hooks"]), f"contract {cid} duplicate hooks")
+        _require(isinstance(c["effects"], dict) and c["effects"], f"contract {cid} needs effects")
+        for k, v in c["effects"].items():
+            _require(isinstance(k, str) and re.fullmatch(r"[a-z0-9_]+", k) is not None,
+                     f"contract {cid} bad effect key {k!r}")
+            _require(isinstance(v, (int, float, bool, str)) and not (isinstance(v, float) and v != v),
+                     f"contract {cid} bad effect value {k}={v!r}")
+
+    # ---- affixes: 6 legacy + split/thorns ----
+    affixes = game["affixes"]
+    _require(len(affixes) == 8, "C3 brings the affix count to 8 (6 legacy + split + thorns)")
+    for aid in ("split", "thorns"):
+        aff = affixes.get(aid)
+        _require(isinstance(aff, dict) and aff.get("name") and aff.get("prefix") and aff.get("desc"),
+                 f"affix {aid} needs name/prefix/desc")
+    split = affixes["split"]
+    _require(split["name"] == "分裂", "affix split name must be 分裂")
+    _require(isinstance(split.get("trigger_hp_ratio"), (int, float)) and 0 < float(split["trigger_hp_ratio"]) < 1,
+             "affix split bad trigger_hp_ratio")
+    _require(_is_int(split.get("spawn")) and split["spawn"] >= 1, "affix split bad spawn count")
+    _require(isinstance(split.get("child_hp_mult"), (int, float)) and float(split["child_hp_mult"]) > 0
+             and isinstance(split.get("child_atk_mult"), (int, float)) and float(split["child_atk_mult"]) > 0,
+             "affix split bad child multipliers")
+    _require(split.get("once") is True, "affix split triggers once")
+    thorns = affixes["thorns"]
+    _require(thorns["name"] == "荆棘", "affix thorns name must be 荆棘")
+    _require(_is_int(thorns.get("reflect_damage")) and thorns["reflect_damage"] >= 1, "affix thorns bad reflect_damage")
+    _require(_is_int(thorns.get("radius")) and thorns["radius"] >= 1, "affix thorns bad radius")
+    _require(_is_int(thorns.get("cooldown_ticks")) and thorns["cooldown_ticks"] >= 1, "affix thorns bad cooldown_ticks")
+
+    # ---- classes: 1 blade + 2 ranger ----
+    class_by_id = {c["id"]: c for c in game["classes"]}
+    _require(set(class_by_id) == {1, 2}, "C3 defines exactly classes 1 (blade) and 2 (ranger)")
+    _require(class_by_id[1]["unlock_marks"] == 0, "class 1 unlock_marks must stay 0")
+    ranger = class_by_id[2]
+    _require(ranger["key"] == "ranger" and ranger["name"] == "游侠", "class 2 must be ranger/游侠")
+    _require(ranger["unlock_marks"] == 30, "ranger unlock_marks must be 30 (C4 N3)")
+    _require(ranger.get("unlock_tag") == "ab_unlock_3", "ranger unlock truth is tag ab_unlock_3 (C4 N3)")
+    _require(ranger["skill"] in {s["id"] for s in game["skills"]}, "ranger class skill must exist")
+    passive = ranger.get("passive")
+    _require(isinstance(passive, dict) and passive.get("key") and passive.get("name") and passive.get("desc")
+             and isinstance(passive.get("effects"), dict) and passive["effects"],
+             "ranger class needs passive data (key/name/desc/effects)")
+    _require(passive["name"] == "远目", "ranger passive name must be 远目")
+    _require(_is_int(passive["effects"].get("wave_clear_arrows")) and passive["effects"]["wave_clear_arrows"] >= 0,
+             "ranger passive bad wave_clear_arrows")
+    refill = passive["effects"].get("wave_start_refill")
+    _require(isinstance(refill, dict) and _is_int(refill.get("below")) and _is_int(refill.get("to"))
+             and 0 <= refill["below"] < refill["to"], "ranger passive bad wave_start_refill")
+    kit = ranger["kit"]
+    _require(any(e["slot"] == "hotbar.8" and e["item"] == "minecraft:fishing_rod" for e in kit),
+             "ranger kit needs the skill rod (fishing_rod) at hotbar.8")
+    _require(any(e["item"] == "minecraft:bow" for e in kit) and any(e["item"] == "minecraft:crossbow" for e in kit),
+             "ranger kit needs both bow (猎风长弓) and crossbow (回风轻弩)")
+    _require(any(e["item"] == "minecraft:arrow" for e in kit), "ranger kit needs arrow ammo")
+    _require(len({e["slot"] for e in kit}) == len(kit), "ranger kit slots must be unique")
+
+    # ---- skills: shockwave + 4 ranger actives ----
+    skill_by_id = {s["id"]: s for s in game["skills"]}
+    _require(set(skill_by_id) == {1, 2, 3, 4, 5}, "C3 defines 5 skills (shockwave + 4 ranger)")
+    _require(skill_by_id[1]["key"] == "shockwave", "skill 1 must stay shockwave")
+    _require(skill_by_id[ranger["skill"]]["key"] == "arrow_rain", "ranger class skill must be arrow_rain (id 2)")
+    ranger_skills = [s for s in game["skills"] if s["id"] >= 2]
+    _require(tuple(s["key"] for s in ranger_skills) == C3_RANGER_SKILL_KEYS,
+             "ranger skills 2..5 must be arrow_rain/stalk_arrow/pierce_cloud/return_wind")
+    for s in ranger_skills:
+        sid = s["id"]
+        for key in ("kind", "name", "desc", "trigger", "cooldown_slot", "base_damage", "base_radius",
+                    "base_cooldown", "cap_damage", "cap_radius", "min_cooldown"):
+            _require(key in s, f"ranger skill {sid} missing {key}")
+        _require(s["kind"] == "ranger", f"ranger skill {sid} kind must be ranger")
+        _require(s["trigger"] in C3_SKILL_TRIGGERS, f"ranger skill {sid} bad trigger {s['trigger']}")
+        _require(s["cooldown_slot"] in C3_SKILL_CD_SLOTS, f"ranger skill {sid} bad cooldown_slot")
+        _require(s["base_cooldown"] >= 20 and 20 <= s["min_cooldown"] <= s["base_cooldown"],
+                 f"ranger skill {sid} bad cooldown/min_cooldown")
+        _require(s["base_damage"] >= 0 and s["cap_damage"] >= s["base_damage"], f"ranger skill {sid} bad damage caps")
+        _require(s["base_radius"] >= 0 and s["cap_radius"] >= s["base_radius"], f"ranger skill {sid} bad radius caps")
+        for map_key in ("card_damage", "card_radius", "card_cooldown", "card_arrows"):
+            bonus = s.get(map_key, {})
+            _require(isinstance(bonus, dict), f"ranger skill {sid} {map_key} must be an object")
+            for cid_str, val in bonus.items():
+                _require(str(cid_str).isdigit() and int(cid_str) in card_ids and int(cid_str) >= 29,
+                         f"ranger skill {sid} {map_key} references unknown ranger card {cid_str}")
+                _require(card_class(card_by_id[int(cid_str)]) == 2,
+                         f"ranger skill {sid} {map_key} card {cid_str} must be a ranger card")
+                _require(isinstance(val, (int, float)) and val >= 0, f"ranger skill {sid} {map_key} bad value")
+    skills_by_key = {s["key"]: s for s in ranger_skills}
+    _require(_is_int(skills_by_key["arrow_rain"].get("ammo_cost")) and skills_by_key["arrow_rain"]["ammo_cost"] >= 1,
+             "arrow_rain needs ammo_cost >= 1")
+    _require(_is_int(skills_by_key["stalk_arrow"].get("mark_seconds")) and skills_by_key["stalk_arrow"]["mark_seconds"] >= 1,
+             "stalk_arrow needs mark_seconds >= 1")
+    _require(_is_int(skills_by_key["pierce_cloud"].get("targets")) and skills_by_key["pierce_cloud"]["targets"] >= 1,
+             "pierce_cloud needs targets >= 1")
+    rw = skills_by_key["return_wind"]
+    _require(_is_int(rw.get("base_arrows")) and _is_int(rw.get("cap_arrows"))
+             and 0 < rw["base_arrows"] <= rw["cap_arrows"], "return_wind needs base_arrows <= cap_arrows")
+    _require(isinstance(rw.get("speed_seconds"), (int, float)) and rw["speed_seconds"] > 0,
+             "return_wind needs speed_seconds > 0")
+
+    # ---- cross references ----
+    _require(cards[0]["id"] == 1 and len(cards) == 44 and all(cid in card_ids for cid in range(1, 45)),
+             "card id continuity broken")
+    for syn in game.get("synergies", []):
+        _require(syn["tag"] in TAG_INFO, f"synergy {syn['id']} tags must stay in the 4 archetypes")
+    for key, enemy in game["bestiary"].items():
+        for aid in enemy.get("affixes", []):
+            _require(aid in affixes, f"bestiary {key} references unknown affix {aid}")
+    events_regular = [e for e in events if not e.get("chain_only")]
+    _require(len(events_regular) == 17, "regular event pool must be 17 (12 legacy + 5 C3 heads/singles)")
 
 
 def card_class(card: dict) -> int:
@@ -1294,12 +1594,24 @@ class Builder:
                     f"give @s {self.item_with_nbt(arrow_entry)} 12",
                     "function abyss:run/effects",
                 ]
+            elif key == "keep_oath":
+                # C3 守约（卡 43）：每幕一次低血抗性；选到时本幕计数清零
+                lines += [
+                    f"scoreboard players add #run ab_lv{cid} 1",
+                    "scoreboard players set #run ab_lv15_act 0",
+                    "function abyss:run/effects",
+                ]
             elif key in ("rage", "iron_skin", "swift", "shock", "fountain", "greed",
                          "bloodthirst", "wave_guard", "resonance", "killstreak",
                          "finesse", "shock_master", "blood_pact", "last_stand",
                          "battle_trance", "war_drum", "echo_core", "overload_core",
                          "venom_wave", "glass_cannon", "scavenger", "arrow_cache",
-                         "beast_slayer", "second_wind"):
+                         "beast_slayer", "second_wind",
+                         # C3-1 新卡：猎印/箭雨铭文/追猎铭文/续弦/猎风/踏风/逆鳞/穿云/鹰眼/回风铭文/连珠/长弦/百步/密雨/积宝
+                         "hunt_mark", "rain_inscription", "stalk_inscription", "restring",
+                         "hunt_wind", "wind_step", "reverse_scale", "pierce_cloud",
+                         "eagle_eye", "gale_inscription", "volley", "long_string",
+                         "hundred_steps", "dense_rain", "hoard"):
                 lines += [f"scoreboard players add #run ab_lv{cid} 1", "function abyss:run/effects"]
             else:
                 raise ConfigError(f"no effect code for card key {key!r}")
@@ -1345,6 +1657,11 @@ class Builder:
             "execute if score #run ab_lv19 matches 2 run effect give @s minecraft:speed 4 1 true",
             *[f"execute if score #run ab_relic{r['id']} matches 1 run function abyss:relic/kill_heal_{r['id']}"
               for r in self.relics if "kill_heal" in r.get("effects", {})],
+            # C3-1 猎获袋/回风匣：击杀金币与游侠箭矢（每 N 杀）
+            *[f"execute if score #run ab_relic{r['id']} matches 1 run function abyss:relic/kill_gold_{r['id']}"
+              for r in self.relics if "kill_gold" in r.get("effects", {})],
+            *[f"execute if score #run ab_relic{r['id']} matches 1 run function abyss:relic/kill_arrows_{r['id']}"
+              for r in self.relics if "kill_arrows" in r.get("effects", {})],
         )
         p.fn(
             "run/blood_tick",
@@ -1379,6 +1696,25 @@ class Builder:
             "execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.1 60 normal",
             "playsound minecraft:item.totem.use master @s ~ ~ ~ 0.9 1.0",
             "title @s actionbar " + J([text("不死鸟之羽燃起！", "gold", bold=True), text("  回复 8 生命 · 吸收 II 6 秒 · 抗性 I 3 秒", "yellow")]),
+        )
+        # C3 守约（卡 43）：每幕一次，生命首次不高于一半时获得抗性提升 I 4/6 秒（ab_lv15_act 防重）。
+        p.fn(
+            "run/keep_oath_check",
+            "scoreboard players set #h ab_tmp 0",
+            "execute store result score #h ab_tmp run data get entity @s Health 1",
+            "scoreboard players set #t1 ab_tmp 1",
+            "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+            "scoreboard players set #t2 ab_tmp 2",
+            "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run function abyss:run/keep_oath",
+        )
+        p.fn(
+            "run/keep_oath",
+            "scoreboard players set #run ab_lv15_act 1",
+            "execute if score #run ab_lv43 matches 2 run effect give @s minecraft:resistance 6 0 true",
+            "execute if score #run ab_lv43 matches 1 run effect give @s minecraft:resistance 4 0 true",
+            "execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.1 24 normal",
+            "title @s actionbar " + J([text("守约", "gold", bold=True), text("  抗性提升 I", "yellow")]),
         )
         # Death detect: runs only when deaths changed.
         p.fn(
@@ -1434,7 +1770,7 @@ class Builder:
             "player/welcome",
             "# first-join welcome with clickable buttons",
             tellraw("@s", text("◆ 欢迎来到悬赏深渊 ◆", "gold", bold=True)),
-            tellraw("@s", text("肉鸽试炼：3 幕 × 3 阶段，28 张秘卷、4 大流派、8 件遗物与 12 场奇遇，挑战 3 个首领。", "gray")),
+            tellraw("@s", text("肉鸽试炼：3 幕 × 3 阶段，44 张秘卷、4 大流派、20 件遗物与 20 场奇遇，挑战 3 个首领。", "gray")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
                     text("   "),
@@ -1523,6 +1859,8 @@ class Builder:
             "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0..1 run function abyss:boss/check",
             "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 2 run function abyss:boss/p3/tick",
             "execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check",
+            # C3 守约（卡 43）：每幕一次低血抗性（ab_lv15_act）
+            "execute if score #run ab_lv43 matches 1.. if score #run ab_lv15_act matches 0 run function abyss:run/keep_oath_check",
         ]
         if 18 in self.card_by_id:
             fight += [
@@ -1599,7 +1937,7 @@ class Builder:
         help_lines = [
             "# lobby/help",
             tellraw("@s", text("◆ 悬赏深渊 · 玩法 ◆", "gold", bold=True)),
-            tellraw("@s", text("1. 一局 3 幕，每幕 2 个普通阶段 + 1 个首领；清空敌人后立刻 3 选 1 抽秘卷（共 28 张，分普通/稀有/史诗）；清空第 2 波后会出现三条岔路。", "white")),
+            tellraw("@s", text("1. 一局 3 幕，每幕 2 个普通阶段 + 1 个首领；清空敌人后立刻 3 选 1 抽秘卷（共 44 张，分普通/稀有/史诗）；清空第 2 波后会出现三条岔路。", "white")),
             tellraw("@s", text("2. 点击聊天栏按钮，或输入 /trigger ab_pick1 set 1（/pick2、/pick3 同理）选择秘卷、岔路或事件选项。", "white")),
             tellraw("@s", text(f"3. 抽秘卷时可 /trigger ab_reroll set 1 花 {self.player.get('reroll_cost', 5)} 金币重抽；首领战后的秘卷奖励中可 /trigger ab_buy set 1 花 {self.player['heal_cost']} 金币回复 8 生命（每幕一次）；/trigger ab_abandon set 1 放弃。", "white")),
             tellraw("@s", text("4. 进入试炼场会发放补给包；你原本的物品不会被收走，但带入神装会削弱挑战性。", "gray")),
@@ -1607,8 +1945,8 @@ class Builder:
             tellraw("@s", text("6. 开局三选一固定为狂怒、余震铭文、坚壁之一；击败首领后必得稀有以上秘卷；通关第三幕首领额外 +5 深渊印记。", "white")),
             tellraw("@s", text("7. 死亡或放弃会结束本局，已获得的深渊印记保留。印记显示在右侧栏。", "white")),
             tellraw("@s", text("8. 秘卷带【狂怒】【余震】【壁垒】【猎手】标签；同流派累计层数达到门槛自动激活协同。输入 /trigger ab_deck set 1 可随时查看构筑与协同进度。", "aqua")),
-            tellraw("@s", text("9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生），战利品与强度随词缀变化。", "gold")),
-            tellraw("@s", text("10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 8 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。", "gold")),
+            tellraw("@s", text("9. 第 2 阶段可能出现异变敌潮：精英带有前缀词缀（疾风、重甲、巨躯、狂怒、咒抗、再生、分裂、荆棘），战利品与强度随词缀变化。", "gold")),
+            tellraw("@s", text("10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 20 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。", "gold")),
             tellraw("@s", text(self.game["stele"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text(self.game["verb"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text(self.game["confirm"]["messages"]["help_line"], "aqua")),
@@ -1673,6 +2011,8 @@ class Builder:
             "function abyss:run/clear_kit",
             "function abyss:run/clear_run_effects",
             "execute if score #run ab_class matches 1 run function abyss:kit/blade",
+            # C3-1：游侠起手套件（kit/ranger 由 classes[2].kit 数据生成；技能入口/冷却槽留给 C3-3）
+            "execute if score #run ab_class matches 2 run function abyss:kit/ranger",
             f"execute in minecraft:overworld run tp @s {crowd(ecx)} {crowd(ecy)} {crowd(ecz)} 0 0",
             "effect give @s minecraft:instant_health 1 20 true",
             "scoreboard players set @s ab_use 0",
@@ -2040,11 +2380,16 @@ class Builder:
                  + title("@s", "subtitle", text(act["subtitle"], "gray")))
         act_gold_lines = [f"execute {cond} run scoreboard players add @s ab_gold {int(val)}"
                           for _, cond, val in self.relics_with("act_gold")]
+        # C3 备份弦（act_arrows）：每幕开始给箭（与商人的印章 act_gold 同注入点 run/act_intro）
+        act_arrow_lines = [f"execute {cond} run give @s {self.arrow_item()} {int(val)}"
+                           for _, cond, val in self.relics_with("act_arrows")]
         p.fn("run/act_intro",
              *act_gold_lines,
+             *act_arrow_lines,
              "execute if score #run ab_act matches 2.. run stopsound @s music bounty_abyss:bgm_act1",
              "scoreboard players set #run ab_bphase 0",
              "scoreboard players set #run ab_phx 0",
+             "scoreboard players set #run ab_lv15_act 0",
              "scoreboard players set #run ab_newact 0",
              "playsound minecraft:entity.ender_dragon.growl master @s ~ ~ ~ 0.5 0.8")
 
@@ -2095,6 +2440,9 @@ class Builder:
         built: set[int] = set()
         for cls in sorted(self.game["classes"], key=lambda c: c["id"]):
             skill = self.skill_by_id[cls["skill"]]
+            if skill.get("kind") == "ranger":
+                # C3-1：游侠 4 技能只落数据（skills[2..5]）；skill/use/{id}、冷却槽与猎印/箭矢留给 C3-3
+                continue
             dispatch.append(
                 f"execute if score #run ab_class matches {cls['id']} run function abyss:skill/use/{skill['id']}")
             if skill["id"] in built:
@@ -2176,6 +2524,9 @@ class Builder:
                 if effs.get("skill_cooldown"):
                     use.append(f"execute if score #run ab_syn{i} matches 1 run "
                                f"scoreboard players remove #cd ab_tmp {int(effs['skill_cooldown'])}")
+            # C3 砺石（skill_damage）：余震与箭技共用；游侠技能由 C3-3 同样读取 relics_with("skill_damage")
+            for _, cond, val in self.relics_with("skill_damage"):
+                use.append(f"execute {cond} run scoreboard players add #dmg ab_tmp {int(val)}")
             for _, cond, val in self.relics_with("skill_cooldown"):
                 use.append(f"execute {cond} run scoreboard players remove #cd ab_tmp {int(val)}")
             use += [
@@ -2283,7 +2634,9 @@ class Builder:
         # hunt_instinct (synergy): extra gold per cleared wave
         for _, cond, val in self.active_synergy_flags("wave_gold"):
             lines.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
-        for _, cond, val in self.relics_with("wave_gold"):
+        for relic, cond, val in self.relics_with("wave_gold"):
+            if "wave_arrows" in relic.get("effects", {}):
+                continue  # C3 弦音盒/铜弦匣：金币随箭矢在波始发放（run/wave_start），与文案一致
             lines.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
         # scavenger (card 25): one roll per clear, +4 gold and +4 arrows on success
         if 25 in self.card_by_id:
@@ -2338,6 +2691,9 @@ class Builder:
             lines.append(
                 f"execute if score #run ab_act matches {act['id']} if score #run ab_stage matches 3 "
                 f"run scoreboard players set #marks ab_tmp {act['boss_marks']}")
+        # C3 悬赏令残页（boss_marks）：击败首领（第 3 阶段清场）时额外印记
+        for _, cond, val in self.relics_with("boss_marks"):
+            lines.append(f"execute {cond} if score #run ab_stage matches 3 run scoreboard players add #marks ab_tmp {int(val)}")
         lines.append("scoreboard players operation #run ab_run_marks += #marks ab_tmp")
         # quiver (card 15): 4 arrows per level after each cleared wave
         arrow_item = self.arrow_item()
@@ -2364,6 +2720,8 @@ class Builder:
                 "execute if score #run ab_lv28 matches 2 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true",
                 "execute if score #run ab_lv28 matches 1 if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 0 true",
             ]
+        # C3 赤铜哨（low_wave_heal）：低血时波清额外回复（在其它回复之前判定）
+        lines += self._low_wave_heal_lines()
         # wave clear heal: one Instant Health I (4 HP) per unit
         base_heals = int(self.player["wave_clear_heal_amp"])
         for _ in range(base_heals):
@@ -2424,10 +2782,23 @@ class Builder:
                 "scoreboard players remove #run ab_run_marks 4",
                 "execute if score #run ab_run_marks matches ..0 run scoreboard players set #run ab_run_marks 0",
             )
+        if 44 in self.card_by_id:
+            # C3 积宝（卡 44）：结算时每剩余 10 金币 +1 印记（上限 3），在卡 10 惩罚之后、入账之前
+            p.fn(
+                "finish/hoard",
+                "scoreboard players set #t1 ab_tmp 0",
+                "scoreboard players operation #t1 ab_tmp = @s ab_gold",
+                "scoreboard players set #t2 ab_tmp 10",
+                "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+                "execute if score #t1 ab_tmp matches 4.. run scoreboard players set #t1 ab_tmp 3",
+                "scoreboard players operation #run ab_run_marks += #t1 ab_tmp",
+            )
         p.fn(
             "finish/bank",
             "execute if score #run ab_lv10 matches 1.. run function abyss:finish/contract_penalty"
             if 10 in self.card_by_id else "# no contract penalty",
+            "execute if score #run ab_lv44 matches 1.. run function abyss:finish/hoard"
+            if 44 in self.card_by_id else "# no hoard conversion",
             "scoreboard players operation #m ab_tmp = #run ab_run_marks",
             "scoreboard players operation #g ab_tmp = #run ab_gold_total",
             "scoreboard players operation #k ab_tmp = #run ab_kills",
@@ -2521,6 +2892,27 @@ class Builder:
                 out.append((relic, self.relic_cond(relic["id"]), float(val)))
         return out
 
+    def _low_wave_heal_lines(self) -> list[str]:
+        """C3 赤铜哨（low_wave_heal）：波清时若生命不高于 threshold×上限，额外回复 heal 点（4 HP 粒度）。"""
+        lines: list[str] = []
+        for relic in self.relics:
+            spec = relic.get("effects", {}).get("low_wave_heal")
+            if not spec:
+                continue
+            cond = self.relic_cond(relic["id"])
+            pct = int(round(float(spec["threshold"]) * 100))
+            heal = int(spec["heal"])
+            lines += [
+                "scoreboard players set #h ab_tmp 0",
+                "execute store result score #h ab_tmp run data get entity @s Health 1",
+                f"scoreboard players set #t1 ab_tmp {pct}",
+                "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+                "scoreboard players set #t2 ab_tmp 100",
+                "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+                f"execute {cond} if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:instant_health 1 {heal // 4 - 1} true",
+            ]
+        return lines
+
     def _event_fx_lines(self, fx: dict) -> list[str]:
         """Translate an event effect dict into commands (bounded, never lethal)."""
         lines: list[str] = []
@@ -2552,6 +2944,9 @@ class Builder:
         if fx.get("card"):
             lines.append("function abyss:reward/card_random")
             lines.append("execute if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 8")
+        if fx.get("arrows"):
+            # C3-1：arrows 只做数据/校验；发放运行时（ab_ev_arrows）留给 C3-3
+            lines.append("# arrows: deferred to C3-3 (ab_ev_arrows / give @s minecraft:arrow)")
         if not lines:
             lines.append("# no effect")
         return lines
@@ -2607,6 +3002,30 @@ class Builder:
                 "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
                 f"execute if score #t1 ab_tmp matches 0 run effect give @s minecraft:instant_health 1 {int(kh['heal_amp'])} true",
             )
+        # C3-1 猎获袋/回风匣：每 N 杀给金币（双职业）与箭矢（仅游侠 ab_class==2）
+        arrow_item = self.arrow_item()
+        for relic in relics:
+            eff = relic.get("effects", {})
+            rid = relic["id"]
+            if "kill_gold" in eff:
+                kg = eff["kill_gold"]
+                p.fn(
+                    f"relic/kill_gold_{rid}",
+                    "scoreboard players operation #t1 ab_tmp = #run ab_kills",
+                    f"scoreboard players set #t2 ab_tmp {int(kg['every'])}",
+                    "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+                    f"execute if score #t1 ab_tmp matches 0 run scoreboard players add @s ab_gold {int(kg['amount'])}",
+                    f"execute if score #t1 ab_tmp matches 0 run scoreboard players add #run ab_gold_total {int(kg['amount'])}",
+                )
+            if "kill_arrows" in eff:
+                ka = eff["kill_arrows"]
+                p.fn(
+                    f"relic/kill_arrows_{rid}",
+                    "scoreboard players operation #t1 ab_tmp = #run ab_kills",
+                    f"scoreboard players set #t2 ab_tmp {int(ka['every'])}",
+                    "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+                    f"execute if score #t1 ab_tmp matches 0 if score #run ab_class matches 2 run give @s {arrow_item} {int(ka['amount'])}",
+                )
 
     def build_routes(self) -> None:
         p = self.pack
@@ -2834,7 +3253,9 @@ class Builder:
             ]
         for _, cond, val in self.active_synergy_flags("wave_gold"):
             cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
-        for _, cond, val in self.relics_with("wave_gold"):
+        for relic, cond, val in self.relics_with("wave_gold"):
+            if "wave_arrows" in relic.get("effects", {}):
+                continue  # C3 弦音盒/铜弦匣：金币随箭矢在波始发放（run/wave_start）
             cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
         cl.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
         cl += [
@@ -2842,6 +3263,8 @@ class Builder:
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
             "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
         ]
+        # C3 赤铜哨（low_wave_heal）：岔路/裂缝清场同样在其它回复之前判定
+        cl += self._low_wave_heal_lines()
         for _, cond, val in self.relics_with("wave_heal"):
             for _ in range(int(val)):
                 cl.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
@@ -2867,20 +3290,34 @@ class Builder:
     def build_events(self) -> None:
         p = self.pack
         events = self.events
-        n = len(events)
         slots = int(self.routes.get("slots", 3))
         abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
         deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数、协同与遗物")
         roll = ["scoreboard players set #run ab_event 0"]
-        for idx, chance in conditional_chances([1.0] * n):
-            ev = events[idx - 1]
-            if chance is None:
-                roll.append(f"execute if score #run ab_event matches 0 run scoreboard players set #run ab_event {ev['id']}")
-            else:
-                pred = f"event/r/{idx}"
-                self.pred_file(pred, chance)
-                roll.append(f"execute if score #run ab_event matches 0 if predicate abyss:{pred} "
-                            f"run scoreboard players set #run ab_event {ev['id']}")
+        # C3 §3 事件链：ab_evnext 优先（上一段的 next 写入），取出后立即清零；
+        # 链尾事件 acts 不含当前幕则失效并回到常规池。chain_only 事件永不进随机池。
+        chain_events = [ev for ev in events if ev.get("chain_only")]
+        roll.append("execute if score #run ab_evnext matches 1.. run scoreboard players operation #run ab_event = #run ab_evnext")
+        roll.append("execute if score #run ab_evnext matches 1.. run scoreboard players set #run ab_evnext 0")
+        for ev in chain_events:
+            acts = ev.get("acts")
+            if acts and len(acts) < self.max_acts:
+                unless = "".join(f" unless score #run ab_act matches {a}" for a in acts)
+                roll.append(f"execute if score #run ab_event matches {ev['id']}{unless} run scoreboard players set #run ab_event 0")
+        regular_events = [ev for ev in events if not ev.get("chain_only")]
+        for act_id in range(1, self.max_acts + 1):
+            pool = [ev for ev in regular_events
+                    if act_id in ev.get("acts", range(1, self.max_acts + 1))]
+            for idx, chance in conditional_chances([1.0] * len(pool)):
+                ev = pool[idx - 1]
+                guard = f"if score #run ab_event matches 0 if score #run ab_act matches {act_id}"
+                if chance is None:
+                    roll.append(f"execute {guard} run scoreboard players set #run ab_event {ev['id']}")
+                else:
+                    pred = f"event/r/{act_id}/{idx}"
+                    self.pred_file(pred, chance)
+                    roll.append(f"execute {guard} if predicate abyss:{pred} "
+                                f"run scoreboard players set #run ab_event {ev['id']}")
         p.fn("event/roll", *roll)
         show = [
             "execute store result score @s ab_vita run data get entity @s Health 1",
@@ -2928,6 +3365,8 @@ class Builder:
         for ev in events:
             eid = ev["id"]
             for s, opt in enumerate(ev["options"], start=1):
+                # C3 §3 事件链：带 next 的选项在结算后写 #run ab_evnext（下一次进奇遇房优先抽出）
+                next_line = [f"scoreboard players set #run ab_evnext {int(opt['next'])}"] if "next" in opt else []
                 if "chance" in opt:
                     pred = f"event/{eid}/{s}"
                     self.pred_file(pred, float(opt["chance"]))
@@ -2941,12 +3380,14 @@ class Builder:
                          f"scoreboard players set #run ab_choose_opt {s}",
                          "scoreboard players set #run ab_choose_br 1",
                          f"function abyss:event/fx/{eid}/{s}/s",
+                         *next_line,
                          tellraw("@s", text(opt["result"], "green")))
                     p.fn(f"event/opt/{eid}/{s}/f",
                          f"scoreboard players set #run ab_choose_ev {eid}",
                          f"scoreboard players set #run ab_choose_opt {s}",
                          "scoreboard players set #run ab_choose_br 0",
                          f"function abyss:event/fx/{eid}/{s}/f",
+                         *next_line,
                          tellraw("@s", text(opt["result_fail"], "yellow")))
                     p.fn(f"event/fx/{eid}/{s}/s", *self._event_fx_lines(opt["success"]))
                     p.fn(f"event/fx/{eid}/{s}/f", *self._event_fx_lines(opt["fail"]))
@@ -2960,6 +3401,7 @@ class Builder:
                     p.fn(f"event/opt/{eid}/{s}",
                          *track,
                          f"function abyss:event/fx/{eid}/{s}",
+                         *next_line,
                          tellraw("@s", text(opt["result"], "green")))
                     p.fn(f"event/fx/{eid}/{s}", *self._event_fx_lines(opt["effects"]))
         # reward/card_random helpers shared by events and the shop
@@ -3125,7 +3567,9 @@ class Builder:
             ]
         for _, cond, val in self.active_synergy_flags("wave_gold"):
             cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
-        for _, cond, val in self.relics_with("wave_gold"):
+        for relic, cond, val in self.relics_with("wave_gold"):
+            if "wave_arrows" in relic.get("effects", {}):
+                continue  # C3 弦音盒/铜弦匣：金币随箭矢在波始发放（run/wave_start）
             cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
         cl.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
         cl += [
@@ -3133,6 +3577,8 @@ class Builder:
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
             "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
         ]
+        # C3 赤铜哨（low_wave_heal）：岔路/裂缝清场同样在其它回复之前判定
+        cl += self._low_wave_heal_lines()
         for _, cond, val in self.relics_with("wave_heal"):
             for _ in range(int(val)):
                 cl.append(f"execute {cond} run effect give @s minecraft:instant_health 1 0 true")
@@ -3528,6 +3974,15 @@ class Builder:
             for lvl in range(1, self.card_by_id[26]["max_level"] + 1):
                 wave_start.append(
                     f"execute if score #run ab_lv26 matches {lvl} run give @s {arrow_item} {4 * lvl}")
+        # C3 弦音盒/铜弦匣（wave_arrows + wave_gold）：波始发箭与金币（文本口径=波开始；旧聚金磁石 wave_gold 仍在波清）
+        arrow_item = self.arrow_item()
+        for relic, cond, val in self.relics_with("wave_arrows"):
+            wave_start.append(f"execute {cond} run give @s {arrow_item} {int(val)}")
+        for relic, cond, val in self.relics_with("wave_gold"):
+            if "wave_arrows" not in relic.get("effects", {}):
+                continue
+            wave_start.append(f"execute {cond} run scoreboard players add @s ab_gold {int(val)}")
+            wave_start.append(f"execute {cond} run scoreboard players add #run ab_gold_total {int(val)}")
         p.fn("run/wave_start", "scoreboard players set #run ab_beat 0", *wave_start)
 
         disp = []
@@ -3626,6 +4081,11 @@ class Builder:
             for add in boss.get("initial_adds", []):
                 add_lines, pi = self.spawn_group_lines(add, pi, room="boss")
                 lines += add_lines
+            # C3 守夜灯（boss_absorb）/ 悬赏令残页（boss_heal）：首领战开始时发放
+            for _, cond, val in self.relics_with("boss_absorb"):
+                lines.append(f"execute {cond} run effect give @s minecraft:absorption 300 {int(val) // 4 - 1} true")
+            for _, cond, val in self.relics_with("boss_heal"):
+                lines.append(f"execute {cond} run effect give @s minecraft:instant_health 1 {int(val) // 4 - 1} true")
             lines += [
                 f"function abyss:boss/bar/{bid}",
                 "title @s times 5 40 10",

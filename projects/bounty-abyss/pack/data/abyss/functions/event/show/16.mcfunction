@@ -1,0 +1,8 @@
+tellraw @s [{"text":"【","color":"gold"},{"text":"铜环下的名字","color":"gold","bold":true},{"text":"】","color":"gold"}]
+tellraw @s [{"text":"铜环嵌在厅中，环下压着一层薄灰，灰里露出半行刻字。","color":"white"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"照念刻字","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 2 生命，获得 1 张随机卡牌。"}}]
+tellraw @s [{"text":"        失去 2 生命，获得 1 张随机卡牌。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"2","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"把灰重新抹平","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick2 set 1"},"hoverEvent":{"action":"show_text","contents":"获得 2 枚印记。"}}]
+tellraw @s [{"text":"        获得 2 枚印记。","color":"gray"}]
+tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"3","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"撬开铜环","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick3 set 1"},"hoverEvent":{"action":"show_text","contents":"失去 3 生命，获得 6 金币。"}}]
+tellraw @s [{"text":"        失去 3 生命，获得 6 金币。","color":"gray"}]

@@ -75,10 +75,13 @@ PRIORITY = {
 
 POOL = json.loads(POOL_PATH.read_text(encoding="utf-8"))
 GAME = json.loads(GAME_PATH.read_text(encoding="utf-8"))
-EVENTS = [ev["key"] for ev in GAME["events"]]
-RELICS = [r["key"] for r in GAME["relics"]]
+# B2 碑文池覆盖基线 12 事件 / 8 遗物（stele.EVENT_KEYS / stele.RELIC_KEYS）；
+# C3 新增事件 13..20 / 遗物 9..20 尚未扩碑文池（stele_pool._enrich_raw 过滤），池契约保持 60 桶 87 条。
+_STELE_VIEW = stele_pool._enrich_raw(GAME)
+EVENTS = list(_STELE_VIEW["event_keys"])
+RELICS = list(_STELE_VIEW["relic_keys"])
 NODES = [n["key"] for n in GAME["routes"]["nodes"]]
-GAME_EVENTS = {ev["key"]: ev for ev in GAME["events"]}
+GAME_EVENTS = {ev["key"]: ev for ev in _STELE_VIEW["events_raw"]}
 
 
 # ---------------------------------------------------------------------------
@@ -93,11 +96,13 @@ def expected_counts(game: dict) -> dict[str, int]:
     for n in (1, 2, 3):
         counts[f"abandon_{n}"] = 2
     counts["boss"] = 3
-    for ev in game["events"]:
+    covered_events = [ev for ev in game["events"] if ev["key"] in set(stele.EVENT_KEYS)]
+    covered_relics = [r for r in game["relics"] if r["key"] in set(stele.RELIC_KEYS)]
+    for ev in covered_events:
         counts[f"avoid_{ev['key']}"] = 1
-    for ev in game["events"]:
+    for ev in covered_events:
         counts[f"event_{ev['key']}"] = 2
-    for relic in game["relics"]:
+    for relic in covered_relics:
         for suffix in ("1", "2", "many"):
             counts[f"relic_{relic['key']}_{suffix}"] = 1
     counts["shop"] = 2
@@ -270,8 +275,10 @@ def test_structure_and_buckets(req):
     req(len(entries) == EXPECTED_TOTAL, f"entries 应有 {EXPECTED_TOTAL} 条，实际 {len(entries)}")
 
     # game.json 规模与 key
-    req(len(GAME["events"]) == 12, f"game.json 事件数应为 12，实际 {len(GAME['events'])}")
-    req(len(GAME["relics"]) == 8, f"game.json 遗物数应为 8，实际 {len(GAME['relics'])}")
+    req(len(GAME["events"]) == 20, f"game.json 事件数应为 20（12 基线 + 8 C3），实际 {len(GAME['events'])}")
+    req(len(GAME["relics"]) == 20, f"game.json 遗物数应为 20（8 基线 + 12 C3），实际 {len(GAME['relics'])}")
+    req(len(EVENTS) == 12 and len(RELICS) == 8,
+        f"碑文池覆盖基线 12 事件 / 8 遗物，实际 {len(EVENTS)}/{len(RELICS)}")
     req(len(GAME["routes"]["nodes"]) == 5, "game.json routes.nodes 应为 5 个节点")
     req(NODES == ["fight", "elite", "rest", "event", "shop"], f"节点顺序异常: {NODES}")
     req(len(set(EVENTS)) == 12 and len(set(RELICS)) == 8, "事件/遗物 key 有重复")

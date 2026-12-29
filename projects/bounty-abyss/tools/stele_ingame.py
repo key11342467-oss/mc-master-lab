@@ -27,6 +27,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+import stele as _stele  # B2 碑文池基线圈（12 事件 / 8 遗物）；C3 新内容扩池后同步 stele.EVENT_KEYS/RELIC_KEYS
+
 NS = "abyss"
 SLOT_COUNT = 12
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
@@ -104,10 +106,26 @@ def load_pool(game: dict, root: Path | str = DEFAULT_ROOT) -> dict:
         raise SteleConfigError(f"碑文池不是合法 JSON：{rel}: {exc}") from exc
 
 
+def covered_events(game: dict) -> list[dict]:
+    """B2 碑文池覆盖的事件（stele.EVENT_KEYS，基线 12 条）。
+
+    C3 新事件（id 13..20）尚未扩碑文池：静默刻碑时它们不进池（回退白碑）；
+    扩池时把 key 加进 stele.SIM_EVENTS / stele_pool.EVENT_ENTRY_PLAN 后自动纳入。
+    """
+    keys = set(_stele.EVENT_KEYS)
+    return [ev for ev in sorted(game["events"], key=lambda e: e["id"]) if ev["key"] in keys]
+
+
+def covered_relics(game: dict) -> list[dict]:
+    """B2 碑文池覆盖的遗物（stele.RELIC_KEYS，基线 8 件）；C3 新遗物 9..20 待扩池。"""
+    keys = set(_stele.RELIC_KEYS)
+    return [r for r in sorted(game["relics"], key=lambda r: r["id"]) if r["key"] in keys]
+
+
 def expected_bucket_sizes(game: dict) -> dict[str, int]:
-    """B2 契约：60 桶 87 条。"""
-    events = sorted(game["events"], key=lambda e: e["id"])
-    relics = sorted(game["relics"], key=lambda r: r["id"])
+    """B2 契约：60 桶 87 条（覆盖基线 12 事件 / 8 遗物）。"""
+    events = covered_events(game)
+    relics = covered_relics(game)
     sizes: dict[str, int] = {"white": 4, "boss": 3, "shop": 2, "elite": 2, "rest": 2, "fight": 2}
     for act in range(1, int(game["max_acts"]) + 1):
         sizes[f"death_{act}"] = 2
@@ -160,7 +178,7 @@ def validate_pool(game: dict, pool: dict) -> None:
     _require(sorted(all_ids) == list(range(1, len(entries) + 1)), "stele 桶未覆盖全部条目或重复引用")
 
     events_by_key = {ev["key"]: ev for ev in game["events"]}
-    for ev in game["events"]:
+    for ev in covered_events(game):
         avoids = [s for s, opt in enumerate(ev["options"], start=1) if is_avoidance(opt, s)]
         _require(len(avoids) >= 1, f"事件 {ev['key']}: 缺少回避项（avoid 桶需要）")
 
@@ -430,8 +448,8 @@ def _choose_lines(stele: dict, pool: dict, game: dict, ns: str) -> list[str]:
 
 
 def _quiet_pick_lines(stele: dict, pool: dict, game: dict, ns: str) -> list[str]:
-    events = sorted(game["events"], key=lambda e: e["id"])
-    relics = sorted(game["relics"], key=lambda r: r["id"])
+    events = covered_events(game)
+    relics = covered_relics(game)
     base = "if score #st_sel ab_stele matches 0"
     lines = [
         "# 静默局选碑（只选与事实精确吻合的条目）",
