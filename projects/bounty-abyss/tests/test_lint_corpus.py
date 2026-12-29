@@ -193,7 +193,7 @@ def main() -> int:
         rep_pack = lint_corpus.lint_corpus(pack_root=tmp_pack)
         cp = rep_pack["counts"]
         check(rep_pack["ok"], f"临时重建包全绿（problems={cp['problems']}）")
-        check(cp["pack_files"] == 895, f"生成包函数文件 895（实际 {cp['pack_files']}）")
+        check(cp["pack_files"] == 916, f"生成包函数文件 916（实际 {cp['pack_files']}）")
         check(cp["pack_components"] >= 1300, f"包文本组件 ≥1300（实际 {cp['pack_components']}）")
         check(cp["pack_occurrences"] >= 5000, f"包文本出现 ≥5000（实际 {cp['pack_occurrences']}）")
         pack_text = "\n".join(

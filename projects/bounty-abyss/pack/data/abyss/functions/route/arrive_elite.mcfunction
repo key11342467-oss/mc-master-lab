@@ -9,3 +9,4 @@ title @s title [{"text":"岔路 · 精英伏击","color":"gold","bold":true}]
 title @s subtitle [{"text":"精英现身——击败它以获得遗物。","color":"red"}]
 tellraw @s [{"text":"[岔路] ","color":"gold","bold":true},{"text":"精英现身——击败它以获得遗物。","color":"gold"}]
 playsound minecraft:entity.wither.spawn master @s ~ ~ ~ 0.6 0.8
+function abyss:presence/spawn

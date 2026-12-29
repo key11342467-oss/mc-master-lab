@@ -23,6 +23,7 @@ import echo_ingame  # noqa: E402
 import verb_ingame  # noqa: E402
 import confirm_ingame  # noqa: E402
 import flip_ingame  # noqa: E402
+import presence_ingame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
@@ -57,7 +58,7 @@ TAG_INFO = {
 
 TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy",
             "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read", "ab_verb",
-            "ab_word"]
+            "ab_word", "ab_soothe"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
@@ -83,12 +84,16 @@ STELE_ARCHIVE_OBJECTIVES = ["ab_stele", "ab_head", "ab_last_stele"]
 # ab_echo = 档案 objective（上一碑 pid、岔路痕数、灯的计时/航点/周期）。
 ECHO_STATE_OBJECTIVES = ["ab_hit_fork"]
 ECHO_ARCHIVE_OBJECTIVES = ["ab_echo"]
+# B9 存在型精英：当前存在所属幕 / 姿态 / 距离下一拍 / 已处理到第几幕；
+# 随 run/reset_scores 清零，load 用 add 0 零初始化。
+PRESENCE_STATE_OBJECTIVES = ["ab_presence", "ab_pres_pose", "ab_pres_beat", "ab_pres_done"]
 # B4 动词层：ab_vflag = 档案 objective（45 个触层旗标、9 个计数、4 个运行时计数器）；
 # 运行时由 run/start 的 verb/reset 清零；load 用 add 0 零初始化。
 VERB_ARCHIVE_OBJECTIVES = ["ab_vflag"]
 # B5 确认协议：ab_confirm = 档案 objective（9 个房词、9 个翻面旗、本局翻面数）；load 用 add 0 零初始化。
 CONFIRM_ARCHIVE_OBJECTIVES = ["ab_confirm"]
-STATE_OBJECTIVES = STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
+STATE_OBJECTIVES = (STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
+                    + PRESENCE_STATE_OBJECTIVES)
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
     "ab_deaths": "deathCount",
@@ -299,7 +304,8 @@ def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
-                "relics", "routes", "events", "shop", "stele", "echo", "verb", "confirm", "flip"):
+                "relics", "routes", "events", "shop", "stele", "echo", "verb", "confirm", "flip",
+                "presence"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -493,6 +499,10 @@ def validate_config(game: dict) -> None:
     try:
         flip_ingame.validate_config(game, ROOT)
     except flip_ingame.FlipConfigError as exc:
+        raise ConfigError(str(exc)) from exc
+    try:
+        presence_ingame.validate_presence(game)
+    except presence_ingame.PresenceConfigError as exc:
         raise ConfigError(str(exc)) from exc
 
 
@@ -1305,6 +1315,9 @@ class Builder:
                 # B5 确认协议：1..9 静默登记到当前房；10.. 只提示「没听清」
                 trig_lines.append("execute if score @s ab_word matches 1..9 run function abyss:confirm/save")
                 trig_lines.append("execute if score @s ab_word matches 10.. run function abyss:confirm/bad")
+            elif t == "ab_soothe":
+                # B9 存在型精英：1 安抚 / 2 摆脱
+                trig_lines.append("execute if score @s ab_soothe matches 1.. run function abyss:presence/soothe")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1318,6 +1331,7 @@ class Builder:
             "execute if score #run ab_cooldown matches 1.. run scoreboard players remove #run ab_cooldown 1",
             "execute if score #run ab_phase matches 1..7 if score #run ab_act matches 1 run function abyss:run/bgm_tick",
             "execute if score #run ab_phase matches 1 run function abyss:run/tick_fighting",
+            "execute if score #run ab_phase matches 1 if score #run ab_presence matches 1..3 run function abyss:presence/tick",
             "execute if score #run ab_phase matches 6 run function abyss:room/gate_tick",
             "execute if score #run ab_phase matches 8 run function abyss:run/tick_respawn",
             "execute if score @s ab_use matches 1.. run function abyss:run/tick_use",
@@ -1474,6 +1488,8 @@ class Builder:
             "# M1-2: place the 10 world rooms, then spawn the player in the entrance hall",
             "execute in minecraft:overworld run function abyss:world/setup",
             "function abyss:run/reset_scores",
+            # B9 存在型精英：清状态与实体（在 reset_scores 之后）
+            "function abyss:presence/cleanup",
             # B4 动词层 reset 在 world/setup（重建触石/浮字）与 reset_scores 之后：清旗标/计数/首触文本
             "function abyss:verb/reset",
             # B5 确认协议 reset：清 9 个房词 / 9 个翻面旗 / 本局翻面数 / 上一局里侧浮字
@@ -2290,6 +2306,7 @@ class Builder:
             "execute in minecraft:overworld run kill @e[tag=ab_anchor]",
             "execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]",
             "function abyss:verb/cleanup",
+            "function abyss:presence/cleanup",
             "function abyss:confirm/reset",
             "bossbar set abyss:boss players",
             "bossbar set abyss:boss visible false",
@@ -2555,6 +2572,7 @@ class Builder:
                 title("@s", "subtitle", text(tell_text, "red")),
                 tellraw("@s", text("[岔路] ", "gold", bold=True), text(tell_text, "gold")),
                 f"playsound minecraft:{sound} master @s ~ ~ ~ 0.6 0.8",
+                *(["function abyss:presence/spawn"] if key == "elite" else []),
             )
         rest = self.node_by_id[3]
         rest_amp = int(rest.get("reward", {}).get("heal_amp", 0))
@@ -2618,6 +2636,7 @@ class Builder:
                 p.fn(f"route/wave/{nid}/{act}", *spawn_lines)
             p.fn(f"route/wave/{nid}", *disp)
         cl = [
+            "function abyss:presence/vanish",
             "scoreboard players set #gold ab_tmp 0",
             "scoreboard players set #marks ab_tmp 0",
         ]
@@ -3509,6 +3528,10 @@ class Builder:
         """B6 里侧翻面：abyss:flip/{r} 与 abyss:flip/text/{r}/{w}（九房翻面效果 + 词版浮字）。"""
         self.flip_ctx = flip_ingame.build(self.pack, self.game)
 
+    def build_presence(self) -> None:
+        """B9 存在型精英：abyss:presence/*（每幕精英房中央的存在 / 姿态节律 / 安抚奖励）。"""
+        self.presence_ctx = presence_ingame.build(self.pack, self.game)
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -3537,6 +3560,7 @@ class Builder:
         self.build_verb()
         self.build_confirm()
         self.build_flip()
+        self.build_presence()
         self.build_world()
         self.build_rooms()
         self.build_spawns()

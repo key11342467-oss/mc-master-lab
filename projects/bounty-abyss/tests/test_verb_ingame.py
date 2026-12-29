@@ -249,8 +249,8 @@ def main() -> int:
     check(files == files2, "build_pack is deterministic (two builds byte-identical)")
     fn_files = sorted(k for k in files if f"data/{ns}/functions/" in k)
     verb_files = sorted(k for k in files if f"data/{ns}/functions/verb/" in k)
-    check(len(fn_files) == 895, f"pack has 895 abyss functions (743 B4 + 24 B5 + 90 B6 + 38 B8; got {len(fn_files)})")
-    check(len(files) == 1021, f"pack has 1021 files (869 B4 + 24 B5 + 90 B6 + 38 B8; got {len(files)})")
+    check(len(fn_files) == 916, f"pack has 916 abyss functions (743 B4 + 24 B5 + 90 B6 + 38 B8 + 21 B9; got {len(fn_files)})")
+    check(len(files) == 1042, f"pack has 1042 files (869 B4 + 24 B5 + 90 B6 + 38 B8 + 21 B9; got {len(files)})")
     check(len(verb_files) == 60, f"abyss:verb/* has 60 functions ({len(verb_files)})")
     expected_verb = ["touch_adv", "tick", "request", "reset", "cleanup", "hint"]
     expected_verb += [f"touch/{r}/{v}" for r in range(1, 10) for v in VERB_KEYS]
@@ -609,10 +609,10 @@ def main() -> int:
     src = (PROJECT / "tools" / "build.py").read_text(encoding="utf-8")
     guards = {
         "import verb_ingame": "import verb_ingame" in src,
-        "TRIGGERS includes ab_verb": '"ab_read", "ab_verb",' in src and '"ab_word"]' in src,
+        "TRIGGERS includes ab_verb": '"ab_read", "ab_verb",' in src and '"ab_word", "ab_soothe"]' in src,
         "VERB_ARCHIVE_OBJECTIVES": 'VERB_ARCHIVE_OBJECTIVES = ["ab_vflag"]' in src,
         "objective list includes VERB_ARCHIVE_OBJECTIVES": "+ VERB_ARCHIVE_OBJECTIVES" in src,
-        "top-level keys include verb": '"shop", "stele", "echo", "verb", "confirm", "flip")' in src,
+        "top-level keys include verb": '"shop", "stele", "echo", "verb", "confirm", "flip",' in src and '"presence")' in src,
         "validate_config try verb": "verb_ingame.validate_config(game, ROOT)" in src,
         "build_verb defined + called": "def build_verb" in src and "self.build_verb()" in src,
         "build_load calls verb load_lines": "verb_ingame.load_lines()" in src,

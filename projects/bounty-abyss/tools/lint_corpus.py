@@ -55,6 +55,8 @@ NARRATIVE_PATTERNS = (
     r"verb\.(messages\.[^.]+|verbs\.[^.]+\.(name|label))",
     r"confirm\.messages\.[^.]+",
     r"flip\.rooms\.[^.]+\.extra_texts\[\*\]\.lines\[\*\]",
+    r"presence\.acts\.[^.]+\.name",
+    r"presence\.acts\.[^.]+\.poses\[\*\]",
     r"routes\.nodes\[\*\]\.name",
     r"relics\[\*\]\.name",
     r"synergies\[\*\]\.name",
@@ -70,6 +72,7 @@ UI_PATTERNS = (
     r"events\[\*\]\.options\[\*\]\.desc",
     r"classes\[\*\]\.kit\[\*\]\.lore\[\*\]",
     r"affixes\.[^.]+\.(name|prefix)",
+    r"presence\.acts\.[^.]+\.(actionbar|spawn_line|prompt|soothe_ok|disturb|dismiss|vanish|none)",
 )
 _NARRATIVE_RE = tuple(re.compile("^" + p + "$") for p in NARRATIVE_PATTERNS)
 _UI_RE = tuple(re.compile("^" + p + "$") for p in UI_PATTERNS)

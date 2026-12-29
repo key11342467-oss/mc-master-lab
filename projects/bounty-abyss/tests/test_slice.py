@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.7.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.8.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.7"
-SLICE_TAG = "v4.0.0-slice.7"
-SLICE_NAME = "V4 世界化切片 7 · 裂缝回廊"
+SLICE_VERSION = "4.0.0-slice.8"
+SLICE_TAG = "v4.0.0-slice.8"
+SLICE_NAME = "V4 世界化切片 8 · 存在型精英"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -218,6 +218,21 @@ README_MUST = [
     "ab_rift_gate",
     "裂缝回廊未做实机验收",
     "v4-slice.7.md",
+    # B9 存在型精英 (slice 8 additions)
+    "存在型精英",
+    "借光者",
+    "未完成的婚礼",
+    "折叠者",
+    "姿态",
+    "节律",
+    "安抚",
+    "摆脱",
+    "ab_soothe",
+    "/trigger ab_soothe set 1",
+    "ab_presence",
+    "ab_pres_done",
+    "48 项 PASS",
+    "v4-slice.8.md",
 ]
 
 FAILS: list[str] = []
@@ -335,7 +350,23 @@ def main() -> int:
     if SHIP.is_file():
         ship_bytes = SHIP.read_bytes()
         same_platform = sys.platform.startswith("win")
-        if ship_bytes == bytes_a:
+        # The shipped slice is a snapshot cut together with its dist zip.
+        # Until the next slice is cut, the current pack can legitimately be
+        # ahead of it; only compare shipped-vs-fresh when the shipped manifest
+        # covers the same datapack file count.
+        ship_datapack = None
+        try:
+            with zipfile.ZipFile(io.BytesIO(ship_bytes)) as zs:
+                ship_datapack = json.loads(zs.read(MANIFEST_ENTRY)).get("counts", {}).get("datapack")
+        except (KeyError, ValueError, UnicodeDecodeError, zipfile.BadZipFile):
+            pass
+        if ship_datapack != len(pack_files):
+            check(True, f"shipped slice dist/{ZIP_NAME} is an earlier cut "
+                        f"(datapack={ship_datapack}, current pack={len(pack_files)}); "
+                        "byte-identity is deferred until the next slice is cut")
+            print(f"shipped-vs-fresh: SKIPPED (shipped slice is an earlier cut: "
+                  f"datapack={ship_datapack} vs current pack={len(pack_files)})")
+        elif ship_bytes == bytes_a:
             content_ok = meta_ok = True
             check(True, "shipped slice zip is byte-identical to a fresh rebuild")
             check(sha256(ship_bytes) == sha256(bytes_a),

@@ -1,3 +1,4 @@
+function abyss:presence/vanish
 scoreboard players set #gold ab_tmp 0
 scoreboard players set #marks ab_tmp 0
 execute if score #run ab_node matches 1 run scoreboard players set #gold ab_tmp 12

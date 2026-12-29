@@ -67,6 +67,10 @@ scoreboard objectives add ab_choose_ev dummy
 scoreboard objectives add ab_choose_opt dummy
 scoreboard objectives add ab_choose_br dummy
 scoreboard objectives add ab_hit_fork dummy
+scoreboard objectives add ab_presence dummy
+scoreboard objectives add ab_pres_pose dummy
+scoreboard objectives add ab_pres_beat dummy
+scoreboard objectives add ab_pres_done dummy
 scoreboard objectives add ab_marks dummy
 scoreboard objectives add ab_gold dummy
 scoreboard objectives add ab_vita dummy
@@ -96,6 +100,7 @@ scoreboard objectives add ab_leave trigger
 scoreboard objectives add ab_read trigger
 scoreboard objectives add ab_verb trigger
 scoreboard objectives add ab_word trigger
+scoreboard objectives add ab_soothe trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -211,6 +216,10 @@ scoreboard players add #run ab_choose_ev 0
 scoreboard players add #run ab_choose_opt 0
 scoreboard players add #run ab_choose_br 0
 scoreboard players add #run ab_hit_fork 0
+scoreboard players add #run ab_presence 0
+scoreboard players add #run ab_pres_pose 0
+scoreboard players add #run ab_pres_beat 0
+scoreboard players add #run ab_pres_done 0
 scoreboard players add #run ab_lv1 0
 scoreboard players add #run ab_lv2 0
 scoreboard players add #run ab_lv3 0

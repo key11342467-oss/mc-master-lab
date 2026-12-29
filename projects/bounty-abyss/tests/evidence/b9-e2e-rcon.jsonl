@@ -1,0 +1,508 @@
+{"t": "2026-12-29 13:54:54", "kind": "setup", "cmd": "gamerule sendCommandFeedback false", "out": "Gamerule sendCommandFeedback is now set to: false"}
+{"t": "2026-12-29 13:54:54", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:54:54", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:54", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:54:54", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:54:54", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:54:54", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 0 [ab_act]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 0 [ab_stage]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "execute as PresenceB9Bot run function abyss:run/cleanup", "out": "Executed 174 command(s) from function 'abyss:run/cleanup'"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:54:55", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:54:55", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "effect give PresenceB9Bot minecraft:resistance infinite 4 true", "out": "Applied effect Resistance to PresenceB9Bot"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 1 [ab_stage]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #run ab_act 2", "out": "Set [ab_act] for #run to 2"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #run ab_stage 1", "out": "Set [ab_stage] for #run to 1"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #run ab_newact 0", "out": "Set [ab_newact] for #run to 0"}
+{"t": "2026-12-29 13:54:56", "kind": "setup", "cmd": "scoreboard players set #run ab_dmode 1", "out": "Set [ab_dmode] for #run to 1"}
+{"t": "2026-12-29 13:54:56", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/arrive_elite", "out": "Executed 137 command(s) from function 'abyss:route/arrive_elite'"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 77 [ab_pres_beat]"}
+{"t": "2026-12-29 13:54:56", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:54:57", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:57", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:57", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:57", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:57", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:57", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:58", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:58", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:58", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:58", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:58", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:58", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:59", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:59", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:59", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:59", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:59", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:54:59", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 78 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:00", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:01", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:01", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:01", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:01", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:01", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:01", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:02", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:02", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:02", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:02", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:02", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:03", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:03", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:03", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:03", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:03", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:03", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 77 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:04", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:05", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:05", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:05", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:05", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:05", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:06", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:06", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:06", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:06", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:06", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:06", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:07", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:07", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:07", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:07", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:07", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:07", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 79 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:08", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:08", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": "Added 1 to [ab_tmp] for #cnt (now 1)"}
+{"t": "2026-12-29 13:55:08", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:09", "kind": "read", "cmd": "data get entity @e[tag=ab_presence,limit=1]", "out": "未完成的婚礼 has the following entity data: {NoGravity: 1b, Brain: {memories: {}}, HurtByTimestamp: 0, Attributes: [{Base: 0.699999988079071d, Name: \"minecraft:generic.movement_speed\"}], Invulnerable: 1b, FallFlying: 0b, ShowArms: 0b, PortalCooldown: 0, AbsorptionAmount: 0.0f, FallDistance: 0.0f, DisabledSlots: 0, DeathTime: 0s, Pose: {}, Invisible: 1b, UUID: [I; 1629567614, 1064388546, -1769495204, -742816130], Tags: [\"ab_presence\"], Motion: [0.0d, 0.0d, 0.0d], Small: 0b, Health: 20.0f, Silent: 1b, Air: 300s, OnGround: 0b, Rotation: [0.0f, 0.0f], HandItems: [{}, {}], CustomName: '{\"bold\":true,\"color\":\"gold\",\"text\":\"未完成的婚礼\"}', Pos: [2061.5d, 253.5d, 2045.5d], Fire: 0s, ArmorItems: [{}, {}, {}, {}], NoBasePlate: 0b, HurtTime: 0s, CustomNameVisible: 1b}"}
+{"t": "2026-12-29 13:55:09", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:09", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:09", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:09", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:09", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:09", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:10", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:10", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:10", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:10", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:10", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:10", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:11", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:11", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:11", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:11", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:11", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:12", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:12", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:12", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:12", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:12", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:12", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:13", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:13", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:13", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:13", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:13", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:14", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:14", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:14", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:14", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:14", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:14", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:15", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:15", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:15", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:15", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:15", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:15", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 2 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:16", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 1 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "scoreboard players set #run ab_act 2", "out": "Set [ab_act] for #run to 2"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "scoreboard players set #run ab_stage 1", "out": "Set [ab_stage] for #run to 1"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "scoreboard players set #run ab_newact 0", "out": "Set [ab_newact] for #run to 0"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "scoreboard players set #run ab_dmode 1", "out": "Set [ab_dmode] for #run to 1"}
+{"t": "2026-12-29 13:55:17", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/arrive_elite", "out": "Executed 116 command(s) from function 'abyss:route/arrive_elite'"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:17", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:17", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 1 [ab_phase]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:18", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:18", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 0 [ab_act]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 0 [ab_stage]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:18", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:18", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:18", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:18", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:18", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "effect give PresenceB9Bot minecraft:resistance infinite 4 true", "out": "Applied effect Resistance to PresenceB9Bot"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 1 [ab_stage]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:19", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "scoreboard players set #run ab_act 2", "out": "Set [ab_act] for #run to 2"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "scoreboard players set #run ab_stage 1", "out": "Set [ab_stage] for #run to 1"}
+{"t": "2026-12-29 13:55:19", "kind": "setup", "cmd": "scoreboard players set #run ab_newact 0", "out": "Set [ab_newact] for #run to 0"}
+{"t": "2026-12-29 13:55:20", "kind": "setup", "cmd": "scoreboard players set #run ab_dmode 1", "out": "Set [ab_dmode] for #run to 1"}
+{"t": "2026-12-29 13:55:20", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/arrive_elite", "out": "Executed 137 command(s) from function 'abyss:route/arrive_elite'"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 78 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 73 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:20", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:20", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": "Added 1 to [ab_tmp] for #cnt (now 1)"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:20", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "scoreboard players set #run ab_act 2", "out": "Set [ab_act] for #run to 2"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "scoreboard players set #run ab_stage 1", "out": "Set [ab_stage] for #run to 1"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "scoreboard players set #run ab_newact 0", "out": "Set [ab_newact] for #run to 0"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "scoreboard players set #run ab_dmode 1", "out": "Set [ab_dmode] for #run to 1"}
+{"t": "2026-12-29 13:55:21", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/arrive_elite", "out": "Executed 116 command(s) from function 'abyss:route/arrive_elite'"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:21", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:21", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 1 [ab_phase]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:22", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:22", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 0 [ab_act]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 0 [ab_stage]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:22", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:22", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:22", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:22", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:22", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "effect give PresenceB9Bot minecraft:resistance infinite 4 true", "out": "Applied effect Resistance to PresenceB9Bot"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 1 [ab_stage]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:23", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:23", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #run ab_act 2", "out": "Set [ab_act] for #run to 2"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #run ab_stage 1", "out": "Set [ab_stage] for #run to 1"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #run ab_newact 0", "out": "Set [ab_newact] for #run to 0"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #run ab_dmode 1", "out": "Set [ab_dmode] for #run to 1"}
+{"t": "2026-12-29 13:55:24", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/arrive_elite", "out": "Executed 137 command(s) from function 'abyss:route/arrive_elite'"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 2 [ab_presence]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 78 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:24", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:24", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": "Added 1 to [ab_tmp] for #cnt (now 1)"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:25", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/cleared", "out": "Executed 409 command(s) from function 'abyss:route/cleared'"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 2 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute as PresenceB9Bot run function abyss:run/cleanup", "out": "Executed 174 command(s) from function 'abyss:run/cleanup'"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:25", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:25", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "effect give PresenceB9Bot minecraft:resistance infinite 4 true", "out": "Applied effect Resistance to PresenceB9Bot"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 2 [ab_phase]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 1 [ab_act]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 1 [ab_stage]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": "Set [ab_tmp] for #probe to 1"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:26", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:26", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "scoreboard players set #run ab_act 1", "out": "Set [ab_act] for #run to 1"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "scoreboard players set #run ab_stage 1", "out": "Set [ab_stage] for #run to 1"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "scoreboard players set #run ab_newact 0", "out": "Set [ab_newact] for #run to 0"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "scoreboard players set #run ab_dmode 1", "out": "Set [ab_dmode] for #run to 1"}
+{"t": "2026-12-29 13:55:27", "kind": "simulate", "cmd": "execute in minecraft:overworld as PresenceB9Bot run function abyss:route/arrive_elite", "out": "Executed 137 command(s) from function 'abyss:route/arrive_elite'"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 1 [ab_presence]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 1 [ab_presence]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 78 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:27", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": "Added 1 to [ab_tmp] for #cnt (now 1)"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 1 [ab_tmp]"}
+{"t": "2026-12-29 13:55:27", "kind": "read", "cmd": "data get entity @e[tag=ab_presence,limit=1]", "out": "借光者 has the following entity data: {NoGravity: 1b, Brain: {memories: {}}, HurtByTimestamp: 0, Attributes: [{Base: 0.699999988079071d, Name: \"minecraft:generic.movement_speed\"}], Invulnerable: 1b, FallFlying: 0b, ShowArms: 0b, PortalCooldown: 0, AbsorptionAmount: 0.0f, FallDistance: 0.0f, DisabledSlots: 0, DeathTime: 0s, Pose: {}, Invisible: 1b, UUID: [I; -314505955, 109005103, -1874466444, -227589603], Tags: [\"ab_presence\"], Motion: [0.0d, 0.0d, 0.0d], Small: 0b, Health: 20.0f, Silent: 1b, Air: 300s, OnGround: 0b, Rotation: [0.0f, 0.0f], HandItems: [{}, {}], CustomName: '{\"bold\":true,\"color\":\"gold\",\"text\":\"借光者\"}', Pos: [2061.5d, 253.5d, 2045.5d], Fire: 0s, ArmorItems: [{}, {}, {}, {}], NoBasePlate: 0b, HurtTime: 0s, CustomNameVisible: 1b}"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:27", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:28", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:28", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:28", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:28", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:28", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:28", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:29", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:29", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:29", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:29", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:29", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:30", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:30", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:30", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:30", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:30", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:30", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 1 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 77 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 1 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 1 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:31", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:31", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 1 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:31", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 1 [ab_phase]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_presence", "out": "#run has 0 [ab_presence]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_pres_pose", "out": "#run has 0 [ab_pres_pose]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_pres_beat", "out": "#run has 0 [ab_pres_beat]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_pres_done", "out": "#run has 0 [ab_pres_done]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_phase", "out": "#run has 0 [ab_phase]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_act", "out": "#run has 0 [ab_act]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_stage", "out": "#run has 0 [ab_stage]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #run ab_relic_cnt", "out": "#run has 0 [ab_relic_cnt]"}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get PresenceB9Bot ab_gold", "out": "PresenceB9Bot has 0 [ab_gold]"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "scoreboard players set #probe ab_tmp 0", "out": "Set [ab_tmp] for #probe to 0"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "execute if entity @a[name=PresenceB9Bot,tag=ab_owner] run scoreboard players set #probe ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #probe ab_tmp", "out": "#probe has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "scoreboard players set #cnt ab_tmp 0", "out": "Set [ab_tmp] for #cnt to 0"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "execute as @e[tag=ab_presence] run scoreboard players add #cnt ab_tmp 1", "out": ""}
+{"t": "2026-12-29 13:55:32", "kind": "query", "cmd": "scoreboard players get #cnt ab_tmp", "out": "#cnt has 0 [ab_tmp]"}
+{"t": "2026-12-29 13:55:32", "kind": "setup", "cmd": "gamerule sendCommandFeedback true", "out": "Gamerule sendCommandFeedback is now set to: true"}

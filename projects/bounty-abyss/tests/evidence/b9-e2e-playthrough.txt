@@ -1,0 +1,116 @@
+# B9 存在型精英实机 E2E 报告（e2e_b9.py）
+
+- 时间：2026-12-29 13:55:38（Asia/Shanghai），耗时 61.9s
+- 环境：探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，25567/RCON 25577）；真实登录 mineflayer 玩家 PresenceB9Bot 发 /trigger；RCON 仅初始化/读状态/模拟入口。
+- 配置来源：`game.json` 的 `presence`（presence_ingame.validate_presence 校验）；rhythm=80 room=elite anchor=[13.5, 2.5, 13.5] pos=(2061.5, 253.5, 2045.5)
+- 结果：**48 PASS / 0 FAIL / 48 项**（exit=0）
+
+## 判据与结果
+
+### A 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 5 | A1 game.json presence 配置校验 validate_presence 通过 | PASS | rhythm=80 room=elite pos=(2061.5, 253.5, 2045.5) acts=[1, 2, 3] |
+| 6 | A2 生成的 presence 函数 21 个（含 begin/prompt 1..3） | PASS | found=21 missing=[] extra=[] |
+| 7 | A3 接线静态（arrive/cleared/tick/start/cleanup/triggers） | PASS | 6 项全部命中 |
+| 8 | A4 三幕 prompt clickEvent 与 begin 初值（pose0/beat80） | PASS | 三幕 prompt 均含两个 clickEvent 与初值 80 |
+| 9 | A5 初始无 presence 实体 | PASS | count_entities(tag=ab_presence)=0 |
+| 10 | A6 初始状态全 0（presence/pose/beat/done） | PASS | presence=0 pose=0 beat=0 done=0 |
+
+### B 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 4 | B0 mineflayer 真实登录并 spawn（PresenceB9Bot） | PASS | spawn=True worker=127.0.0.1:25567 |
+| 11 | B1 真实 bot /trigger ab_start set 1 开局（phase=2/act=1/owner） | PASS | phase=2 act=1 stage=1 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=True entities=0 |
+| 12 | B2 进精英房生成存在（presence=2/pose=0/done=0/beat≤80） | PASS | presence=2 pose=0 beat=77（begin 初值 80，读取时已走 3 tick）done=0 |
+| 13 | B3 实体存在（tag ab_presence / CustomName 未完成的婚礼 / 隐形·无重力·无敌·静音 NBT） | PASS | entities=1 缺=[] nbt=未完成的婚礼 has the following entity data: {NoGravity: 1b, Brain: {memories: {}}, HurtByTimestamp: 0, Attributes: [{Base: 0.699999988079071d, Name: "minecraft:generic.movement_speed"}], Invulnerable: 1b, F |
+| 14 | B4 实体 Pos = elite origin + anchor（容差 0.01） | PASS | 期望=(2061.5, 253.5, 2045.5) 实测=(2061.5, 253.5, 2045.5) |
+| 15 | B5 生成播报：spawn_line 消息 + 「岔路 · 精英伏击」/幕名 title + actionbar 迎宾 | PASS | spawn_msg=1 route_title=1 name_title=1 abar0=['未完成的婚礼 · 迎宾'] |
+| 16 | B6 节拍 0→1：pose=1 + actionbar「未完成的婚礼 · 起舞」 | PASS | pose=1 dt=3.85s beat读=78 abar=['未完成的婚礼 · 起舞'] |
+| 17 | B7 节拍 1→2：pose=2 + actionbar「未完成的婚礼 · 静默」 | PASS | pose=2 dt=4.01s beat读=77 abar=['未完成的婚礼 · 静默'] |
+| 18 | B8 节拍 2→0 回环：pose=0 + actionbar 再次「迎宾」+ 周期≈240 tick | PASS | pose=0 dt=3.86s beat读=79 周期=12.04s abar0次数=2 |
+| 19 | B9 pose=2 时收到 prompt 消息（此刻可以安抚。+ [ 安抚 ] + [ 摆脱 ]） | PASS | prompt='此刻可以安抚。  [ 安抚 ]  [ 摆脱 ]' 若空：消息数=1 |
+
+### C 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 20 | C1 pose=2 时 bot /trigger ab_soothe set 1 → 收到 soothe_ok（静了下来） | PASS | pose检测=True dt=7.85s 触发窗=0.39s hit=True |
+| 21 | C2 安抚后状态（presence/pose/beat=0、done=2、实体消失）与奖励（遗物+1或金币+10） | PASS | presence=0 pose=0 beat=0 done=2 entities=0 relic 0->1 gold 0->0 遗物消息=True 金币消息=False soothe_msgs=['【未完成的婚礼】静了下来，交出一件遗物。'] |
+| 22 | C3 同局再次 arrive_elite 不再生成（无 spawn_line/无实体/done 仍 2） | PASS | presence=0 done=2 entities=0 no_spawn=True msgs=['[岔路] 精英现身——击败它以获得遗物。'] |
+
+### D 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 23 | D1 真实 bot /trigger ab_abandon set 1 收局（phase=0、无 ab_owner） | PASS | phase=0 act=0 stage=0 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=False entities=0 |
+| 24 | D2 新开一局（ab_start：phase=2/act=1/done=0/无实体） | PASS | phase=2 act=1 stage=1 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=True entities=0 |
+| 25 | D3 新局 act2 精英生成（pose=0） | PASS | presence=2 pose=0 beat=78 done=0 |
+| 26 | D4 pose=0 时 bot /trigger ab_soothe set 1 → disturb（宾客们散开） | PASS | hit=True msgs=['宾客们散开，又聚拢在一起。节律重新开始。'] |
+| 27 | D5 错拍后：presence 仍 2/pose=0/beat 重置≈80/实体在/奖励不变/迎宾复播 | PASS | presence=2 pose=0 beat=73 done=0 entities=1 relic 0->0 gold 0->0 迎宾=2 |
+
+### E 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 28 | E1 bot /trigger ab_soothe set 2 → dismiss（熄了灯） | PASS | hit=True msgs=['【未完成的婚礼】熄了灯，散去了。'] |
+| 29 | E2 摆脱后：实体消失/状态清零/done=2/无遗物金币变化 | PASS | presence=0 pose=0 beat=0 done=2 entities=0 relic 0->0 gold 0->0 got_relic=False |
+| 30 | E3 摆脱后同局再进精英房不再生成 | PASS | presence=0 done=2 entities=0 no_spawn=True |
+
+### F 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 31 | F1 真实 bot /trigger ab_abandon set 1 收局（phase=0、无 ab_owner） | PASS | phase=0 act=0 stage=0 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=False entities=0 |
+| 32 | F2 新局（未进精英房：phase=2/act=1/done=0/无实体） | PASS | phase=2 act=1 stage=1 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=True entities=0 |
+| 33 | F3 新局状态归零（presence/pose/beat/done=0、无实体） | PASS | presence=0 pose=0 beat=0 done=0 entities=0 |
+| 34 | F4 无存在时 /trigger ab_soothe set 1 → none 消息，无状态变化 | PASS | hit=True presence=0 pose=0 beat=0 done=0 entities=0 |
+| 35 | F5 无存在时 /trigger ab_soothe set 2 → 同样 none，无状态变化 | PASS | hit=True presence=0 pose=0 beat=0 done=0 entities=0 误触发=False |
+
+### G 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 36 | G1 新局 act2 精英生成存在（presence=2/实体=1） | PASS | presence=2 pose=0 beat=78 done=0 entities=1 |
+| 37 | G2 模拟清场 route/cleared → 收到 vanish 消息（清场之后） | PASS | hit=True msgs=['清场之后，【未完成的婚礼】散去了。'] |
+| 38 | G3 vanish 后：实体消失、presence/pose/beat=0、done=2 | PASS | presence=0 pose=0 beat=0 done=2 entities=0 phase=2 |
+| 39 | G4 run/cleanup 后：done/presence/pose/beat=0、无实体、无 owner | PASS | phase=0 presence=0 pose=0 beat=0 done=0 entities=0 owner=False |
+| 40 | G5 新局 ab_start：phase=2/act=1/done=0/无实体 | PASS | phase=2 act=1 stage=1 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=True entities=0 |
+| 41 | G6 新局状态归零（presence/pose/beat/done=0、无实体） | PASS | presence=0 pose=0 beat=0 done=0 entities=0 |
+| 42 | G7 新局可重新召唤 act1「借光者」（presence=1/实体/点灯） | PASS | presence=1 pose=0 beat=78 done=0 entities=1 nbt含名=True abar=['借光者 · 点灯'] |
+| 43 | G8 act1 节拍 0→1：pose=1 + actionbar「借光者 · 低首」 | PASS | pose=1 dt=3.84s beat读=77 abar=['借光者 · 低首'] |
+| 44 | G9 act1 pose=1 时收到 prompt 消息 | PASS | prompt='此刻可以安抚。  [ 安抚 ]  [ 摆脱 ]' |
+| 45 | G10 act1 soothe 成功（低下了头 / done=1 / 实体消失） | PASS | hit=True presence=0 pose=0 beat=0 done=1 entities=0 |
+| 46 | G11 act1 奖励：遗物 +1 且金币不变（新局首个遗物） | PASS | relic 0->1 gold 0->0 遗物消息=True |
+| 47 | G12 收尾：真实 bot ab_abandon 清场（phase=0/无 owner/无 presence 实体） | PASS | abandon=True entities=0 phase=0 act=0 stage=0 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=False entities=0 |
+
+### 其他 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 1 | 部署 B2 数据包到探针服 | PASS | 1052 files -> bounty_abyss |
+| 2 | 服务端启动（b9-a） | PASS | Done +12.6s |
+| 3 | 数据包 banner 出现（b9-a） | PASS | [13:54:53] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 48 | 服务端干净停止且端口释放（b9-clean） | PASS | clean=True released=True rc=0 |
+
+## 口径与边界
+
+- 真实玩家动作：`/trigger ab_start set 1`（开局）、`/trigger ab_abandon set 1`（收局）、`/trigger ab_soothe set 1|2`（安抚/摆脱）均由 mineflayer 客户端发聊天命令；实体位置/NBT 用 RCON `data get entity`，分数用 `scoreboard players get`，实体数用 `execute as @e`。
+- RCON 用于：清场初始化；设 `ab_act/ab_stage/ab_newact/ab_dmode`；调用 `route/arrive_elite`（模拟走入精英房）、`route/cleared`（模拟清场）、`run/cleanup`（模拟收局清理）；不改 presence 自身状态/实体（除 cleanup）；未真实战斗击杀清怪，未真实走门。
+- **beat 实测说明**：begin/N 将 `ab_pres_beat` 设为 80（静态 A4 校验生成文本）；每 tick 递减 1，故 RCON 读到的 spawn 初值可能是 77..80，例如 ['presence=2 pose=0 beat=77（begin 初值 80，读取时已走 3 tick）done=0']；节拍间隔按 4s≈80 tick 验证。
+- **actionbar 观测说明**：mineflayer 4.39.1 对 1.20.1 的 `action_bar` 包不产出内建 `actionBar`/`title(kind=actionbar)` 事件（其 title 插件只接 set_title_text/subtitle）；本脚本用 `NODE_OPTIONS=--require=<临时 preload>` 给 bot 进程补只读监听，把动作条文本以 `ev=actionbar, src=b9-preload` 写入 b9-e2e-bot.jsonl；临时 preload 文件位于 tests/evidence/b9-e2e-actionbar-preload.cjs 并在跑完后删除。
+- **未验证**：① 真实战斗让敌人全灭触发 `run/cleared→route/cleared` 的自然链路（本次直接调 route/cleared，等价于该入口；已在 G2/G3 验证 vanish 与状态）；② 真人客户端点击 [ 安抚 ]/[ 摆脱 ] 文本（仅校验生成的 clickEvent/run_command 与 bot 实发 trigger）；③ 遗物集齐时 +10 金币分支（新局遗物数为 0，未构造集齐）；④ 真实走门/完整通关流程；⑤ 多人并发；⑥ 各幕精英真实战斗与 presence 的交互。
+- 离线回归：`test_presence_ingame` 239 PASS（委派卡给定的主会话离线结果，本脚本未重跑）。
+
+## 备注 / 观察
+
+- 启动后先 run/cleanup 清场；清场前状态：phase=0 act=0 stage=0 presence=0 pose=0 beat=0 done=0 relic_cnt=0 gold=0 owner=False entities=0
+- D5 错拍后 beat 实测 73（disturb 重置 80，读取时已走若干 tick）
+- 已把主树 main 的 pack 部署回探针服（B2 包已被替换回去）
+
+## 清理
+
+- 探针服已 stop 并确认 25567/25577 释放；bot 进程退出；`gamerule sendCommandFeedback` 已恢复 true；证据体量：rcon 记录 / bot 事件见对应 jsonl。
+

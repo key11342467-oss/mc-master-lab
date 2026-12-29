@@ -67,6 +67,10 @@ scoreboard players set #run ab_choose_ev 0
 scoreboard players set #run ab_choose_opt 0
 scoreboard players set #run ab_choose_br 0
 scoreboard players set #run ab_hit_fork 0
+scoreboard players set #run ab_presence 0
+scoreboard players set #run ab_pres_pose 0
+scoreboard players set #run ab_pres_beat 0
+scoreboard players set #run ab_pres_done 0
 scoreboard players set #run ab_lv1 0
 scoreboard players set #run ab_lv2 0
 scoreboard players set #run ab_lv3 0

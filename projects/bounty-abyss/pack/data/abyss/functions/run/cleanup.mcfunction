@@ -2,6 +2,7 @@ execute in minecraft:overworld run kill @e[tag=ab_enemy]
 execute in minecraft:overworld run kill @e[tag=ab_anchor]
 execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]
 function abyss:verb/cleanup
+function abyss:presence/cleanup
 function abyss:confirm/reset
 bossbar set abyss:boss players
 bossbar set abyss:boss visible false
