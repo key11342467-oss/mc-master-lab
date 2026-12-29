@@ -1,7 +1,7 @@
 # V4 切片 6 · 文本整肃（4.0.0-slice.6）
 
 > 状态：**已验证并发布**（离线全绿 + B7 全量语料 1,016 条零违规 + 实机文本探针 22 项 + B2 回归 91 项 + B3 回归 106 项 + B4 回归 89 项 + B5 回归 105 项全绿；真人观感 / 文案审美未验证；`e2e_v4` 自动通关仍不稳定）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
-> 发布：B7 特性/测试/切片 `3108934` → 文档回填 `@@B7_H2@@` → 收口补记 `@@B7_H3@@`（tag `v4.0.0-slice.6` 指向）→ 终记 `@@B7_H4@@`；push `origin/main` + tag；CI：run `52451020545` / `@@B7_CI2@@` / `@@B7_CI3@@`（main）/ `@@B7_CI4@@`（tag）→ `success`
+> 发布：B7 特性/测试/切片 `3108934` → 文档回填兼收口 `6eddd1c`（tag `v4.0.0-slice.6` 指向）→ 终记（本提交，见 `git log`）；push `origin/main` + tag；CI：run `52451020545`（`3108934`）/ `52452683779`（`6eddd1c` main）/ `52452727321`（tag）→ `success`
 > 日期：2026-12-29 · 基线：`v4.0.0-slice.5`（`e436013`）→ 本切片 · 目标：**B7 文本 lint 全量接入**（三档规则扫全部文案、旧名与事件文案修复、接 CI）
 > 依据：[V4 任务板](../plans/2026-12-28-v4-taskboard.md) 卷二 B7；[B7 文本报告](../research/2026-12-29-b7-text-lint.md)；[B1 文本引擎](../research/2026-12-29-b1-stele.md)
 
@@ -83,7 +83,7 @@
 | 实机：B4 回归 | `tools/e2e_b4.py`：**89 PASS / 0 FAIL**（清场补 `tag @a remove ab_owner` 后） | **PASS** |
 | 实机：B5 回归 | `tools/e2e_b5.py`：**105 PASS / 0 FAIL**（修 bot 被行尸击杀偶发后；失败现场保留） | **PASS** |
 | 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.6.zip`（996 条目，1,240,265 B，sha256 `d8a421859f3d1dbbc500dd12806f44013a67f99db38690475f5517d887d72cba`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1–5 的 zip 未被改动 | **PASS** |
-| CI（GitHub Actions，Linux 离线） | run `52451020545`（`3108934`）/ `@@B7_CI2@@`（`@@B7_H2@@`）/ `@@B7_CI3@@`（`@@B7_H3@@`）/ `@@B7_CI4@@`（tag）→ `success` | PASS |
+| CI（GitHub Actions，Linux 离线） | run `52451020545`（`3108934`）/ `52452683779`（`6eddd1c` main）/ `52452727321`（tag `v4.0.0-slice.6`）→ `success` | PASS |
 | 真人观感 / 文案审美 / 真人流程 | 未做（新事件文案的阅读手感与语义、`ui` 档放行后的界面语气、真人试玩） | **未验证** |
 | `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定），本切片未重跑（`test_e2e_v4.py` 175 PASS 保持） | **部分验证（不稳定）** |
 
@@ -152,5 +152,6 @@ python tools\e2e_b5.py                 # 105 PASS / 0 FAIL（B5 回归）
 ## 8. 提交与 CI
 
 - `3108934`：B7 文本 lint 全量接入（`tools/lint_corpus.py` / `textlint.py` UI 档 / `b7_text_probe.py` / `game.json` 43 行 / 引用同步 / `tests/test_lint_corpus.py` 178 PASS / 实机探针 22 PASS / 回归 91·106·89·105 / 切片 6 包与文档 / 报告）。
-- 文档回填 `@@B7_H2@@`；收口补记 `@@B7_H3@@`（tag `v4.0.0-slice.6` 指向）；终记 `@@B7_H4@@`；push `origin/main` + tag。
-- CI：run `52451020545`（`3108934`）/ `@@B7_CI2@@`（`@@B7_H2@@`）/ `@@B7_CI3@@`（`@@B7_H3@@`）/ `@@B7_CI4@@`（tag）→ `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/动词/确认/翻面/文本/切片 6 全链）。
+- 文档回填兼收口 `6eddd1c`；tag `v4.0.0-slice.6` 指向 `6eddd1c`；终记（本提交，见 `git log`）；push `origin/main` + tag。
+- CI：run `52451020545`（`3108934`）/ `52452683779`（`6eddd1c` main）/ `52452727321`（tag）→ `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/动词/确认/翻面/文本/切片 6 全链）。
+- 注（并行会话碰撞与重写）：回填首次提交 `f61847f` 混入并行进行中的 B8（裂缝回廊）未提交改动（pack/build/测试 83 文件），CI run `52451479353` failure；随即 `git reset --soft 3108934` 后仅收 4 个 B7 文档重提为 `6eddd1c`，并以 `--force-with-lease` 覆盖远端（`f61847f` 作废，勿引用）；B8 改动完整留在工作树，由该会话在切片 7 另行提交。
