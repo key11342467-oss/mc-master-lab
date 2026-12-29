@@ -281,9 +281,11 @@ def main() -> int:
                           "event/r/1/1.json", "event/r/2/13.json", "event/r/3/14.json", "event/2/1.json"):
         check(f"data/abyss/predicates/{required_pred}" in files, f"generated predicate {required_pred}")
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
-    check("minecraft:phantom" in variant2 and "minecraft:ravager" in variant2, "act 3 stage 2 variant 2 is wired")
-    check(len(funcs) == 1271 and len(preds) == 159 and len(files) == 1485,
-          f"pack size: 1271 funcs / 159 preds / 1485 files (1125 + C3-3 64 + C4 W1 82 + 2 advancements; got {len(funcs)}/{len(preds)}/{len(files)})")
+    check("minecraft:phantom" in variant2 and "spawn/elite/rav_elite3b" in variant2,
+          "act 3 stage 2 variant 2 is wired (phantom summon + rav_elite3b elite spawner)")
+    check(len(funcs) == 1422 and len(preds) == 172 and len(files) == 1649,
+          f"pack size: 1422 funcs / 172 preds / 1649 files "
+          f"(956+140 C3-1+6 HUD+23 P3+64 C3-3+82 W1+151 C3-2; got {len(funcs)}/{len(preds)}/{len(files)})")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))
@@ -330,8 +332,11 @@ def main() -> int:
     check("ab_bought1" in shop_show and "ab_bought2" in shop_show and "ab_bought3" in shop_show
           and "ab_leave" in shop_show, "shop/show renders three offers and the leave button")
     shop_buy1 = files["data/abyss/functions/shop/buy1.mcfunction"]
-    check("shop/buy1_do" in shop_buy1 and "ab_gold matches 18.." in shop_buy1,
-          "shop/buy1 charges 18 gold and guards insufficient funds")
+    shop_buy1_body = files.get("data/abyss/functions/shop/buy1_body.mcfunction", "")
+    check("shop/buy1_body" in shop_buy1 and "ab_contract matches 3" in shop_buy1
+          and "shop/buy1_do" in shop_buy1_body and "scoreboard players set #cost ab_tmp 18" in shop_buy1_body
+          and "scoreboard players set #cost ab_tmp 27" in shop_buy1_body,
+          "shop/buy1 guards poverty (3) and uses #cost 18 / contract-6 27")
     relic_grant = files["data/abyss/functions/relic/grant_random.mcfunction"]
     check("ab_relic1" in relic_grant and "ab_relic20" in relic_grant and "relic/obtain/1" in relic_grant
           and "relic/obtain/20" in relic_grant,
@@ -526,28 +531,138 @@ def main() -> int:
     check("scoreboard objectives add ab_hud" in fn("load") and "setdisplay sidebar ab_hud" in fn("run/start")
           and "setdisplay sidebar ab_hud" in fn("hud/sidebar_update") and "setdisplay sidebar" in fn("run/cleanup"),
           "sidebar HUD objective created, shown in run, hidden on cleanup")
+    hud_fns = ["stage", "hp", "gold", "marks", "runmarks", "deck", "relics", "stele",
+               "contract", "daily", "codex", "kills", "verb", "confirm"]
     check("hud/sidebar_update" in fn("run/tick_hud") and all(k in fn("hud/sidebar_update") for k in
-          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills")),
-          "sidebar HUD rebuilds all eight lines from state every HUD tick")
+          ("reset * ab_hud", "hud/stage", "hud/hp", "hud/gold", "hud/marks",
+           "hud/runmarks", "hud/deck", "hud/relics", "hud/stele", "hud/contract",
+           "hud/daily", "hud/codex", "hud/kills", "hud/verb", "hud/confirm")),
+          "sidebar HUD rebuilds all 14 lines from state every HUD tick")
+    upd = fn("hud/sidebar_update").splitlines()
+    upd_calls = [ln.split("abyss:")[1] for ln in upd if ln.startswith("function abyss:hud/")]
+    check(upd_calls == [f"hud/{n}" for n in hud_fns],
+          "sidebar_update call order: stage..codex -> kills -> verb -> confirm (14 rows, C4 新行全在 kills 前)")
+    check("scoreboard players set #hud2 ab_tmp 0" in upd
+          and sum(1 for ln in upd if ln.startswith("execute if score #run ab_relic")
+                  and "scoreboard players add #hud ab_tmp 1" in ln) == 20
+          and all(f"execute if score #run ab_relic{i} matches 1 run scoreboard players add #hud ab_tmp 1" in upd
+                  for i in range(1, 21)),
+          "sidebar_update counts #run ab_relic1..20 into #hud ab_tmp")
+    deck_ops = [ln for ln in upd if ln.startswith("scoreboard players operation #hud2 ab_tmp += #run ab_lv")]
+    check(len(deck_ops) == len(game["cards"])
+          and all(f"#run ab_lv{c['id']}" in " ".join(deck_ops) for c in game["cards"])
+          and len(set(deck_ops)) == 44,
+          f"sidebar_update sums all {len(game['cards'])} card levels into #hud2 ab_tmp (auto-extends with cards: 44)")
+
     def hud_rows(key: str) -> int:
         return sum(1 for ln in fn(key).splitlines() if "ab_hud" in ln and "scoreboard players set" in ln)
 
-    check(len(fn("hud/stage").splitlines()) == 9 and len(fn("hud/hp").splitlines()) == 81
-          and len(fn("hud/gold").splitlines()) == 201 and len(fn("hud/marks").splitlines()) == 101
-          and len(fn("hud/relics").splitlines()) == 21 and len(fn("hud/kills").splitlines()) == 101
-          and hud_rows("hud/verb") == 6 and hud_rows("hud/confirm") == 3,
-          "sidebar HUD value tables cover all 8 rows (relics row 0..20 = 21 lines; stage/hp/gold/marks/kills/verb/confirm)")
+    # C4 14 行逐行假名数：9/81/201/101/101/26/21/13/11/17/61/101/6/3 = 752
+    table_counts = {"stage": 9, "hp": 81, "gold": 201, "marks": 101, "runmarks": 101,
+                    "deck": 26, "relics": 21, "stele": 13, "contract": 11, "daily": 17,
+                    "codex": 61, "kills": 101, "verb": 6, "confirm": 3}
+    check(all(hud_rows(f"hud/{k}") == v for k, v in table_counts.items()),
+          "sidebar HUD value tables cover all 14 rows " +
+          "/".join(f"{k}={v}" for k, v in table_counts.items()))
+    want_scores = {"stage": 15, "hp": 14, "gold": 13, "marks": 12, "runmarks": 11, "deck": 10,
+                   "relics": 9, "stele": 8, "contract": 7, "daily": 6, "codex": 5,
+                   "kills": 4, "verb": 3, "confirm": 2}
+    score_by_fn = {}
+    for k in hud_fns:
+        score_by_fn[k] = {int(m.group(1)) for ln in fn(f"hud/{k}").splitlines()
+                          for m in [re.search(r"scoreboard players set \S+ ab_hud (\d+)$", ln)] if m}
+    check(all(score_by_fn[k] == {s} for k, s in want_scores.items()),
+          "sidebar rows occupy scores 15..2 exactly (stage=15 .. confirm=2; title row = ab_hud displayname)")
+
+    samples = {
+        "hud/runmarks": ["§d本局§f+0", "§d本局§f+100+"],
+        "hud/deck": ["§e秘卷§f0", "§e秘卷§f25+"],
+        "hud/relics": ["§9遗物§f0/20", "§9遗物§f20/20"],
+        "hud/stele": ["§5碑词§f0§7/12", "§5碑词§f12§7/12"],
+        "hud/contract": ["§6契约§f无", "§6契约§f贪利"],
+        "hud/daily": ["§b每日§f未开启", "§b每日§f轻盈·迟滞"],
+        "hud/codex": ["§8图鉴§f0/60", "§8图鉴§f60/60"],
+    }
+    sample_missing = [f"{key}:{w}" for key, wants in samples.items() for w in wants
+                      if f"scoreboard players set {w} ab_hud " not in fn(key)]
+    check(not sample_missing, f"sidebar HUD 0/满值样例齐全 ({sample_missing[:3]})")
+    contract_want = ["无", "薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "增援", "偷闲", "贪利"]
+    check(all(f"execute if score #run ab_contract matches {i} run scoreboard players set §6契约§f{n} ab_hud 7"
+              in fn("hud/contract") for i, n in enumerate(contract_want)),
+          "hud/contract: 0→无 + 1..10 frozen 2-char names at score 7")
+    boons = ["金穗", "丰碑", "轻盈", "先手"]
+    burdens = ["枯水", "荒芜", "孤勇", "迟滞"]
+    daily_body = fn("hud/daily")
+    check(sum(1 for ln in daily_body.splitlines()
+              if ln.startswith("execute if score #run ab_daily_on matches 1 ")) == 16
+          and "execute unless score #run ab_daily_on matches 1 run " in daily_body
+          and all(f"§b每日§f{b}·{n} ab_hud 6" in daily_body for b in boons for n in burdens),
+          "hud/daily: 4 boons × 4 burdens = 16 two-char combos at score 6")
+    check("印记" not in fn("hud/runmarks"), "hud/runmarks never contains 印记 (bot regex safety)")
     # 实机教训（2026-12-29）：1.20.1 的 score_holder 解析器不接受引号内含空格的假玩家名 →
-    # `Failed to load function abyss:hud/*`（6 行 HUD 全灭）；引号还会成为名字的一部分显示在侧栏。
-    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。8 行合计 9+81+201+101+21+101+6+3=523
-    # （C3-1：遗物行 0..20 共 21 行；PR-0 时为 511）。
-    hud_lines = [ln for k in ("hud/stage", "hud/hp", "hud/gold", "hud/marks", "hud/relics", "hud/kills",
-                              "hud/verb", "hud/confirm")
-                 for ln in fn(k).splitlines() if "ab_hud" in ln]
+    # `Failed to load function abyss:hud/*`；引号还会成为名字的一部分显示在侧栏。
+    # 所有写入 ab_hud 的假玩家名必须裸名（无引号、无空白）。14 行合计 752（C4 W4 实测）。
+    hud_lines = [ln for k in hud_fns for ln in fn(f"hud/{k}").splitlines()
+                 if "ab_hud" in ln and "scoreboard players set" in ln]
     hud_names = [m.group(1) for ln in hud_lines for m in [re.search(r'scoreboard players set (\S+) ab_hud ', ln)] if m]
-    check(len(hud_names) == len(hud_lines) == 523
+    check(len(hud_names) == len(hud_lines) == 752
           and all(nm and " " not in nm and "\t" not in nm and '"' not in nm for nm in hud_names),
-          f"sidebar HUD fake-player names are bare (no quotes/whitespace; {len(hud_names)} names checked; 9+81+201+101+21+101+6+3=523)")
+          f"sidebar HUD 14 rows: {len(hud_names)} fake-player names are bare (no quotes/whitespace)")
+
+    # ---- C4 W4: 公共注册（§6.1 / §6.3 冻结名） ----
+    c4_new_names = (set(mod.C4_RUN_OBJECTIVES) | set(mod.C4_PERSISTENT_OBJECTIVES)
+                    | set(mod.C4_DAILY_GLOBAL_OBJECTIVES) | set(mod.C4_TRIGGERS))
+    relic_extra = {f"ab_relic{i}" for i in range(9, 21)}
+    c3_iface = set(mod.C3_INTERFACE_RUN_OBJECTIVES)
+    all_obj_names = [n for n, _ in mod.objective_specs(game)]
+    check(len(all_obj_names) == len(set(all_obj_names))
+          and all(len(n) <= 16 and re.fullmatch(r"[a-z0-9_]{1,16}", n) for n in all_obj_names),
+          f"objective names unique and <=16 chars ({len(all_obj_names)} names)")
+    old_names = (set(mod.STATE_OBJECTIVES) - set(mod.C4_RUN_OBJECTIVES) - c3_iface - relic_extra)
+    old_names |= set(mod.PLAYER_DUMMIES) | set(mod.TEMP_OBJECTIVES)
+    old_names |= (set(mod.STELE_ARCHIVE_OBJECTIVES) | set(mod.ECHO_ARCHIVE_OBJECTIVES)
+                  | set(mod.VERB_ARCHIVE_OBJECTIVES) | set(mod.CONFIRM_ARCHIVE_OBJECTIVES)
+                  | set(mod.WORD_ALTAR_ARCHIVE_OBJECTIVES) | set(mod.PLAYER_CRITERIA))
+    old_names |= (set(mod.TRIGGERS) - set(mod.C4_TRIGGERS)) | {f"ab_lv{c['id']}" for c in game["cards"]}
+    old_names |= {f"ab_relic{i}" for i in range(1, 9)}
+    check(c4_new_names.isdisjoint(old_names) and relic_extra.isdisjoint(old_names)
+          and c3_iface.isdisjoint(old_names),
+          "C4 new objective/trigger names (26 + relic9..20 + ab_contract) disjoint from pre-existing set")
+    check(len(mod.C4_RUN_OBJECTIVES) == 7 and len(mod.C4_PERSISTENT_OBJECTIVES) == 13
+          and len(mod.C4_DAILY_GLOBAL_OBJECTIVES) == 2 and len(mod.C4_TRIGGERS) == 4
+          and set(mod.C4_RUN_OBJECTIVES) <= set(mod.STATE_OBJECTIVES)
+          and not (set(mod.C4_PERSISTENT_OBJECTIVES) & set(mod.STATE_OBJECTIVES))
+          and {"ab_codex_z", "ab_unlock_mask"} <= set(mod.C4_PERSISTENT_OBJECTIVES),
+          "C4: 7 run states in STATE_OBJECTIVES; 13 persistent fields (incl ab_codex_z/ab_unlock_mask) stay out")
+    check(len(mod.TRIGGERS) == 23
+          and all(t in mod.TRIGGERS for t in ("ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick", "ab_skill")),
+          "TRIGGERS 18 -> 23 (+ ab_codex/ab_unlock/ab_daily/ab_contract_pick + C3-3 ab_skill)")
+    load_txt = fn("load")
+    check(all(f"scoreboard objectives add {n} " in load_txt for n in (c4_new_names | relic_extra | c3_iface)),
+          "load declares all C4 objectives (26 + ab_relic9..20 + temporary ab_contract)")
+    check("scoreboard players add #daily ab_day 0" in load_txt
+          and "scoreboard players add #daily ab_daily_pending 0" in load_txt
+          and not re.search(r"scoreboard players set #daily ab_day \d+", load_txt),
+          "load zero-inits #daily ab_day/ab_daily_pending without writing a default date")
+    check(all(f"scoreboard players add #run {o} 0" in load_txt
+              for o in mod.C4_RUN_OBJECTIVES + mod.C3_INTERFACE_RUN_OBJECTIVES),
+          "load zero-inits C4 run states + #run ab_contract with add 0")
+    reset_scores = fn("run/reset_scores")
+    check(all(f"scoreboard players set #run {o} 0" in reset_scores
+              for o in mod.C4_RUN_OBJECTIVES + mod.C3_INTERFACE_RUN_OBJECTIVES)
+          and all(p not in reset_scores for p in mod.C4_PERSISTENT_OBJECTIVES),
+          "run/reset_scores clears 7 C4 run states + ab_contract and never touches 13 persistent fields")
+    ptick = fn("player/tick")
+    check(all(f"execute unless score @s {o} matches 0.. run scoreboard players add @s {o} 0" in ptick
+              for o in mod.C4_PERSISTENT_OBJECTIVES),
+          "player/tick zero-inits all 13 C4 persistent player fields (incl ab_codex_z)")
+    cleanup_txt = fn("run/cleanup")
+    check(all(p not in cleanup_txt for p in mod.C4_PERSISTENT_OBJECTIVES),
+          "run/cleanup never touches C4 persistent fields")
+    trig_txt = fn("player/triggers")
+    check(all(f"scoreboard players set @s {t} 0" in trig_txt
+              and f"scoreboard players enable @s {t}" in trig_txt for t in mod.C4_TRIGGERS),
+          "player/triggers resets/re-enables the 4 C4 triggers")
     check("ab_guide" in fn("load") and "scoreboard players add #run ab_guide 1" in fn("run/tick")
           and all(f"hud/guide/{p}" in fn("run/tick_hud") and fn(f"hud/guide/{p}") for p in range(1, 8)),
           "60-second inline guide: ab_guide ticks and 7 phase tips wired into the HUD")
@@ -694,10 +809,11 @@ def main() -> int:
           "event chain: next=14/16/18 written by the head options")
     check("ab_evnext" not in fn("event/opt/13/2") and "ab_evnext" not in fn("event/opt/13/3"),
           "event chain: options without next do not touch ab_evnext")
-    check("ab_gold 2" in fn("event/fx/13/1") and "ab_run_marks 1" in fn("event/fx/13/3")
+    check("ab_gold 2" in fn("event/fx/13/1") and "marks_award" in fn("event/fx/13/3")
+          and "#marks ab_tmp 1" in fn("event/fx/13/3")
           and "relic/grant_random" in fn("event/fx/14/1") and "damage @s 3 minecraft:magic" in fn("event/fx/14/1")
           and "instant_health 1 0" in fn("event/fx/17/2") and "instant_health 1 1" in fn("event/fx/18/3"),
-          "C3 events: gold/marks/hp/relic fx lines follow the existing event fx pattern")
+          "C3 events: gold/marks(marks_award)/hp/relic fx lines follow the existing event fx pattern")
     check(all("ab_ev_arrows 6" in fn(f"event/fx/{eid}/1") and "give @s" in fn(f"event/fx/{eid}/1")
               for eid in (13, 17)),
           "C3 events: arrows effects grant arrows (ab_ev_arrows + give)")
@@ -725,8 +841,69 @@ def main() -> int:
           and contracts[6]["effects"].get("skill_cooldown_delta") == -15
           and contracts[9]["effects"].get("kill_gold_add") == 1,
           "contract effect numbers follow C3 §4.2 table")
-    check(not any(k.startswith("contract/") for k in files),
-          "contract hooks stay unimplemented in C3-1 (no contract/* functions; deferred to C3-2)")
+    check(fn("contract/apply") and all(fn(f"contract/apply/{cid}") for cid in range(1, 11)),
+          "C3-2 contract/apply dispatches 1..10 (0 = no-op)")
+    check(fn("affix/split") and fn("affix/thorns") and fn("marks_award") and fn("beh/tick"),
+          "C3-2 affix/split, affix/thorns, marks_award and beh/tick exist")
+
+    # ---- C4 W1: 图鉴 60 条 / 9 页 / 首见钩子（详细断言见 tests/test_w1_codex.py） ----
+    codex = game.get("codex", {})
+    cx_entries = codex.get("entries", [])
+    check(codex.get("cap") == 60 and len(cx_entries) == 60
+          and {c: sum(1 for e in cx_entries if e["cat"] == c) for c in ("enemy", "zone", "relic", "boss", "event")}
+          == {"enemy": 21, "zone": 9, "relic": 20, "boss": 3, "event": 7},
+          "codex: cap 60 + 60 entries = enemy 21 / zone 9 / relic 20 / boss 3 / event 7")
+    codex_fns = sorted(k for k in files if "/functions/codex/" in k)
+    check(len([k for k in codex_fns if "/codex/entry/" in k]) == 60
+          and len([k for k in codex_fns if "/codex/page/" in k]) == 9
+          and len([k for k in codex_fns if "/codex/room/" in k]) == 12
+          and "data/abyss/functions/codex/show.mcfunction" in files
+          and len(codex_fns) == 82,
+          f"C4 W1 codex functions: 60 entries + 9 pages + 12 rooms + show = 82 (got {len(codex_fns)})")
+    check("data/abyss/advancements/codex_open.json" in files
+          and json.loads(files["data/abyss/advancements/codex_open.json"])["rewards"]["function"] == "abyss:codex/show"
+          and fn("codex/show").splitlines()[0] == "advancement revoke @s only abyss:codex_open",
+          "codex_open advancement -> codex/show (revokes itself first for repeat interaction)")
+    check(all(f"data/abyss/functions/codex/room/{r}.mcfunction" in files for r in
+              ("a1s1", "a1s2", "a1s3", "a2s1", "a2s2", "a2s3", "a3s1", "a3s2", "a3s3",
+               "route_fight", "route_elite", "rift")),
+          "codex room functions: 9 main stages + route_fight/route_elite + rift")
+    check("codex/room/a1s1" in fn("run/cleared_main").splitlines()[0]
+          and "codex/room/a3s3" in fn("run/cleared_main")
+          and fn("run/cleared_main").index("codex/room/a3s3") < fn("run/cleared_main").index("run/next_stage"),
+          "run/cleared_main dispatches codex/room/a{act}s{stage} first (before next_stage/next_act)")
+    check("codex/room/route_fight" in fn("route/cleared") and "codex/room/route_elite" in fn("route/cleared")
+          and fn("route/cleared").index("codex/room/route_fight") < fn("route/cleared").index("route/complete"),
+          "route/cleared dispatches codex rooms by ab_node before route/complete clears it")
+    check(fn("rift/cleared").splitlines()[-1] == "function abyss:codex/room/rift",
+          "rift/cleared ends with codex/room/rift")
+    check(all(f"codex/entry/b_{b['key']}" in fn("finish/victory") for b in game["bosses"]),
+          "finish/victory has 3 guarded boss codex fallbacks")
+    check(all(fn(f"relic/obtain/{r['id']}").splitlines()[0] ==
+              f"execute unless entity @s[tag=ab_cx_r_{r['key']}] run function abyss:codex/entry/r_{r['key']}"
+              for r in game["relics"]),
+          "relic/obtain/1..20 first line: guarded codex entry call")
+    check(all(fn(f"event/show/{ev['id']}").splitlines()[0] ==
+              f"execute unless entity @s[tag=ab_cx_v_{ev['key']}] run function abyss:codex/entry/v_{ev['key']}"
+              for ev in game["events"] if ev["key"] in
+              ("blood_spring", "bounty_note", "stone_tablet", "abyss_echo", "well_knot", "untended_lamp", "pool_boat")),
+          "event/show/{1,7,8,10,13,19,20} first line: guarded codex entry call (7 events only)")
+    check(all(f"execute if score @s ab_codex matches {n} run function abyss:codex/page/{n}" in fn("player/triggers")
+              for n in range(1, 10)),
+          "player/triggers dispatches ab_codex 1..9 -> codex/page/N")
+    check("kill @e[type=minecraft:interaction,tag=ab_codex_int]" in fn("world/setup")
+          and "summon minecraft:interaction 1862.0 252.0 2103.0" in fn("world/setup")
+          and 'Tags:["ab_codex_int"]' in fn("world/setup"),
+          "world/setup: codex bookshelf interaction at old camp south wall (1862,252,2103)")
+    check(all(fn(f"stele/read/{k}").splitlines()[1] ==
+              f"execute unless entity @s[tag=ab_sread_{k}] run scoreboard players add @s ab_stele_read 1"
+              and fn(f"stele/read/{k}").splitlines()[2] ==
+              f"execute unless entity @s[tag=ab_sread_{k}] run tag @s add ab_sread_{k}"
+              for k in range(1, 13)),
+          "stele/read/1..12: ab_stele_read +1 hook (+ ab_sread_K tag) after the leading comment")
+    check(all("execute if entity @s[tag=ab_unlock_5] run scoreboard players add @s ab_marks 1" in
+              fn(f"codex/entry/{mod.CODEX_CAT_CODES[e['cat']]}_{e['key']}") for e in cx_entries),
+          "codex/entry/* (all 60): N5 古碑拓片 tag adds +1 ab_marks on first sight")
 
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")

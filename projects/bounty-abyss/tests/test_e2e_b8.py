@@ -375,7 +375,7 @@ def test_sut() -> None:
         ("#gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0", "金币下限 0"),
         ("@s ab_gold += #gold ab_tmp", "入账 ab_gold"),
         ("#run ab_gold_total += #gold ab_tmp", "入账 ab_gold_total"),
-        ("#run ab_run_marks += #marks ab_tmp", "入账 ab_run_marks"),
+        ("function abyss:marks_award", "经 marks_award 入账 ab_run_marks"),
         ("ab_relic1 matches 1 run effect give @s minecraft:instant_health 1 0 true", "relic1 回 1 点"),
         ("ab_rift_fight matches 2 run function abyss:relic/grant_random", "fight=2 掉遗物"),
         ("ab_rift_fight matches 2 if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10", "满遗物 +10 金"),

@@ -1,6 +1,8 @@
 bossbar set abyss:boss name {"text":"劫掠督军","color":"red"}
 bossbar set abyss:boss color red
 bossbar set abyss:boss style notched_10
-bossbar set abyss:boss max 80
+execute unless score #run ab_contract matches 2 unless score #run ab_contract matches 5 run bossbar set abyss:boss max 80
+execute if score #run ab_contract matches 2 run bossbar set abyss:boss max 100
+execute if score #run ab_contract matches 5 run bossbar set abyss:boss max 104
 bossbar set abyss:boss players @a[tag=ab_owner]
 bossbar set abyss:boss visible true

@@ -212,8 +212,8 @@ def main() -> int:
           "专名白名单：含「白地碑林」的叙事句 0 违规")
     # C3-1：冻结 §6.1 全量专名（契约 10 / 遗物 12 / 事件 8 / 卡 16 / 游侠套件 8 + 九区/旧 Boss）都在白名单
     freeze_names = (
-        # 九区 11
-        "叠墙聚落", "分叉走廊", "叠墙井院", "高耸厅堂", "圆形密室", "碗状空间",
+        # 九区 12（C4 W1 补入 C1 首区区名「垂直聚落」）
+        "叠墙聚落", "垂直聚落", "分叉走廊", "叠墙井院", "高耸厅堂", "圆形密室", "碗状空间",
         "龟裂白地", "扭曲树林", "停滞水域", "肋穹厅堂", "白地碑林",
         # 现有三幕 / 三 Boss / 称号 9
         "锈铁斗场", "余烬回廊", "永夜王座", "劫掠督军", "烈焰君王", "深渊领主",
@@ -235,7 +235,7 @@ def main() -> int:
     missing_nouns = [n for n in freeze_names if n not in lint_corpus.PROPER_NOUNS]
     check(not missing_nouns, f"白名单覆盖冻结 §6.1 全量 {len(freeze_names)} 个专名（缺 {missing_nouns}）")
     check(len(lint_corpus.PROPER_NOUNS) == len(set(lint_corpus.PROPER_NOUNS)) == 76,
-          f"PROPER_NOUNS 为 76 项（含 C3-3 觉醒·第二枚箭袋 与 C4 W1 垂直聚落）且无重复（实际 {len(lint_corpus.PROPER_NOUNS)}）")
+          f"PROPER_NOUNS 为 76 项（74 + C4 W1 垂直聚落 + C3-3 觉醒·第二枚箭袋）且无重复（实际 {len(lint_corpus.PROPER_NOUNS)}）")
     for noun in ("猎风长弓", "回风轻弩", "箭雨符文", "游侠", "守约", "积宝", "分裂", "荆棘"):
         check(lint_corpus.mask_proper_nouns(noun) == lint_corpus.MASK_CHAR * len(noun) or noun in ("分裂", "荆棘"),
               f"新专名掩蔽等长（{noun}）")
@@ -300,6 +300,17 @@ def main() -> int:
         check(st["unclassified"] == 0, f"{src} 无未分类文本")
         check(st["problems"] == 0, f"{src} 0 problems")
     check(rep["sources"]["game.json"]["stele"] == 0, "game.json 无 stele 档字段")
+    # C4 W1 图鉴 60 条：desc + source 共 120 条 CJK 文本全部归 narrative 档且 lint 0 违规
+    game_data = json.loads((PROJECT / "game.json").read_text(encoding="utf-8"))
+    codex_leaves = [(path, text) for path, text in lint_corpus._cjk_leaves(game_data)
+                    if path.startswith("codex.")]
+    check(len(codex_leaves) == 120
+          and all(lint_corpus.classify_game_path(path) == "narrative" for path, _ in codex_leaves),
+          f"codex 60 条 desc+source = 120 条全部归 narrative 档（实际 {len(codex_leaves)}）")
+    check(all(lint_corpus.lint_text("narrative", text)["ok"] for _, text in codex_leaves),
+          "codex 60 条文本 narrative lint 0 违规")
+    check(rep["sources"]["game.json"]["narrative"] >= 400,
+          f"game.json narrative 含 codex 120 条（实际 {rep['sources']['game.json']['narrative']}）")
     check(rep["sources"]["stele_pool.json"]["stele"] == 87, "stele_pool 87 条全为 stele 档")
     check(rep["sources"]["stele_echo.json"]["narrative"] == 83, "stele_echo 83 词 narrative")
     check(rep["sources"]["confirm_words.json"]["narrative"] >= 108, "confirm_words ≥108 词 narrative")
@@ -315,9 +326,10 @@ def main() -> int:
         rep_pack = lint_corpus.lint_corpus(pack_root=tmp_pack)
         cp = rep_pack["counts"]
         check(rep_pack["ok"], f"临时重建包全绿（problems={cp['problems']}）")
-        check(cp["pack_files"] == 1271, f"生成包函数文件 1271（1125 + C3-3 64 + C4 W1 82，实际 {cp['pack_files']}）")
-        check(cp["pack_components"] == 1719 and cp["pack_occurrences"] == 6558,
-              f"生成包组件 1719 / 出现 6558（实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
+        check(cp["pack_files"] == 1422,
+              f"生成包函数文件 1422（956 + 140 C3-1 + 6 HUD + 23 P3 + 64 C3-3 + 82 C4 W1 + 151 C3-2，实际 {cp['pack_files']}）")
+        check(cp["pack_components"] == 2113 and cp["pack_occurrences"] == 7703,
+              f"生成包组件 2113 / 出现 7703（C4 W1 + C3-2 累积；实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
         check(cp["pack_components"] >= 1300, f"包文本组件 ≥1300（实际 {cp['pack_components']}）")
         check(cp["pack_occurrences"] >= 5000, f"包文本出现 ≥5000（实际 {cp['pack_occurrences']}）")
         pack_text = "\n".join(

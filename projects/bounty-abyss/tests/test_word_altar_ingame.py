@@ -219,8 +219,8 @@ def main() -> int:
     wa_files = sorted(k for k in files if f"data/{ns}/functions/word_altar/" in k)
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(wa_files == expected_files, f"abyss:word_altar/* = 33 functions exactly (got {len(wa_files)})")
-    check(len(fn_files) == 1271, f"pack has 1271 abyss functions (1125 + C3-3 64 + C4 W1 82; got {len(fn_files)})")
-    check(len(files) == 1485, f"pack has 1485 files (1336 + C3-3 64 + C4 W1 82 + 2 advancements; got {len(files)})")
+    check(len(fn_files) == 1422, f"pack has 1422 abyss functions (956 + 140 C3-1 + 6 HUD + 23 P3 + 64 C3-3 + 82 C4 W1 + 151 C3-2; got {len(fn_files)})")
+    check(len(files) == 1649, f"pack has 1649 files (1422 funcs + 172 preds + 52 structures + 3 adv; got {len(files)})")
 
     # --- 进度：altar_offer
     adv = json.loads(files[f"data/{ns}/advancements/altar_offer.json"])
@@ -701,16 +701,16 @@ def main() -> int:
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
     check(report["sources"]["game.json"]["unclassified"] == 0,
           "lint_corpus: game.json word_altar texts all classified")
-    check(report["sources"]["game.json"]["narrative"] == 499 and report["sources"]["game.json"]["ui"] == 210,
-          f"lint_corpus: game.json narrative=499 ui=210 "
+    check(report["sources"]["game.json"]["narrative"] == 532 and report["sources"]["game.json"]["ui"] == 243,
+          f"lint_corpus: game.json narrative=532 ui=243 "
           f"(got {report['sources']['game.json']['narrative']}/{report['sources']['game.json']['ui']})")
-    check(counts["texts"] == 1376 and counts["narrative"] == 993 and counts["ui"] == 296
+    check(counts["texts"] == 1442 and counts["narrative"] == 1026 and counts["ui"] == 329
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1376 narrative=993 ui=296 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1442 narrative=1026 ui=329 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 1271, f"lint_corpus pack_files = 1271 (1125 + C3-3 64 + C4 W1 82; got {counts['pack_files']})")
-    check(counts["pack_components"] == 1719, f"lint_corpus pack_components = 1719 (got {counts['pack_components']})")
+    check(counts["pack_files"] == 1422, f"lint_corpus pack_files = 1422 (1422 funcs; got {counts['pack_files']})")
+    check(counts["pack_components"] == 2113, f"lint_corpus pack_components = 2113 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
     print()

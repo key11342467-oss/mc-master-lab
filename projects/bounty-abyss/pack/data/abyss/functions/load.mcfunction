@@ -95,6 +95,7 @@ scoreboard objectives add ab_daily_n dummy
 scoreboard objectives add ab_free_reroll dummy
 scoreboard objectives add ab_revive_used dummy
 scoreboard objectives add ab_contract dummy
+scoreboard objectives add ab_contract_act dummy
 scoreboard objectives add ab_arrows dummy
 scoreboard objectives add ab_cd2 dummy
 scoreboard objectives add ab_cd3 dummy
@@ -131,6 +132,8 @@ scoreboard objectives add ab_daily_clear dummy
 scoreboard objectives add ab_day dummy
 scoreboard objectives add ab_daily_pending dummy
 scoreboard objectives add ab_mark dummy
+scoreboard objectives add ab_ehp dummy
+scoreboard objectives add ab_ehp_prev dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_shot minecraft.used:minecraft.bow
@@ -329,6 +332,7 @@ scoreboard players add #run ab_daily_n 0
 scoreboard players add #run ab_free_reroll 0
 scoreboard players add #run ab_revive_used 0
 scoreboard players add #run ab_contract 0
+scoreboard players add #run ab_contract_act 0
 scoreboard players add #run ab_arrows 0
 scoreboard players add #run ab_cd2 0
 scoreboard players add #run ab_cd3 0

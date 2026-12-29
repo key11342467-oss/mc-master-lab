@@ -1,6 +1,8 @@
 # M1-2: place the 10 world rooms, then spawn the player in the entrance hall
 execute in minecraft:overworld run function abyss:world/setup
 function abyss:run/reset_scores
+scoreboard players operation #run ab_contract = @s ab_contract
+function abyss:contract/apply
 function abyss:presence/cleanup
 function abyss:verb/reset
 function abyss:confirm/reset

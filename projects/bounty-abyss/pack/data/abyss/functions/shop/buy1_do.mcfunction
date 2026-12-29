@@ -1,4 +1,6 @@
-scoreboard players remove @s ab_gold 18
+scoreboard players set #cost ab_tmp 18
+execute if score #run ab_contract matches 6 run scoreboard players set #cost ab_tmp 27
+scoreboard players operation @s ab_gold -= #cost ab_tmp
 scoreboard players set #run ab_bought1 1
 scoreboard players set #run ab_bought 1
 function abyss:relic/grant_random

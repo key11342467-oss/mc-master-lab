@@ -137,6 +137,51 @@ execute if score #offer3 ab_tmp matches 41 run function abyss:draft/line/3/41
 execute if score #offer3 ab_tmp matches 42 run function abyss:draft/line/3/42
 execute if score #offer3 ab_tmp matches 43 run function abyss:draft/line/3/43
 execute if score #offer3 ab_tmp matches 44 run function abyss:draft/line/3/44
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 1 run function abyss:draft/line/4/1
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 2 run function abyss:draft/line/4/2
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 3 run function abyss:draft/line/4/3
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 4 run function abyss:draft/line/4/4
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 5 run function abyss:draft/line/4/5
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 6 run function abyss:draft/line/4/6
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 7 run function abyss:draft/line/4/7
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 8 run function abyss:draft/line/4/8
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 9 run function abyss:draft/line/4/9
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 10 run function abyss:draft/line/4/10
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 11 run function abyss:draft/line/4/11
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 12 run function abyss:draft/line/4/12
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 13 run function abyss:draft/line/4/13
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 14 run function abyss:draft/line/4/14
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 15 run function abyss:draft/line/4/15
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 16 run function abyss:draft/line/4/16
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 17 run function abyss:draft/line/4/17
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 18 run function abyss:draft/line/4/18
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 19 run function abyss:draft/line/4/19
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 20 run function abyss:draft/line/4/20
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 21 run function abyss:draft/line/4/21
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 22 run function abyss:draft/line/4/22
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 23 run function abyss:draft/line/4/23
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 24 run function abyss:draft/line/4/24
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 25 run function abyss:draft/line/4/25
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 26 run function abyss:draft/line/4/26
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 27 run function abyss:draft/line/4/27
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 28 run function abyss:draft/line/4/28
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 29 run function abyss:draft/line/4/29
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 30 run function abyss:draft/line/4/30
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 31 run function abyss:draft/line/4/31
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 32 run function abyss:draft/line/4/32
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 33 run function abyss:draft/line/4/33
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 34 run function abyss:draft/line/4/34
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 35 run function abyss:draft/line/4/35
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 36 run function abyss:draft/line/4/36
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 37 run function abyss:draft/line/4/37
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 38 run function abyss:draft/line/4/38
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 39 run function abyss:draft/line/4/39
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 40 run function abyss:draft/line/4/40
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 41 run function abyss:draft/line/4/41
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 42 run function abyss:draft/line/4/42
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 43 run function abyss:draft/line/4/43
+execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches 44 run function abyss:draft/line/4/44
+execute if score #run ab_contract matches 3 run tellraw @s [{"text":"契约·贫困：可选四张秘卷，第 4 张用 /trigger ab_pick1 set 4 选择。","color":"gold"}]
 tellraw @s [{"text":"点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：","color":"yellow"}]
 execute if score #run ab_dmode matches 2 if score #run ab_heal_used matches 0 run tellraw @s [{"text":"可选：","color":"dark_gray"},{"text":"[ 休整 · 20 金 +8 HP ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_buy set 1"},"hoverEvent":{"action":"show_text","contents":"首领战后的休整期，每幕一次：花金币回复生命"}},{"text":"   "},{"text":"[ 重抽 · 5 金 ]","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_reroll set 1"},"hoverEvent":{"action":"show_text","contents":"重新抽取三个选项"}},{"text":"   "},{"text":"[ 放弃本次悬赏 ]","color":"red","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_abandon set 1"},"hoverEvent":{"action":"show_text","contents":"结束本局，保留已得印记"}},{"text":"   "},{"text":"[ 查看构筑 ]","color":"light_purple","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_deck set 1"},"hoverEvent":{"action":"show_text","contents":"查看持有的秘卷、流派层数与协同进度"}}]
 execute unless score #run ab_dmode matches 2 run tellraw @s [{"text":"可选：","color":"dark_gray"},{"text":"[ 休整：首领战后开放 ]","color":"dark_gray"},{"text":"   "},{"text":"[ 重抽 · 5 金 ]","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_reroll set 1"},"hoverEvent":{"action":"show_text","contents":"重新抽取三个选项"}},{"text":"   "},{"text":"[ 放弃本次悬赏 ]","color":"red","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_abandon set 1"},"hoverEvent":{"action":"show_text","contents":"结束本局，保留已得印记"}},{"text":"   "},{"text":"[ 查看构筑 ]","color":"light_purple","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_deck set 1"},"hoverEvent":{"action":"show_text","contents":"查看持有的秘卷、流派层数与协同进度"}}]

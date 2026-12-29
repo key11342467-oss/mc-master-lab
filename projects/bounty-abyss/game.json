@@ -5821,7 +5821,13 @@
       "atk": 4,
       "speed": 0.23,
       "armor": 0,
-      "hand": "minecraft:iron_sword"
+      "hand": "minecraft:iron_sword",
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rockfall",
+        "alley"
+      ]
     },
     "sk_rust": {
       "mob": "skeleton",
@@ -5830,7 +5836,16 @@
       "atk": 2,
       "speed": 0.25,
       "armor": 0,
-      "hand": "minecraft:bow"
+      "hand": "minecraft:bow",
+      "behaviors": [
+        "ranged",
+        "strafe",
+        "retreat",
+        "low_hp_speed",
+        "triple",
+        "volley",
+        "kite"
+      ]
     },
     "sp_rust": {
       "mob": "spider",
@@ -5838,7 +5853,14 @@
       "hp": 14,
       "atk": 4,
       "speed": 0.32,
-      "armor": 0
+      "armor": 0,
+      "behaviors": [
+        "leap",
+        "low_hp_speed",
+        "cloud",
+        "pounce",
+        "shadow_strike"
+      ]
     },
     "z_elite1": {
       "mob": "zombie",
@@ -5853,6 +5875,15 @@
       "affixes": [
         "armored",
         "berserk"
+      ],
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "call",
+        "charge",
+        "heal_aura",
+        "rockfall"
       ]
     },
     "h_rust": {
@@ -5861,7 +5892,13 @@
       "hp": 24,
       "atk": 5,
       "speed": 0.24,
-      "armor": 2
+      "armor": 2,
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rockfall",
+        "alley"
+      ]
     },
     "b_ember": {
       "mob": "blaze",
@@ -5869,7 +5906,18 @@
       "hp": 26,
       "atk": 6,
       "speed": 0.28,
-      "armor": 0
+      "armor": 0,
+      "behaviors": [
+        "ranged",
+        "strafe",
+        "retreat",
+        "low_hp_speed",
+        "triple",
+        "chant",
+        "candle",
+        "ring",
+        "fireball"
+      ]
     },
     "sk_stray": {
       "mob": "stray",
@@ -5878,7 +5926,16 @@
       "atk": 3,
       "speed": 0.24,
       "armor": 0,
-      "hand": "minecraft:bow"
+      "hand": "minecraft:bow",
+      "behaviors": [
+        "ranged",
+        "strafe",
+        "retreat",
+        "low_hp_speed",
+        "triple",
+        "volley",
+        "kite"
+      ]
     },
     "ws_ember": {
       "mob": "wither_skeleton",
@@ -5887,7 +5944,13 @@
       "atk": 6,
       "speed": 0.27,
       "armor": 4,
-      "hand": "minecraft:stone_sword"
+      "hand": "minecraft:stone_sword",
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "chant",
+        "whirl"
+      ]
     },
     "ws_elite2": {
       "mob": "wither_skeleton",
@@ -5908,6 +5971,15 @@
       "affixes": [
         "warded",
         "swift"
+      ],
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "slam",
+        "guard",
+        "chant",
+        "ring"
       ]
     },
     "mag_ember": {
@@ -5917,7 +5989,14 @@
       "atk": 4,
       "speed": 0.22,
       "armor": 2,
-      "size": 2
+      "size": 2,
+      "behaviors": [
+        "leap",
+        "low_hp_speed",
+        "cloud",
+        "candle",
+        "fireball"
+      ]
     },
     "vin_ember": {
       "mob": "vindicator",
@@ -5926,7 +6005,13 @@
       "atk": 7,
       "speed": 0.28,
       "armor": 4,
-      "hand": "minecraft:iron_axe"
+      "hand": "minecraft:iron_axe",
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "crush",
+        "whirl"
+      ]
     },
     "pb_abyss": {
       "mob": "piglin_brute",
@@ -5936,7 +6021,17 @@
       "speed": 0.27,
       "armor": 8,
       "kbr": 0.4,
-      "hand": "minecraft:golden_axe"
+      "hand": "minecraft:golden_axe",
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "charge",
+        "slam",
+        "stance",
+        "crush",
+        "stomp",
+        "final_pressure"
+      ]
     },
     "witch_abyss": {
       "mob": "witch",
@@ -5945,7 +6040,19 @@
       "atk": 4,
       "speed": 0.25,
       "armor": 0,
-      "kbr": 0.2
+      "kbr": 0.2,
+      "behaviors": [
+        "ranged",
+        "strafe",
+        "retreat",
+        "low_hp_speed",
+        "guard",
+        "heal_aura",
+        "blink",
+        "cloud",
+        "stillwater",
+        "decay_touch"
+      ]
     },
     "phantom_abyss": {
       "mob": "phantom",
@@ -5953,7 +6060,15 @@
       "hp": 24,
       "atk": 6,
       "speed": 0.32,
-      "armor": 0
+      "armor": 0,
+      "behaviors": [
+        "leap",
+        "low_hp_speed",
+        "blink",
+        "stillwater",
+        "pounce",
+        "shadow_strike"
+      ]
     },
     "h_abyss": {
       "mob": "husk",
@@ -5962,7 +6077,19 @@
       "atk": 7,
       "speed": 0.26,
       "armor": 6,
-      "hand": "minecraft:iron_axe"
+      "hand": "minecraft:iron_axe",
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "slam",
+        "alley",
+        "stele",
+        "final_pressure",
+        "crush",
+        "stomp",
+        "decay_touch"
+      ]
     },
     "rav_elite3": {
       "mob": "ravager",
@@ -5976,6 +6103,17 @@
       "affixes": [
         "giant",
         "armored"
+      ],
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "charge",
+        "slam",
+        "guard",
+        "stance",
+        "stomp",
+        "final_pressure"
       ]
     },
     "ws_abyss": {
@@ -5985,7 +6123,14 @@
       "atk": 8,
       "speed": 0.29,
       "armor": 6,
-      "hand": "minecraft:stone_sword"
+      "hand": "minecraft:stone_sword",
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "stele",
+        "whirl",
+        "decay_touch"
+      ]
     },
     "b_abyss": {
       "mob": "blaze",
@@ -5993,7 +6138,18 @@
       "hp": 34,
       "atk": 7,
       "speed": 0.3,
-      "armor": 0
+      "armor": 0,
+      "behaviors": [
+        "ranged",
+        "strafe",
+        "retreat",
+        "low_hp_speed",
+        "chant",
+        "candle",
+        "ring",
+        "stillwater",
+        "fireball"
+      ]
     },
     "z_elite1b": {
       "mob": "zombie",
@@ -6008,6 +6164,15 @@
       "affixes": [
         "swift",
         "regenerating"
+      ],
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "call",
+        "charge",
+        "heal_aura",
+        "rockfall"
       ]
     },
     "ws_elite2b": {
@@ -6023,6 +6188,16 @@
       "affixes": [
         "armored",
         "berserk"
+      ],
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "slam",
+        "guard",
+        "chant",
+        "stele",
+        "final_pressure"
       ]
     },
     "rav_elite3b": {
@@ -6037,6 +6212,17 @@
       "affixes": [
         "swift",
         "regenerating"
+      ],
+      "behaviors": [
+        "melee",
+        "low_hp_speed",
+        "rally",
+        "charge",
+        "slam",
+        "guard",
+        "stance",
+        "stomp",
+        "final_pressure"
       ]
     }
   },
@@ -9761,5 +9947,304 @@
         "r": 175
       }
     ]
-  }
+  },
+  "behaviors": [
+    {
+      "id": "A1",
+      "key": "melee",
+      "name": "近身缠斗",
+      "tag": "beh_melee",
+      "beat": 0,
+      "trigger": "passive",
+      "desc": "靠近目标后用普通近战攻击；伤害取该敌人的攻击力。"
+    },
+    {
+      "id": "A2",
+      "key": "ranged",
+      "name": "远程定射",
+      "tag": "beh_ranged",
+      "beat": 0,
+      "trigger": "passive",
+      "desc": "在远距离用原有弓或法术攻击；保留原版射击节奏。"
+    },
+    {
+      "id": "A3",
+      "key": "leap",
+      "name": "扑击",
+      "tag": "beh_leap",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在五到九格时向目标方向跃出三格；落点二点五格内造成三点伤害，每场最多三次。"
+    },
+    {
+      "id": "A4",
+      "key": "strafe",
+      "name": "侧移游走",
+      "tag": "beh_strafe",
+      "beat": 60,
+      "trigger": "beat",
+      "desc": "目标在四到十格时向侧面横移一点五格，左右交替。"
+    },
+    {
+      "id": "A5",
+      "key": "retreat",
+      "name": "退避",
+      "tag": "beh_retreat",
+      "beat": 80,
+      "trigger": "beat",
+      "desc": "生命低于三成且目标贴近时，连续三次向后退一格，每场一次。"
+    },
+    {
+      "id": "A6",
+      "key": "call",
+      "name": "征召援兵",
+      "tag": "beh_call",
+      "beat": 160,
+      "trigger": "beat",
+      "desc": "召唤本幕一名近战与一名远程援兵，每场一次，存活上限两只。"
+    },
+    {
+      "id": "A7",
+      "key": "low_hp_speed",
+      "name": "濒危加速",
+      "tag": "beh_low_hp_speed",
+      "beat": 0,
+      "trigger": "low_hp_40",
+      "desc": "生命不高于四成时获得速度 I 五秒，每场一次。"
+    },
+    {
+      "id": "A8",
+      "key": "rally",
+      "name": "群体鼓舞",
+      "tag": "beh_rally",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "每百拍为八格内友军提供速度 I 三秒。"
+    },
+    {
+      "id": "B1",
+      "key": "charge",
+      "name": "蓄力冲锋",
+      "tag": "beh_charge",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "目标在六到十二格时预警二十拍，沿目标方向连续前冲，撞到二点五格内目标造成五点伤害。"
+    },
+    {
+      "id": "B2",
+      "key": "slam",
+      "name": "震地",
+      "tag": "beh_slam",
+      "beat": 160,
+      "trigger": "beat",
+      "desc": "目标在三到六格时预警二十拍，半径三格内造成四点伤害并击退。"
+    },
+    {
+      "id": "B3",
+      "key": "triple",
+      "name": "连珠三射",
+      "tag": "beh_triple",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在五到十四格时朝目标方向连发三支箭，每箭三点伤害。"
+    },
+    {
+      "id": "B4",
+      "key": "guard",
+      "name": "护卫召唤",
+      "tag": "beh_guard",
+      "beat": 60,
+      "trigger": "beat_hp50",
+      "desc": "开场与生命降到五成时各召唤两名近战护卫，全场最多两次。"
+    },
+    {
+      "id": "B5",
+      "key": "heal_aura",
+      "name": "回春光环",
+      "tag": "beh_heal_aura",
+      "beat": 80,
+      "trigger": "beat",
+      "desc": "每八十拍为四格内友军回复生命，每场最多三次。"
+    },
+    {
+      "id": "B6",
+      "key": "blink",
+      "name": "受击闪现",
+      "tag": "beh_blink",
+      "beat": 0,
+      "trigger": "hp_steps",
+      "desc": "生命每降低四分之一时闪到目标身后四格并获得速度 I 两秒，每场最多两次。"
+    },
+    {
+      "id": "B7",
+      "key": "cloud",
+      "name": "濒危毒雾",
+      "tag": "beh_cloud",
+      "beat": 0,
+      "trigger": "low_hp_25",
+      "desc": "生命降到四分之一时以自身为中心留下五秒毒雾，每二十拍对三格内目标造成一点伤害。"
+    },
+    {
+      "id": "B8",
+      "key": "stance",
+      "name": "重装架势",
+      "tag": "beh_stance",
+      "beat": 0,
+      "trigger": "low_hp_60",
+      "desc": "生命降到六成时获得抗性提升 I 五秒与八点伤害吸收，每场一次。"
+    },
+    {
+      "id": "C1",
+      "key": "rockfall",
+      "name": "落石",
+      "tag": "beh_rockfall",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在六格内时在目标脚下落石，预警二十拍后半径两格造成三点伤害。"
+    },
+    {
+      "id": "C2",
+      "key": "alley",
+      "name": "窄巷包抄",
+      "tag": "beh_alley",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "目标在八格外且附近有至少两名友军时，八格内友军获得速度 I 三秒。"
+    },
+    {
+      "id": "C3",
+      "key": "chant",
+      "name": "唱诗回响",
+      "tag": "beh_chant",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "每百拍自身获得抗性提升 I 三秒，六格内友军获得两秒。"
+    },
+    {
+      "id": "C4",
+      "key": "candle",
+      "name": "烛火附着",
+      "tag": "beh_candle",
+      "beat": 140,
+      "trigger": "beat",
+      "desc": "目标在四到十格时在目标位置落下烛火，预警二十拍后半径二点五格造成三点伤害。"
+    },
+    {
+      "id": "C5",
+      "key": "ring",
+      "name": "铜环震荡",
+      "tag": "beh_ring",
+      "beat": 160,
+      "trigger": "beat",
+      "desc": "目标在四格内时以自身为圆心预警二十四拍，半径四格造成三点伤害并附加缓慢 I 两秒。"
+    },
+    {
+      "id": "C6",
+      "key": "stele",
+      "name": "碑影落点",
+      "tag": "beh_stele",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在七格内时在目标位置落下碑影，预警二十四拍后半径二点五格造成四点伤害。"
+    },
+    {
+      "id": "C7",
+      "key": "stillwater",
+      "name": "静水拖步",
+      "tag": "beh_stillwater",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "目标在八格内时对目标施加缓慢 I 三秒，自身获得速度 I 两秒。"
+    },
+    {
+      "id": "C8",
+      "key": "final_pressure",
+      "name": "终末加压",
+      "tag": "beh_final_pressure",
+      "beat": 0,
+      "trigger": "low_hp_50",
+      "desc": "生命降到五成时攻击力加二并获得速度 I 六秒，每场一次。"
+    },
+    {
+      "id": "D1",
+      "key": "volley",
+      "name": "交叉火力",
+      "tag": "beh_volley",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "目标在六到十四格时连续射出两支箭，每箭三点伤害。"
+    },
+    {
+      "id": "D2",
+      "key": "kite",
+      "name": "走射",
+      "tag": "beh_kite",
+      "beat": 60,
+      "trigger": "beat",
+      "desc": "每六十拍向后撤一点五格并向侧面横移一格。"
+    },
+    {
+      "id": "D3",
+      "key": "crush",
+      "name": "蛮力猛击",
+      "tag": "beh_crush",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在二点五格内时造成六点伤害并将其向后推两格。"
+    },
+    {
+      "id": "D4",
+      "key": "stomp",
+      "name": "重踏",
+      "tag": "beh_stomp",
+      "beat": 140,
+      "trigger": "beat",
+      "desc": "目标在三格内时以自身为圆心预警十六拍，半径三格造成三点伤害并附加缓慢 I 两秒。"
+    },
+    {
+      "id": "D5",
+      "key": "pounce",
+      "name": "疾扑",
+      "tag": "beh_pounce",
+      "beat": 100,
+      "trigger": "beat",
+      "desc": "目标在六到十格时连续扑击两次，每次落点靠近目标并造成三点伤害。"
+    },
+    {
+      "id": "D6",
+      "key": "whirl",
+      "name": "旋风斩",
+      "tag": "beh_whirl",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在二点五格内时立即对半径二点五格造成四点伤害。"
+    },
+    {
+      "id": "D7",
+      "key": "decay_touch",
+      "name": "腐化之触",
+      "tag": "beh_decay_touch",
+      "beat": 140,
+      "trigger": "beat",
+      "desc": "目标在三格内时对其施加凋零 I 三秒。"
+    },
+    {
+      "id": "D8",
+      "key": "fireball",
+      "name": "火球术",
+      "tag": "beh_fireball",
+      "beat": 120,
+      "trigger": "beat",
+      "desc": "目标在六到十六格时在目标位置预警二十拍，半径二点五格造成四点伤害。"
+    },
+    {
+      "id": "D9",
+      "key": "shadow_strike",
+      "name": "影袭",
+      "tag": "beh_shadow_strike",
+      "beat": 60,
+      "trigger": "beat",
+      "desc": "目标在九格外时闪到目标侧后四格并获得速度 I 两秒，开场一次且每百六十拍可再触发。"
+    }
+  ]
 }

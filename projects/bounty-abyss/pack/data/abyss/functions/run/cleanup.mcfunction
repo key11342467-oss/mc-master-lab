@@ -17,5 +17,6 @@ scoreboard players set @s ab_gold 0
 scoreboard players set @s ab_use 0
 scoreboard players operation @s ab_death_seen = @s ab_deaths
 tag @s remove ab_owner
+execute if score #run ab_contract matches 7 run attribute @s minecraft:generic.max_health base set 20
 function abyss:run/reset_scores
 execute store result score @s ab_vita run data get entity @s Health 1

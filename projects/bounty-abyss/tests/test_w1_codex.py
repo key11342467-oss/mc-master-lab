@@ -797,8 +797,8 @@ def section_hud_persist_and_structure() -> None:
     check({"ab_codex_count", "ab_codex_e", "ab_codex_z", "ab_codex_b", "ab_codex_r",
            "ab_codex_v", "ab_stele_read", "ab_codex"} <= spec_names,
           "codex 相关 objective/trigger 已在 objective_specs 注册（未新增重复名）")
-    check(len(mod.objective_specs(GAME)) == len(spec_names) == 204,
-          f"objective 名总数 204（192 + C3-3 12；实际 {len(spec_names)}）")
+    check(len(mod.objective_specs(GAME)) == len(spec_names) == 207,
+          f"objective 名总数 207（192 + C3-3 12 + C3-2 3；实际 {len(spec_names)}）")
 
 
 def main() -> int:

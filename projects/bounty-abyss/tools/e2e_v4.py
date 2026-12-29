@@ -493,6 +493,17 @@ def evaluate_coverage(events) -> dict:
     }
 
 
+def evaluate_result(coverage: dict, log_checks: dict) -> dict:
+    """Pure: overall run verdict = coverage gate AND failed-load gate.
+
+    Any datapack function that fails to load (e.g. invalid selector/command; see C6 P0-1)
+    must fail the run even when the bot reached the goal — a broken pack is not a PASS.
+    """
+    failed = list(log_checks.get("failed_functions") or [])
+    gates = {"coverage": bool(coverage.get("ok")), "failed_load": not failed}
+    return {"ok": all(gates.values()), "gates": gates, "failed_functions": failed}
+
+
 def classify_attempt(events, outcome: str | None = None) -> str:
     """Pure: one attempt's JSONL events (+ optional summary outcome) -> short class label.
 
@@ -1246,7 +1257,7 @@ class Driver:
         args = self.args
         lines: list[str] = []
         all_events = [e for a in self.attempts for e in a["events"]]
-        overall_ok = coverage["ok"]
+        overall_ok = evaluate_result(coverage, log_checks)["ok"]
         lines.append("=" * 100)
         lines.append("M1-5 V4 slice Act-1 E2E playthrough — evidence")
         lines.append("=" * 100)
@@ -1301,7 +1312,10 @@ class Driver:
         lines.append("- attempt classes: " + ", ".join(f"{k}={v}" for k, v in sorted(classes.items())))
         if coverage["missing"]:
             lines.append(f"- MISSING: {', '.join(coverage['missing'])}")
-        lines.append(f"- COVERAGE: {'PASS' if overall_ok else 'FAIL'}")
+        lines.append(f"- COVERAGE: {'PASS' if coverage['ok'] else 'FAIL'}")
+        _g = evaluate_result(coverage, log_checks)["gates"]
+        lines.append(f"- gates: coverage={'PASS' if _g['coverage'] else 'FAIL'} failed_load={'PASS' if _g['failed_load'] else 'FAIL'} (failed load => overall FAIL)")
+        lines.append(f"- OVERALL: {'PASS' if overall_ok else 'FAIL'}")
         lines.append("")
         lines.append("## 5. Attempts")
         lines.append("")
@@ -1314,9 +1328,11 @@ class Driver:
         lines.append(f"- WARN lines: {log_checks.get('warns')}; ERROR lines: {log_checks.get('errors')}")
         failed_fns = log_checks.get("failed_functions") or []
         lines.append(f"- Failed-to-load functions: {len(failed_fns)}" + (f" — {', '.join(failed_fns[:12])}" if failed_fns else ""))
-        if any(fn.startswith("abyss:hud/") for fn in failed_fns):
-            lines.append("  [WARN] abyss:hud/* failed to load → sidebar HUD lines cannot be shown; inspect server log ('Expected whitespace to end one argument' usually means a fake-player name contains a space or literal quotes).")
-        elif not failed_fns:
+        if failed_fns:
+            lines.append("  [FAIL] failed-load gate: datapack functions failed to load → this run is FAIL even if coverage passed; fix the pack and rerun.")
+            if any(fn.startswith("abyss:hud/") for fn in failed_fns):
+                lines.append("  [WARN] abyss:hud/* failed to load → sidebar HUD lines cannot be shown; inspect server log ('Expected whitespace to end one argument' usually means a fake-player name contains a space or literal quotes).")
+        else:
             lines.append("  [PASS] no 'Failed to load function' in the server log (datapack functions all loaded; HUD/sidebar available).")
         if log_checks.get("cant_keep_up"):
             lines.append("  [WARN] server lagged during the run; see server log for details (bot may still be OK).")
@@ -1354,10 +1370,11 @@ class Driver:
             alt = SERVER_DIR / "logs" / "latest.log"
             log_text = read_text(alt) if alt.exists() else ""
         log_checks = check_server_log(log_text)
+        result = evaluate_result(coverage, log_checks)
         self.copy_artifacts()
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         ev_path = EVIDENCE_DIR / EVIDENCE_TXT_NAME
-        ok = coverage["ok"]
+        ok = result["ok"]
         ev_text = "\n".join(self.build_evidence(coverage, log_checks)) + "\n"
         pass_path = EVIDENCE_DIR / "v4-e2e-playthrough-pass.txt"
         try:
@@ -1377,7 +1394,8 @@ class Driver:
                 f"outcome={a['outcome']} class={a.get('class')} exit={a['exit_code']} duration={a['duration_s']}s "
                 f"rooms={c.get('rooms')} route={c.get('route_kinds')} shop_bought={c.get('shop_bought')} missing={c.get('missing')}"
             )
-        self.T(f"coverage: {'PASS' if ok else 'FAIL'} checks={coverage['checks']}")
+        self.T(f"coverage: {'PASS' if coverage['ok'] else 'FAIL'} checks={coverage['checks']}")
+        self.T(f"gates: coverage={'PASS' if result['gates']['coverage'] else 'FAIL'} failed_load={'PASS' if result['gates']['failed_load'] else 'FAIL'} failed_functions={len(result['failed_functions'])}")
         self.T(f"server log: cant_keep_up={log_checks.get('cant_keep_up')} tps_min≈{log_checks.get('tps_min_estimate')}")
         self.T(f"evidence: {ev_path}" + (f"  (+ PASS copy {pass_path})" if ok else ""))
         self.T(f"jsonl   : {EVIDENCE_DIR / (self.args.evidence_prefix + '-attempt*.jsonl')}")

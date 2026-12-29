@@ -71,8 +71,12 @@ jobs:
           python projects/bounty-abyss/tests/test_word_altar_ingame.py
           python projects/bounty-abyss/tests/test_c3_data.py
           python projects/bounty-abyss/tests/test_c4_systems.py
+          python projects/bounty-abyss/tests/test_pack_static.py
+          python projects/bounty-abyss/tests/test_c32_behavior.py
+          python projects/bounty-abyss/tests/test_c33_ranger.py
+          python projects/bounty-abyss/tests/test_w1_codex.py
           python projects/bounty-abyss/tests/test_lint_corpus.py
-          python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.11.zip
+          python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.12.zip
           python projects/bounty-abyss/tests/test_slice.py
           python projects/bounty-abyss/tests/test_e2e_b8.py --final
 
@@ -80,7 +84,7 @@ jobs:
 # - 这里只跑不需要 Minecraft 服务端的离线检查；实机 E2E 需要 Fabric 1.20.1 + Carpet + RCON + Java 17。
 # - Bounty Board 的 21 项实机记录：projects/bounty-board/tests/EVIDENCE-2026-12-27.md
 # - Bounty Abyss 的整局 RCON 冒烟见 projects/bounty-abyss/tests/e2e_rcon.py；证据在 projects/bounty-abyss/tests/evidence/。
-# - V4 切片包（v4.0.0-slice.11）由 make_slice.py 生成（确定性），test_slice.py 核对结构与 dist 中已提交的 zip 字节一致（Windows 上字节一致；Linux 仅允许 NBT gzip 流差异，见 test_slice.py 注释）。
+# - V4 切片包（v4.0.0-slice.12）由 make_slice.py 生成（确定性），test_slice.py 核对结构与 dist 中已提交的 zip 字节一致（Windows 上字节一致；Linux 仅允许 NBT gzip 流差异，见 test_slice.py 注释）。
 # - C2 九区模板离线检查：test_gen_world.py（31 个 zones 模板 NBT、三主题、三幕独立翼区、31 条 forceload=200 区块与旧 44 合计 244/256、world/zones_* 7 个入口、runtime_wired=false 与旧十房运行时零改动）。
 # - B2 碑林离线检查：test_stele.py（生成器 + lint）、test_stele_pool.py（语料库）、test_stele_ingame.py（数据包接线）。
 # - B3 三回响离线检查：test_stele_echo.py（实词映射）、test_echo_ingame.py（数据包接线）。
@@ -92,6 +96,8 @@ jobs:
 # - B8 实机 E2E 证据离线校验：test_e2e_b8.py --final（647 项证据结构/公式/报告/回归摘要/驱动静态检查；实机驱动 e2e_b8.py 不在 CI 跑）。
 # - C3-1 内容层离线检查：test_c3_data.py（44 卡 / 20 遗物 / 20 事件 / 10 契约 / 8 词缀 / 游侠数据与 5 技能 / validate_c3_data / 事件链与 acts / 静态注入 / 1.20.1 治疗归一化 / 游侠 kit 接线，127 项断言）。
 # - C4 侧栏 HUD 与公共注册离线检查：test_c4_systems.py（14 行 + ab_hud 显示名 / 15 个 hud/* 文件 / 假名 752 / 7 本局状态 + 13 持久字段 + 2 个 #daily + 4 个待接线 trigger / reset_scores 不清持久）。
+# - P0-1 静态门禁：test_pack_static.py 扫描全部 pack 函数，禁止 `damage/tp/data/attribute` 多目标选择器（1.20.1 单实体命令）；e2e_v4 把 `Failed to load function` 计 FAIL（failed-load gate）。
+# - C3-2 行为层离线检查：test_c32_behavior.py（33 行为/契约/词缀/精英，297 项）；C3-3 游侠离线检查：test_c33_ranger.py（341 项）；C4 W1 图鉴离线检查：test_w1_codex.py（923 项）。
 # - C3 Boss 二/三阶段离线检查：test_build.py（enrage 0.65 + P3 0.35、boss/p3 23 函数、ab_beat/ab_p3add、落点 schedule 与增援上限）；实机未验证（进 P3、落点、增援、e2e_rcon 45% 断言、e2e_v4 未重跑）。
 # - PR-0 冻结：卡池按 class 过滤（剑士 30 / 游侠 44）、lint 专名白名单 74 项与 contracts/classes/skills 分类；U1–U6 待决。
 # - C2 九区模板实机未验证（真实 /place template、开顶昼夜/天气、静水不流、TPS ≥19.5、三幕实机走通、真人试玩），不在 CI 跑。

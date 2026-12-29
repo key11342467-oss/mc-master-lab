@@ -46,6 +46,7 @@ execute if score #dmg ab_tmp matches 11.. run scoreboard players set #dmg ab_tmp
 execute if score #dmg ab_tmp matches ..0 run scoreboard players set #dmg ab_tmp 1
 execute if score #rad ab_tmp matches 7.. run scoreboard players set #rad ab_tmp 6
 execute if score #rad ab_tmp matches ..0 run scoreboard players set #rad ab_tmp 1
+execute if score #run ab_contract matches 7 run scoreboard players remove #cd ab_tmp 15
 execute if score #cd ab_tmp matches ..59 run scoreboard players set #cd ab_tmp 60
 execute if score #rad ab_tmp matches 1 at @s store result score #hits ab_tmp if entity @e[tag=ab_enemy,distance=..1]
 execute if score #rad ab_tmp matches 2 at @s store result score #hits ab_tmp if entity @e[tag=ab_enemy,distance=..2]

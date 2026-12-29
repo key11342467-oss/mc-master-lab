@@ -87,12 +87,12 @@ def main() -> int:
     check(len(GAME["classes"]) == 2 and sorted(classes) == [1, 2], "2 classes: blade 1 + ranger 2")
     check(len(GAME["skills"]) == 5 and sorted(skills) == [1, 2, 3, 4, 5],
           "5 skills: shockwave + 4 ranger actives")
-    check(len(mod.objective_specs(GAME)) == 204,
-          f"objective count 204 (192 + C3-3 8 run + ab_mark + ab_shot/ab_bolt + ab_skill; got {len(mod.objective_specs(GAME))})")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1271
-          and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 159
-          and len(FILES) == 1485,
-          "pack size 1271 functions / 159 predicates / 1485 files")
+    check(len(mod.objective_specs(GAME)) == 207,
+          f"objective count 207 (195 + C3-3 8 run + ab_mark + ab_shot/ab_bolt + ab_skill = 204 + C3-2 3 = 207; got {len(mod.objective_specs(GAME))})")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1422
+          and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 172
+          and len(FILES) == 1649,
+          "pack size 1422 functions / 172 predicates / 1649 files")
 
     # ---------------- 2. 卡 29..44 ----------------
     new_cards = [cards[i] for i in range(29, 45)]
@@ -371,12 +371,13 @@ def main() -> int:
           and all("ab_ev_arrows 6" in fn(f"event/fx/{eid}/1") and "give @s" in fn(f"event/fx/{eid}/1")
                   for eid in (13, 17)) and "deferred to C3-3" not in fn("event/fx/13/1"),
           "C3-3: event arrows effects grant arrows via ab_ev_arrows (13/17)")
-    # 动态契约/词缀仍归 C3-2
-    check(not any(k.startswith("data/abyss/functions/contract/") for k in FILES),
-          "deferred: no contract/* hooks in C3-1 (C3-2)")
-    check("data/abyss/functions/affix/split.mcfunction" not in FILES
-          and "data/abyss/functions/affix/thorns.mcfunction" not in FILES,
-          "deferred: no affix split,thorns functions (C3-2)")
+    # 动态契约/词缀：C3-2 已实装
+    check("data/abyss/functions/contract/apply.mcfunction" in FILES
+          and all(f"data/abyss/functions/contract/apply/{cid}.mcfunction" in FILES for cid in range(1, 11)),
+          "C3-2: contract/apply + apply/1..10 present")
+    check("data/abyss/functions/affix/split.mcfunction" in FILES
+          and "data/abyss/functions/affix/thorns.mcfunction" in FILES,
+          "C3-2: affix split,thorns present")
     # C3-3 游侠已实装：技能、trigger、criteria
     check(all(f"data/abyss/functions/skill/use/{sid}.mcfunction" in FILES for sid in (2, 3, 4, 5))
           and "ab_class matches 2" in fn("skill/cast"),

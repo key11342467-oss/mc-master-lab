@@ -728,6 +728,18 @@ def main() -> int:
           "driver 解析 Failed to load function 并在证据/日志检查里标注 HUD 失败")
     c = e2e.check_server_log("")
     check(c["cant_keep_up"] == 0 and c["startup_s"] is None and c["banner"] is None and c["failed_functions"] == [], "空日志容错")
+    # C6 P0-1: failed-load gate — 任何 Failed to load function 都让整轮 FAIL（coverage 通过也不行）
+    r_ok = e2e.evaluate_result({"ok": True, "missing": []}, {"failed_functions": []})
+    check(r_ok["ok"] is True and r_ok["gates"] == {"coverage": True, "failed_load": True},
+          "evaluate_result: coverage PASS + 0 failed-load -> ok")
+    r_bad = e2e.evaluate_result({"ok": True, "missing": []}, {"failed_functions": ["abyss:boss/p3/101/rock_hit"]})
+    check(r_bad["ok"] is False and r_bad["gates"] == {"coverage": True, "failed_load": False},
+          f"evaluate_result: 有 Failed to load function -> 整轮 FAIL（{r_bad['failed_functions']}）")
+    r_cov = e2e.evaluate_result({"ok": False, "missing": ["event_node"]}, {"failed_functions": []})
+    check(r_cov["ok"] is False and r_cov["gates"] == {"coverage": False, "failed_load": True},
+          "evaluate_result: coverage FAIL -> FAIL")
+    check("evaluate_result" in e2e_src and "failed_load" in e2e_src and "OVERALL:" in e2e_src,
+          "driver 以 evaluate_result 合并 coverage 与 failed-load 门禁并在证据中给出 OVERALL")
 
     # =========================================================================================
     section("8. Environment checks (injected ports/java lists; no real processes touched)")

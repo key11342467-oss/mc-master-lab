@@ -157,7 +157,7 @@ def main() -> int:
     check(mod.PLAYER_CRITERIA.get("ab_shot") == "minecraft.used:minecraft.bow"
           and mod.PLAYER_CRITERIA.get("ab_bolt") == "minecraft.used:minecraft.crossbow",
           "接口：ab_shot/ab_bolt -> used:bow/crossbow")
-    check(len(specs) == 204, f"接口：objective_specs 204（实际 {len(specs)}）")
+    check(len(specs) == 207, f"接口：objective_specs 207（204 + C3-2 ab_contract_act/ab_ehp/ab_ehp_prev；实际 {len(specs)}）")
     for o in mod.RANGER_STATE_OBJECTIVES:
         check(specs.get(o) == "dummy", f"接口：objective {o} 注册为 dummy")
     check(specs.get("ab_mark") == "dummy", "接口：ab_mark 注册为 dummy（实体分数）")
@@ -710,15 +710,15 @@ def main() -> int:
     check(rep["ok"], f"lint：lint_corpus 全绿（problems={rep['counts']['problems']}）")
     check(rep["counts"]["violations"] == 0 and rep["counts"]["unclassified"] == 0,
           "lint：0 违规 / 0 未分类")
-    check(rep["counts"]["pack_files"] == 1271, f"lint：pack 函数 1271（实际 {rep['counts']['pack_files']}）")
-    check(rep["counts"]["pack_components"] == 1719,
-          f"lint：pack 文本组件 1719（实际 {rep['counts']['pack_components']}）")
-    check(rep["counts"]["texts"] == 1376, f"lint：语料 1376 条（实际 {rep['counts']['texts']}）")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1271,
-          "计数：1271 函数")
-    check(len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 159,
-          "计数：159 谓词")
-    check(len(FILES) == 1485, "计数：1485 文件（1336 + C3-3 64 + C4 W1 82 + 2 进度）")
+    check(rep["counts"]["pack_files"] == 1422, f"lint：pack 函数 1422（实际 {rep['counts']['pack_files']}）")
+    check(rep["counts"]["pack_components"] == 2113,
+          f"lint：pack 文本组件 2113（实际 {rep['counts']['pack_components']}）")
+    check(rep["counts"]["texts"] == 1442, f"lint：语料 1442 条（实际 {rep['counts']['texts']}）")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1422,
+          "计数：1422 函数")
+    check(len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 172,
+          "计数：172 谓词")
+    check(len(FILES) == 1649, "计数：1649 文件（1422 函数 + 172 谓词 + 52 结构 + 3 进度）")
     check("data/abyss/functions/skill/use/2.mcfunction" in FILES
           and "data/abyss/functions/skill/use/5.mcfunction" in FILES,
           "文件：skill/use/2..5 在包内")
