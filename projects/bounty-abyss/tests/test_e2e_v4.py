@@ -31,6 +31,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # ---------------------------------------------------------------------------------------------
@@ -205,10 +206,16 @@ def main() -> int:
         ("R3 HUD raw 采集 (reset* 删除包/JSON 标题)", ["chatText", "RAW_SB", "noteRawSidebar", "scoreboard_score",
                                     "action === 1", "displayText", "scoreName", "reset *"]),
         ("R4 战斗/回血/选牌微调 + HUD holder 修复", ["boss room: burn the ravager", "do not count it as a kill",
-                                    "meleeNear", "apples <= 1 && bot.health <= 13", "bot.health <= 15",
-                                    "apples >= 2 && bot.health <= 16", "apples >= 1 && bot.health <= 10",
+                                    "meleeNear", "bot.health <= 15",
+                                    "apples >= 2 && bot.health <= 16",
                                     "preEaten", "prefer_any_", "swingMs: 380", "nextSkillAt = Date.now() + 4700",
                                     "'狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮锋者'"]),
+        ("R5 稳定性修复 (event 名悬挂 / 苹果保底 / reroll 上限 2)", [
+            "pendingEvent", "currentEventName", "parseEventName", "event_name", "pending: !state.event.active",
+            "apples >= 2 && bot.health <= 16", "apples <= 1 && bot.health <= 11", "apples >= 2 && bot.health <= 10",
+            "apples === 1 && bot.health <= 6", "forkRestarts: 2", "default 2",
+            "if (bossRoom) retreatMs = 180", "tight swing cadence",
+        ]),
     ]
     for name, tokens in marker_groups:
         missing = [t for t in tokens if t not in bot_src]
@@ -358,6 +365,8 @@ def main() -> int:
         "resources.zip", "bounty_abyss", "datapack list", "reload", "port_open", "list_java_processes",
         "admin/reset", "RconSession", "build_attempt_plan", "bot_command", "toolbox",
         "fork_abandon", "run_restart", "fork reroll", "kite", "adaptive-route", "DEFAULT_ATTEMPTS = 5",
+        "classify_attempt", "attempt class", "v4-e2e-playthrough-pass.txt",
+        "clean_stale_playerdata", "stale playerdata", "offline_uuid",
     ]
     driver_markers.remove("toolbox")
     miss = [t for t in driver_markers if t not in e2e_src]
@@ -377,7 +386,8 @@ def main() -> int:
         return 1
 
     funcs = ["parse_args", "resolve_attempts", "build_attempt_plan", "bot_command", "check_environment",
-             "rcon_command_allowed", "evaluate_coverage", "check_server_log", "dry_check", "main"]
+             "rcon_command_allowed", "evaluate_coverage", "classify_attempt", "check_server_log", "dry_check", "main",
+             "offline_uuid", "clean_stale_playerdata"]
     miss = [f for f in funcs if not callable(getattr(e2e, f, None))]
     check(not miss, "e2e_v4.py 暴露可单测函数" + (f" 缺失: {miss}" if miss else ""))
     check(callable(getattr(e2e, "Driver", None)) and callable(getattr(e2e, "RconSession", None)), "e2e_v4.py 有 Driver / RconSession 类")
@@ -389,6 +399,8 @@ def main() -> int:
     check(e2e.DEFAULT_ATTEMPTS == 5, f"默认尝试次数 5 (实际 {e2e.DEFAULT_ATTEMPTS})")
     check(e2e.SKIP_ENV_VAR == "E2E_V4_SKIP_ENV", "跳过环境检查开关 E2E_V4_SKIP_ENV")
     check(e2e.WORK_DIR.parts[-1] == "v4" and ".tools" in e2e.WORK_DIR.parts, f"work dir 位于 .tools 下: {e2e.WORK_DIR}")
+    check('for p in (ROOT / ".tools", SERVER_DIR)' in e2e_src,
+          "RconSession.connect 先找 .tools/rcon.py，再回退 .tools/probe-server/rcon.py（.tools 被清理时仍可起驱动）")
 
     # deploy targets vs server.properties
     sp = e2e.read_server_properties()
@@ -455,7 +467,7 @@ def main() -> int:
     # ---- round-2 bot CLI: smart combat / draft / event / shop / legal fork reroll ---------------
     r2 = run_node([str(BOT), "--help"])
     h2 = (r2.stdout or "") + (r2.stderr or "")
-    need2 = ["--fork-restarts", "--draft-policy", "--heal-at", "abandon", "reroll", "kite"]
+    need2 = ["--fork-restarts", "--draft-policy", "--heal-at", "abandon", "reroll", "kite", "default 2"]
     miss2 = [t for t in need2 if t not in h2]
     check(r2.returncode == 0 and not miss2, "R2: m1 --help 列出 合法重开/智能选牌/战斗参数" + (f" 缺: {miss2}" if miss2 else ""))
     r2 = run_node([str(BOT), "--dump-rooms", "--route-prefer", "rest", "--fork-restarts", "2",
@@ -578,6 +590,44 @@ def main() -> int:
     c = e2e.evaluate_coverage(r1)
     check((not c["ok"]) and "goal_reached" in c["missing"] and "shop_node" in c["missing"] and c["event_node"] is True,
           f"R2: 只有事件+阵亡/重开 -> 仍缺 goal 与商店 (missing={c['missing']})")
+
+    # ---- R5: classify_attempt pure function (failure classes for baseline vs fixed) -----------
+    check(e2e.classify_attempt(full(), "goal") == "goal" and e2e.classify_attempt(full()) == "goal",
+          "classify_attempt: goal_reached/outcome=goal -> goal")
+    check(e2e.classify_attempt([ev("defeat", evidence="深渊吞没了你", room="boss"), ev("summary", outcome="defeat", reason="defeat")]) == "defeat_boss",
+          "classify_attempt: defeat in boss -> defeat_boss")
+    check(e2e.classify_attempt([ev("death", room="combat_b", health=0), ev("defeat", room="combat_b")]) == "defeat_stage2",
+          "classify_attempt: defeat in combat_b -> defeat_stage2")
+    check(e2e.classify_attempt([ev("death", room="combat_a")], "defeat") == "defeat_stage1",
+          "classify_attempt: death in combat_a -> defeat_stage1")
+    check(e2e.classify_attempt([ev("teleport", to="fork"), ev("defeat", evidence="x")], "defeat") == "defeat_fork",
+          "classify_attempt: defeat without room falls back to last teleport -> defeat_fork")
+    check(e2e.classify_attempt([ev("timeout", room="event"), ev("summary", outcome="timeout", reason="timeout")]) == "timeout",
+          "classify_attempt: timeout -> timeout")
+    check(e2e.classify_attempt([ev("summary", outcome="error", reason="disconnected")]) == "error_disconnected",
+          "classify_attempt: error with summary reason -> error_disconnected")
+    check(e2e.classify_attempt([ev("fatal", error="boom")]) == "error" and e2e.classify_attempt([]) == "unknown",
+          "classify_attempt: fatal without summary -> error; empty -> unknown")
+
+    # ---- R5: offline_uuid + stale playerdata cleanup (stale position -> bot idles in a room) ----
+    u1 = e2e.offline_uuid("AbyssM1Bot")
+    check(u1 == "1b0a832d-29de-33bb-864d-b8666e93b7fd", f"offline_uuid('AbyssM1Bot') == 1b0a832d-...（离线 v3 UUID）: {u1}")
+    check(e2e.offline_uuid("AbyssM1Bot") == u1 and e2e.offline_uuid("AbyssM1Bot") != e2e.offline_uuid("AbyssM1BotA2"),
+          "offline_uuid 确定性且不同用户名不同")
+    with tempfile.TemporaryDirectory() as td:
+        wd = Path(td)
+        pdir = wd / "playerdata"
+        pdir.mkdir()
+        mine = pdir / (u1 + ".dat")
+        mine_old = pdir / (u1 + ".dat_old")
+        other = pdir / (e2e.offline_uuid("SomeoneElse") + ".dat")
+        for p in (mine, mine_old, other):
+            p.write_bytes(b"x")
+        plan_t = [{"username": "AbyssM1Bot", "route_prefer": "event", "attempt": 1}]
+        removed = e2e.clean_stale_playerdata(plan_t, wd)
+        check(len(removed) == 2 and not mine.exists() and not mine_old.exists() and other.exists(),
+              f"clean_stale_playerdata 只清计划用户名的 .dat/.dat_old，不动他人 (removed={len(removed)})")
+        check(e2e.clean_stale_playerdata(plan_t, wd) == [], "clean_stale_playerdata 幂等（第二次无文件可删）")
 
     # =========================================================================================
     section("6. RCON anti-cheat allow-list (rcon_command_allowed)")
@@ -804,6 +854,26 @@ def main() -> int:
         check(not miss, "报告含 目标/判据/设计/离线结果/未验证/风险回退" + (f" 缺: {miss}" if miss else ""))
     check(RESEARCH_DIR.is_dir(), f"docs/research 目录存在: {RESEARCH_DIR}")
     check(E2E.is_file() and BOT.is_file() and (HERE / "test_e2e_v4.py").is_file(), "四个交付文件路径齐全（含本测试）")
+    # ---- R5: stability round deliverables (report + summary evidence + baseline/fixed snapshots) ----
+    st_report = RESEARCH_DIR / "2026-12-29-e2e-v4-stability.md"
+    st_summary = EVIDENCE_DIR / "v4-e2e-stability-summary.json"
+    check(st_report.is_file(), f"R5 稳定性报告存在: {st_report}")
+    if st_report.is_file():
+        st_text = st_report.read_text(encoding="utf-8")
+        n_st = len(st_text.splitlines())
+        check(30 <= n_st <= 420, f"R5 稳定性报告行数 30–420 (实际 {n_st})")
+        need_st = ["探针服", "基线", "改动", "失败分类", "event", "苹果", "fork-restarts", "未验证", "PASS"]
+        miss_st = [t for t in need_st if t not in st_text]
+        check(not miss_st, "R5 稳定性报告含 探针服/基线/改动/失败分类/未验证" + (f" 缺: {miss_st}" if miss_st else ""))
+    check(st_summary.is_file(), f"R5 稳定性汇总证据存在: {st_summary}")
+    if st_summary.is_file():
+        try:
+            sj = json.loads(st_summary.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            sj = None
+        check(isinstance(sj, dict) and "baseline" in sj and "fixed" in sj, "R5 稳定性汇总 JSON 含 baseline/fixed 两组数据")
+    check(any(EVIDENCE_DIR.glob("v4-e2e-stability-baseline-r*.txt")), "R5 基线轮证据快照存在 (v4-e2e-stability-baseline-r*.txt)")
+    check(any(EVIDENCE_DIR.glob("v4-e2e-stability-fixed-r*.txt")), "R5 改动后轮证据快照存在 (v4-e2e-stability-fixed-r*.txt)")
 
     # =========================================================================================
     print("\n" + "=" * 90)

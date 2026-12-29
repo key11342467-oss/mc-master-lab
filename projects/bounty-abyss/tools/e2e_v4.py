@@ -14,7 +14,8 @@ What it does
    Bot round 2: focus-fire + kiting, safe golden-apple timing, smart draft/event/shop picks, and
    when the preferred fork node (event/shop) is not offered it legally rerolls by sending
    /trigger ab_abandon set 1 + /trigger ab_start set 1 through its own chat (in-game mechanic;
-   up to 4 rerolls per attempt; rooms visited accumulate within the attempt).
+   up to 2 rerolls per attempt — bot default, each reroll replays combat_a+combat_b so 2 bounds
+   attempt time and death exposure; rooms visited accumulate within the attempt).
    RCON is only used for: state reads, the official cleanup `function abyss:admin/reset`
    (abandon + kill enemies + reset scores; never moves the player or advances the flow),
    item-drop cleanup, `reload`, `stop`, and optional driver chat hints (`tellraw ... [驱动]`).
@@ -34,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import re
@@ -43,6 +45,7 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -152,6 +155,38 @@ def deploy_targets() -> dict:
         "resources_dst": world_dir / "resources.zip",
         "probe_resources_dst": probe_dir / "resources.zip",
     }
+
+
+def offline_uuid(name: str) -> str:
+    """Offline-mode player UUID (MD5 of 'OfflinePlayer:<name>', version 3)."""
+    h = bytearray(hashlib.md5(f"OfflinePlayer:{name}".encode("utf-8")).digest())
+    h[6] = (h[6] & 0x0F) | 0x30
+    h[8] = (h[8] & 0x3F) | 0x80
+    return str(uuid.UUID(bytes=bytes(h)))
+
+
+def clean_stale_playerdata(plan, world_dir) -> list[str]:
+    """Remove playerdata of the planned usernames before the server starts.
+
+    Minecraft logs an offline player in at the position stored in playerdata/<uuid>.dat. If a
+    previous run was interrupted while the bot was in combat_a/boss, the next run with the same
+    username spawns inside that room; the bot then treats itself as already started (room !=
+    camp) and never sends /trigger ab_start -> idle until timeout. Clearing only the planned
+    usernames' playerdata makes every attempt start at the world spawn/camp like a new player.
+    """
+    removed: list[str] = []
+    pd = Path(world_dir) / "playerdata"
+    for item in plan or []:
+        u = offline_uuid(str(item.get("username", "")))
+        for suffix in (".dat", ".dat_old"):
+            p = pd / (u + suffix)
+            if p.is_file():
+                try:
+                    p.unlink()
+                    removed.append(str(p))
+                except OSError:
+                    pass
+    return removed
 
 
 def _num(text: str) -> int | None:
@@ -458,6 +493,45 @@ def evaluate_coverage(events) -> dict:
     }
 
 
+def classify_attempt(events, outcome: str | None = None) -> str:
+    """Pure: one attempt's JSONL events (+ optional summary outcome) -> short class label.
+
+    goal | timeout | defeat_boss | defeat_stage2 (combat_b) | defeat_stage1 (combat_a) |
+    defeat_<room> | defeat_other | error_<reason> | unknown. Used in evidence/summaries so
+    baseline vs fixed runs can be compared by failure class instead of reading raw logs.
+    """
+    ev = [e for e in (events or []) if isinstance(e, dict)]
+    if not outcome:
+        summary = next((e for e in reversed(ev) if e.get("type") == "summary"), None)
+        outcome = (summary or {}).get("outcome")
+    if outcome == "goal" or any(e.get("type") == "goal_reached" for e in ev):
+        return "goal"
+    if outcome == "timeout" or any(e.get("type") == "timeout" for e in ev):
+        return "timeout"
+    defeat = next((e for e in reversed(ev) if e.get("type") == "defeat"), None)
+    death = next((e for e in reversed(ev) if e.get("type") == "death"), None)
+    if outcome == "defeat" or defeat is not None or death is not None:
+        node = defeat or death or {}
+        room = node.get("room")
+        if not room:
+            tps = [e.get("to") for e in ev if e.get("type") == "teleport" and e.get("to")]
+            room = tps[-1] if tps else None
+        if room == "boss":
+            return "defeat_boss"
+        if room == "combat_b":
+            return "defeat_stage2"
+        if room == "combat_a":
+            return "defeat_stage1"
+        return f"defeat_{room}" if room else "defeat_other"
+    summary = next((e for e in reversed(ev) if e.get("type") == "summary"), None) or {}
+    reason = summary.get("reason") or outcome
+    if reason and reason != "error":
+        return f"error_{reason}"
+    if outcome == "error" or any(e.get("type") in ("error", "fatal", "kicked", "start_failed") for e in ev):
+        return "error"
+    return "unknown"
+
+
 # ---------------------------------------------------------------------------------------------
 # Server log checks
 # ---------------------------------------------------------------------------------------------
@@ -503,7 +577,10 @@ class RconSession:
         self.r = None
 
     def connect(self, timeout: float = 30.0) -> None:
-        sys.path.insert(0, str(ROOT / ".tools"))
+        # .tools/rcon.py is local scratch and may be cleaned; the probe-server copy is the fallback.
+        for p in (ROOT / ".tools", SERVER_DIR):
+            if str(p) not in sys.path:
+                sys.path.insert(0, str(p))
         from rcon import Rcon  # noqa: PLC0415
         deadline = time.time() + timeout
         last = None
@@ -579,6 +656,7 @@ class Driver:
         self.rcon_password = os.environ.get("RCON_PASSWORD") or DEFAULT_RCON_PASSWORD
         self.attempts: list[dict] = []
         self.deploy_actions: list[str] = []
+        self.playerdata_removed: list[str] = []
         self.env_info = {"warns": [], "infos": [], "errors": []}
         self.server_stop = None
         self.notes: list[str] = []
@@ -1007,6 +1085,7 @@ class Driver:
         res["summary"] = summary
         fallback = "goal" if goal_seen else "defeat" if defeat_seen else "timeout" if timeout_seen else "error"
         res["outcome"] = (summary or {}).get("outcome") or fallback
+        res["class"] = classify_attempt(events, res["outcome"])
         expected = {"goal": 0, "defeat": 3, "timeout": 4}.get(res["outcome"])
         if expected is not None and res["exit_code"] != expected:
             res["errors"].append(f"bot exit_code={res['exit_code']}（outcome={res['outcome']} 预期 {expected}）")
@@ -1025,7 +1104,7 @@ class Driver:
         res["coverage"] = evaluate_coverage(events)
         res["assist_count"] = assist_count
         self.T(
-            f"  attempt {attempt} 结束: outcome={res['outcome']} exit={res['exit_code']} "
+            f"  attempt {attempt} 结束: outcome={res['outcome']} class={res['class']} exit={res['exit_code']} "
             f"events={len(events)} duration={res['duration_s']}s "
             f"coverage_ok={res['coverage']['ok']} missing={res['coverage']['missing']}"
         )
@@ -1043,6 +1122,7 @@ class Driver:
             f"- outcome={res['outcome']} exit_code={res['exit_code']} duration={res['duration_s']}s "
             f"started={res.get('started_at')} events={len(ev)}"
         )
+        out.append(f"- attempt class: {res.get('class') or classify_attempt(ev, res.get('outcome'))}")
         out.append(
             "- event counts: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))
         )
@@ -1194,6 +1274,7 @@ class Driver:
         lines.append("- deploy actions:")
         for a in self.deploy_actions or ["(none)"]:
             lines.append(f"    {a}")
+        lines.append(f"- stale playerdata removed before start: {len(self.playerdata_removed)}")
         lines.append(f"- reload_ok={self.reload_ok}; server log: {self.server_log_path}")
         for n in self.notes:
             lines.append(f"- note: {n}")
@@ -1216,6 +1297,8 @@ class Driver:
             ok = bool(coverage["checks"].get(key))
             lines.append(f"  [{'PASS' if ok else 'FAIL'}] {label}")
         lines.append(f"- detail: rooms={coverage['rooms']} route_kinds={coverage['route_kinds']} route_picks={coverage['route_picks']} event_picks={coverage['event_picks']} shop_bought={coverage['shop_bought']} shop_insufficient={coverage['shop_insufficient']} attempts={coverage['attempts']}")
+        classes = Counter(classify_attempt(a["events"], a["outcome"]) for a in self.attempts)
+        lines.append("- attempt classes: " + ", ".join(f"{k}={v}" for k, v in sorted(classes.items())))
         if coverage["missing"]:
             lines.append(f"- MISSING: {', '.join(coverage['missing'])}")
         lines.append(f"- COVERAGE: {'PASS' if overall_ok else 'FAIL'}")
@@ -1251,7 +1334,7 @@ class Driver:
         lines.append("## 8. Anti-cheat statement")
         lines.append("- RCON commands used by the driver: read-only score/list/data/datapack queries; `function abyss:admin/reset` (official abandon + kill enemies/anchors + reset scores + bossbar reset, used only between/after attempts); ground-item cleanup; `reload`; `stop`; optional `tellraw <bot> [驱动] ...` hints (disabled with --no-assist).")
         lines.append("- NO RCON tp / trigger / start / give / scoreboard set / effect / setblock was sent; the bot sent its own /trigger ab_start, ab_pick*, ab_shop*, ab_leave and (for fork rerolls) /trigger ab_abandon + /trigger ab_start via chat; it walked through gate markers; room transitions were detected from the bot's own coordinates.")
-        lines.append("- Fork reroll is a legal in-game mechanic: when the preferred node (event/shop) is absent from the 3 random fork offers, the bot abandons via /trigger ab_abandon set 1, waits for the settlement ('已离开深渊'), then /trigger ab_start set 1; up to 4 rerolls per attempt, rooms visited accumulate (fork_abandon / run_restart events). Coverage still requires the final goal plus an actual event/shop visit and purchase; no RCON was used for this.")
+        lines.append("- Fork reroll is a legal in-game mechanic: when the preferred node (event/shop) is absent from the 3 random fork offers, the bot abandons via /trigger ab_abandon set 1, waits for the settlement ('已离开深渊'), then /trigger ab_start set 1; up to 2 rerolls per attempt (bot default; each reroll replays combat_a+combat_b), rooms visited accumulate (fork_abandon / run_restart events). Coverage still requires the final goal plus an actual event/shop visit and purchase; no RCON was used for this.")
         lines.append("- RCON writes are allow-listed by rcon_command_allowed(); forbidden commands raise before sending.")
         lines.append("")
         lines.append("## 9. Unverified / notes")
@@ -1274,24 +1357,29 @@ class Driver:
         self.copy_artifacts()
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         ev_path = EVIDENCE_DIR / EVIDENCE_TXT_NAME
+        ok = coverage["ok"]
+        ev_text = "\n".join(self.build_evidence(coverage, log_checks)) + "\n"
+        pass_path = EVIDENCE_DIR / "v4-e2e-playthrough-pass.txt"
         try:
-            ev_path.write_text("\n".join(self.build_evidence(coverage, log_checks)) + "\n", encoding="utf-8")
+            ev_path.write_text(ev_text, encoding="utf-8")
+            if ok:
+                # keep a durable copy of a PASS run (an earlier round's PASS evidence was overwritten)
+                pass_path.write_text(ev_text, encoding="utf-8")
         except Exception as e:  # noqa: BLE001
             self.T(f"[WARN] 写证据失败: {e}")
             self.errors.append(f"evidence write failed: {e}")
-        ok = coverage["ok"]
         self.T("")
         self.T("=" * 78)
         for a in self.attempts:
             c = a.get("coverage") or {}
             self.T(
                 f"attempt {a['attempt']}: username={a['username']} route-prefer={a['route_prefer']} "
-                f"outcome={a['outcome']} exit={a['exit_code']} duration={a['duration_s']}s "
+                f"outcome={a['outcome']} class={a.get('class')} exit={a['exit_code']} duration={a['duration_s']}s "
                 f"rooms={c.get('rooms')} route={c.get('route_kinds')} shop_bought={c.get('shop_bought')} missing={c.get('missing')}"
             )
         self.T(f"coverage: {'PASS' if ok else 'FAIL'} checks={coverage['checks']}")
         self.T(f"server log: cant_keep_up={log_checks.get('cant_keep_up')} tps_min≈{log_checks.get('tps_min_estimate')}")
-        self.T(f"evidence: {ev_path}")
+        self.T(f"evidence: {ev_path}" + (f"  (+ PASS copy {pass_path})" if ok else ""))
         self.T(f"jsonl   : {EVIDENCE_DIR / (self.args.evidence_prefix + '-attempt*.jsonl')}")
         self.T(f"RESULT: {'PASS' if ok else 'FAIL'}")
         self.T("=" * 78)
@@ -1322,6 +1410,10 @@ class Driver:
                 self.deploy()
             else:
                 self.T("  --no-deploy: 跳过部署（复用现有 datapack）")
+            self.playerdata_removed = clean_stale_playerdata(self.plan, deploy_targets()["world_dir"])
+            if self.playerdata_removed:
+                self.T(f"  stale playerdata removed ({len(self.playerdata_removed)}): "
+                       + ", ".join(Path(p).name for p in self.playerdata_removed))
             self.start_server()
             for idx, planned in enumerate(self.plan):
                 item = dict(planned)
@@ -1421,17 +1513,18 @@ def dry_check(args, plan) -> int:
         print(f"    (cwd={BOT_DIR})")
     print("")
     print("## attempt transition / cleanup plan")
+    print("- pre-start: remove <world>/playerdata/<offline-uuid>.dat for the planned usernames (a stale position from an interrupted run would spawn the bot inside a room, where it thinks it already started and idles until timeout)")
     print("- pre-attempt: RCON `function abyss:admin/reset` + ground-item cleanup; verify `#run ab_phase` == 0 (else restart server)")
     print("- on goal/defeat/timeout (bot linger): RCON `function abyss:admin/reset` (official abandon + kill enemies/anchors + reset scores)")
     print("- between attempts: unique username per attempt (A2/A3 suffix); verification failure falls back to full server restart")
-    print("- fork reroll: the bot itself sends /trigger ab_abandon set 1 + /trigger ab_start set 1 via chat when the preferred node (event/shop) is not offered (max 4 per attempt); the driver never sends those; rooms visited accumulate within the attempt")
+    print("- fork reroll: the bot itself sends /trigger ab_abandon set 1 + /trigger ab_start set 1 via chat when the preferred node (event/shop) is not offered (max 2 per attempt, bot default; driver never sends those); rooms visited accumulate within the attempt")
     print("- end: RCON `stop`, wait exit, verify ports 25567/25577 released; copy logs/jsonl to tests/evidence")
     print("- assist: " + ("DISABLED (--no-assist)" if args.no_assist else "enabled: tellraw '[驱动] ...' hints only when RCON shows phase 6/5 not progressing; never tp/trigger"))
     print("- allowed RCON writes: stop, reload, function abyss:admin/reset, ground-item kill, tellraw hints; everything else allow-listed read-only; tp/trigger/start/give rejected by rcon_command_allowed()")
     print("")
     print(f"## coverage criteria")
     print("- goal_reached >= 1 + title '首领已陨落' (Act1 boss -> Act2); event room >= 1; shop room >= 1 with bought >= 1 or 金币不足 recorded; boss room / goal")
-    print("- attempts: default 5 (1=event, 2=shop, 3+=adaptive: missing event -> shop -> any); bot = kite melee combat (retreat after each swing, boss longer), boss-reserved apples (2 allowed in stage-2, last one kept for boss unless HP<=13), defensive draft priority 狂怒/铁皮/不死鸟/坚壁/圣泉/饮锋者, smart event/shop picks, legal fork reroll (max 4)")
+    print("- attempts: default 5 (1=event, 2=shop, 3+=adaptive: missing event -> shop -> any); bot = kite melee combat (retreat after each swing, boss longer), boss-reserved apples (one of two allowed in stage-2, last one kept for boss unless HP<=11 or 1 apple left in stage 1 at HP<=6), defensive draft priority 狂怒/铁皮/不死鸟/坚壁/圣泉/饮锋者, smart event picks via the pending 【event】 name, smart shop picks, legal fork reroll (max 2); PASS evidence is also copied to v4-e2e-playthrough-pass.txt")
     print("")
     if errors:
         print("DRY-CHECK: FAIL (environment)")

@@ -1,0 +1,280 @@
+====================================================================================================
+M1-5 V4 slice Act-1 E2E playthrough — evidence
+====================================================================================================
+generated : 2026-12-29 16:50:14.821
+command   : C:\Users\15841\AppData\Local\Programs\Python\Python314\python.exe --attempts 5 --evidence-prefix v4-e2e-stability-base
+cwd       : D:\Workspace\Mcproj
+result    : PASS
+elapsed   : 203.2s
+work dir  : D:\Workspace\Mcproj\.tools\bot-e2e-play\v4
+
+## 1. Environment
+- repo root      : D:\Workspace\Mcproj
+- project        : D:\Workspace\Mcproj\projects\bounty-abyss
+- java           : C:\Program Files\Java\java17\jdk-17.0.12.7-hotspot\bin\java.exe
+- node           : C:\Program Files\nodejs\node.exe
+- server dir     : D:\Workspace\Mcproj\.tools\probe-server  (jar=fabric-server-launch.jar, JVM=-Xmx1G -XX:MaxMetaspaceSize=256M -XX:+UseG1GC -jar fabric-server-launch.jar nogui)
+- MC 127.0.0.1:25567 / RCON 127.0.0.1:25577
+- args           : once=False attempts=5 route_prefer=None no_assist=False pick=1 event_pick=1 shop_buy=1 bot_timeout_ms=240000
+- [env info] world-probe 目录不存在，将跳过它的部署: D:\Workspace\Mcproj\.tools\probe-server\world-probe
+
+## 2. Deploy + datapack load
+- deploy actions:
+    datapack -> D:\Workspace\Mcproj\.tools\probe-server\bounty-demo-v3-world-20261228\datapacks\bounty_abyss (1052 files, active world)
+    resourcepack -> D:\Workspace\Mcproj\.tools\probe-server\bounty-demo-v3-world-20261228\resources.zip (707984 B)
+- reload_ok=True; server log: D:\Workspace\Mcproj\.tools\bot-e2e-play\v4\v4-server-20261229-164651.log
+
+## 3. Attempt plan
+- attempt 1: username=AbyssM1Bot route-prefer=event (executed)
+- attempt 2: username=AbyssM1BotA2 route-prefer=shop (executed)
+- attempt 3: username=AbyssM1BotA3 route-prefer=any (not needed)
+- attempt 4: username=AbyssM1BotA4 route-prefer=event (not needed)
+- attempt 5: username=AbyssM1BotA5 route-prefer=shop (not needed)
+
+## 4. Coverage (all attempts, JSONL events)
+  [PASS] goal_reached >= 1 (Act-1 boss killed -> Act-2 reward draft started)
+  [PASS] Act-1->Act-2 title '首领已陨落' seen (evidence text/title)
+  [PASS] boss room (9) visited or goal reached
+  [PASS] event room (6) visited (fork choice / event pick)
+  [PASS] shop room (7) visited (shop_enter/shop_buy/shop_leave)
+  [PASS] bought >= 1 item OR recorded 金币不足
+- detail: rooms=['boss', 'camp', 'combat_a', 'combat_b', 'entrance', 'event', 'fork', 'shop'] route_kinds=['event', 'shop'] route_picks=2 event_picks=1 shop_bought=1 shop_insufficient=0 attempts=[1, 2]
+- COVERAGE: PASS
+
+## 5. Attempts
+
+### attempt 1 — username=AbyssM1Bot route-prefer=event
+- bot cmd: C:\Program Files\nodejs\node.exe D:\Workspace\Mcproj\tools\bot-e2e\m1_playthrough.mjs --host 127.0.0.1 --port 25567 --username AbyssM1Bot --version 1.20.1 --auto-start --pick 1 --event-pick 1 --route-prefer event --shop-buy 1 --attempt 1 --linger 6 --timeout 240000 --log D:\Workspace\Mcproj\.tools\bot-e2e-play\v4\v4-e2e-attempt1.jsonl
+- outcome=goal exit_code=0 duration=99.8s started=2026-12-29 16:47:16.674 events=841
+- event counts: abandon_title=1, actionbar=356, boot=1, boss_intro=1, chat=27, clear=4, draft_offer=18, end=1, event_open=1, event_pick=1, fight_start=5, fork_abandon=1, fork_open=2, goal_reached=1, heal_done=4, heal_start=4, hud=58, kill=16, login=1, message=139, offer=6, pick=5, ready=1, route_pick=1, run_restart=1, send_chat=10, shutdown=1, skill_cast=17, sound=24, spawn=1, start_sent=2, status=45, summary=1, teleport=12, title=44, walk_deferred=4, walk_door=7, walk_end=7, walk_gate=3, walk_start=7
+- key timeline:
+    +3.0s teleport camp->entrance (walk=False, gate=None)
+    +3.2s pick slot=1 card=狂怒 rarity=普通 policy=smart reason=priority offers=[狂怒,余震铭文,坚壁]
+    +3.2s walk_start room=entrance gate=entrance:n dist=12 reason=text:title:title
+    +5.1s teleport entrance->combat_a (walk=True, gate=entrance:n)
+    +5.1s walk_end {"reason": "teleport", "room": "combat_a", "to": "combat_a"}
+    +5.2s fight_start target=zombie room=combat_a enemies=2
+    +8.9s kill {"kills": 1, "target_name": "zombie", "room": "combat_a", "position": {"x": 1971.72, "y": 252, "z": 2084.57}, "health": 20}
+    +12.2s kill {"kills": 2, "target_name": "zombie", "room": "combat_a", "position": {"x": 1968.18, "y": 252, "z": 2084.86}, "health": 18.19499969482422}
+    +18.0s pick slot=2 card=背水一战 rarity=稀有 policy=smart reason=priority offers=[拾荒者,背水一战,聚宝]
+    +18.0s walk_deferred reason=text:title:title room=combat_a pos={'x': 1963.87, 'y': 252, 'z': 2100.58}
+    +18.7s kill {"kills": 3, "target_name": "skeleton", "room": "combat_a", "position": {"x": 1961.39, "y": 252, "z": 2101.56}, "health": 16.768333435058594}
+    +18.7s clear room=combat_a kills=3 hp=16.768333435058594
+    +18.8s walk_start room=combat_a gate=combat_a:s dist=5.91 reason=text:actionbar
+    +19.7s teleport combat_a->combat_b (walk=True, gate=combat_a:s)
+    +19.8s walk_end {"reason": "teleport", "room": "combat_b", "to": "combat_b"}
+    +19.8s fight_start target=spider room=combat_b enemies=4
+    +22.6s kill {"kills": 4, "target_name": "spider", "room": "combat_b", "position": {"x": 2016.67, "y": 252, "z": 2096.41}, "health": 16.388334274291992}
+    +23.6s heal_start {"health": 11.5433349609375, "slot": 2, "room": "combat_b", "position": {"x": 2016.57, "y": 252, "z": 2096.4}}
+    +25.2s heal_done {"health": 11.5433349609375, "position": {"x": 2014.4, "y": 252, "z": 2101.59}}
+    +25.6s heal_start {"health": 12.5433349609375, "slot": 2, "room": "combat_b", "position": {"x": 2014.66, "y": 252, "z": 2099.72}}
+    +27.2s heal_done {"health": 17.476669311523438, "position": {"x": 2007.94, "y": 252, "z": 2101.14}}
+    +29.1s kill {"kills": 5, "target_name": "husk", "room": "combat_b", "position": {"x": 2012, "y": 252.47, "z": 2098.27}, "health": 15.155000686645508}
+    +34.1s kill {"kills": 6, "target_name": "zombie", "room": "combat_b", "position": {"x": 2015.06, "y": 252, "z": 2096.98}, "health": 20}
+    +36.6s walk_deferred reason=text:title:title room=combat_b pos={'x': 2010.6, 'y': 252, 'z': 2096.13}
+    +37.6s kill {"kills": 7, "target_name": "spider", "room": "combat_b", "position": {"x": 2011.16, "y": 252, "z": 2096.23}, "health": 20}
+    +37.6s clear room=combat_b kills=7 hp=20
+    +37.6s walk_start room=combat_b gate=combat_b:s dist=9.56 reason=text:actionbar
+    +39.2s teleport combat_b->fork (walk=True, gate=combat_b:s)
+    +39.2s walk_end {"reason": "teleport", "room": "fork", "to": "fork"}
+    +39.4s fork_abandon prefer=event offers=[1:fight,2:shop,3:rest] restart_no=1/4 hp=20 gold=18
+    +39.4s abandon_title {"text": "已离开深渊", "source": "title:title", "room": "fork", "position": {"x": 2061.5, "y": 252, "z": 2093.81}}
+    +39.5s teleport fork->camp (walk=False, gate=None)
+    +40.7s run_restart run=2 fork_restarts=1 hp=20 gold=18 room=camp
+    +40.8s teleport camp->entrance (walk=False, gate=None)
+    +41.0s pick slot=1 card=狂怒 rarity=普通 policy=smart reason=priority offers=[狂怒,余震铭文,坚壁]
+    +41.0s walk_start room=entrance gate=entrance:n dist=12 reason=text:title:title
+    +42.9s walk_gate room=entrance gate=entrance:n dist=1.7
+    +43.0s teleport entrance->combat_a (walk=True, gate=entrance:n)
+    +43.1s walk_end {"reason": "teleport", "room": "combat_a", "to": "combat_a"}
+    +43.1s fight_start target=zombie room=combat_a enemies=3
+    +46.3s kill {"kills": 8, "target_name": "zombie", "room": "combat_a", "position": {"x": 1969.64, "y": 252, "z": 2086.55}, "health": 20}
+    +48.4s kill {"kills": 9, "target_name": "zombie", "room": "combat_a", "position": {"x": 1967.99, "y": 252, "z": 2086.33}, "health": 20}
+    +52.8s pick slot=1 card=铁皮 rarity=普通 policy=smart reason=priority offers=[铁皮,聚宝,疾风]
+    +52.8s walk_deferred reason=text:title:title room=combat_a pos={'x': 1956.66, 'y': 252, 'z': 2092.4}
+    +53.5s kill {"kills": 10, "target_name": "skeleton", "room": "combat_a", "position": {"x": 1955.74, "y": 252, "z": 2094.26}, "health": 19.986669540405273}
+    +53.5s clear room=combat_a kills=10 hp=19.986669540405273
+    +53.5s walk_start room=combat_a gate=combat_a:s dist=14.81 reason=text:actionbar
+    +56.0s teleport combat_a->combat_b (walk=True, gate=combat_a:s)
+    +56.0s walk_end {"reason": "teleport", "room": "combat_b", "to": "combat_b"}
+    +56.0s fight_start target=zombie room=combat_b enemies=4
+    +59.1s heal_start {"health": 13.533332824707031, "slot": 2, "room": "combat_b", "position": {"x": 2008.81, "y": 252, "z": 2096.35}}
+    +59.8s kill {"kills": 11, "target_name": "zombie", "room": "combat_b", "position": {"x": 2010.47, "y": 252, "z": 2096.47}, "health": 13.533332824707031}
+    +60.7s heal_done {"health": 13.533332824707031, "position": {"x": 2015.58, "y": 252, "z": 2097.75}}
+    +64.6s kill {"kills": 12, "target_name": "zombie", "room": "combat_b", "position": {"x": 2014.25, "y": 252, "z": 2096.64}, "health": 20}
+    +68.8s kill {"kills": 13, "target_name": "zombie", "room": "combat_b", "position": {"x": 2018.18, "y": 252, "z": 2086.37}, "health": 20}
+    +70.5s walk_deferred reason=text:title:title room=combat_b pos={'x': 2013.77, 'y': 252, 'z': 2083.07}
+    +70.6s teleport combat_b->fork (walk=False, gate=None)
+    +70.9s route_pick slot=3 kind=event name=命运岔口 reason=prefer_event offers=[1:shop,2:elite,3:event] prefer=event
+    ... (8 lines omitted) ...
+    +73.3s walk_start room=event gate=event:n dist=12 reason=text:title:title
+    +75.2s walk_gate room=event gate=event:n dist=1.67
+    +75.3s teleport event->boss (walk=True, gate=event:n)
+    +75.3s walk_end {"reason": "teleport", "room": "boss", "to": "boss"}
+    +75.3s boss_intro {"health": 17.729333877563477, "gold": 34, "position": {"x": 2109.5, "y": 252, "z": 1901.67}}
+    +75.4s fight_start target=ravager room=boss enemies=1
+    +77.8s heal_start {"health": 14.601335525512695, "slot": 2, "room": "boss", "position": {"x": 2109.16, "y": 252, "z": 1905.79}}
+    +79.4s heal_done {"health": 14.601335525512695, "position": {"x": 2108.31, "y": 252, "z": 1895.66}}
+    +88.6s kill {"kills": 15, "target_name": "ravager", "room": "boss", "position": {"x": 2101.63, "y": 252, "z": 1895.01}, "health": 17.580001831054688}
+    +90.9s kill {"kills": 16, "target_name": "husk", "room": "boss", "position": {"x": 2102.18, "y": 252, "z": 1901.01}, "health": 17.680002212524414}
+    +92.6s goal_reached evidence='首领已陨落' title='首领已陨落' room=boss gold=34 kills=16 visited=['camp', 'entrance', 'combat_a', 'combat_b', 'fork', 'event', 'boss']
+    +93.2s teleport boss->camp (walk=False, gate=None)
+- titles (title/subtitle): [title] 第一幕 · 锈铁斗场 | [subtitle] 铁锈里藏着第一道旧伤。 | [subtitle] 第 | [title] 前路已开 | [subtitle] → 战斗房 · 深处 | [subtitle] 第 | [title] 前路已开 | [subtitle] → 岔路大厅 | [title] 岔路 | [subtitle] 三条道路在雾中浮现 | [title] 前路已开 | [subtitle] → 奇遇 | [title] 奇遇 | [subtitle] 命运的分岔 | [title] 前路已开 | [subtitle] → 首领王座 | [title] 首领战 · 劫掠督军 | [subtitle] 锈铁斗场之主 | [title] 首领狂暴 | [subtitle] 劫掠督军被激怒了！它召来了行刑队！ | [title] 首领已陨落 | [subtitle] 从三张稀有以上的秘卷中抉择 | [title] 已离开深渊 | [subtitle] 已获得的印记会保留。
+- actionbar samples (first 60s, protocol layer):
+    +2267ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +2270ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 点击聊天里的 [ 选择 ]"}],"text":"⚔ "}
+    +2553ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +2557ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 走进铁栅门 →"}],"text":"⚔ "}
+    +4551ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +4552ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +6550ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"18"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +6551ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"18"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +7050ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"19"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +7051ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"19"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +7551ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +7552ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +9551ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"17"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +9553ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"17"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+- HUD sidebar: title='悬赏深渊' lines=['第2幕·1阶段', '生命17', '金币52', '印记10', '遗物0/8', '连杀10', '已触0/5', '里侧0/2']
+  parsed: act=2 stage=1 hp=17 gold=52 marks=10 relics=0/8 kills=10
+- sounds (protocol): total=456 distinct_custom=4 custom={'bounty_abyss:bgm_act1': 3, 'bounty_abyss:sfx_card_pick': 5, 'bounty_abyss:sfx_hit': 10, 'bounty_abyss:sfx_coin': 6} vanilla_top=[{'name': 'entity.zombified_piglin.hurt', 'count': 71}, {'name': 'entity.skeleton.shoot', 'count': 44}, {'name': 'entity.zombie_horse.hurt', 'count': 27}, {'name': 'entity.husk.hurt', 'count': 26}, {'name': 'entity.player.attack.strong', 'count': 20}, {'name': 'entity.player.attack.sweep', 'count': 19}, {'name': 'entity.fishing_bobber.splash', 'count': 17}, {'name': 'entity.fish.swim', 'count': 17}, {'name': 'entity.player.attack.knockback', 'count': 17}, {'name': 'entity.player.attack.nodamage', 'count': 13}]
+- RCON side state changes (20 of 100 samples):
+    +0.0s phase=0 act=0 stage=1 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +1.6s phase=6 act=1 stage=1 next=2 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +3.6s phase=1 act=1 stage=1 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +15.2s phase=1 act=1 stage=1 next=0 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +16.2s phase=6 act=1 stage=2 next=3 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +18.1s phase=1 act=1 stage=2 next=0 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +34.5s phase=6 act=1 stage=2 next=8 node=0 event=0 gold=18 relics=0 bought=[None, None, None]
+    +37.4s phase=0 act=0 stage=0 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +38.4s phase=2 act=1 stage=1 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +39.4s phase=6 act=1 stage=1 next=2 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +41.3s phase=1 act=1 stage=1 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +50.0s phase=1 act=1 stage=2 next=0 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +51.0s phase=6 act=1 stage=2 next=3 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +53.9s phase=1 act=1 stage=2 next=0 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +68.4s phase=3 act=1 stage=2 next=6 node=4 event=0 gold=18 relics=0 bought=[None, None, None]
+    +69.4s phase=6 act=1 stage=2 next=6 node=4 event=0 gold=18 relics=0 bought=[None, None, None]
+    +70.4s phase=4 act=1 stage=2 next=0 node=4 event=11 gold=34 relics=0 bought=[None, None, None]
+    +71.4s phase=6 act=1 stage=3 next=9 node=0 event=0 gold=34 relics=0 bought=[None, None, None]
+    +73.3s phase=1 act=1 stage=3 next=0 node=0 event=0 gold=34 relics=0 bought=[None, None, None]
+    +90.8s phase=0 act=0 stage=0 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+- attempt coverage: ok=False missing=['shop_node', 'shop_purchase_or_insufficient'] rooms=['boss', 'camp', 'combat_a', 'combat_b', 'entrance', 'event', 'fork'] route_kinds=['event']
+
+### attempt 2 — username=AbyssM1BotA2 route-prefer=shop
+- bot cmd: C:\Program Files\nodejs\node.exe D:\Workspace\Mcproj\tools\bot-e2e\m1_playthrough.mjs --host 127.0.0.1 --port 25567 --username AbyssM1BotA2 --version 1.20.1 --auto-start --pick 1 --event-pick 1 --route-prefer shop --shop-buy 1 --attempt 2 --linger 6 --timeout 240000 --log D:\Workspace\Mcproj\.tools\bot-e2e-play\v4\v4-e2e-attempt2.jsonl
+- outcome=goal exit_code=0 duration=75.4s started=2026-12-29 16:48:56.661 events=602
+- event counts: actionbar=251, boot=1, boss_intro=1, chat=21, clear=3, draft_offer=12, end=1, fight_start=4, fork_open=1, goal_reached=1, heal_done=2, heal_start=2, hud=53, kill=10, login=1, message=102, offer=3, pick=3, ready=1, route_pick=1, send_chat=7, shop_buy=1, shop_enter=1, shop_leave=1, shutdown=1, skill_cast=11, sound=16, spawn=1, start_sent=1, status=33, summary=1, teleport=7, title=28, walk_deferred=2, walk_door=5, walk_end=5, walk_gate=2, walk_start=5
+- key timeline:
+    +2.0s fight_start target=slime room=None enemies=0
+    +2.1s kill {"kills": 1, "target_name": "slime", "room": null, "position": {"x": 1917.5, "y": 252, "z": 2093.5}, "health": 20}
+    +2.1s clear room=None kills=1 hp=20
+    +2.1s teleport None->entrance (walk=False, gate=None)
+    +2.3s pick slot=1 card=狂怒 rarity=普通 policy=smart reason=priority offers=[狂怒,余震铭文,坚壁]
+    +2.4s walk_start room=entrance gate=entrance:n dist=12 reason=text:title:title
+    +4.3s teleport entrance->combat_a (walk=True, gate=entrance:n)
+    +4.3s walk_end {"reason": "teleport", "room": "combat_a", "to": "combat_a"}
+    +4.4s fight_start target=zombie room=combat_a enemies=3
+    +7.9s kill {"kills": 2, "target_name": "zombie", "room": "combat_a", "position": {"x": 1971.19, "y": 252, "z": 2088.44}, "health": 20}
+    +10.1s kill {"kills": 3, "target_name": "zombie", "room": "combat_a", "position": {"x": 1967.44, "y": 252, "z": 2088.18}, "health": 20}
+    +13.2s pick slot=1 card=坚壁 rarity=普通 policy=smart reason=priority offers=[坚壁,圣泉,拾荒者]
+    +13.3s walk_deferred reason=text:title:title room=combat_a pos={'x': 1962.51, 'y': 252, 'z': 2096.68}
+    +14.0s walk_start room=combat_a gate=combat_a:s dist=6.66 reason=text:actionbar
+    +14.0s kill {"kills": 4, "target_name": "skeleton", "room": "combat_a", "position": {"x": 1963.65, "y": 252, "z": 2099.11}, "health": 24}
+    +14.0s clear room=combat_a kills=4 hp=24
+    +14.9s teleport combat_a->combat_b (walk=True, gate=combat_a:s)
+    +14.9s walk_end {"reason": "teleport", "room": "combat_b", "to": "combat_b"}
+    +14.9s fight_start target=zombie room=combat_b enemies=4
+    +18.7s kill {"kills": 5, "target_name": "zombie", "room": "combat_b", "position": {"x": 2017.5, "y": 252, "z": 2089.53}, "health": 15.53666877746582}
+    +18.7s heal_start {"health": 15.53666877746582, "slot": 2, "room": "combat_b", "position": {"x": 2017.5, "y": 252, "z": 2089.53}}
+    +20.3s heal_done {"health": 15.703335762023926, "position": {"x": 2021.43, "y": 252, "z": 2094.08}}
+    +25.1s kill {"kills": 6, "target_name": "zombie", "room": "combat_b", "position": {"x": 2018.41, "y": 252, "z": 2093.08}, "health": 20.00166893005371}
+    +28.1s kill {"kills": 7, "target_name": "zombie", "room": "combat_b", "position": {"x": 2022.25, "y": 252, "z": 2091.7}, "health": 18.821670532226562}
+    +32.8s walk_deferred reason=text:title:title room=combat_b pos={'x': 2007.9, 'y': 252, 'z': 2096.74}
+    +33.8s kill {"kills": 8, "target_name": "skeleton", "room": "combat_b", "position": {"x": 2007.1, "y": 252, "z": 2098.67}, "health": 19.44167137145996}
+    +33.8s clear room=combat_b kills=8 hp=19.44167137145996
+    +33.8s walk_start room=combat_b gate=combat_b:s dist=9.36 reason=text:actionbar
+    +35.4s walk_gate room=combat_b gate=combat_b:s dist=1.59
+    +35.5s teleport combat_b->fork (walk=True, gate=combat_b:s)
+    +35.5s walk_end {"reason": "teleport", "room": "fork", "to": "fork"}
+    +35.8s route_pick slot=1 kind=shop name=流浪商人 reason=prefer_shop offers=[1:shop,2:event,3:elite] prefer=shop
+    +35.8s walk_start room=fork gate=fork:s dist=11.69 reason=text:title:title
+    +37.7s shop_enter gold=18 shop_buy=1 reason=message:system
+    +37.7s teleport fork->shop (walk=True, gate=fork:s)
+    +37.7s walk_end {"reason": "teleport", "room": "shop", "to": "shop"}
+    +39.3s shop_buy slot=1 item=遗物盲盒 sent=True bought=True reason=relic_granted gold=18->18
+    +42.0s shop_leave gold=0 bought=1 via=shop
+    +42.3s pick slot=2 card=疾风 rarity=普通 policy=smart reason=priority offers=[战意沸腾,疾风,淬毒余波]
+    +42.3s walk_start room=shop gate=shop:n dist=12 reason=text:title:title
+    +44.2s walk_gate room=shop gate=shop:n dist=1.67
+    +44.3s teleport shop->boss (walk=True, gate=shop:n)
+    +44.3s walk_end {"reason": "teleport", "room": "boss", "to": "boss"}
+    +44.3s boss_intro {"health": 19.44167137145996, "gold": 0, "position": {"x": 2109.5, "y": 252, "z": 1901.67}}
+    +44.3s fight_start target=ravager room=boss enemies=1
+    +48.2s heal_start {"health": 12.826671600341797, "slot": 2, "room": "boss", "position": {"x": 2109.51, "y": 252, "z": 1903.83}}
+    +49.8s heal_done {"health": 12.826671600341797, "position": {"x": 2108.2, "y": 252, "z": 1893.96}}
+    +60.1s kill {"kills": 9, "target_name": "ravager", "room": "boss", "position": {"x": 2101.73, "y": 252, "z": 1897.7}, "health": 14.030008316040039}
+    +64.5s kill {"kills": 10, "target_name": "husk", "room": "boss", "position": {"x": 2103.01, "y": 252, "z": 1899.68}, "health": 10.095006942749023}
+    +67.5s goal_reached evidence='首领已陨落' title='首领已陨落' room=boss gold=0 kills=10 visited=['entrance', 'combat_a', 'combat_b', 'fork', 'shop', 'boss']
+    +67.8s teleport boss->camp (walk=False, gate=None)
+- titles (title/subtitle): [title] 第一幕 · 锈铁斗场 | [subtitle] 铁锈里藏着第一道旧伤。 | [subtitle] 第 | [title] 前路已开 | [subtitle] → 战斗房 · 深处 | [subtitle] 第 | [title] 前路已开 | [subtitle] → 岔路大厅 | [title] 岔路 | [subtitle] 三条道路在雾中浮现 | [title] 前路已开 | [subtitle] → 流浪商人 | [title] 流浪商人 | [subtitle] 用金币换取力量 | [title] 前路已开 | [subtitle] → 首领王座 | [title] 首领战 · 劫掠督军 | [subtitle] 锈铁斗场之主 | [title] 首领狂暴 | [subtitle] 劫掠督军被激怒了！它召来了行刑队！ | [title] 首领已陨落 | [subtitle] 从三张稀有以上的秘卷中抉择 | [title] 已离开深渊 | [subtitle] 已获得的印记会保留。
+- actionbar samples (first 60s, protocol layer):
+    +1825ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +1827ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 走进铁栅门 →"}],"text":"⚔ "}
+    +3826ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +3827ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +5825ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"18"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +5826ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"3"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"18"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +6324ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"19"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +6325ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"19"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +6824ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +6825ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"2"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +8824ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"1"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"}],"text":"⚔ "}
+    +8825ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"1"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"1"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"0"},{"color":"yellow","text":" 左键攻击 · 右键鱼竿放技能"}],"text":"⚔ "}
+    +12334ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"2"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"8"}],"text":"⚔ "}
+    +12335ms {"bold":true,"color":"gold","extra":[{"color":"gray","text":"第"},{"text":"1"},{"color":"gray","text":"幕 · 第"},{"text":"2"},{"color":"gray","text":"阶段 "},{"color":"red","text":" 敌 "},{"text":"0"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"20"},{"color":"dark_gray","text":"/"},{"text":"20"},{"color":"dark_gray","text":" "},{"font":"bounty_abyss:icons","text":""},{"color":"gray","text":" "},{"text":"8"},{"color":"yellow","text":" 点击聊天里的 [ 选择 ]"}],"text":"⚔ "}
+- HUD sidebar: title='悬赏深渊' lines=['第1幕·3阶段', '生命11', '金币0', '印记0', '遗物1/8', '连杀9', '已触0/5', '里侧0/2']
+  parsed: act=1 stage=3 hp=11 gold=0 marks=0 relics=1/8 kills=9
+- sounds (protocol): total=323 distinct_custom=5 custom={'bounty_abyss:bgm_act1': 2, 'bounty_abyss:sfx_card_pick': 3, 'bounty_abyss:sfx_hit': 6, 'bounty_abyss:sfx_coin': 4, 'bounty_abyss:sfx_relic': 1} vanilla_top=[{'name': 'entity.zombified_piglin.hurt', 'count': 42}, {'name': 'entity.skeleton.shoot', 'count': 33}, {'name': 'entity.husk.hurt', 'count': 29}, {'name': 'entity.player.attack.strong', 'count': 15}, {'name': 'entity.ravager.hurt', 'count': 14}, {'name': 'entity.zombie_horse.hurt', 'count': 13}, {'name': 'entity.fishing_bobber.splash', 'count': 11}, {'name': 'entity.fish.swim', 'count': 11}, {'name': 'entity.player.attack.sweep', 'count': 11}, {'name': 'entity.player.attack.nodamage', 'count': 11}]
+- RCON side state changes (13 of 76 samples):
+    +0.0s phase=0 act=1 stage=1 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +1.0s phase=6 act=1 stage=1 next=2 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +3.0s phase=1 act=1 stage=1 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+    +11.7s phase=6 act=1 stage=2 next=3 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +13.6s phase=1 act=1 stage=2 next=0 node=0 event=0 gold=8 relics=0 bought=[None, None, None]
+    +30.9s phase=6 act=1 stage=2 next=8 node=0 event=0 gold=18 relics=0 bought=[None, None, None]
+    +33.8s phase=3 act=1 stage=2 next=7 node=5 event=0 gold=18 relics=0 bought=[None, None, None]
+    +34.8s phase=6 act=1 stage=2 next=7 node=5 event=0 gold=18 relics=0 bought=[None, None, None]
+    +35.7s phase=5 act=1 stage=2 next=0 node=5 event=0 gold=18 relics=0 bought=[None, None, None]
+    +37.7s phase=5 act=1 stage=2 next=0 node=5 event=0 gold=0 relics=1 bought=[None, None, None]
+    +40.6s phase=6 act=1 stage=3 next=9 node=0 event=0 gold=0 relics=1 bought=[None, None, None]
+    +42.5s phase=1 act=1 stage=3 next=0 node=0 event=0 gold=0 relics=1 bought=[None, None, None]
+    +65.9s phase=0 act=0 stage=0 next=0 node=0 event=0 gold=0 relics=0 bought=[None, None, None]
+- attempt coverage: ok=False missing=['event_node'] rooms=['boss', 'camp', 'combat_a', 'combat_b', 'entrance', 'fork', 'shop'] route_kinds=['shop']
+
+## 6. Server log checks (TPS / Can't keep up)
+- log file: D:\Workspace\Mcproj\.tools\bot-e2e-play\v4\v4-server-20261229-164651.log
+- startup: Done in 2.981s; datapack banner: 'Bounty Abyss V3 loaded'; reloads(Reloading!)=1
+- Can't keep up warnings: 1; max behind: 2430ms / 48 ticks; TPS min estimate: 8.1
+- WARN lines: 7; ERROR lines: 0
+- Failed-to-load functions: 0
+  [PASS] no 'Failed to load function' in the server log (datapack functions all loaded; HUD/sidebar available).
+  [WARN] server lagged during the run; see server log for details (bot may still be OK).
+
+## 7. Cleanup
+- server stop: clean_stop=True exit_code=0 ports_released=True
+
+## 8. Anti-cheat statement
+- RCON commands used by the driver: read-only score/list/data/datapack queries; `function abyss:admin/reset` (official abandon + kill enemies/anchors + reset scores + bossbar reset, used only between/after attempts); ground-item cleanup; `reload`; `stop`; optional `tellraw <bot> [驱动] ...` hints (disabled with --no-assist).
+- NO RCON tp / trigger / start / give / scoreboard set / effect / setblock was sent; the bot sent its own /trigger ab_start, ab_pick*, ab_shop*, ab_leave and (for fork rerolls) /trigger ab_abandon + /trigger ab_start via chat; it walked through gate markers; room transitions were detected from the bot's own coordinates.
+- Fork reroll is a legal in-game mechanic: when the preferred node (event/shop) is absent from the 3 random fork offers, the bot abandons via /trigger ab_abandon set 1, waits for the settlement ('已离开深渊'), then /trigger ab_start set 1; up to 4 rerolls per attempt, rooms visited accumulate (fork_abandon / run_restart events). Coverage still requires the final goal plus an actual event/shop visit and purchase; no RCON was used for this.
+- RCON writes are allow-listed by rcon_command_allowed(); forbidden commands raise before sending.
+
+## 9. Unverified / notes
+- Real client perception (bgm/sfx audibility, resourcepack rendering, HUD on screen) is NOT verified here: sounds/HUD are protocol-layer captures (raw sound_effect packets + sidebar snapshots) only.
+- HUD sidebar capture: bot merges raw scoreboard_objective/scoreboard_display_objective/scoreboard_score packets with mineflayer's scoreboard plugin; `scoreboard players reset * <obj>` removals arrive as scoreboard_score with action=1 and empty scoreName, which the bot applies to every tracked objective, so stale entries (e.g. from earlier manual probes) are cleared on each `hud/sidebar_update`.
+- HUD root cause (fixed 2026-12-29 in build.py, not in this driver): 1.20.1 score-holder arguments cannot contain spaces, and surrounding quotes are stored as part of the fake-player name; the old HUD generator emitted `"§c生命 §f0"`, so abyss:hud/* failed to load and the sidebar stayed empty. Current pack emits unquoted space-less names; this run's server log shows failed_load=0 and the bot captured the 6 sidebar lines.
+- Real-machine run status: this evidence file is produced only by an actual `python projects/bounty-abyss/tools/e2e_v4.py --attempts 3` run; offline unit tests (test_e2e_v4.py) do not start Java or connect to a server.
+
+RESULT: PASS
+

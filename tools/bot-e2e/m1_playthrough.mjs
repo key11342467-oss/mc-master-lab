@@ -157,8 +157,16 @@ function eventPickFor(name, hp, gold, fallback, marks = 0) {
   return { slot: fallback, policy: 'fallback', reason: name ? `event_unknown_${name}` : 'event_unknown' };
 }
 function parseEventName(text) {
-  const m = text.match(/^【\s*([^】]{1,14}?)\s*】/);
+  // event/show/N.mcfunction sends the name as its own line "【赤泉】" (exact, nothing else).
+  const m = text.match(/^【\s*([^】]{1,14}?)\s*】$/);
   return m ? m[1] : null;
+}
+/** Current event name: the active event's own name, else the recently seen pending "【...】" line. */
+function currentEventName() {
+  if (state.event.name) return state.event.name;
+  const pe = state.pendingEvent;
+  if (pe && pe.name && Date.now() - pe.at <= 10000) return pe.name;
+  return '';
 }
 function parseDraftOffer(text) {
   const m = text.match(/\[\s*([123])\s*\]\s*([^\s·•]{1,10}?)\s*[·•]\s*(普通|稀有|史诗)/);
@@ -184,7 +192,9 @@ Options:
   --route-prefer <event|shop|any|fight|elite|rest>  fork preference (default event: event > shop > slot 1;
                          if the preferred node is not offered the bot legally abandons + restarts the run)
   --fork-restarts <0..10>  max legal abandon+restart rerolls per attempt to hunt the preferred fork node
-                         (default 4; 0 = accept any offer)
+                         (default 2; 0 = accept any offer). Each reroll replays combat_a+combat_b (~30s
+                         and a fresh death risk), so 2 bounds an attempt well under the driver timeout;
+                         the driver's adaptive attempts cover a preferred node that was still missed.
   --shop-buy <0..3>      max shop items to buy: 1 = best single item (default 1), 2/3 = up to N items, 0 = none
   --timeout <ms>         hard runtime limit in ms (default 240000; values <1000 are treated as seconds, m0 compat)
   --max-runtime-ms <ms>  alias for --timeout in ms
@@ -246,7 +256,7 @@ function parseArgs(argv) {
     timeoutMs: 240000, log: null, attempt: 1, autoStart: false, pick: 1, eventPick: 1,
     routePrefer: 'event', shopBuy: 1, linger: 6, swingMs: 380, radius: 2.9, stopDist: 1.7,
     aggro: 28, healAt: 15, skill: true, heal: true, dumpRooms: false, help: false,
-    forkRestarts: 4, draftPolicy: 'smart',
+    forkRestarts: 2, draftPolicy: 'smart',
   };
   const need = (i, name) => {
     if (i + 1 >= argv.length) throw new Error(`missing value for ${name}`);
@@ -380,6 +390,7 @@ const state = {
   actionbarSamples: [],
   fork: { active: false, offers: new Map(), openedAt: 0, timer: null },
   event: { active: false, openedAt: 0, timer: null, name: '' },
+  pendingEvent: { name: '', at: 0 },
   draft: { active: false, offers: new Map(), openedAt: 0 },
   draftPicks: [],
   combat: {
@@ -769,7 +780,7 @@ function openEvent(reason) {
   const e = state.event;
   if (e.active) return;
   e.active = true;
-  e.name = '';
+  e.name = currentEventName();
   e.openedAt = Date.now();
   clearTimeout(e.timer);
   e.timer = setTimeout(() => {
@@ -778,7 +789,7 @@ function openEvent(reason) {
     emit('event_timeout', { room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
     schedulePick('event', 'event_fallback', '');
   }, 3000);
-  emit('event_open', { reason, room: state.room?.name ?? null, position: posObj(bot?.entity?.position) });
+  emit('event_open', { reason, room: state.room?.name ?? null, position: posObj(bot?.entity?.position), event: e.name || null });
   state.started = true;
 }
 function decideRoute() {
@@ -848,9 +859,10 @@ function doPick(kind, source, promptText) {
   } else if (kind === 'event') {
     const hp = state.hud.hp ?? (Number.isFinite(bot?.health) ? Math.round(bot.health) : 20);
     const gold = state.hud.gold ?? 0;
-    const d = eventPickFor(state.event.name, hp, gold, cfg.eventPick, state.hud.marks ?? 0);
+    const evName = currentEventName();
+    const d = eventPickFor(evName, hp, gold, cfg.eventPick, state.hud.marks ?? 0);
     slot = d.slot;
-    extra = { option: slot, event: state.event.name || null, policy: d.policy, reason: d.reason, hp, gold, marks: state.hud.marks ?? null, prompt: promptText.slice(0, 140) };
+    extra = { option: slot, event: evName || null, policy: d.policy, reason: d.reason, hp, gold, marks: state.hud.marks ?? null, prompt: promptText.slice(0, 140) };
   } else {
     const d = decideRoute();
     slot = d.slot;
@@ -897,6 +909,7 @@ function doPick(kind, source, promptText) {
     emit('event_pick', rec);
     state.event.active = false;
     state.event.name = '';
+    state.pendingEvent = { name: '', at: 0 };
     clearTimeout(state.event.timer);
     state.event.timer = null;
   } else {
@@ -923,6 +936,7 @@ function restartRun() {
   for (const k of Object.keys(state.pickTimers)) { clearTimeout(state.pickTimers[k]); state.pickTimers[k] = null; }
   clearTimeout(state.fork.timer); state.fork.timer = null; state.fork.active = false; state.fork.offers = new Map();
   clearTimeout(state.event.timer); state.event.timer = null; state.event.active = false; state.event.name = '';
+  state.pendingEvent = { name: '', at: 0 };
   state.draft.active = false; state.draft.offers = new Map();
   state.walk.active = false; state.walk.wanted = false;
   state.fighting = false; state.targetId = null;
@@ -1367,10 +1381,15 @@ function handleServerText(rawText, source) {
   // shop side messages (only while a shop sequence is active)
   if (state.shop.seq || state.shop.active) noteShopMessage(text);
 
-  // event name line "【赤泉】" and draft card lines "[ 1 ] 狂怒 · 普通 ..."
-  if (state.event.active || state.room?.name === 'event') {
-    const evName = parseEventName(text);
-    if (evName) { state.event.name = evName; emit('event_name', { event: evName, room: state.room?.name ?? null }); }
+  // event name line "【赤泉】" arrives ~0.1-1.5s BEFORE the "奇遇" title and the pick prompt, while
+  // the bot is still in the fork room or only just teleported, so the old guard
+  // (event.active || room==event) dropped it and every event fell back to option 1. Keep it pending
+  // and adopt it in openEvent()/doPick(). Only the 12 event/show lines use a full-line 【...】.
+  const evName = parseEventName(text);
+  if (evName) {
+    state.pendingEvent = { name: evName, at: Date.now() };
+    if (state.event.active) state.event.name = evName;
+    emit('event_name', { event: evName, room: state.room?.name ?? null, pending: !state.event.active });
   }
   const dOff = parseDraftOffer(text);
   if (dOff) {
@@ -1547,15 +1566,18 @@ function combatTick() {
       eatGolden();
     } else if (!boss && now >= state.nextHealAt) {
       const roomName = state.room?.name || '';
-      const safe = meleeNear <= 2 || bot.health <= 8;
+      const safe = meleeNear <= 2 || bot.health <= 11;
       if (roomName === 'combat_a' || roomName === 'entrance') {
-        // stage 1 is light: keep the apples for the 4-mob stage-2 wave and the boss
-        if (apples >= 1 && bot.health <= 10 && (meleeNear <= 1 || bot.health <= 6)) eatGolden();
+        // stage 1 is light: keep both apples for stage 2 / the boss unless already in real danger
+        if ((apples >= 2 && bot.health <= 10) || (apples === 1 && bot.health <= 6)) {
+          if (meleeNear <= 1 || bot.health <= 6) eatGolden();
+        }
       } else if (apples >= 2 && bot.health <= 16 && safe) {
-        // stage 2 / route fights: both apples are allowed here — standing 1.6s to eat at the door is
-        // what gets you killed by the 4-mob alpha strike (tried: pre-eat at entry died in 2s)
+        // stage 2 / route fights: spend one of two apples, but keep the second one for the boss
         eatGolden();
-      } else if (apples <= 1 && bot.health <= 13 && safe) {
+      } else if (apples <= 1 && bot.health <= 11 && safe) {
+        // the last apple is the boss opener: only use it here when HP<=11, otherwise enter the boss
+        // with it (previously <=13 burned both apples in combat_b -> boss at 0 apples, see smoke run)
         eatGolden();
       }
     }
@@ -1642,10 +1664,11 @@ function combatTick() {
     try { bot.attack(target); state.swings++; } catch { /* ignore */ }
     const near = combatThreats(4.2).filter((h) => MELEE.has(h.e.name)).length;
     const bossRoom = state.room?.name === 'boss';
-    const apples = countItem('golden_apple');
-    // boss room: kite wider when low or out of apples (the ravager hits for ~7)
+    // boss room: stay on the ravager instead of long kiting. Kiting stretched kills to 16-23s,
+    // letting the enraged ravager + 2 husks chip 16-20 HP; a tight swing cadence (only a short
+    // 180ms step-back between swings) bursts the 80 HP boss in ~5-8s before the husks matter.
     let retreatMs;
-    if (bossRoom) retreatMs = (bot.health <= 9 || apples === 0) ? 800 : 600;
+    if (bossRoom) retreatMs = 180;
     else retreatMs = (near >= 2 || bot.health <= 12) ? 380 : 220;
     c.retreatUntil = now + retreatMs;
     c.retreats++;

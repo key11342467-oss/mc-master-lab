@@ -1,0 +1,922 @@
+{
+  "generated": "2026-12-29 17:35:18",
+  "round": "round-6-line-C",
+  "command": "python projects/bounty-abyss/tools/e2e_v4.py --attempts 5 --evidence-prefix <prefix>",
+  "probe_server": {
+    "dir": ".tools/probe-server",
+    "java": "C:\\Program Files\\Java\\java17\\jdk-17.0.12.7-hotspot\\bin\\java.exe",
+    "jvm": "-Xmx1G -XX:MaxMetaspaceSize=256M -XX:+UseG1GC -jar fabric-server-launch.jar nogui",
+    "minecraft": "1.20.1",
+    "fabric_loader": "0.20.1",
+    "fabric_installer": "2.0.1",
+    "fabric_api": "0.92.13+1.20.1",
+    "carpet": "1.4.112+v230608",
+    "world": "bounty-demo-v3-world-20261228",
+    "level_type": "minecraft:flat",
+    "difficulty": "easy",
+    "online_mode": "false",
+    "ports": [
+      25567,
+      25577
+    ]
+  },
+  "baseline": {
+    "rounds": [
+      {
+        "round": 1,
+        "prefix": "v4-e2e-stability-base",
+        "snapshot": "v4-e2e-stability-baseline-r1.txt",
+        "exists": true,
+        "result": "PASS",
+        "elapsed_s": 203.2,
+        "coverage": "PASS",
+        "attempt_classes": null,
+        "attempts": 2,
+        "goals": 2,
+        "classes": [
+          "goal",
+          "goal"
+        ],
+        "attempt_details": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-base-attempt1.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 97.7,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 1,
+            "runs": 2,
+            "boss_entered": true,
+            "boss_entry_hp": 17.73,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 17.2,
+            "event": {
+              "event": null,
+              "option": 1,
+              "policy": "fallback",
+              "reason": "event_unknown"
+            },
+            "picks": [
+              "狂怒",
+              "背水一战",
+              "狂怒",
+              "铁皮",
+              "狂怒"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 11.54,
+            "kills": 16,
+            "swings": 72,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": true,
+            "event_unknown": true
+          },
+          {
+            "attempt": 2,
+            "file": "v4-e2e-stability-base-attempt2.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 72.9,
+            "route": "shop",
+            "route_prefer": "shop",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 19.44,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 23.2,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "坚壁",
+              "疾风"
+            ],
+            "shop_bought": 1,
+            "shop_insufficient": 0,
+            "min_health": 10.1,
+            "kills": 10,
+            "swings": 45,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "shop"
+            ],
+            "goal": true,
+            "event_unknown": false
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "prefix": "v4-e2e-stability-base2",
+        "snapshot": "v4-e2e-stability-baseline-r2.txt",
+        "exists": true,
+        "result": "PASS",
+        "elapsed_s": 215.5,
+        "coverage": "PASS",
+        "attempt_classes": null,
+        "attempts": 2,
+        "goals": 2,
+        "classes": [
+          "goal",
+          "goal"
+        ],
+        "attempt_details": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-base2-attempt1.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 95.7,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 1,
+            "runs": 2,
+            "boss_entered": true,
+            "boss_entry_hp": 18.33,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 16.3,
+            "event": {
+              "event": null,
+              "option": 1,
+              "policy": "fallback",
+              "reason": "event_unknown"
+            },
+            "picks": [
+              "狂怒",
+              "不动如山",
+              "狂怒",
+              "余震铭文",
+              "余震铭文"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 11.34,
+            "kills": 16,
+            "swings": 76,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": true,
+            "event_unknown": true
+          },
+          {
+            "attempt": 2,
+            "file": "v4-e2e-stability-base2-attempt2.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 87.7,
+            "route": "shop",
+            "route_prefer": "shop",
+            "rerolls": 1,
+            "runs": 2,
+            "boss_entered": true,
+            "boss_entry_hp": 20,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 14.1,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "余震铭文",
+              "狂怒",
+              "狂怒",
+              "赤契"
+            ],
+            "shop_bought": 1,
+            "shop_insufficient": 0,
+            "min_health": 6.63,
+            "kills": 15,
+            "swings": 56,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "shop"
+            ],
+            "goal": true,
+            "event_unknown": false
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "prefix": "v4-e2e-stability-base3",
+        "snapshot": "v4-e2e-stability-baseline-r3.txt",
+        "exists": true,
+        "result": "PASS",
+        "elapsed_s": 164.8,
+        "coverage": "PASS",
+        "attempt_classes": null,
+        "attempts": 2,
+        "goals": 2,
+        "classes": [
+          "goal",
+          "goal"
+        ],
+        "attempt_details": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-base3-attempt1.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 56.8,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 20,
+            "apples_at_boss": 0,
+            "apples_spent_boss": 0,
+            "boss_fight_s": 12.7,
+            "event": {
+              "event": null,
+              "option": 1,
+              "policy": "fallback",
+              "reason": "event_unknown"
+            },
+            "picks": [
+              "狂怒",
+              "狂怒",
+              "狂怒"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 3.31,
+            "kills": 9,
+            "swings": 37,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": true,
+            "event_unknown": true
+          },
+          {
+            "attempt": 2,
+            "file": "v4-e2e-stability-base3-attempt2.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 67.7,
+            "route": "shop",
+            "route_prefer": "shop",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 24,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 22.0,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "坚壁",
+              "战意沸腾"
+            ],
+            "shop_bought": 1,
+            "shop_insufficient": 0,
+            "min_health": 8.05,
+            "kills": 9,
+            "swings": 40,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "shop"
+            ],
+            "goal": true,
+            "event_unknown": false
+          }
+        ]
+      }
+    ],
+    "rounds_total": 3,
+    "rounds_coverage_pass": 3,
+    "totals": {
+      "attempts": 6,
+      "goals": 6,
+      "attempt_goal_rate": 1.0,
+      "classes": {
+        "goal": 6
+      },
+      "boss_entries": 6,
+      "boss_wins": 6,
+      "boss_win_rate": 1.0,
+      "boss_entry_hp": [
+        17.73,
+        19.44,
+        18.33,
+        20,
+        20,
+        24
+      ],
+      "apples_at_boss": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "boss_entries_with_zero_apples": 1,
+      "boss_fight_s": [
+        17.2,
+        23.2,
+        16.3,
+        14.1,
+        12.7,
+        22.0
+      ],
+      "max_rerolls": 1,
+      "rerolls_total": 3,
+      "event_picks": 3,
+      "event_smart": 0,
+      "event_unknown": 3,
+      "event_details": [
+        {
+          "event": null,
+          "option": 1,
+          "policy": "fallback",
+          "reason": "event_unknown"
+        },
+        {
+          "event": null,
+          "option": 1,
+          "policy": "fallback",
+          "reason": "event_unknown"
+        },
+        {
+          "event": null,
+          "option": 1,
+          "policy": "fallback",
+          "reason": "event_unknown"
+        }
+      ],
+      "shop_bought_total": 3,
+      "durations_s": [
+        97.7,
+        72.9,
+        95.7,
+        87.7,
+        56.8,
+        67.7
+      ],
+      "total_attempt_s": 478.5
+    },
+    "extra": {
+      "v4-e2e-stability-smoke": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-smoke-attempt1.jsonl",
+            "outcome": "defeat",
+            "class": "defeat_boss",
+            "duration_s": 158.9,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 3,
+            "runs": 4,
+            "boss_entered": true,
+            "boss_entry_hp": 9.59,
+            "apples_at_boss": 0,
+            "apples_spent_boss": 0,
+            "boss_fight_s": 8.7,
+            "event": {
+              "event": null,
+              "option": 1,
+              "policy": "fallback",
+              "reason": "event_unknown"
+            },
+            "picks": [
+              "狂怒",
+              "铁皮",
+              "狂怒",
+              "余震专精",
+              "狂怒",
+              "圣泉",
+              "狂怒",
+              "疾风",
+              "战鼓"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 0.57,
+            "kills": 28,
+            "swings": 135,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": false,
+            "event_unknown": true
+          }
+        ],
+        "totals": {
+          "attempts": 1,
+          "goals": 0,
+          "attempt_goal_rate": 0.0,
+          "classes": {
+            "defeat_boss": 1
+          },
+          "boss_entries": 1,
+          "boss_wins": 0,
+          "boss_win_rate": 0.0,
+          "boss_entry_hp": [
+            9.59
+          ],
+          "apples_at_boss": [
+            0
+          ],
+          "boss_entries_with_zero_apples": 1,
+          "boss_fight_s": [
+            8.7
+          ],
+          "max_rerolls": 3,
+          "rerolls_total": 3,
+          "event_picks": 1,
+          "event_smart": 0,
+          "event_unknown": 1,
+          "event_details": [
+            {
+              "event": null,
+              "option": 1,
+              "policy": "fallback",
+              "reason": "event_unknown"
+            }
+          ],
+          "shop_bought_total": 0,
+          "durations_s": [
+            158.9
+          ],
+          "total_attempt_s": 158.9
+        }
+      }
+    }
+  },
+  "fixed": {
+    "rounds": [
+      {
+        "round": 1,
+        "prefix": "v4-e2e-stability-fix",
+        "snapshot": "v4-e2e-stability-fixed-r1.txt",
+        "exists": true,
+        "result": "PASS",
+        "elapsed_s": 274.5,
+        "coverage": "PASS",
+        "attempt_classes": "goal=2",
+        "attempts": 2,
+        "goals": 2,
+        "classes": [
+          "goal",
+          "goal"
+        ],
+        "attempt_details": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-fix-attempt1.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 105.7,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 1,
+            "runs": 2,
+            "boss_entered": true,
+            "boss_entry_hp": 12,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 18.5,
+            "event": {
+              "event": "荆棘之门",
+              "option": 1,
+              "policy": "smart",
+              "reason": "event_荆棘之门"
+            },
+            "picks": [
+              "狂怒",
+              "圣泉",
+              "狂怒",
+              "饮锋者",
+              "疾风"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 4.96,
+            "kills": 16,
+            "swings": 93,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": true,
+            "event_unknown": false
+          },
+          {
+            "attempt": 2,
+            "file": "v4-e2e-stability-fix-attempt2.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 93.3,
+            "route": "shop",
+            "route_prefer": "shop",
+            "rerolls": 1,
+            "runs": 2,
+            "boss_entered": true,
+            "boss_entry_hp": 20,
+            "apples_at_boss": 0,
+            "apples_spent_boss": 0,
+            "boss_fight_s": 11.7,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "圣泉",
+              "狂怒",
+              "狂怒",
+              "狂怒"
+            ],
+            "shop_bought": 1,
+            "shop_insufficient": 0,
+            "min_health": 5.27,
+            "kills": 15,
+            "swings": 74,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "shop"
+            ],
+            "goal": true,
+            "event_unknown": false
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "prefix": "v4-e2e-stability-fix2",
+        "snapshot": "v4-e2e-stability-fixed-r2.txt",
+        "exists": true,
+        "result": "PASS",
+        "elapsed_s": 190.6,
+        "coverage": "PASS",
+        "attempt_classes": "goal=2",
+        "attempts": 2,
+        "goals": 2,
+        "classes": [
+          "goal",
+          "goal"
+        ],
+        "attempt_details": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-fix2-attempt1.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 60.2,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 20,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 1,
+            "boss_fight_s": 13.7,
+            "event": {
+              "event": "受伤的冒险者",
+              "option": 2,
+              "policy": "smart",
+              "reason": "event_受伤的冒险者"
+            },
+            "picks": [
+              "狂怒",
+              "狂怒",
+              "狂怒"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 13.11,
+            "kills": 9,
+            "swings": 53,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": true,
+            "event_unknown": false
+          },
+          {
+            "attempt": 2,
+            "file": "v4-e2e-stability-fix2-attempt2.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 64.2,
+            "route": "shop",
+            "route_prefer": "shop",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 24,
+            "apples_at_boss": 1,
+            "apples_spent_boss": 0,
+            "boss_fight_s": 15.6,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "坚壁",
+              "铁皮"
+            ],
+            "shop_bought": 1,
+            "shop_insufficient": 0,
+            "min_health": 15.73,
+            "kills": 9,
+            "swings": 58,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "shop"
+            ],
+            "goal": true,
+            "event_unknown": false
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "prefix": "v4-e2e-stability-fix3",
+        "snapshot": "v4-e2e-stability-fixed-r3.txt",
+        "exists": true,
+        "result": "PASS",
+        "elapsed_s": 311.6,
+        "coverage": "PASS",
+        "attempt_classes": "goal=3",
+        "attempts": 3,
+        "goals": 3,
+        "classes": [
+          "goal",
+          "goal",
+          "goal"
+        ],
+        "attempt_details": [
+          {
+            "attempt": 1,
+            "file": "v4-e2e-stability-fix3-attempt1.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 62.0,
+            "route": "event",
+            "route_prefer": "event",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 20,
+            "apples_at_boss": 0,
+            "apples_spent_boss": 0,
+            "boss_fight_s": 14.9,
+            "event": {
+              "event": "失落宝箱",
+              "option": 1,
+              "policy": "smart",
+              "reason": "event_失落宝箱"
+            },
+            "picks": [
+              "狂怒",
+              "余震铭文",
+              "铁皮"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 10.18,
+            "kills": 9,
+            "swings": 49,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "event",
+              "fork"
+            ],
+            "goal": true,
+            "event_unknown": false
+          },
+          {
+            "attempt": 2,
+            "file": "v4-e2e-stability-fix3-attempt2.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 128.4,
+            "route": "rest",
+            "route_prefer": "shop",
+            "rerolls": 2,
+            "runs": 3,
+            "boss_entered": true,
+            "boss_entry_hp": 18.41,
+            "apples_at_boss": 0,
+            "apples_spent_boss": 0,
+            "boss_fight_s": 13.5,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "背水一战",
+              "狂怒",
+              "余震铭文",
+              "狂怒",
+              "狂怒",
+              "坚壁"
+            ],
+            "shop_bought": 0,
+            "shop_insufficient": 0,
+            "min_health": 3.45,
+            "kills": 23,
+            "swings": 107,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "rest"
+            ],
+            "goal": true,
+            "event_unknown": false
+          },
+          {
+            "attempt": 3,
+            "file": "v4-e2e-stability-fix3-attempt3.jsonl",
+            "outcome": "goal",
+            "class": "goal",
+            "duration_s": 61.7,
+            "route": "shop",
+            "route_prefer": "shop",
+            "rerolls": 0,
+            "runs": 1,
+            "boss_entered": true,
+            "boss_entry_hp": 23.36,
+            "apples_at_boss": 2,
+            "apples_spent_boss": 2,
+            "boss_fight_s": 16.3,
+            "event": null,
+            "picks": [
+              "狂怒",
+              "坚壁",
+              "狂怒"
+            ],
+            "shop_bought": 1,
+            "shop_insufficient": 0,
+            "min_health": 12.9,
+            "kills": 9,
+            "swings": 53,
+            "rooms": [
+              "boss",
+              "camp",
+              "combat_a",
+              "combat_b",
+              "entrance",
+              "fork",
+              "shop"
+            ],
+            "goal": true,
+            "event_unknown": false
+          }
+        ]
+      }
+    ],
+    "rounds_total": 3,
+    "rounds_coverage_pass": 3,
+    "totals": {
+      "attempts": 7,
+      "goals": 7,
+      "attempt_goal_rate": 1.0,
+      "classes": {
+        "goal": 7
+      },
+      "boss_entries": 7,
+      "boss_wins": 7,
+      "boss_win_rate": 1.0,
+      "boss_entry_hp": [
+        12,
+        20,
+        20,
+        24,
+        20,
+        18.41,
+        23.36
+      ],
+      "apples_at_boss": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        2
+      ],
+      "boss_entries_with_zero_apples": 3,
+      "boss_fight_s": [
+        18.5,
+        11.7,
+        13.7,
+        15.6,
+        14.9,
+        13.5,
+        16.3
+      ],
+      "max_rerolls": 2,
+      "rerolls_total": 4,
+      "event_picks": 3,
+      "event_smart": 3,
+      "event_unknown": 0,
+      "event_details": [
+        {
+          "event": "荆棘之门",
+          "option": 1,
+          "policy": "smart",
+          "reason": "event_荆棘之门"
+        },
+        {
+          "event": "受伤的冒险者",
+          "option": 2,
+          "policy": "smart",
+          "reason": "event_受伤的冒险者"
+        },
+        {
+          "event": "失落宝箱",
+          "option": 1,
+          "policy": "smart",
+          "reason": "event_失落宝箱"
+        }
+      ],
+      "shop_bought_total": 3,
+      "durations_s": [
+        105.7,
+        93.3,
+        60.2,
+        64.2,
+        62.0,
+        128.4,
+        61.7
+      ],
+      "total_attempt_s": 575.5
+    }
+  }
+}
