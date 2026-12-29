@@ -3207,6 +3207,75 @@ class Builder:
         lines += word_altar_ingame.world_setup_lines(self.word_altar_ctx)
         p.fn("world/setup", *lines)
 
+    # ----- C2: 31 zone templates / three-act staging layout / forceload inventory
+    def build_world_zones(self) -> None:
+        """C2 三幕 31 模板独立展示区（离线可验证；不替换旧 rooms/ 运行时）。"""
+        p = self.pack
+        zones = self.world["zones"]
+        entries: list[tuple[str, dict]] = [("camp", zones["camp"])]
+        for act in (1, 2, 3):
+            act_cfg = zones["acts"][str(act)]
+            for room in gen_world.ZONE_ROOMS:
+                entries.append((f"act{act}/{room}", act_cfg["rooms"][room]))
+
+        def gate_lines(origin: list[int], size: list[int], gates: list[str]) -> list[str]:
+            ox, oy, oz = origin
+            sx, _sy, sz = size
+            cx, cz = sx // 2, sz // 2
+            offsets = {
+                "n": (cx + 0.5, 1, 1.5), "s": (cx + 0.5, 1, sz - 1.5),
+                "w": (1.5, 1, cz + 0.5), "e": (sx - 1.5, 1, cz + 0.5),
+            }
+            out = []
+            for side in gates:
+                dx, dy, dz = offsets[side]
+                out.append(
+                    f"execute in minecraft:overworld run summon minecraft:marker "
+                    f"{crowd(ox + dx)} {crowd(oy + dy)} {crowd(oz + dz)} "
+                    f"{{Tags:[\"ab_zone_gate\"]}}")
+            return out
+
+        regions = zones["forceload_regions"]
+        p.fn("world/zones_forceload",
+             "# C2 三幕 31 模板独立翼 forceload（31 条区块盒 = "
+             f"{zones['forceload_chunks_total']} 区块；与旧 rooms/ + arena 的 44 块合计 "
+             f"{zones['legacy_compat']['combined_forceload_chunks']}/{zones['forceload_limit_per_dim']}）",
+             *[f"execute in minecraft:overworld run forceload add "
+               f"{r[0]} {r[1]} {r[2]} {r[3]}" for r in regions])
+        p.fn("world/zones_cleanup",
+             "# C2 清理 zones 独立翼门 marker 与 forceload（不影响旧 rooms/ 十房）",
+             "execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_zone_gate]",
+             *[f"execute in minecraft:overworld run forceload remove "
+               f"{r[0]} {r[1]} {r[2]} {r[3]}" for r in regions])
+        setup = [
+            "# C2 三幕 31 模板展示区（独立翼，不替代 rooms/ 旧十房运行时）",
+            "function abyss:world/zones_forceload",
+            "execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_zone_gate]",
+        ]
+        for tid, cfg in entries:
+            x, y, z = cfg["origin"]
+            setup.append(
+                f"execute in minecraft:overworld run place template "
+                f"abyss:zones/{tid} {x} {y} {z}")
+        for _tid, cfg in entries:
+            setup.extend(gate_lines(cfg["origin"], cfg["size"], cfg["gates"]))
+        p.fn("world/zones_setup", *setup)
+        for act in (1, 2, 3):
+            act_lines = [f"# C2 第{act}幕（{gen_world.ZONE_ACT_NAMES[act]}）10 模板独立翼"]
+            for room in gen_world.ZONE_ROOMS:
+                tid = f"act{act}/{room}"
+                cfg = zones["acts"][str(act)]["rooms"][room]
+                x, y, z = cfg["origin"]
+                act_lines.append(
+                    f"execute in minecraft:overworld run place template "
+                    f"abyss:zones/{tid} {x} {y} {z}")
+            p.fn(f"world/zones_act/{act}", *act_lines)
+        p.fn("world/zones_sync_act",
+             "# C2 按 #run ab_act 分派当前幕 10 模板（未接入旧 runtime；迁移时由 run/start / run/next_act 调用）",
+             "execute if score #run ab_act matches 1 run function abyss:world/zones_act/1",
+             "execute if score #run ab_act matches 2 run function abyss:world/zones_act/2",
+             "execute if score #run ab_act matches 3 run function abyss:world/zones_act/3")
+
     # ----- M1-2: world rooms / walking between rooms
 
     def build_rooms(self) -> None:
@@ -3584,6 +3653,7 @@ class Builder:
         self.build_presence()
         self.build_word_altar()
         self.build_world()
+        self.build_world_zones()
         self.build_rooms()
         self.build_spawns()
         return self.pack
@@ -3613,6 +3683,7 @@ def write_pack(game: dict, out_dir: Path | None = None) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8", newline="\n")
     gen_world.write_rooms(out_dir / "data" / NS / "structures" / "rooms")
+    gen_world.write_zones(out_dir / "data" / NS / "structures" / "zones")
     gen_world.write_word_altar(out_dir / "data" / NS / "structures" / "word_altar")
     return out_dir
 
@@ -3629,7 +3700,7 @@ def main() -> int:
     print(f"built {game['title']} {game['release']} v{game['version']} -> {out}")
     print(f"functions={sum(1 for k in files if k.endswith('.mcfunction'))} "
           f"predicates={sum(1 for k in files if k.endswith('.json') and '/predicates/' in k)} "
-          f"rooms={len(gen_world.ROOM_ORDER)} files={len(files)}")
+          f"rooms={len(gen_world.ROOM_ORDER)} zones={len(gen_world.ZONE_TEMPLATES)} files={len(files)}")
     return 0
 
 
