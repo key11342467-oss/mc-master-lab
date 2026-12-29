@@ -1,7 +1,7 @@
 # V4 切片 5 · 确认与翻面（4.0.0-slice.5）
 
 > 状态：**已验证并发布**（离线全绿 + B5/B6 实机 105 项 + B2 回归 91 项 + B3 回归 106 项 + B4 回归 89 项全绿；真人观感 / 真人鼠标右键 / 多人未验证；`e2e_v4` 自动通关仍不稳定）· 2026-12-29（Asia/Shanghai）· Minecraft Java 1.20.1 · 数据包 `pack_format 15`
-> 发布：B5/B6 特性/测试/切片 `@@B56_COMMIT@@` → 文档回填 `@@B56_DOCS_COMMIT@@` → 收口补记 `@@B56_FINAL_COMMIT@@`（tag `v4.0.0-slice.5` 指向）；push `origin/main` + tag；CI：@@B56_CI_RUNS@@ → `success`
+> 发布：B5/B6 特性/测试/切片 `cabb99f` → 文档回填（本次提交）；收口补记随后（tag `v4.0.0-slice.5` 指向）；push `origin/main` + tag；CI：run `52436986164` → `success`
 > 日期：2026-12-29 · 基线：`v4.0.0-slice.4`（`14aa0ab`）→ 本切片 · 目标：**B5 确认协议**（说词不确认）＋ **B6 里侧翻面**（九房三类翻面、每局最多 2 间）
 > 依据：[V4 任务板](../plans/2026-12-28-v4-taskboard.md) 卷二 B5/B6；[B5/B6 实机报告](../research/2026-12-29-b5-confirm-flip-e2e.md)；[世界勘察](../research/2026-12-29-b5-world-survey.md)
 
@@ -68,7 +68,7 @@
 | 实机：B3 回归（B5/B6 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | **PASS** |
 | 实机：B4 回归（B5/B6 改动后） | `tools/e2e_b4.py`：89 PASS / 0 FAIL | **PASS** |
 | 切片包确定性与结构 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.5.zip`（996 条目，1,239,060 B，sha256 `dbcd0b59da3f021ddb69104b1ba932002dd921ef36b538c85e75f5ebce68e0ef`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1–4 的 zip 未被改动 | **PASS** |
-| CI（GitHub Actions，Linux 离线） | @@B56_CI_RUNS@@ → `success` | PASS |
+| CI（GitHub Actions，Linux 离线） | run `52436986164`（cabb99f）→ `success` | PASS |
 | 真人观感 / 真人鼠标右键 / 多人 | 未做（铜绿/魂灯/深板岩/鎏金祭坛/白幡等里侧材质观感、翻面浮字字号与可读性、音效听感、真人鼠标右键/踩踏触发、多人并发） | **未验证** |
 | `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定），本切片未重跑（`test_e2e_v4.py` 175 PASS 保持） | **部分验证（不稳定）** |
 
@@ -133,6 +133,6 @@ python tools\e2e_b4.py                # 89 PASS / 0 FAIL（B4 回归）
 
 ## 8. 提交与 CI
 
-- `@@B56_COMMIT@@`：B5/B6 特性（`confirm_ingame.py`/`confirm_words.json`/`flip_ingame.py`/`flip_texts.json`/`e2e_b5.py`/`test_confirm_ingame.py`/`test_flip_ingame.py`/`test_e2e_b5.py`/`game.json`/`build.py`/`verb_ingame.py`/`gen_world.py`/`pack/`/`dist/bounty-abyss-v4.0.0-slice.5.zip`）+ 实机证据 + 报告 + 切片 5（`make_slice.py`/`test_slice.py`）+ 文档（`v4-slice.5.md`、README/versions/taskboard/daily/ci）。
-- 文档回填 `@@B56_DOCS_COMMIT@@`；收口补记 `@@B56_FINAL_COMMIT@@`（tag `v4.0.0-slice.5` 指向）；push `origin/main` + tag。
-- CI：@@B56_CI_RUNS@@ → `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/动词/确认/翻面/切片 5 全链）
+- `cabb99f`：B5/B6 特性（`confirm_ingame.py`/`confirm_words.json`/`flip_ingame.py`/`flip_texts.json`/`e2e_b5.py`/`test_confirm_ingame.py`/`test_flip_ingame.py`/`test_e2e_b5.py`/`game.json`/`build.py`/`verb_ingame.py`/`gen_world.py`/`pack/`/`dist/bounty-abyss-v4.0.0-slice.5.zip`）+ 实机证据 + 报告 + 切片 5（`make_slice.py`/`test_slice.py`）+ 文档（`v4-slice.5.md`、README/versions/taskboard/daily/ci）。
+- 文档回填（本次提交）；收口补记随后（tag `v4.0.0-slice.5` 指向）；push `origin/main` + tag。
+- CI：run `52436986164` → `success`（Linux 离线：Bounty Board + Bounty Abyss 构建/不变量 + V4 模板/资源包/碑文/池/回响/动词/确认/翻面/切片 5 全链）
