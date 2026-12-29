@@ -107,6 +107,14 @@ scoreboard players set #run ab_daily_n 0
 scoreboard players set #run ab_free_reroll 0
 scoreboard players set #run ab_revive_used 0
 scoreboard players set #run ab_contract 0
+scoreboard players set #run ab_arrows 0
+scoreboard players set #run ab_cd2 0
+scoreboard players set #run ab_cd3 0
+scoreboard players set #run ab_cd4 0
+scoreboard players set #run ab_lz 0
+scoreboard players set #run ab_ev_arrows 0
+scoreboard players set #run ab_shot_lock 0
+scoreboard players set #run ab_sdmg 0
 scoreboard players set #run ab_lv1 0
 scoreboard players set #run ab_lv2 0
 scoreboard players set #run ab_lv3 0

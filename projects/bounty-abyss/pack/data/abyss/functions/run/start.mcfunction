@@ -16,6 +16,11 @@ function abyss:run/clear_kit
 function abyss:run/clear_run_effects
 execute if score #run ab_class matches 1 run function abyss:kit/blade
 execute if score #run ab_class matches 2 run function abyss:kit/ranger
+execute if score #run ab_class matches 2 run scoreboard players operation #shot_prev ab_shot = @s ab_shot
+execute if score #run ab_class matches 2 run scoreboard players operation #bolt_prev ab_bolt = @s ab_bolt
+execute if score #run ab_class matches 2 run function abyss:ranger/start
+execute if score #run ab_class matches 1 run tellraw @s [{"text":"[职业] ","color":"gold","bold":true},{"text":"剑士","color":"gold","bold":true},{"text":" · 鱼竿释放震荡波","color":"gray"}]
+execute if score #run ab_class matches 2 run tellraw @s [{"text":"[职业] ","color":"gold","bold":true},{"text":"游侠","color":"green","bold":true},{"text":" · 弓射击触发追猎箭 · 弩射击触发穿云箭 · 鱼竿释放箭雨 · ","color":"gray"},{"text":"[ 回风 ]","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_skill set 1"},"hoverEvent":{"action":"show_text","contents":"释放回风：获得箭矢与速度"}}]
 execute in minecraft:overworld run tp @s 1917.5 252.0 2093.5 0 0
 effect give @s minecraft:instant_health 1 20 true
 scoreboard players set @s ab_use 0

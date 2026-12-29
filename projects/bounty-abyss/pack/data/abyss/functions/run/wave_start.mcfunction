@@ -12,3 +12,5 @@ execute if score #run ab_relic9 matches 1 run scoreboard players add @s ab_gold 
 execute if score #run ab_relic9 matches 1 run scoreboard players add #run ab_gold_total 1
 execute if score #run ab_relic15 matches 1 run scoreboard players add @s ab_gold 2
 execute if score #run ab_relic15 matches 1 run scoreboard players add #run ab_gold_total 2
+scoreboard players set #refill17 ab_relic17 0
+execute if score #run ab_class matches 2 run function abyss:ranger/wave_start

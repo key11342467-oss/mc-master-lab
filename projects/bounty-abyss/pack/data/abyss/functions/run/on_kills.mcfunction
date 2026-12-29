@@ -10,3 +10,5 @@ execute if score #run ab_relic10 matches 1 run function abyss:relic/kill_gold_10
 execute if score #run ab_relic17 matches 1 run function abyss:relic/kill_gold_17
 execute if score #run ab_relic10 matches 1 run function abyss:relic/kill_arrows_10
 execute if score #run ab_relic17 matches 1 run function abyss:relic/kill_arrows_17
+execute if score #run ab_class matches 2 if score #run ab_lv32 matches 1.. run function abyss:ranger/on_kill
+execute if score #run ab_class matches 2 if score #run ab_lv33 matches 1.. run function abyss:ranger/hunt_wind
