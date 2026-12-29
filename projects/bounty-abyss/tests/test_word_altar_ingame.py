@@ -219,8 +219,8 @@ def main() -> int:
     wa_files = sorted(k for k in files if f"data/{ns}/functions/word_altar/" in k)
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(wa_files == expected_files, f"abyss:word_altar/* = 33 functions exactly (got {len(wa_files)})")
-    check(len(fn_files) == 956, f"pack has 956 abyss functions (949 + 7 C2; got {len(fn_files)})")
-    check(len(files) == 1083, f"pack has 1083 files (1076 + 7 C2; got {len(files)})")
+    check(len(fn_files) == 979, f"pack has 979 abyss functions (956 + 23 C3 Boss P3; got {len(fn_files)})")
+    check(len(files) == 1106, f"pack has 1106 files (1083 + 23 C3 Boss P3; got {len(files)})")
 
     # --- 进度：altar_offer
     adv = json.loads(files[f"data/{ns}/advancements/altar_offer.json"])
@@ -701,16 +701,16 @@ def main() -> int:
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
     check(report["sources"]["game.json"]["unclassified"] == 0,
           "lint_corpus: game.json word_altar texts all classified")
-    check(report["sources"]["game.json"]["narrative"] == 261 and report["sources"]["game.json"]["ui"] == 134,
-          f"lint_corpus: game.json narrative=261 ui=134 "
+    check(report["sources"]["game.json"]["narrative"] == 267 and report["sources"]["game.json"]["ui"] == 134,
+          f"lint_corpus: game.json narrative=267 ui=134 "
           f"(got {report['sources']['game.json']['narrative']}/{report['sources']['game.json']['ui']})")
-    check(counts["texts"] == 1062 and counts["narrative"] == 755 and counts["ui"] == 220
+    check(counts["texts"] == 1068 and counts["narrative"] == 761 and counts["ui"] == 220
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1062 narrative=755 ui=220 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1068 narrative=761 ui=220 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 956, f"lint_corpus pack_files = 956 (949 + 7 C2; got {counts['pack_files']})")
-    check(counts["pack_components"] == 1405, f"lint_corpus pack_components = 1405 (got {counts['pack_components']})")
+    check(counts["pack_files"] == 979, f"lint_corpus pack_files = 979 (956 + 23 C3 Boss P3; got {counts['pack_files']})")
+    check(counts["pack_components"] == 1412, f"lint_corpus pack_components = 1412 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
     print()

@@ -10,6 +10,8 @@ scoreboard players set #run ab_offer3 0
 scoreboard players set #run ab_bossid 0
 scoreboard players set #run ab_bphase 0
 scoreboard players set #run ab_bmax 0
+scoreboard players set #run ab_beat 0
+scoreboard players set #run ab_p3add 0
 scoreboard players set #run ab_maxhp 0
 scoreboard players set #run ab_time 0
 scoreboard players set #run ab_tick 0

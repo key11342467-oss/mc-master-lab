@@ -1,3 +1,4 @@
+scoreboard players set #run ab_beat 0
 # Cards 9 / 20 / 26: buffs at wave start
 execute if score #run ab_lv9 matches 1 run effect give @s minecraft:absorption 120 0 true
 execute if score #run ab_lv9 matches 2 run effect give @s minecraft:absorption 120 1 true

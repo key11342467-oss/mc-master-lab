@@ -10,6 +10,8 @@ scoreboard objectives add ab_offer3 dummy
 scoreboard objectives add ab_bossid dummy
 scoreboard objectives add ab_bphase dummy
 scoreboard objectives add ab_bmax dummy
+scoreboard objectives add ab_beat dummy
+scoreboard objectives add ab_p3add dummy
 scoreboard objectives add ab_maxhp dummy
 scoreboard objectives add ab_time dummy
 scoreboard objectives add ab_tick dummy
@@ -161,6 +163,8 @@ scoreboard players add #run ab_offer3 0
 scoreboard players add #run ab_bossid 0
 scoreboard players add #run ab_bphase 0
 scoreboard players add #run ab_bmax 0
+scoreboard players add #run ab_beat 0
+scoreboard players add #run ab_p3add 0
 scoreboard players add #run ab_maxhp 0
 scoreboard players add #run ab_time 0
 scoreboard players add #run ab_tick 0

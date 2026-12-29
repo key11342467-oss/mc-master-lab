@@ -1,6 +1,9 @@
 # boss 101: 劫掠督军
 scoreboard players set #run ab_bmax 80
 scoreboard players set #run ab_bphase 0
+scoreboard players set #run ab_beat 0
+scoreboard players set #run ab_p3add 0
+execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_p3warn]
 scoreboard players set #run ab_bossid 101
 execute in minecraft:overworld run summon minecraft:ravager 2109.0 252.0 1908.0 {Tags:["ab_enemy","ab_boss"],PersistenceRequired:1b,CustomName:'{"text":"劫掠督军","color":"red","italic":false}',Health:80f,Attributes:[{Name:"generic.max_health",Base:80d},{Name:"generic.attack_damage",Base:7d},{Name:"generic.movement_speed",Base:0.24d},{Name:"generic.armor",Base:6d},{Name:"generic.knockback_resistance",Base:0.6d},{Name:"generic.follow_range",Base:48d}],HandDropChances:[0.0f,0.0f],ArmorDropChances:[0.0f,0.0f,0.0f,0.0f],DeathLootTable:"minecraft:empty"}
 function abyss:boss/bar/101

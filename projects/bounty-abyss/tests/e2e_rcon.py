@@ -210,7 +210,8 @@ def main() -> None:
             if boss_present and not enrage:
                 bossid = score("#run", "ab_bossid")
                 bmax = score("#run", "ab_bmax") or 0
-                # knock the boss to ~45% of max, below every enrage threshold
+                # knock the boss to ~45% of max: inside C3 P2 band (35% < hp <= 65%) ->
+                # ab_bphase==1 and P2 adds; P3 (<=35%) is intentionally not reached by this probe
                 hit = max(1, int(bmax * 0.55))
                 hp_before = score("#alive", "ab_tmp")
                 r.cmd(f"execute as @e[tag=ab_boss,limit=1] run damage @s {hit} minecraft:player_attack by {PLAYER}")
