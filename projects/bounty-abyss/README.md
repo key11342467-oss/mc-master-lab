@@ -1,14 +1,16 @@
 # 悬赏深渊 · Bounty Abyss
 
-**Minecraft Java 1.20.1 数据包 roguelike。** 不再满世界找怪：进入悬赏竞技场，一局 15–20 分钟，逐幕闯过 3 个主题、9 场战斗与 3 个首领，在 **44 张秘卷**（当前可选剑士池 30 张；游侠 14 张数据就绪）里做构筑，把每局赚到的「深渊印记」永久存下来。
+**Minecraft Java 1.20.1 数据包 roguelike。** 不再满世界找怪：进入悬赏竞技场，一局 15–20 分钟，逐幕闯过 3 个主题、9 场战斗与 3 个首领，在 **44 张秘卷**（剑士池 30 张 / 游侠池 44 张，双职业可选）里做构筑，把每局赚到的「深渊印记」永久存下来，在营地觉醒祭坛点亮 8 节点解锁树，再挑战每日深渊。
 
 - 当前稳定版本：**V3 奇遇与遗物**（`3.0.0`）
 - 发布包：`dist/bounty-abyss-v3.0.0.zip`（放进 `<存档>/datapacks/` 即可）
-- **V4 世界化切片 11（预览，`4.0.0-slice.11`）**：`dist/bounty-abyss-v4.0.0-slice.11.zip` — 切片 10 全部内容（十间真 3D 房间、侧边栏 HUD、资源包、**营地碑林**、**世界三回响**、**B4 五动词**、**B5 确认协议**、**B6 里侧翻面**、**B7 文本整肃**、**B8 裂缝回廊**、**B9 存在型精英**、**B10 投词祭坛**、B10 实机验收与顺序修复、卷三 C2 九区 31 模板 / 三主题 / 三幕 forceload 布局）+ **卷三 C3-1 内容层**（秘卷 28→44、遗物 8→20、奇遇 12→20、契约 10、词缀 8、游侠职业与 5 技能；守约/积宝、遗物 9–20、游侠 kit、事件 13–20 与三条事件链静态生效；**游侠 4 主动技能、契约效果、分裂/荆棘、箭矢消耗、选职入口未实装，14 张游侠卡不可达**）+ **C4 侧栏 HUD 14 行 + C4 公共注册**（阶段/生命/金币/印记/本局/秘卷/遗物 x/20/碑词 x/12/契约/每日/图鉴 x/60/连杀/已触/里侧；7 本局状态 + 13 持久字段 + 2 个 `#daily` + 4 个待接线 trigger；假名 752；每日/图鉴行数据未接）+ **C3 Boss 二/三阶段**（狂暴 65%，35% 进 P3：101 落石 / 201 火柱 / 301 落碑；`ab_beat` + `ab_p3add`）+ **第 8 轮 PR-0 冻结**（卡池按 class 过滤：剑士 30 / 游侠 44 数据就绪；lint 专名白名单 74 项 + 新分类）；**C3-1 动态项 / HUD / Boss P3 实机未验证**，C2 实机仍未验；试玩与限制见 [docs/versions/v4-slice.11.md](../../docs/versions/v4-slice.11.md)
-- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 11](../../docs/versions/v4-slice.11.md) · [V4 切片 10](../../docs/versions/v4-slice.10.md) · [V4 切片 9](../../docs/versions/v4-slice.9.md) · [V4 切片 8](../../docs/versions/v4-slice.8.md) · [V4 切片 7](../../docs/versions/v4-slice.7.md) · [V4 切片 6](../../docs/versions/v4-slice.6.md) · [V4 切片 5](../../docs/versions/v4-slice.5.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
+- **V4 世界化切片 12（预览，`4.0.0-slice.12`）**：`dist/bounty-abyss-v4.0.0-slice.12.zip` — 切片 11 全部内容（十间真 3D 房间、侧边栏 HUD、资源包、营地碑林、世界三回响、B4 五动词、B5 确认协议、B6 里侧翻面、B7 文本整肃、B8 裂缝回廊、B9 存在型精英、B10 投词祭坛、C2 九区 31 模板 / 三主题 / 三幕 forceload 布局、C3-1 内容层、C4 侧栏 HUD 14 行、Boss 二/三阶段、PR-0 冻结）+ **第 10 轮五线**：**C3-2 行为层**（33 种行为 / `beh/*` 64 函数挂 21 种敌人、`ab_beat` 节拍；8 种词缀含分裂/荆棘入精英池；**10 条契约全部生效**，6–10 挂 `ab_unlock_7`）+ **C3-3 游侠可玩闭环**（4 主动技能「箭雨 / 追猎箭 / 穿云箭 / 回风」+ 4 冷却槽、`ab_shot`/`ab_bolt`、猎印、箭矢经济与远目、14 张游侠卡与 6 件遗物动态、营地两座选职石台）+ **C4-W1 图鉴**（60 条 9 页：敌 21 / 区 9 / 遗物 20 / 事件 7 / 首领 3；首见即记 92 印记、N5 后 152；12 处书架入口）+ **W2 解锁树**（8 节点 500 印记；觉醒祭坛 `(1869,252,2103)`、契约祭坛 `(1869,252,2097)`、选职入口；N6 复燃之羽 / N7 日晷 / N8 回声室占位）+ **W3 每日深渊**（4 利 4 弊按日期哈希、首胜 +5/+8、评分公式、日晷 `(1876.5,252,2103.5)`）+ **P0-1 多目标 `damage`/`tp` 修复 + failed-load 门禁 + `test_pack_static`** + 探针服重建脚本（`e2e_probe_server.py` / `rcon.py`）；C5 美术与声场、C6 测试计划仅设计稿；**P3 全流程通关 / 三幕实机 / C2 九区 / 游侠·图鉴·祭坛·每日实机未验证**；试玩与限制见 [docs/versions/v4-slice.12.md](../../docs/versions/v4-slice.12.md)
+- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 12](../../docs/versions/v4-slice.12.md) · [V4 切片 11](../../docs/versions/v4-slice.11.md) · [V4 切片 10](../../docs/versions/v4-slice.10.md) · [V4 切片 9](../../docs/versions/v4-slice.9.md) · [V4 切片 8](../../docs/versions/v4-slice.8.md) · [V4 切片 7](../../docs/versions/v4-slice.7.md) · [V4 切片 6](../../docs/versions/v4-slice.6.md) · [V4 切片 5](../../docs/versions/v4-slice.5.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
 - V1–V6 路线与进度：[docs/versions/README.md](../../docs/versions/README.md)
 
-## V4 世界化切片 11 试玩（预览）
+## V4 世界化切片 12 试玩（预览）
+
+切片 12 在切片 11 之上合入第 10 轮 A–E 五线与 P0-1 实机修复。**C3-2 行为层**：33 种敌人行为（`beh/*` 64 函数）挂 21 种敌人，8 种词缀（+分裂/荆棘）入精英池，10 条契约全部生效（6–10 挂 `ab_unlock_7`）。**C3-3 游侠**：营地两座选职石台（剑士 `(1860.5,252,2097.5)` 永远可；游侠 `(1863.5,252,2094.5)` 需 N3「第二枚箭袋」30 印记）；4 主动技能（9 号位鱼竿射「箭雨」、拉弓触发「追猎箭」、弩箭触发「穿云箭」、`/trigger ab_skill set 1` 或聊天按钮放「回风」）、猎印（命中挂印，每 20 tick 衰减）、箭矢按背包箭头计数（箭雨耗 4；远目波清 +4、波始 0→8；回风 +4 起）、14 张游侠卡 29–42 与 6 件遗物动态。**C4-W1 图鉴**：60 条 9 页（敌 21 / 区 9 / 遗物 20 / 事件 7 / 首领 3），首见即记 92 印记（N5 后 152），旧 camp 12 处书架翻页（`/trigger ab_codex set 1..9`）。**W2 解锁树**：8 节点共 500 印记（0/15/30/50/70/90/110/135），觉醒祭坛 `(1869,252,2103)`（`/trigger ab_unlock set 1..8` 购买、`set 9` 查看）、契约祭坛 `(1869,252,2097)`（`/trigger ab_contract_pick set 0..13`：1–3 候选、4–13 直选、0 清），N5 需碑词 ≥8、N7/N8 需图鉴 ≥20/30；N8 回声室暂只占位（BGM 待 C5）。**W3 每日深渊**：4 利（金穗 / 丰碑 / 轻盈 / 先手）+ 4 弊（枯水 / 荒芜 / 孤勇 / 迟滞）按日期哈希；日晷 `(1876.5,252,2103.5)` 或 `/trigger ab_daily set 1` 看面板、`set 2` 开始；首胜 +5（N7 后 +8），评分 `act*300+stage*100+kill*10+gold/2+runmarks*20+win*500` 写本局最优。**P0-1**：13 处多目标 `damage` + 2 处 `tp` 等改为单实体（`as @a[...] run damage @s`），`e2e_v4` 增加 failed-load 硬失败门禁，新增 `tests/test_pack_static.py` 静态扫描；探针服重建脚本 `tools/e2e_probe_server.py` + `tools/bot-e2e/rcon.py`。**以上全部离线验证；实机 `e2e_v4` 2/2 覆盖 PASS（attempt2 首领战败北）、b4 89/0、b5 105/0；游侠 / 图鉴 / 祭坛 / 每日 / 选职 / P3 通关未做实机验收**。
 
 切片 11 在切片 10 之上合入第 9 轮 A/B/C 三线与第 8 轮 PR-0 冻结。**C3-1 内容层**：秘卷 28→44（游侠 14 张 + 守约/积宝 2 张中立）、遗物 8→20（补 `rarity`）、奇遇 12→20（13–20，含三条事件链与 `arrows` 效果键）、契约 10 条、词缀 8 种（+分裂/荆棘）、游侠职业（class 2，30 印记，被动「远目」）与 5 个技能（震荡波/余震 + 箭雨/追猎箭/穿云箭/回风）；守约/积宝、遗物 9–20、游侠 kit、事件 13–20 与事件链静态生效，1.20.1 治疗归一化为 4 HP 粒度（事件 13/15/17/18/20 与遗物 14）。**游侠 4 个主动技能、猎印与箭矢消耗、契约效果/选择、分裂/荆棘、游侠被动、遗物按职业过滤、B2 碑文池扩池均未实装**（`ab_skill` 未注册、无 `ab_class set 2` → 选职入口缺失、`ab_shot`/`ab_bolt` 无判定），14 张游侠卡在实机流程不可达；剑士牌组改从 30 张剑士池抽，遗物池含 20 件。**C4 侧栏 HUD 14 行**：阶段、生命、金币、印记、本局、秘卷、遗物 x/20、碑词 x/12、契约、每日、图鉴 x/60、连杀、已触、里侧（标题为 `ab_hud` 显示名「悬赏深渊」；`hud/*` 15 个文件、`sidebar_update` 固定调用 14 行函数、假名占位 752）；C4 公共注册 7 本局状态 + 13 持久字段 + 2 个 `#daily` + 4 个待接线 trigger（`ab_codex`/`ab_unlock`/`ab_daily`/`ab_contract_pick`）。**C3 Boss 二/三阶段**：三首领狂暴线 50%→65%，35% 进 P3（101 塌墙落石 / 201 圣咏火柱 / 301 碑影落碑；`#run ab_beat` 共享节拍 + `#run ab_p3add` 增援预算）。**PR-0 冻结**：卡池按 `class` 过滤（剑士 30 / 游侠 44 数据就绪）、lint 专名白名单 74 项 + `contracts`/`classes`/`skills` 分类；U1–U6 待决。**以上 C3-1 动态项、C4 HUD 与 Boss P2/P3 全部未实机验证**；C2 九区仍只离线就绪；旧十房仍是唯一运行时；仍无选职入口（游侠不可选）。
 
@@ -20,13 +22,13 @@
 
 切片 7 的 **B8 裂缝回廊** 仍在：每幕在岔路三选一后，没选的那两条路会被记成「裂缝」；第二、三幕第一次走进战斗房 A 时弹出「裂缝回廊」菜单——`ab_pick1` / `ab_pick2` 选一条裂缝，`ab_pick3` 绕开。战斗/精英裂缝会在本场正常敌潮之外再刷出该节点本幕的一波敌人，清完后额外给金币、印记（精英另有遗物），再继续本场战斗；休整裂缝先治疗；奇遇/商店裂缝处理完自动回到战斗。`ab_phase` 多了第 7 阶段（裂缝菜单）。**B8 已在切片 9 前补做实机 E2E（`e2e_b8.py` 647 项 PASS）。**
 
-1. 解压 `dist/bounty-abyss-v4.0.0-slice.11.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
+1. 解压 `dist/bounty-abyss-v4.0.0-slice.12.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
 2. 把 `datapack/` 里的内容放进存档的 `<世界>/datapacks/bounty_abyss/`；把 `resourcepack/BountyAbyssResources.zip` 复制成 `<世界>/resources.zip`。
-3. 用 1.20.1 进世界，聊天栏点「开始挑战」或 `/trigger ab_start set 1`；首次开始会在远处自动放置十间房并传送，**等 2–3 秒**。本切片仍由这 10 间旧房承担实际流程；卷三 C2 的 31 个九区模板与 `world/zones_*` 入口不会随开局自动摆放；游侠不可选（无选职入口），剑士牌组从 30 张剑士池抽、遗物池含 20 件，侧栏为 14 行 + 标题（见「已知限制」）。
+3. 用 1.20.1 进世界，聊天栏点「开始挑战」或 `/trigger ab_start set 1`；首次开始会在远处自动放置十间房并传送，**等 2–3 秒**。本切片仍由这 10 间旧房承担实际流程；卷三 C2 的 31 个九区模板与 `world/zones_*` 入口不会随开局自动摆放；可选职（营地两座石台：剑士直接选、游侠需 N3「第二枚箭袋」30 印记），剑士牌组从 30 张剑士池抽、游侠池 44 张；侧栏为 14 行 + 标题（见「已知限制」）。
 4. 清光房间里的敌人，等聊天栏提示「前路已开」，再走进**铁栅门 / 裂隙**进入下一间；岔路、事件、商店与抽秘卷照旧用聊天栏按钮或 `/trigger`。第二、三幕第一次进战斗房 A 时会先弹裂缝回廊（点击或 `ab_pick1/2/3`）。每幕第一次进精英房时房间中央出现「存在」，看准可安抚的姿态再用 `ab_soothe set 1` 安抚或 `set 2` 摆脱。
 5. 每间房先做旧的五件事（摸 / 听 / 等 / 说 / 读，`/trigger ab_verb set 1..5` 兜底）；然后**说词**：`/trigger ab_word set 1..9`（1 灯 2 门 3 影 4 火 5 石 6 水 7 字 8 风 9 归）——说错了没关系，同一房再说不覆盖别的房，后说的词覆盖本房旧词。再去房中央的 2×2 滑石上站 2.5 秒 → 翻到里侧；侧栏第 14 行「里侧 x/2」（标题为「悬赏深渊」，共 14 行）。
-6. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）；下一局入口大厅会浮着上一碑的实词，游荡的灯按碑的类别换节律，到过岔路会让岔路地板多一道裂纹。翻过的房在下局开局前仍是里侧，开局 `world/setup` 复位。读碑时会磨掉碑名末字并拾得一字（每碑一次、一次一字）；到奇遇房祭坛前右键或 `/trigger ab_altar set 1` 投下，祭坛东侧长出一寸桥 / 水 / 路。
-7. 已知限制：运行时仍只有第一幕的旧十间房、没有可选游侠（C3-1 只入数据与静态 kit，游侠 4 主动技能/契约效果/分裂荆棘/箭矢消耗/选职入口未实装，14 张游侠卡不可达）；C4 侧栏 HUD 14 行为假名占位（每日行固定「未开启」，图鉴/契约/每日数据未接），Boss 二/三阶段（65%/35%）仅离线验证，三者**实机未验证**；卷三 C2 九区 31 模板 / 三主题只做了离线生成与校验（`runtime_wired=false`，未接入旧运行时），**C2 实机未验证**（真实 `/place template` 与 64 个 `ab_zone_gate` 标记、开顶昼夜/天气、静水不流、TPS ≥19.5、三幕实机走通、真人试玩）；B10 投词祭坛已补实机 E2E（`e2e_b10.py` 89 项 PASS）并修掉成功投词后追加空手提示的顺序问题（离线 453 PASS），真人鼠标手感、真实战斗刻碑后读碑、桥/水/路观感与水面流动、多人、整服重启持久仍未验；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；说词不是自由聊天输入（只认 `/trigger ab_word set 1..9`）；**尚未真人试玩**，里侧材质观感、翻面浮字/音效、HUD 14 行、真机右键/踩踏未验收；B8 裂缝回廊已补实机 E2E（647 项 PASS），存在型精英的实机用 RCON 模拟进房/清场入口，真人点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕「折叠者」实机分支未验；`e2e_v4` 自动通关已调稳（基线 3 轮 6/6 → 改动后 3 轮 7/7，未提速；B10 合入后复跑 2/2 通关，144.6 s / 72.9 s）。细节与验证状态见 [docs/versions/v4-slice.10.md](../../docs/versions/v4-slice.10.md)。
+6. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）；下一局入口大厅会浮着上一碑的实词，游荡的灯按碑的类别换节律，到过岔路会让岔路地板多一道裂纹。翻过的房在下局开局前仍是里侧，开局 `world/setup` 复位。读碑时会磨掉碑名末字并拾得一字（每碑一次、一次一字）；到奇遇房祭坛前右键或 `/trigger ab_altar set 1` 投下，祭坛东侧长出一寸桥 / 水 / 路。 到营地南墙日晷（或 `/trigger ab_daily set 1`）看今日契约/增益/减益，`set 2` 或点按钮开始每日局；觉醒祭坛 `/trigger ab_unlock set 1..8` 购买解锁（9 查看）、契约祭坛 `/trigger ab_contract_pick set 1..3` 选候选（0 清、4–13 直选）、选职石台右键选剑士/游侠；旧 camp 12 处书架可看 60 条图鉴（`/trigger ab_codex set 1..9` 翻页）。
+7. 已知限制：运行时仍只有第一幕的旧十间房、C2 九区 31 模板只做离线生成与校验（`runtime_wired=false`，C2 实机未验）；**游侠 / 图鉴 / 觉醒祭坛 / 契约祭坛 / 选职石台 / 日晷每日局 / P3 通关均未做实机验收**（离线与 `e2e_v4` 覆盖通过）；C5 美术与声场、C6 测试计划仅设计稿（N8 回声室只占位）；`test_e2e_b4.py --final` / `test_e2e_b5.py --final` 离线未过（缺回归摘要，属遗留）；B10 投词祭坛 89 / B8 647 / B9 48 实机沿用未重跑；BGM 由数据包手动触发；说词只认 `/trigger ab_word set 1..9`；**尚未真人试玩**（游侠技能/猎印/箭矢手感、图鉴书架与页面、祭坛与选职石台右键、日晷与每日局、P3 落点/增援战斗体感、C2 九区观感、HUD 14 行与 BGM 听感均未验收）；细节与验证状态见 [docs/versions/v4-slice.12.md](../../docs/versions/v4-slice.12.md)。
 
 ## 一分钟上手
 
@@ -126,6 +128,23 @@
 
 证据：`tests/evidence/b2-e2e-playthrough.txt`（91 项）、`b2-e2e-rcon.jsonl`、`b2-e2e-bot.jsonl`、`b2-e2e-server.log`、`tests/evidence/v4-e2e-*`、`docs/research/2026-12-29-b2-stele-grove.md`、`docs/research/2026-12-29-b2-stele-pool.md`、`docs/versions/v4-slice.2.md`。
 
+## 验证状态（V4 切片 12 · 内容与成长）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线：构建 + 文本 | `test_build.py` PASS（**1,453 函数 / 172 谓词 / 1,683 构建文件**；磁盘数据包 1,727 文件 = 1,683 + 44 结构 / 4,716,595 B）；`lint_corpus.py --quiet` **1,474 条**（碑文 87 / 叙事 1,026 / 界面 361）+ pack **2,305 组件 / 8,253 出现**，0 违规 / 0 未分类；`gen_world.py --check` 10/10 房 + **31/31 zone templates** + 3/3 一寸结构 + `forceload 200+44=244/256` | PASS |
+| 第 10 轮五线（离线） | `test_c3_data` **116 PASS**；`test_c32_behavior` **296 PASS**（33 行为 / 64 `beh/*` / 8 词缀 / 10 契约）；`test_c33_ranger` **341 PASS**（4 技能 / 猎印 / 箭矢 / 选职 / 14 卡动态）；`test_w1_codex` **924 PASS**（60 条 9 页 / 首见 92·152 / 12 书架）；`test_c4_unlock` **260 PASS**（8 节点 / 两祭坛 / 选职门）；`test_c4_daily` **209 PASS**（4 利 4 弊 / 哈希 / 评分 / 日晷）；`test_c4_systems` PASS | PASS |
+| P0-1 门禁与探针服 | `test_pack_static.py` **10 PASS / 0 FAIL**（1,453 函数扫描，R1–R4 0 违规：`damage`/`tp`/`data`/`attribute` 多目标清零）；`e2e_v4` failed-load gate（`5a9eef9` 后 PASS/0）；`tools/e2e_probe_server.py` + `tools/bot-e2e/rcon.py` 探针服重建脚本 | PASS |
+| 全量离线回归 | `.tools/round-6/run_suite.py` **27/27 PASS**：`test_build`、`test_resources`、`test_stele`/`_pool`/`_ingame`/`_echo`、`test_echo_ingame`、`test_verb_texts` 2,104、`test_verb_ingame` 118、`test_confirm_ingame` 184、`test_flip_ingame` 101、`test_presence_ingame` 239、`test_word_altar_ingame` 453、`test_c3_data` 116、`test_c4_systems`、`test_c32_behavior` 296、`test_c33_ranger` 341、`test_w1_codex` 924、`test_pack_static` 10、`test_lint_corpus` 270、`test_slice` PASS、`test_e2e_b8 --final` 280、`test_e2e_v4` 离线 210 | PASS |
+| 切片 12 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.12.zip`（**1,730 条目，1,852,070 B**，sha256 `5a1d45be371d42b85e2d6f96ce1e2937c0e5dac2455514e7b2c28f8c1b5054de`）；`test_slice.py` PASS（README 325 项必须串）；切片 1–11 zip 未被改动 | PASS |
+| 实机：`e2e_v4` / b4 / b5 | `e2e_v4` **2/2 覆盖 PASS**（`5a9eef9` 后：attempt1 78.2 s event→goal；attempt2 68.9 s shop→defeat_boss，覆盖满足但首领战败北；failed_load PASS/0）；`e2e_b4` **89/0**、`e2e_b5` **105/0** | PASS（覆盖）/ 通关部分未验 |
+| 实机：P3 通关 / 三幕 / C2 九区 / 游侠·图鉴·祭坛·每日·选职 | 未跑：P3 全流程通关、三幕实机、C2 九区（`/place template`/昼夜/静水/TPS）、游侠技能与选职石台、图鉴书架、觉醒/契约祭坛、日晷与每日局 | **未验证** |
+| 实机：B8 / B9 / B10 | B8 `e2e_b8.py` 647 PASS、B9 `e2e_b9.py` 48 PASS、B10 `e2e_b10.py` 89 PASS 沿用；本切片未重跑 | PASS（沿用） |
+| 遗留 / 未实施 | `test_e2e_b4.py --final` / `test_e2e_b5.py --final` 离线 FAIL 2 / 5（缺 b2/b3(/b4) 回归摘要；不在 CI/run_suite）；C5 美术与声场 / C6 测试计划仅设计稿；U1 幕名待决 | 未通过 / 未实施 |
+| 真人观感 / 真人流程 | 未做（游侠技能/猎印/箭矢手感、图鉴书架与页面、祭坛与选职石台右键、日晷与每日局、Boss P3 落点/增援战斗体感与通关、C2 九区观感、HUD 14 行与 BGM 听感） | **未验证** |
+
+证据：`tests/evidence/v4-*`、`b4-*`、`b5-*`；`docs/research/2026-12-29-c32-behavior.md`、`c33-ranger.md`、`w1-codex.md`、`w2-unlock.md`、`w3-daily.md`、`e2e-v4-stability.md`；`docs/design/2026-12-29-c5-art-sound.md`、`c6-test-plan.md`；`docs/versions/v4-slice.12.md`。旧切片 11 记录保留在下方。
+
 ## 验证状态（V4 切片 11 · 内容层与侧栏）
 
 | 判据 | 实测 | 结论 |
@@ -187,10 +206,11 @@
 证据：`tests/evidence/b8-e2e-{playthrough.txt,rcon.jsonl,bot.jsonl,server.log}`；报告：`docs/research/2026-12-29-b8-rift-e2e.md`。  
 未验证：真人观感/真人鼠标点击、遗物集齐 +10 金实机分支、第三幕全部 by-design 组合、多人。切片 6/7 的证据见 `docs/versions/v4-slice.6.md`、`v4-slice.7.md`。
 
-## 已知限制（V3 / V4 切片 11）
+## 已知限制（V3 / V4 切片 12）
 
 - 仅 1 个可选职业（剑士）；游侠仅有数据与静态 kit（class 2，`ab_class` 恒 1、无选职入口，不可选）；无局外解锁树/热度/每日契约（W1 图鉴 / W2 解锁树与契约 / W3 每日深渊均未实现，C4 只注册字段与触发器；V5）；无第四幕/无尽回廊/觉醒终极技/全量图鉴（V6）。
-- V4 切片 11 仍只有第一幕的旧十间房在跑；无选职入口（`ab_class` 恒 1 → 游侠 kit、4 个主动技能与 14 张游侠卡不可达）；C3-1 内容层静态生效（守约/积宝、遗物 9–20、游侠 kit、事件 13–20 与三条事件链；1.20.1 治疗归一化），但游侠 4 主动技能、猎印/箭矢消耗、契约效果/选择、分裂/荆棘词缀、游侠被动「远目」、遗物按职业过滤、B2 碑文池扩池均未实装（`ab_skill` 未注册、`skill/use/2..5` 未生成、`ab_shot`/`ab_bolt` 无判定、`contracts` 无运行时消费者）；C4 侧栏 HUD 14 行为假名占位（752 个行名；每日行固定「未开启」、图鉴/契约/每日数据未接入；`ab_codex`/`ab_unlock`/`ab_daily`/`ab_contract_pick` 只注册未派发；14 行实机排版/宽度/1.20.1 侧栏行数上限未验）；Boss 二阶段 65% + 三阶段 35%（101 落石 / 201 火柱 / 301 落碑；`ab_beat` + `ab_p3add`）仅离线验证（实机进 P3、落点可躲性与命中、增援上限、`schedule` 时序、`e2e_rcon` 45% 断言、`e2e_v4` 复跑未验）；卷三 C2 九区 31 模板 / 三主题随包带入但 `runtime_wired=false`，未接入旧运行时，**C2 实机未验证**（真实 `/place template` 与 64 个 `ab_zone_gate` 标记、开顶昼夜/天气/刷怪、6 个水模板静水不流、31 条 forceload（200 区块）+ 旧 44 = 244/256 的实机 TPS ≥19.5、三幕实机走通、真人试玩与观感）；B10 投词祭坛已补实机 E2E（`e2e_b10.py` 89 项 PASS）并修掉成功投词后追加空手提示的顺序问题（离线 453 PASS），真人鼠标手感、真实战斗刻碑后读碑、桥/水/路观感与水面流动、多人、整服重启持久仍未验；祭坛边界：每种效果只长一寸（重复投同类只消耗字并回执）、`/trigger ab_altar set 1` 不按距离门控（任意位置可投）、磨损只体现在读碑聊天（世界内碑文 `text_display` 不会缺字）、`#worn1..12`/`#raised_*` 为全局共享档案（多人未定义）；B8 裂缝回廊实机 E2E 已补（647 项，切片 9 前），但真人鼠标点击菜单按钮与遗物集齐 +10 金实机分支仍未验；B9 存在型精英实机用 RCON 模拟进房/清场入口、真人点击 `[ 安抚 ]`/`[ 摆脱 ]` 与 act3 折叠者分支未验；存在型精英每幕仅第一次进精英房出现（之后不再出现），节律固定 80 tick、三姿态轮转，安抚奖励只随机遗物（集齐 +10 金），摆脱无奖励，`ab_presence`/`ab_pres_pose`/`ab_pres_beat`/`ab_pres_done` 为全局单份（多人未定义）；`e2e_v4` 自动通关已调稳（基线 3 轮 6/6 → 改动后 3 轮 7/7 通关、事件 3/3 智能、均轮 258.9s 未提速；B10 合入后复跑 2/2 通关，覆盖事件 + 商店，144.6 s / 72.9 s）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定；确认/翻面 `ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 均为全局单份（多人未定义）；说词只认 `/trigger ab_word set 1..9`（无自由文本解析，词簇 108 只是归纳词表）；满额或已翻时静默不提示；B5/B6 实机用 RCON 模拟进房与收局（说词与翻面链路真实），真人客户端观感/操作未验。
+- V4 切片 12 仍只有第一幕的旧十间房在跑；卷三 C2 九区 31 模板 / 三主题随包带入但 `runtime_wired=false`，未接入旧运行时，**C2 实机未验证**（真实 `/place template` 与 64 个 `ab_zone_gate` 标记、开顶昼夜/天气/刷怪、6 个水模板静水不流、31 条 forceload（200 区块）+ 旧 44 = 244/256 的实机 TPS ≥19.5、三幕实机走通、真人试玩与观感）；游侠 / 图鉴 / 觉醒祭坛 / 契约祭坛 / 选职石台 / 日晷每日局 / P3 通关均未做实机验收：`minecraft.used:bow/crossbow` 触发时机与去抖、`clear @s minecraft:arrow 0` 计数、猎印 20 tick 衰减观感、书架/祭坛/石台/日晷右键与逐格碰撞、61 行图鉴翻页、每日首胜落库与跨日、500 印记节奏、N6 复活体感、契约/利/弊组合与游侠/每日平衡；Boss 二/三阶段（65% / 35%）离线验证，`e2e_v4` attempt2 在首领战败北 → P3 全流程通关未验；`e2e_v4` 只断言 event/shop/reward/goal/defeat_boss，不逐条验证游侠/图鉴/契约/每日；`test_e2e_b4.py --final` / `test_e2e_b5.py --final` 离线未过（缺 b2/b3(/b4) 回归摘要，不在 CI / `run_suite`）；B10 投词祭坛已补实机 E2E（`e2e_b10.py` 89 项 PASS）并修掉成功投词后追加空手提示的顺序问题（离线 453 PASS），真人鼠标手感、真实战斗刻碑后读碑、桥/水/路观感与水面流动、多人、整服重启持久仍未验；B8 裂缝回廊实机 647、B9 存在型精英 48 沿用未重跑，真人点击菜单/`[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支、遗物集齐 +10 金分支未验；`e2e_v4` 2/2 覆盖 PASS（attempt1 78.2 s event→goal；attempt2 68.9 s shop→defeat_boss 但覆盖满足；failed_load PASS/0），b4 89/0、b5 105/0；C5 的 BGM/SFX/图标/贴图未制作（N8 回声室只占位），C6 的 G/E 矩阵与 `tests/evidence/c6/` 未开始；B7 只改文字与 lint 分档（规则外的比喻/术语可能漏检，旧名留在历史文档）；真实客户端自动化原型仍有 2 项未过（actionbar HUD、真实战斗击杀归因）；说词只认 `/trigger ab_word set 1..9`；满额或已翻时静默不提示；静默碑近似语义；概率事件 success/fail 双短语；`ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 等为全局单份（多人未定义）。
+
 - B7 只改文字与 lint 分档：`textlint` 是规则表 + 正则，规则外的比喻/术语可能漏检；英文、数字、符号、命令/ID 不查；`pack/` 内文案只走 4 条风格规则（界面的宽松档）；事件叙述已按叙事档清零「金币/遗物/秘卷」，机制与界面文案仍保留这些术语；旧名留在历史文档与历史证据中；新事件文案为人工重写 + 机检通过，未做读者测试与语感评测，B1 的 18 条双读法仍待人工抽样。
 - 真实客户端自动化原型仍有 2 项未过（actionbar HUD、真实战斗击杀归因），且未对 V3 复测；真人手感、平衡和时长仍需试玩校准。
 - 事件/商店/遗物数值为手调，尚未做自动平衡模拟。
@@ -200,7 +220,7 @@
 
 ```
 projects/bounty-abyss/
-  game.json            # 所有可调内容：职业/技能/28 张卡/敌人/首领/三幕/经济/协同/词缀/遗物/路线/事件/商店
+  game.json            # 所有可调内容：职业/技能/44 张卡/敌人与 33 行为/首领/三幕/经济/协同/词缀/遗物/路线/事件/商店/契约/图鉴/解锁树/每日
   tools/build.py       # 生成 1.20.1 数据包（唯一事实来源）
   tools/package.py     # 打发布 zip
   tools/map_sim.py     # 岔路/事件生成模拟（1 万局，被离线测试调用）
@@ -208,7 +228,7 @@ projects/bounty-abyss/
   tools/stele.py       # B1 战记碑生成器（材料→碑文，离线/供 B2 语料）
   tools/stele_pool.py  # B2 碑文语料库生成器（60 桶 87 条）
   tools/stele_echo.py  # B3 实词映射生成器（87 条碑文 → 83 实词）
-  tools/echo_ingame.py # B3 世界三回响接线（实词浮字 / 游荡的灯 / 岔路裂纹）
+- 可选 2 个职业（剑士 / 游侠；游侠需 N3「第二枚箭袋」30 印记，营地选职石台）；无热度/第四幕/无尽回廊/觉醒终极技/全量图鉴（V6）；C5 美术与声场、C6 测试计划未实施；U1 幕名 / Boss 名迁移待决。
   tools/verb_texts.py  # B4 动词层文本（45 组 90 条）校验/查表
   tools/verb_ingame.py # B4 动词层接线（触石/滑石/浮字/重复触/HUD/兜底）
   tools/confirm_ingame.py # B5 确认协议接线（九词触发/记词/翻面触发/重置/提示）
@@ -229,12 +249,23 @@ projects/bounty-abyss/
   tools/e2e_b8.py      # B8 裂缝回廊实机 E2E（RCON + bot；647 项）
   tools/e2e_b9.py      # B9 存在型精英实机 E2E（RCON + bot；48 项）
   tools/e2e_b10.py     # B10 投词祭坛实机 E2E（RCON + bot；89 项）
+  tools/e2e_probe_server.py # 探针服重建（--check/--provision/--reset-world/--maintenance）
+  tools/bot-e2e/rcon.py # RCON 客户端（探针服与实机 E2E 共用）
   tests/test_build.py  # 离线不变量测试（含 1 万局地图模拟）
   tests/test_stele*.py # B1/B2 碑文离线测试（引擎/语料/数据包接线）
   tests/test_stele_echo.py / test_echo_ingame.py  # B3 实词映射 / 三回响接线
   tests/test_verb_texts.py / test_verb_ingame.py  # B4 文本 / 动词层接线
   tests/test_confirm_ingame.py / test_flip_ingame.py / test_e2e_b5.py  # B5/B6 接线 / 翻面 / 实机证据校验
-  tests/test_lint_corpus.py # B7 全量语料/分档/旧名/pack 扫描 178 PASS
+  tests/test_lint_corpus.py # B7 全量语料/分档/旧名/pack 扫描 270 PASS
+  tests/test_c3_data.py # C3-1 内容层数据/注入/治疗归一化 116 PASS
+  tests/test_c4_systems.py # C4 侧栏 HUD 与公共注册
+  tests/test_c32_behavior.py # C3-2 行为/词缀/契约 296 PASS
+  tests/test_c33_ranger.py # C3-3 游侠闭环 341 PASS
+  tests/test_w1_codex.py # C4-W1 图鉴 924 PASS
+  tests/test_c4_unlock.py # C4-W2 解锁树/祭坛/选职 260 PASS
+  tests/test_c4_daily.py # C4-W3 每日/日晷 209 PASS
+  tests/test_pack_static.py # P0-1 静态门禁（damage/tp/data/attribute 单实体）
+  tests/test_e2e_v4.py # e2e_v4 离线单测 210 PASS
   tests/test_word_altar_ingame.py # B10 投词祭坛离线验收 453 PASS
   tests/test_presence_ingame.py # B9 存在型精英离线验收 239 PASS
   tests/test_gen_world.py # C2 九区 31 模板 / 三主题 / forceload 布局离线校验
@@ -250,4 +281,4 @@ projects/bounty-abyss/
 
 ---
 
-V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 11 已可试玩**（先看 [docs/versions/v4-slice.11.md](../../docs/versions/v4-slice.11.md)）：十间房走门 + 营地碑林 + 世界三回响 + 五动词 + 说词确认 + 里侧翻面 + 文本整肃 + 裂缝回廊 + 存在型精英 + 投词祭坛（已补实机 E2E 89 项与顺序修复）+ 卷三 C3-1 内容层（44 张秘卷 / 20 件遗物 / 20 场奇遇 / 10 条契约 / 8 种词缀 / 游侠数据与 5 技能，静态生效）+ C4 侧栏 HUD 14 行 + Boss 二/三阶段（65% / 35%）+ 第 8 轮 PR-0 冻结；一局留下的痕迹会刻成碑、回响在下一局，而每间房还能被说「翻」到里侧，精英房里有一位等你在正确拍子安抚的存在，读碑掉下的字还能投进祭坛，让世界长出一寸桥、水或路。切片 10 随包带入的卷三 C2 九区 31 模板与三主题仍离线就绪（`runtime_wired=false`，实机未验证）；**游侠 4 主动技能/契约效果/分裂荆棘/箭矢消耗与选职入口未实装，C4 HUD 与 Boss P2/P3 实机未验**；之后是卷三「九室与游侠」的运行时接入（C0/C1 设计稿已交付并拍板，C2 离线就绪，C3-1 内容层数据与静态效果、C4 侧栏 HUD、Boss 二/三阶段已入切片 11；C3-2/C3-3 动态技能与契约、C4 W1–W3、C5/C6 待续）与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。
+V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 12 已可试玩**（先看 [docs/versions/v4-slice.12.md](../../docs/versions/v4-slice.12.md)）：十间房走门 + 营地碑林 + 世界三回响 + 五动词 + 说词确认 + 里侧翻面 + 文本整肃 + 裂缝回廊 + 存在型精英 + 投词祭坛 + 卷三 C3 内容与游侠闭环（44 张秘卷 / 20 件遗物 / 20 场奇遇 / 10 条生效契约 / 8 种词缀含分裂·荆棘 / 33 种敌人行为 / 游侠 4 技能 + 猎印 + 箭矢 + 选职 / 60 条图鉴 / 8 节点觉醒树 + 两祭坛 / 每日深渊 + 日晷）+ C4 侧栏 HUD 14 行 + Boss 二/三阶段（65% / 35%）+ P0-1 修复与 failed-load 门禁。一局留下的痕迹会刻成碑、回响在下一局，而每间房还能被说「翻」到里侧，精英房里有一位等你在正确拍子安抚的存在，读碑掉下的字还能投进祭坛，让世界长出一寸桥、水或路；觉醒树与每日深渊让每局之间有积累与变化。切片 10 随包带入的卷三 C2 九区 31 模板与三主题仍离线就绪（`runtime_wired=false`，实机未验证）；**游侠 / 图鉴 / 祭坛 / 每日 / 选职 / P3 通关实机未验**；C5 美术与声场、C6 测试计划仅设计稿；之后是 C5/C6 实施、C2 运行时接入与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。

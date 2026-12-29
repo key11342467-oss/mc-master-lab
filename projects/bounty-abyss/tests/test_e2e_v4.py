@@ -212,7 +212,7 @@ def main() -> int:
                                     "'狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮锋者'"]),
         ("R5 稳定性修复 (event 名悬挂 / 苹果保底 / reroll 上限 2)", [
             "pendingEvent", "currentEventName", "parseEventName", "event_name", "pending: !state.event.active",
-            "apples >= 2 && bot.health <= 16", "apples <= 1 && bot.health <= 11", "apples >= 2 && bot.health <= 10",
+            "apples >= 2 && bot.health <= 16", "apples <= 1 && bot.health <= 8", "apples >= 2 && bot.health <= 10",
             "apples === 1 && bot.health <= 6", "forkRestarts: 2", "default 2",
             "if (bossRoom) retreatMs = 180", "tight swing cadence",
         ]),

@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.11.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.12.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -20,6 +20,8 @@ Covers:
   * resourcepack entry byte-equal to BountyAbyssResources.zip (20 entries,
     707,984 B), itself a valid zip
   * README: 1.20.1, install paths, /reload, 2-3 秒 wait, all ab_* triggers,
+    slice 12 (C3-2 behaviors/contracts/affixes, C3-3 ranger, W1 codex, W2
+    unlock tree, W3 daily, P0-1, probe-server scripts, failed-load gate),
     controls (left-click / right-click rod / no sneak), M1 additions, B2 stele
     grove (carve/read/quiet/loop/persist), 未验证
   * slice-manifest.json: slice/version/name/base, counts, bytes, sha256 digests
@@ -27,7 +29,7 @@ Covers:
   * missing --pack / --resourcepack and corrupt resourcepack fail clearly
   * refuses to write --out inside the datapack directory
   * custom --pack/--resourcepack/--out overrides build a minimal slice
-  * existing dist release zips (v1-v3 and slice.1-slice.10) are untouched
+  * existing dist release zips (v1-v3 and slice.1-slice.11) are untouched
 """
 from __future__ import annotations
 
@@ -52,9 +54,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.11"
-SLICE_TAG = "v4.0.0-slice.11"
-SLICE_NAME = "V4 世界化切片 11 · 内容层与侧栏"
+SLICE_VERSION = "4.0.0-slice.12"
+SLICE_TAG = "v4.0.0-slice.12"
+SLICE_NAME = "V4 世界化切片 12 · 内容与成长"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -279,13 +281,13 @@ README_MUST = [
     "v4-slice.10.md",
     # C3-1 内容层 + C4 侧栏 HUD + Boss P3 + PR-0 冻结 (slice 11 additions)
     "切片 11",
-    "1,256 条",
-    "1,605 组件",
-    "1,125 函数",
-    "159 谓词",
-    "1,336",
-    "1,380",
-    "3,591,894",
+    "1,474 条",
+    "2,305 组件",
+    "1,453 函数",
+    "172 谓词",
+    "1,683",
+    "1,727 文件",
+    "4,716,595",
     "内容层",
     "C3-1",
     "44 张",
@@ -316,7 +318,7 @@ README_MUST = [
     "ab_daily",
     "ab_contract_pick",
     "ab_skill",
-    "未接线",
+    "均已接线",
     "三阶段",
     "65%",
     "35%",
@@ -332,11 +334,80 @@ README_MUST = [
     "卡池",
     "class",
     "专名白名单",
-    "74 项",
+    "75 项",
     "test_c3_data.py",
     "test_c4_systems.py",
-    "127 PASS",
-    "v4-slice.11.md",
+    "116 PASS",
+    "v4-slice.12.md",
+    "第十二个切片版",
+    "内容与成长",
+    "C3-2",
+    "33 种行为",
+    "10 条契约全部生效",
+    "薄暮",
+    "贪利",
+    "8 种词缀",
+    "分裂",
+    "荆棘",
+    "C3-3",
+    "选职",
+    "游侠可玩闭环",
+    "箭雨",
+    "追猎箭",
+    "穿云箭",
+    "回风",
+    "猎印",
+    "远目",
+    "ab_arrows",
+    "ab_shot",
+    "ab_bolt",
+    "ab_skill",
+    "第二枚箭袋",
+    "图鉴 60 条 / 9 页",
+    "首见即记",
+    "古碑拓片",
+    "ab_codex",
+    "解锁树 8 节点",
+    "觉醒祭坛",
+    "契约祭坛",
+    "回声室",
+    "日晷",
+    "ab_unlock",
+    "ab_contract_pick",
+    "500 印记",
+    "每日深渊",
+    "金穗",
+    "丰碑",
+    "轻盈",
+    "先手",
+    "枯水",
+    "荒芜",
+    "孤勇",
+    "迟滞",
+    "#daily ab_day",
+    "20261229",
+    "P0-1",
+    "test_pack_static",
+    "failed-load",
+    "Failed to load function",
+    "e2e_probe_server.py",
+    "rcon.py",
+    "27 步",
+    "test_e2e_v4.py",
+    "C5",
+    "C6",
+    "c5-art-sound.md",
+    "c6-test-plan.md",
+    "1,453 函数",
+    "172 谓词",
+    "1,683",
+    "1,727 文件",
+    "4,716,595",
+    "2,305 组件",
+    "1,474 条",
+    "116 PASS",
+    "v4.0.0-slice.12",
+    "v4-slice.12.md",
 ]
 
 FAILS: list[str] = []

@@ -5,12 +5,12 @@
 
 ## 当前主线：悬赏深渊 · Bounty Abyss
 
-**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、**44 张秘卷**（剑士 30 张 / 游侠 44 张数据就绪）与 4 条流派协同、**8 种精英词缀**、三首领（**二阶段 65% / 三阶段 35%**）、每幕第 2 波后的三选一岔路（死战/精英/休整/事件/商店）、**20 个事件、20 件遗物、10 条契约**，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
+**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、**44 张秘卷**（剑士 30 张 / 游侠 44 张，双职业可选）与 4 条流派协同、**8 种精英词缀**（含分裂/荆棘）、**33 种敌人行为**、三首领（**二阶段 65% / 三阶段 35%**）、每幕第 2 波后的三选一岔路（死战/精英/休整/事件/商店）、**20 个事件、20 件遗物、10 条契约（全部生效）、60 条图鉴、8 节点觉醒树、每日深渊**，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 11 · 内容层与侧栏**（`4.0.0-slice.11`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 12 · 内容与成长**（`4.0.0-slice.12`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.11.zip`（V4 切片 11 预览；切片 1–10 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 11 · 内容层与侧栏](docs/versions/v4-slice.11.md) · [V4 切片 10 · 九区模板](docs/versions/v4-slice.10.md) · [切片 9 · 投词祭坛](docs/versions/v4-slice.9.md) · [切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.12.zip`（V4 切片 12 预览；切片 1–11 zip 保留）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 12 · 内容与成长](docs/versions/v4-slice.12.md) · [V4 切片 11 · 内容层与侧栏](docs/versions/v4-slice.11.md) · [V4 切片 10 · 九区模板](docs/versions/v4-slice.10.md) · [切片 9 · 投词祭坛](docs/versions/v4-slice.9.md) · [切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -156,6 +156,22 @@
 
 > 证据与复现见 [docs/versions/v4-slice.9.md](docs/versions/v4-slice.9.md) §5；B10 报告 [docs/research/2026-12-29-b10-word-altar.md](docs/research/2026-12-29-b10-word-altar.md)；e2e_v4 稳定性报告 [docs/research/2026-12-29-e2e-v4-stability.md](docs/research/2026-12-29-e2e-v4-stability.md)。
 
+### 验收结果（2026-12-29 · V4 世界化切片 12 · 内容与成长）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线构建与语料 | `build.py` → **1,453 函数 / 172 谓词 / 1,683 build 文件**（磁盘数据包 1,727 文件 = 1,683 + 44 结构 / 4,716,595 B）；`lint_corpus.py --quiet` → **1,474 条**（碑文 87 / 叙事 1,026 / 界面 361）+ pack **2,305 组件 / 8,253 出现**，0 违规 / 0 未分类；`gen_world.py --check` 10/10 房 + 31/31 zone + 3/3 word-altar + `forceload 244/256` | PASS |
+| 第 10 轮五线（离线） | `test_c32_behavior` **296 PASS**（33 行为 / 64 `beh/*` / 10 契约 / 8 词缀）；`test_c33_ranger` **341 PASS**（4 技能 / 猎印 / 箭矢 / 选职 / 14 卡动态）；`test_w1_codex` **924 PASS**（60 条 9 页 / 首见 92·152 / 12 书架）；`test_c4_unlock` **260 PASS**（8 节点 / 两祭坛 / 选职门）；`test_c4_daily` **209 PASS**（4 利 4 弊 / 哈希 / 评分 / 日晷）；`test_c3_data` 116、`test_c4_systems` PASS | PASS |
+| P0-1 门禁与探针服 | `test_pack_static.py` **10 PASS / 0 FAIL**（1,453 函数扫描，R1–R4 0 违规：`damage`/`tp`/`data`/`attribute` 多目标清零）；`e2e_v4` failed-load gate 生效（`5a9eef9` 后 PASS/0）；`e2e_probe_server.py` + `rcon.py` 重建脚本 | PASS |
+| 全量离线回归 | `.tools/round-6/run_suite.py` **27/27 PASS**：`test_build`、`test_resources`、`test_stele`/`_pool`/`_ingame`/`_echo`、`test_echo_ingame`、`test_verb_texts` 2,104、`test_verb_ingame` 118、`test_confirm_ingame` 184、`test_flip_ingame` 101、`test_presence_ingame` 239、`test_word_altar_ingame` 453、`test_c3_data` 116、`test_c4_systems`、`test_c32_behavior` 296、`test_c33_ranger` 341、`test_w1_codex` 924、`test_pack_static` 10、`test_lint_corpus` 270、`test_slice` PASS、`test_e2e_b8 --final` 280、`test_e2e_v4` 离线 210 | PASS |
+| 切片 12 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.12.zip`（**1,730 条目，1,852,070 B**，sha256 `5a1d45be371d42b85e2d6f96ce1e2937c0e5dac2455514e7b2c28f8c1b5054de`）；`test_slice.py` PASS（README 325 项必须串）；切片 1–11 zip 未被改动 | PASS |
+| 实机：`e2e_v4` / b4 / b5 | `e2e_v4` **2/2 覆盖 PASS**（`5a9eef9` 后：attempt1 event→goal 78.2 s；attempt2 shop→defeat_boss 68.9 s，覆盖满足但首领战败北；failed_load PASS/0）；`e2e_b4` **89/0**、`e2e_b5` **105/0**；b8 647 / b9 48 / b10 89 沿用未重跑 | PASS（覆盖）/ 通关部分未验 |
+| 实机：P3 通关 / 三幕 / C2 九区 / 游侠·图鉴·祭坛·每日·选职 | 未跑：P3 全流程通关、三幕实机、C2 九区（`/place template`/昼夜/静水/TPS）、游侠技能与选职石台、图鉴书架、觉醒/契约祭坛、日晷与每日局 | **未验证** |
+| 遗留 / 未实施 | `test_e2e_b4.py --final` / `test_e2e_b5.py --final` 离线 FAIL 2 / 5（缺 b2/b3(/b4) 回归摘要；不在 CI/run_suite）；C5 美术与声场 / C6 测试计划仅设计稿；U1 幕名待决 | 未通过 / 未实施 |
+| 真人观感 / 真人流程 | 未做（游侠手感、图鉴/祭坛/每日交互、P3 体感、C2 观感、BGM 听感） | **未验证** |
+
+> 证据与复现见 [docs/versions/v4-slice.12.md](docs/versions/v4-slice.12.md)；报告 [C3-2 行为](docs/research/2026-12-29-c32-behavior.md) · [C3-3 游侠](docs/research/2026-12-29-c33-ranger.md) · [W1 图鉴](docs/research/2026-12-29-w1-codex.md) · [W2 解锁树](docs/research/2026-12-29-w2-unlock.md) · [W3 每日](docs/research/2026-12-29-w3-daily.md) · [e2e_v4 稳定性](docs/research/2026-12-29-e2e-v4-stability.md)；设计稿 [C5 美术与声场](docs/design/2026-12-29-c5-art-sound.md) · [C6 测试计划](docs/design/2026-12-29-c6-test-plan.md)。
+
 ### 验收结果（2026-12-29 · V4 世界化切片 11 · 内容层与侧栏）
 
 | 判据 | 实测 | 结论 |
@@ -207,7 +223,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
-├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + B8 裂缝回廊 + B9 存在型精英 + B10 投词祭坛 + e2e_v4 稳定性 + 切片 2–9；切片 10 的 C2 九区模板 / B10 实机验收见版本文档；切片 11 的 C3-1 内容层 / C4 侧栏 HUD / Boss 二/三阶段 / PR-0 冻结见版本文档）
+├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + B8 裂缝回廊 + B9 存在型精英 + B10 投词祭坛 + e2e_v4 稳定性 + 切片 2–9；切片 10 的 C2 九区模板 / B10 实机验收见版本文档；切片 11 的 C3-1 内容层 / C4 侧栏 HUD / Boss 二/三阶段 / PR-0 冻结、切片 12 的 C3-2 行为 / C3-3 游侠 / C4 W1–W3 / P0-1 修复见版本文档）
 ├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
@@ -262,9 +278,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 - [x] Day 3 追加：V4 切片 9 · 投词祭坛（B10：读碑掉词 + 祭坛投词改桥 / 水 / 路；33 个 `word_altar/*` 函数；离线 `test_word_altar_ingame` 452 PASS；B10 实机未验证；切片 9 已发布；见 daily/2026-12-29.md §17）
 - [x] Day 3 追加：V4 切片 10 · 九区模板（B10 实机 `e2e_b10.py` 89 PASS + 修掉成功投词后追加空手提示的顺序问题，离线 `test_word_altar_ingame` 453 PASS；卷三 C2 九区 31 模板 + 三主题 + 三幕 forceload 布局（200+44=244/256）+ `world/zones_*` 7 个入口函数，`runtime_wired=false`、实机未验证；离线 `test_gen_world` 与全量回归绿；切片 10 已发布；见 docs/versions/v4-slice.10.md）
 - [x] Day 3 追加：V4 切片 11 · 内容层与侧栏（第 9 轮 A/B/C 三线：C3-1 数据层 44 卡 / 20 遗物 / 20 事件 / 10 契约 / 8 词缀 / 游侠数据与 5 技能 + 静态生效；C4 侧栏 HUD 14 行 + C4 公共注册；C3 Boss 二阶段 65% + 三阶段机制；第 8 轮 PR-0 冻结：卡池按 class 过滤 + lint 专名白名单 74 项 / 新分类；离线 `test_c3_data` 127 PASS、`test_c4_systems` PASS、`test_lint_corpus` 267 PASS；**C3-1 动态项 / HUD / Boss P3 实机未验证**；切片 11 已发布；见 docs/versions/v4-slice.11.md）
+- [x] Day 3 追加：V4 切片 12 · 内容与成长（第 10 轮五线：C3-2 行为层 33 行为 / 8 词缀 / 10 契约全部生效；C3-3 游侠可玩闭环 + 选职入口；C4-W1 图鉴 60 条 9 页；W2 解锁树 8 节点 + 觉醒/契约祭坛；W3 每日深渊 + 日晷；P0-1 多目标 `damage`/`tp` 修复 + failed-load 门禁 + `test_pack_static` + 探针服重建脚本；C5/C6 设计稿；离线 27/27 PASS、`e2e_v4` 2/2 覆盖 PASS、b4 89/0、b5 105/0；**P3 通关 / 三幕 / C2 / 游侠·图鉴·祭坛·每日实机未验**；切片 12 已发布；见 docs/versions/v4-slice.12.md）
 - [x] Day 3 追加：`e2e_v4` 自动通关稳定性（探针服重建 + 事件名悬挂 / 苹果保底 / Boss 压上输出 + 3+3 轮实机：基线 3/3 轮 6/6 通关 → 改动后 3/3 轮 7/7 通关、事件 3/3 智能；均轮 258.9s 未提速；B10 合入后复跑 2/2 通关，覆盖事件 + 商店，144.6 s / 72.9 s；见 daily/2026-12-29.md §17）
-- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 14 行观感（含本局/秘卷/碑词/契约/每日/图鉴/里侧）、BGM 听感、B1 18 条双读法人工抽样；真人右键祭坛 / 读碑掉词 / 桥·水·路观感；B9 点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支；C2 九区 31 模板/三主题观感与三幕实机走通；游侠技能手感与契约体验、Boss P3 落点/增援战斗体感
-- [ ] V4 后续：卷三「九室与游侠」（C0/C1 设计稿已交付并拍板，C2 九区模板离线就绪；C3-1 内容层数据与静态效果、C4 侧栏 HUD、Boss 二/三阶段已入切片 11；**C3-2/C3-3 动态技能与契约、C4 W1–W3、选职入口、C5/C6 待续**）；B10 投词祭坛实机 E2E 已补 89 PASS（B8 实机 647 PASS）
+- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 14 行观感（含本局/秘卷/碑词/契约/每日/图鉴/里侧）、BGM 听感、B1 18 条双读法人工抽样；真人右键祭坛 / 读碑掉词 / 桥·水·路观感；B9 点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支；C2 九区 31 模板/三主题观感与三幕实机走通；游侠 4 技能/猎印/箭矢手感、图鉴书架与页面、觉醒/契约祭坛与选职石台右键、日晷与每日局、游侠技能手感与契约体验、Boss P3 落点/增援战斗体感与通关
+- [ ] V4 后续：卷三「九室与游侠」（C0/C1 设计稿已交付并拍板，C2 九区模板离线就绪；C3-1 内容层数据与静态效果、C4 侧栏 HUD、Boss 二/三阶段已入切片 11；**C3-2/C3-3 行为/游侠、C4 W1–W3、选职入口已入切片 12；C5 美术与声场、C6 测试计划已出设计稿待实施；P3 通关 / 三幕实机 / 真人验收待续**）；B10 投词祭坛实机 E2E 已补 89 PASS（B8 实机 647 PASS）
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
@@ -277,6 +294,14 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
+| [2026-12-29-c32-behavior.md](docs/research/2026-12-29-c32-behavior.md) | 卷三 C3-2 行为层 / 词缀 / 契约：33 行为（`beh/*` 64 函数）挂 21 种敌人、`ab_beat` 节拍、8 词缀（+分裂/荆棘）入精英池、10 条契约全部生效；未验证项 | 分线实测（`test_c32_behavior` 296 PASS、`test_c3_data` 116）；实机未逐条验 |
+| [2026-12-29-c33-ranger.md](docs/research/2026-12-29-c33-ranger.md) | 卷三 C3-3 游侠可玩闭环：4 主动技能 + 4 冷却槽、`ab_shot`/`ab_bolt`、猎印、箭矢经济、14 卡与 6 遗物动态、选职石台与 `ab_unlock_3`；未实机项 | 分线实测（`test_c33_ranger` 341 PASS）；游侠未实机验收 |
+| [2026-12-29-w1-codex.md](docs/research/2026-12-29-w1-codex.md) | C4-W1 图鉴：60 条 9 页（21/9/20/7/3）、首见即记 92 印记（N5 后 152）、6 持久字段、12 处书架入口与清场钩子 | 分线实测（`test_w1_codex` 924 PASS）；实机未验 |
+| [2026-12-29-w2-unlock.md](docs/research/2026-12-29-w2-unlock.md) | C4-W2 解锁树 / 觉醒祭坛 / 契约祭坛 / 选职入口：8 节点 500 印记、前置与门槛、`ab_contract_pick`、坐标避让、未验证项 | 分线实测（`test_c4_unlock` 260 PASS）；实机未验 |
+| [2026-12-29-w3-daily.md](docs/research/2026-12-29-w3-daily.md) | C4-W3 每日深渊 / 日晷：4 利 4 弊按日期哈希、首胜 +5/+8、评分公式、`ab_daily` 流程、`validate_daily` 与 7 组冻结样例 | 分线实测（`test_c4_daily` 209 PASS）；实机未验 |
+| [2026-12-29-e2e-v4-stability.md](docs/research/2026-12-29-e2e-v4-stability.md) | e2e_v4 稳定性与 P0-1：`Failed to load function` 12 条 → 多目标 `damage`/`tp` 修复、failed-load 门禁、`test_pack_static`、探针服重建脚本（`e2e_probe_server.py` / `rcon.py`）、实机复跑记录 | 主代理实测（`e2e_v4` 2/2 覆盖 PASS、b4 89/0、b5 105/0）；P3 通关未验 |
+| [2026-12-29-c5-art-sound.md](docs/design/2026-12-29-c5-art-sound.md) | C5 美术与声场设计稿：9 BGM / 20 SFX / 72 图标 / 40 贴图 + 44 模型、字体与资源包边界、N8 留声机与隐藏 BGM | 设计稿，未实施 |
+| [2026-12-29-c6-test-plan.md](docs/design/2026-12-29-c6-test-plan.md) | C6 测试计划设计稿：G0–G6 判据、L1–L5 证据层级、E01–E20 实机覆盖矩阵、P0-1..P0-5、`tests/evidence/c6/` 规划 | 设计稿，未开始（P0-1 已部分落地） |
 | [2026-12-29-c31-data-report.md](docs/research/2026-12-29-c31-data-report.md) | 卷三 C3-1 数据层：秘卷 44 / 遗物 20 / 奇遇 20 / 契约 10 / 词缀 8 / 游侠数据与 5 技能；`validate_c3_data`、静态生效、1.20.1 治疗归一化、事件链与 acts；未实装清单 | 分线实测（`test_c3_data` 127 PASS、`test_lint_corpus` 267 PASS）；动态项与实机未验 |
 | [2026-12-29-w4-hud-report.md](docs/research/2026-12-29-w4-hud-report.md) | C4 W4 侧栏 HUD 14 行 + C4 公共注册：14 行/15 函数/假名 752、7 本局状态 + 13 持久字段 + 2 `#daily` + 4 个待接线 trigger、数据源与未验证项 | 分线实测离线（`test_c4_systems` PASS）；实机与观感未验 |
 | [2026-12-29-boss-p3-report.md](docs/research/2026-12-29-boss-p3-report.md) | 卷三 C3 Boss 二/三阶段：196 狂暴 65% + P3 35%；101 落石 / 201 火柱 / 301 落碑；`ab_beat` + `ab_p3add`；未验证项 | 分线实测离线（`test_build` PASS）；实机未验 |
