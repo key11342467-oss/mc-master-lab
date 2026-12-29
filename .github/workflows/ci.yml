@@ -94,10 +94,19 @@ jobs:
           python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.12.zip
           python projects/bounty-abyss/tests/test_slice.py
 
-      - name: E2E offline evidence + driver tests (b8 final, e2e_v4 offline)
+      - name: E2E offline evidence (b8 final)
+        run: python projects/bounty-abyss/tests/test_e2e_b8.py --final
+
+      - name: e2e_v4 offline (bot + driver, no Java/server)
         run: |
-          python projects/bounty-abyss/tests/test_e2e_b8.py --final
-          python projects/bounty-abyss/tests/test_e2e_v4.py
+          set +e
+          python projects/bounty-abyss/tests/test_e2e_v4.py > e2e_v4-offline.log 2>&1
+          rc=$?
+          cat e2e_v4-offline.log
+          if [ $rc -ne 0 ]; then
+            grep -E '\[FAIL\]|RESULT|Traceback|Error' e2e_v4-offline.log | head -12 | while IFS= read -r line; do echo "::error::e2e_v4: ${line}"; done
+            exit $rc
+          fi
 
 # 说明：
 # - 这里只跑不需要 Minecraft 服务端的离线检查；实机 E2E 需要 Fabric 1.20.1 + Carpet + RCON + Java 17。

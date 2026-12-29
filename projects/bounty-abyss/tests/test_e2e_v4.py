@@ -751,6 +751,28 @@ def main() -> int:
           "driver 以 evaluate_result 合并 coverage 与 failed-load 门禁并在证据中给出 OVERALL")
 
     # =========================================================================================
+    # CI 上没有探针服/Java/世界目录：为环境门禁测试造一个最小"假环境"，断言不依赖本机真实路径
+    _env_tmp = tempfile.TemporaryDirectory(prefix="e2e_v4_env_")
+    _TMP = Path(_env_tmp.name)
+    (_TMP / "probe" / "bounty-demo-v3-world-20261228").mkdir(parents=True)
+    (_TMP / "probe" / "server.properties").write_text("level-name=bounty-demo-v3-world-20261228\n", encoding="utf-8")
+    (_TMP / "probe" / "fabric-server-launch.jar").write_bytes(b"fake")
+    (_TMP / "pack").mkdir()
+    (_TMP / "pack" / "pack.mcmeta").write_text("{}", encoding="utf-8")
+    (_TMP / "game.json").write_text("{}", encoding="utf-8")
+    (_TMP / "BountyAbyssResources.zip").write_bytes(b"fake")
+    (_TMP / "m1_playthrough.mjs").write_text("// fake bot\n", encoding="utf-8")
+    (_TMP / "java.exe").write_bytes(b"")
+    (_TMP / "node.exe").write_bytes(b"")
+    orig_env = (e2e.SERVER_DIR, e2e.PACK_DIR, e2e.GAME_JSON, e2e.RESOURCEPACK_ZIP, e2e.JAVA, e2e.NODE, e2e.BOT_SCRIPT)
+    e2e.SERVER_DIR = _TMP / "probe"
+    e2e.PACK_DIR = _TMP / "pack"
+    e2e.GAME_JSON = _TMP / "game.json"
+    e2e.RESOURCEPACK_ZIP = _TMP / "BountyAbyssResources.zip"
+    e2e.JAVA = str(_TMP / "java.exe")
+    e2e.NODE = str(_TMP / "node.exe")
+    e2e.BOT_SCRIPT = _TMP / "m1_playthrough.mjs"
+
     section("8. Environment checks (injected ports/java lists; no real processes touched)")
     orig_port, orig_java, orig_java_path, orig_bot_path = e2e.port_open, e2e.list_java_processes, e2e.JAVA, e2e.BOT_SCRIPT
 
@@ -883,6 +905,9 @@ def main() -> int:
     out = (r.stdout or "") + (r.stderr or "")
     miss = [t for t in ["--once", "--attempts", "--route-prefer", "--no-assist", "--dry-check", "--allow-other-java", "--shop-buy", "E2E_V4_SKIP_ENV"] if t not in out]
     check(r.returncode == 0 and not miss, "e2e_v4.py --help 列出关键参数" + (f" 缺: {miss}" if miss else ""))
+
+    e2e.SERVER_DIR, e2e.PACK_DIR, e2e.GAME_JSON, e2e.RESOURCEPACK_ZIP, e2e.JAVA, e2e.NODE, e2e.BOT_SCRIPT = orig_env
+    _env_tmp.cleanup()
 
     # =========================================================================================
     section("10. Deliverables: evidence dir / report / no forbidden edits by this test")
