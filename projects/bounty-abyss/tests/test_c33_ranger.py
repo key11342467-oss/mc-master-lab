@@ -710,15 +710,15 @@ def main() -> int:
     check(rep["ok"], f"lint：lint_corpus 全绿（problems={rep['counts']['problems']}）")
     check(rep["counts"]["violations"] == 0 and rep["counts"]["unclassified"] == 0,
           "lint：0 违规 / 0 未分类")
-    check(rep["counts"]["pack_files"] == 1189, f"lint：pack 函数 1189（实际 {rep['counts']['pack_files']}）")
-    check(rep["counts"]["pack_components"] == 1615,
-          f"lint：pack 文本组件 1615（实际 {rep['counts']['pack_components']}）")
-    check(rep["counts"]["texts"] == 1256, f"lint：语料 1256 条（实际 {rep['counts']['texts']}）")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1189,
-          "计数：1189 函数")
+    check(rep["counts"]["pack_files"] == 1271, f"lint：pack 函数 1271（实际 {rep['counts']['pack_files']}）")
+    check(rep["counts"]["pack_components"] == 1719,
+          f"lint：pack 文本组件 1719（实际 {rep['counts']['pack_components']}）")
+    check(rep["counts"]["texts"] == 1376, f"lint：语料 1376 条（实际 {rep['counts']['texts']}）")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1271,
+          "计数：1271 函数")
     check(len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 159,
           "计数：159 谓词")
-    check(len(FILES) == 1402, "计数：1402 文件（+64 函数 + 2 进度）")
+    check(len(FILES) == 1485, "计数：1485 文件（1336 + C3-3 64 + C4 W1 82 + 2 进度）")
     check("data/abyss/functions/skill/use/2.mcfunction" in FILES
           and "data/abyss/functions/skill/use/5.mcfunction" in FILES,
           "文件：skill/use/2..5 在包内")

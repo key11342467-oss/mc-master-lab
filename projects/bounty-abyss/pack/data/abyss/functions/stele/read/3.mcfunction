@@ -1,4 +1,6 @@
 # 读第 3 碑（/trigger ab_read set 3 或右键第 3 座碑身）
+execute unless entity @s[tag=ab_sread_3] run scoreboard players add @s ab_stele_read 1
+execute unless entity @s[tag=ab_sread_3] run tag @s add ab_sread_3
 scoreboard players set #st_read ab_stele 0
 execute if score #st3 ab_stele matches 1.. run scoreboard players operation #st_read ab_stele = #st3 ab_stele
 execute if score #st_read ab_stele matches 0 run tellraw @s [{"text":"（第 3 块碑还空着。）","color":"gray"}]

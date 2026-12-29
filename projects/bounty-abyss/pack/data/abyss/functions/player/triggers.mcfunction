@@ -17,6 +17,15 @@ execute if score @s ab_word matches 1..9 run function abyss:confirm/save
 execute if score @s ab_word matches 10.. run function abyss:confirm/bad
 execute if score @s ab_soothe matches 1.. run function abyss:presence/soothe
 execute if score @s ab_altar matches 1.. run function abyss:word_altar/offer
+execute if score @s ab_codex matches 1 run function abyss:codex/page/1
+execute if score @s ab_codex matches 2 run function abyss:codex/page/2
+execute if score @s ab_codex matches 3 run function abyss:codex/page/3
+execute if score @s ab_codex matches 4 run function abyss:codex/page/4
+execute if score @s ab_codex matches 5 run function abyss:codex/page/5
+execute if score @s ab_codex matches 6 run function abyss:codex/page/6
+execute if score @s ab_codex matches 7 run function abyss:codex/page/7
+execute if score @s ab_codex matches 8 run function abyss:codex/page/8
+execute if score @s ab_codex matches 9 run function abyss:codex/page/9
 execute if score @s ab_skill matches 1 if score #run ab_class matches 2 if score #run ab_phase matches 1 run function abyss:skill/use/5
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0

@@ -9223,5 +9223,543 @@
         "act_hp_loss": 2
       }
     }
-  ]
+  ],
+  "codex": {
+    "cap": 60,
+    "category_order": [
+      "enemy",
+      "zone",
+      "relic",
+      "boss",
+      "event"
+    ],
+    "page_groups": [
+      {
+        "cats": [
+          "enemy",
+          "zone"
+        ],
+        "per_page": 8
+      },
+      {
+        "cats": [
+          "relic"
+        ],
+        "per_page": 8
+      },
+      {
+        "cats": [
+          "boss"
+        ]
+      },
+      {
+        "cats": [
+          "event"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "key": "z_rust",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "锈迹爬满旧甲，步子拖沓却不肯停下。",
+        "source": "叠墙聚落",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "sk_rust",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "躲在矮墙后，隔空搭箭的锈铁哨兵。",
+        "source": "叠墙聚落",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "sp_rust",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "毒牙含绿汁，伏在沟口，专挑落单者。",
+        "source": "叠墙聚落",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "z_elite1",
+        "cat": "enemy",
+        "kind": "elite",
+        "desc": "披重甲、饮狂怒，巨斧落下时地面发颤。",
+        "source": "叠墙聚落",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "h_rust",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "干缩的皮囊里只剩沙土，仍会挥斧。",
+        "source": "叠墙聚落",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "b_ember",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "一团悬空的余烬，靠近便灼人。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "sk_stray",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "白衣枯影，箭尾带着火星。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "ws_ember",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "炭化铠甲里燃着暗红的光，步履沉稳。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "ws_elite2",
+        "cat": "enemy",
+        "kind": "elite",
+        "desc": "铜盾加身，咒纹护体，越战越快。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "mag_ember",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "跳动的熔岩团，裂开时溅出火屑。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "vin_ember",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "铁斧拖地，追着逃散的人影不放。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "pb_abyss",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "披金甲的庞然大物，一斧能劈开石阶。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "witch_abyss",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "在暗处掷出药水，替同伴续上气息。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "phantom_abyss",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "贴着穹顶滑翔的黑影，专扑落单的旅人。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "h_abyss",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "黑甲沉步，长斧横在门洞前。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "rav_elite3",
+        "cat": "enemy",
+        "kind": "elite",
+        "desc": "巨躯披甲，能撞塌半堵残墙。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "ws_abyss",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "提剑巡逻的夜影，剑锋泛着冷光。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "b_abyss",
+        "cat": "enemy",
+        "kind": "normal",
+        "desc": "浮动的蓝焰团，喷吐灼热的火息。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "z_elite1b",
+        "cat": "enemy",
+        "kind": "elite",
+        "desc": "快若疾风的行刑者，伤口很快合拢。",
+        "source": "叠墙聚落",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "ws_elite2b",
+        "cat": "enemy",
+        "kind": "elite",
+        "desc": "厚甲覆身，越打越狂，破绽只在背后。",
+        "source": "肋穹厅堂",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "rav_elite3b",
+        "cat": "enemy",
+        "kind": "elite",
+        "desc": "迅捷的巨兽，撕开缺口后还能自愈。",
+        "source": "白地碑林",
+        "glyph": "☠",
+        "r": 175
+      },
+      {
+        "key": "zone_a1s1",
+        "cat": "zone",
+        "desc": "石阶沿墙叠起，窗里漏出暖黄灯火。",
+        "source": "叠墙聚落",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a1s2",
+        "cat": "zone",
+        "desc": "低顶岔道交错，红灯在拐角忽明忽暗。",
+        "source": "叠墙聚落",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a1s3",
+        "cat": "zone",
+        "desc": "四层回廊围着一口天井，木桥高低错落。",
+        "source": "叠墙聚落",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a2s1",
+        "cat": "zone",
+        "desc": "十六格高的长厅，柱列把天光切成细条。",
+        "source": "肋穹厅堂",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a2s2",
+        "cat": "zone",
+        "desc": "圆墙无角，穹顶漏下的光斑落满八壁龛。",
+        "source": "肋穹厅堂",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a2s3",
+        "cat": "zone",
+        "desc": "下沉的层叠石阶，四角地道通向暗处。",
+        "source": "肋穹厅堂",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a3s1",
+        "cat": "zone",
+        "desc": "开顶的白壳平原，裂缝纵横，浅沟无声。",
+        "source": "白地碑林",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a3s2",
+        "cat": "zone",
+        "desc": "枯树朝同一侧弯折，枝拱搭成窄径。",
+        "source": "白地碑林",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "zone_a3s3",
+        "cat": "zone",
+        "desc": "四池静水被石堤切开，半块残碑没入水中。",
+        "source": "白地碑林",
+        "glyph": "▦",
+        "r": 200
+      },
+      {
+        "key": "blood_stone",
+        "cat": "relic",
+        "desc": "每波肃清后，回复 4 点生命。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "gold_magnet",
+        "cat": "relic",
+        "desc": "每波肃清额外攒下 3 枚金。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "echo_bell",
+        "cat": "relic",
+        "desc": "铃响之后，绝技早 10 息转好。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "war_banner",
+        "cat": "relic",
+        "desc": "残旗一展，气力常驻一阶。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "giant_heart",
+        "cat": "relic",
+        "desc": "炉芯常燃，生命上限多 4 点。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "merchant_seal",
+        "cat": "relic",
+        "desc": "踏入新的一幕，多领 6 枚金。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "lucky_coin",
+        "cat": "relic",
+        "desc": "重选牌面时少付 2 枚金。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "hunter_totem",
+        "cat": "relic",
+        "desc": "每放倒 8 个对手，回复 4 点生命。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "string_box",
+        "cat": "relic",
+        "desc": "每波开场得 3 支箭与 1 枚金。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "hunt_bag",
+        "cat": "relic",
+        "desc": "每放倒 6 个对手得 1 金；游侠另得 2 箭。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "whetstone",
+        "cat": "relic",
+        "desc": "磨利之后，余震与箭技伤害 +1。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "wind_chime",
+        "cat": "relic",
+        "desc": "风过铃响，所有绝技早 8 息转好。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "eagle_feather",
+        "cat": "relic",
+        "desc": "猎印多留 2 秒；对印之靶，箭技伤害 +1。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "bronze_whistle",
+        "cat": "relic",
+        "desc": "每波肃清时若生命不过半，额外回复 8 点。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "bronze_string_box",
+        "cat": "relic",
+        "desc": "每波开场得 2 支箭与 2 枚金。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "mark_nail",
+        "cat": "relic",
+        "desc": "猎印多留 3 秒；对印之靶，箭技伤害 +2。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "gale_box",
+        "cat": "relic",
+        "desc": "每放倒4个对手得1金；游侠另得2箭；缺箭补到8。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "night_lamp",
+        "cat": "relic",
+        "desc": "入夜得8点护盾；三阶得速度I 8秒与4点护盾。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "bounty_fragment",
+        "cat": "relic",
+        "desc": "每幕终战得2枚印记；终战开场回复4点生命。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "backup_string",
+        "cat": "relic",
+        "desc": "每幕开头得 6 支箭与 1 枚金。",
+        "source": "通用",
+        "glyph": "✧",
+        "r": 200
+      },
+      {
+        "key": "ravager_warlord",
+        "cat": "boss",
+        "desc": "锈铁斗场之主，怒则召来行刑队，井口落土。",
+        "source": "叠墙聚落",
+        "glyph": "❖",
+        "r": 215
+      },
+      {
+        "key": "blaze_king",
+        "cat": "boss",
+        "desc": "余烬回廊之主，铜环发亮时四角落火。",
+        "source": "肋穹厅堂",
+        "glyph": "❖",
+        "r": 215
+      },
+      {
+        "key": "abyss_lord",
+        "cat": "boss",
+        "desc": "永夜王座之主，四池起纹，碑影随声而落。",
+        "source": "白地碑林",
+        "glyph": "❖",
+        "r": 215
+      },
+      {
+        "key": "blood_spring",
+        "cat": "event",
+        "desc": "林间一眼猩红泉水，雾气里混着铁锈味。",
+        "source": "通用",
+        "glyph": "◈",
+        "r": 175
+      },
+      {
+        "key": "bounty_note",
+        "cat": "event",
+        "desc": "墙上钉着一张没撕净的告示，字迹潦草。",
+        "source": "通用",
+        "glyph": "◈",
+        "r": 175
+      },
+      {
+        "key": "stone_tablet",
+        "cat": "event",
+        "desc": "半埋的黑碑上，古字在石面慢慢游走。",
+        "source": "通用",
+        "glyph": "◈",
+        "r": 175
+      },
+      {
+        "key": "abyss_echo",
+        "cat": "event",
+        "desc": "岩壁间传来低语，一声声唤着来客。",
+        "source": "通用",
+        "glyph": "◈",
+        "r": 175
+      },
+      {
+        "key": "well_knot",
+        "cat": "event",
+        "desc": "井沿绕着三圈新绳，绳头垂进凉水里。",
+        "source": "叠墙聚落",
+        "glyph": "◈",
+        "r": 175
+      },
+      {
+        "key": "untended_lamp",
+        "cat": "event",
+        "desc": "岔口石台搁着一盏亮灯，灯下压着折纸。",
+        "source": "通用",
+        "glyph": "◈",
+        "r": 175
+      },
+      {
+        "key": "pool_boat",
+        "cat": "event",
+        "desc": "静水边系着一条空舟，缆绳松了半扣。",
+        "source": "白地碑林",
+        "glyph": "◈",
+        "r": 175
+      }
+    ]
+  }
 }

@@ -469,7 +469,7 @@ def validate_config(game: dict) -> None:
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
                 "relics", "routes", "events", "shop", "stele", "echo", "verb", "confirm", "flip",
-                "presence", "word_altar"):
+                "presence", "word_altar", "codex"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -820,6 +820,7 @@ def validate_v3(game: dict) -> None:
     for problem in gen_world.validate_world_config(world):
         _require(False, f"world: {problem}")
     validate_c3_data(game)
+    validate_codex(game)
 
 
 # --------------------------------------------------------------------------- C3-1 data layer
@@ -1111,6 +1112,264 @@ def validate_c3_data(game: dict) -> None:
             _require(aid in affixes, f"bestiary {key} references unknown affix {aid}")
     events_regular = [e for e in events if not e.get("chain_only")]
     _require(len(events_regular) == 17, "regular event pool must be 17 (12 legacy + 5 C3 heads/singles)")
+
+
+# --------------------------------------------------------------------------- C4 W1 codex
+
+CODEX_CATEGORIES = ("enemy", "zone", "relic", "boss", "event")
+CODEX_CAT_CODES = {"enemy": "e", "zone": "z", "boss": "b", "relic": "r", "event": "v"}
+CODEX_CAT_COUNTS = {"enemy": 21, "zone": 9, "relic": 20, "boss": 3, "event": 7}
+CODEX_CAT_OBJECTIVES = {
+    "enemy": "ab_codex_e", "zone": "ab_codex_z", "boss": "ab_codex_b",
+    "relic": "ab_codex_r", "event": "ab_codex_v",
+}
+CODEX_CAT_HINTS = {
+    "enemy": "清空其所在房间", "zone": "首次抵达", "boss": "击败首领",
+    "relic": "获得", "event": "首次经历",
+}
+CODEX_CAT_COLORS = {
+    "enemy": "red", "zone": "gold", "boss": "light_red", "relic": "light_purple", "event": "aqua",
+}
+CODEX_ELITE_KEYS = ("z_elite1", "ws_elite2", "rav_elite3", "z_elite1b", "ws_elite2b", "rav_elite3b")
+CODEX_EVENT_KEYS = ("blood_spring", "bounty_note", "stone_tablet", "abyss_echo",
+                    "well_knot", "untended_lamp", "pool_boat")
+# 主阶段 1/2/3 ↔ C2 三区桶 A/B/C 的房间（与 spawn/a{act}s{stage} 的 wave_room 一致：combat_a / combat_b / boss）
+CODEX_MAIN_STAGE_ROOMS = {1: "combat_a", 2: "combat_b", 3: "boss"}
+CODEX_PAGE_COUNTS = (8, 8, 8, 6, 8, 8, 4, 3, 7)
+CODEX_PAGE_SIZE_DEFAULT = 8
+CODEX_MAX_DESC = 24
+CODEX_CAP = 60
+CODEX_MARK_TOTAL = 92
+CODEX_INTERACTION_TAG = "ab_codex_int"
+CODEX_INTERACTION_POS = (1862.0, 252.0, 2103.0)
+CODEX_INTERACTION_SIZE = (1.0, 1.0)
+CODEX_ADVANCEMENT = "abyss:codex_open"
+
+
+def codex_zone_keys(game: dict) -> list[str]:
+    return [f"zone_a{a}s{s}" for a in range(1, game["max_acts"] + 1)
+            for s in range(1, game["stages_per_act"] + 1)]
+
+
+def codex_zone_info(act: int, stage: int) -> tuple[str, str, str, str]:
+    """(C2 zone_key, C1 区名, C2 theme 名, 主阶段房间) for zone_a{act}s{stage}."""
+    room = CODEX_MAIN_STAGE_ROOMS[stage]
+    bucket = gen_world.ZONE_ROOM_ZONE[room]
+    zone_key, zone_name, _size = gen_world.ZONE_ZONE_INFO[act][bucket]
+    return zone_key, zone_name, gen_world.ZONE_ACT_NAMES[act], room
+
+
+def codex_zone_name(key: str) -> str:
+    m = re.fullmatch(r"zone_a(\d+)s(\d+)", key)
+    if not m:
+        raise ConfigError(f"bad codex zone key: {key}")
+    return codex_zone_info(int(m.group(1)), int(m.group(2)))[1]
+
+
+def codex_entry_cat_code(entry: dict) -> str:
+    return CODEX_CAT_CODES[entry["cat"]]
+
+
+def codex_entry_tag(entry: dict) -> str:
+    return f"ab_cx_{codex_entry_cat_code(entry)}_{entry['key']}"
+
+
+def codex_entry_fn(entry: dict) -> str:
+    return f"codex/entry/{codex_entry_cat_code(entry)}_{entry['key']}"
+
+
+def codex_entry_base(entry: dict) -> int:
+    if entry["cat"] == "enemy":
+        return 2 if entry.get("kind") == "elite" else 1
+    return {"zone": 1, "boss": 3, "relic": 2, "event": 1}[entry["cat"]]
+
+
+def codex_entry_name(entry: dict, game: dict) -> str:
+    cat, key = entry["cat"], entry["key"]
+    if cat == "zone":
+        return codex_zone_name(key)
+    if cat == "enemy":
+        return game["bestiary"][key]["name"]
+    if cat == "boss":
+        return next(b["name"] for b in game["bosses"] if b["key"] == key)
+    if cat == "relic":
+        return next(r["name"] for r in game["relics"] if r["key"] == key)
+    if cat == "event":
+        return next(e["name"] for e in game["events"] if e["key"] == key)
+    raise ConfigError(f"unknown codex category: {cat}")
+
+
+def codex_pages(game: dict) -> list[list[dict]]:
+    """Derive the 9 chat pages from codex.page_groups (group cats in category_order)."""
+    codex = game["codex"]
+    entries = codex["entries"]
+    pages: list[list[dict]] = []
+    for group in codex.get("page_groups", []):
+        cats = list(group.get("cats") or [])
+        per = int(group.get("per_page", CODEX_PAGE_SIZE_DEFAULT))
+        rows: list[dict] = []
+        for cat in codex.get("category_order", []):
+            if cat in cats:
+                rows.extend(e for e in entries if e["cat"] == cat)
+        for i in range(0, len(rows), per):
+            pages.append(rows[i:i + per])
+    return pages
+
+
+def codex_stage_enemy_keys(game: dict, act_id: int, stage_key: str) -> list[str]:
+    """Roster for a main stage (same source tables as spawn/a{act}s{stage})."""
+    act = next(a for a in game["acts"] if a["id"] == act_id)
+    keys: list[str] = []
+    if str(stage_key) == "3":
+        for boss in game["bosses"]:
+            if boss["act"] != act_id:
+                continue
+            if boss["key"] not in keys:
+                keys.append(boss["key"])
+            groups = list(boss.get("initial_adds", []))
+            groups += list(boss.get("enrage", {}).get("adds", []))
+            p3 = boss.get("p3", {})
+            groups += list(p3.get("initial_adds", [])) + list(p3.get("adds", []))
+            for group in groups:
+                if group["enemy"] not in keys:
+                    keys.append(group["enemy"])
+        return keys
+    stage = act["stages"][str(stage_key)]
+    for variant in stage_variants(stage):
+        for group in variant.get("spawns", []):
+            if group["enemy"] not in keys:
+                keys.append(group["enemy"])
+    return keys
+
+
+def codex_route_enemy_keys(game: dict, node_id: int) -> list[str]:
+    node = next(n for n in game["routes"]["nodes"] if n["id"] == node_id)
+    keys: list[str] = []
+    for act in range(1, game["max_acts"] + 1):
+        for group in node.get("waves", {}).get(str(act), []):
+            if group["enemy"] not in keys:
+                keys.append(group["enemy"])
+    return keys
+
+
+def codex_room_rosters(game: dict) -> dict[str, list[str]]:
+    """All codex room rosters: 9 main stages + route_fight/route_elite/rift (enemy keys)."""
+    rosters: dict[str, list[str]] = {}
+    for act in range(1, game["max_acts"] + 1):
+        for stage in range(1, game["stages_per_act"] + 1):
+            rosters[f"a{act}s{stage}"] = codex_stage_enemy_keys(game, act, str(stage))
+    rosters["route_fight"] = codex_route_enemy_keys(game, 1)
+    rosters["route_elite"] = codex_route_enemy_keys(game, 2)
+    rift: list[str] = []
+    for key in rosters["route_fight"] + rosters["route_elite"]:
+        if key not in rift:
+            rift.append(key)
+    rosters["rift"] = rift
+    return rosters
+
+
+def validate_codex(game: dict) -> None:
+    """C4 W1 图鉴数据校验：60 条 / 五类 21/9/20/3/7 / key 不重 / 来源块存在 /
+    9 页覆盖 60 / elite 恰 6 / zone 9 条与九区一一对应 / cap 不超 / 首见 92 / 21 敌全覆盖。"""
+    _require("codex" in game and isinstance(game["codex"], dict), "game.json missing codex block")
+    codex = game["codex"]
+    _require(_is_int(codex.get("cap")) and codex["cap"] == CODEX_CAP, f"codex.cap must be {CODEX_CAP}")
+    _require(codex.get("category_order") == list(CODEX_CATEGORIES),
+             "codex.category_order must be enemy/zone/relic/boss/event")
+    entries = codex.get("entries")
+    _require(isinstance(entries, list) and len(entries) == CODEX_CAP,
+             f"codex.entries must contain {CODEX_CAP} entries (got {len(entries) if isinstance(entries, list) else '?'})")
+    _require(len(entries) <= codex["cap"], "codex entries exceed cap")
+    keys = [e.get("key") for e in entries if isinstance(e, dict)]
+    _require(len(keys) == len(entries) and len(keys) == len(set(keys)), "duplicate or malformed codex keys")
+    for e in entries:
+        _require(isinstance(e, dict), "codex entry must be an object")
+        for field in ("key", "cat", "desc", "source", "glyph", "r"):
+            _require(field in e, f"codex entry {e.get('key')} missing {field}")
+        _require(isinstance(e["key"], str) and re.fullmatch(r"[a-z0-9_]+", e["key"]) is not None,
+                 f"bad codex key {e['key']!r}")
+        _require(e["cat"] in CODEX_CATEGORIES, f"codex {e['key']} bad category {e['cat']!r}")
+        _require(isinstance(e["desc"], str) and 0 < len(e["desc"]) <= CODEX_MAX_DESC,
+                 f"codex {e['key']} desc must be 1..{CODEX_MAX_DESC} chars (got {len(e.get('desc', ''))})")
+        _require(isinstance(e["source"], str) and bool(e["source"]), f"codex {e['key']} needs source")
+        _require(isinstance(e["glyph"], str) and len(e["glyph"]) == 1, f"codex {e['key']} glyph must be 1 char")
+        _require(_is_int(e["r"]) and 0 <= e["r"] <= 255, f"codex {e['key']} r must be 0..255")
+        if e["cat"] == "enemy":
+            _require(e.get("kind") in ("normal", "elite"), f"codex enemy {e['key']} kind must be normal/elite")
+    counts = {cat: sum(1 for e in entries if e["cat"] == cat) for cat in CODEX_CATEGORIES}
+    _require(counts == CODEX_CAT_COUNTS,
+             f"codex category counts must be 21/9/20/3/7, got {[counts[c] for c in CODEX_CATEGORIES]}")
+    # source blocks
+    enemies = [e for e in entries if e["cat"] == "enemy"]
+    _require({e["key"] for e in enemies} == set(game["bestiary"]),
+             "codex enemy keys must match bestiary")
+    elites = [e for e in enemies if e.get("kind") == "elite"]
+    _require(len(elites) == 6 and {e["key"] for e in elites} == set(CODEX_ELITE_KEYS),
+             "codex must mark exactly the 6 elite/variant bestiary keys as kind=elite")
+    for e in enemies:
+        want = "elite" if game["bestiary"][e["key"]].get("elite") else "normal"
+        _require(e["kind"] == want, f"codex enemy {e['key']} kind must be {want}")
+    relics = [e for e in entries if e["cat"] == "relic"]
+    _require({e["key"] for e in relics} == {r["key"] for r in game["relics"]},
+             "codex relic keys must match relics")
+    bosses = [e for e in entries if e["cat"] == "boss"]
+    _require({e["key"] for e in bosses} == {b["key"] for b in game["bosses"]},
+             "codex boss keys must match bosses")
+    events = [e for e in entries if e["cat"] == "event"]
+    event_keys = {ev["key"] for ev in game["events"]}
+    _require({e["key"] for e in events} == set(CODEX_EVENT_KEYS) and set(CODEX_EVENT_KEYS) <= event_keys,
+             "codex event keys must be the 7 chosen events present in events")
+    chain_only = {ev["key"] for ev in game["events"] if ev.get("chain_only")}
+    _require(not ({e["key"] for e in events} & chain_only), "chain-only events must not enter the codex")
+    # zones: 9 entries map 1:1 to C1 nine zones / C2 zones data
+    zones = [e for e in entries if e["cat"] == "zone"]
+    want_zones = codex_zone_keys(game)
+    _require(len(want_zones) == 9 and {e["key"] for e in zones} == set(want_zones),
+             "codex zone entries must be zone_a1s1..zone_a3s3")
+    world_zones = game["world"].get("zones", {})
+    for stage in range(1, 4):
+        _require(gen_world.ZONE_ROOM_ZONE[CODEX_MAIN_STAGE_ROOMS[stage]] == "ABC"[stage - 1],
+                 f"C2 main stage {stage} must map to zone bucket {'ABC'[stage - 1]}")
+    for act in range(1, game["max_acts"] + 1):
+        for stage in range(1, game["stages_per_act"] + 1):
+            zkey = f"zone_a{act}s{stage}"
+            zone_key, _zone_name, theme_name, room = codex_zone_info(act, stage)
+            e = next(x for x in zones if x["key"] == zkey)
+            _require(e["source"] == theme_name, f"codex {zkey} source must be C2 theme {theme_name}")
+            try:
+                c2_room = world_zones["acts"][str(act)]["rooms"][room]
+            except (KeyError, TypeError):
+                raise ConfigError(f"world.zones missing act {act} room {room} for codex {zkey}") from None
+            _require(c2_room.get("zone_key") == zone_key
+                     and c2_room.get("theme_key") == gen_world.ZONE_ACT_KEYS[act],
+                     f"codex {zkey} does not match C2 zone_key/theme_key for act {act} room {room}")
+    # pages: 4 groups -> 9 pages covering 60 exactly; <=8 entries per page
+    groups = codex.get("page_groups")
+    _require(isinstance(groups, list) and len(groups) == 4, "codex.page_groups must have 4 groups")
+    seen_cats: list[str] = []
+    for g in groups:
+        _require(isinstance(g, dict) and isinstance(g.get("cats"), list) and bool(g["cats"]),
+                 "codex page group needs non-empty cats")
+        _require(all(c in CODEX_CATEGORIES for c in g["cats"]), "codex page group has unknown cat")
+        seen_cats.extend(g["cats"])
+        per = g.get("per_page", CODEX_PAGE_SIZE_DEFAULT)
+        _require(_is_int(per) and 1 <= per <= CODEX_PAGE_SIZE_DEFAULT, "codex per_page must be 1..8")
+    _require(sorted(seen_cats) == sorted(CODEX_CATEGORIES),
+             "codex page_groups must cover every cat exactly once")
+    pages = codex_pages(game)
+    _require(len(pages) == 9, f"codex must lay out 9 pages (got {len(pages)})")
+    _require(tuple(len(p) for p in pages) == CODEX_PAGE_COUNTS,
+             f"codex page sizes must be {list(CODEX_PAGE_COUNTS)}, got {[len(p) for p in pages]}")
+    flat = [e["key"] for p in pages for e in p]
+    _require(len(flat) == len(set(flat)) == len(keys) and set(flat) == set(keys),
+             "codex pages must cover all 60 entries exactly once")
+    # marks: 92 base first-seen marks
+    total = sum(codex_entry_base(e) for e in entries)
+    _require(total == CODEX_MARK_TOTAL, f"codex first-seen marks must total {CODEX_MARK_TOTAL} (got {total})")
+    # every enemy covered by at least one room roster
+    rosters = codex_room_rosters(game)
+    covered = {k for rkeys in rosters.values() for k in rkeys}
+    _require(set(game["bestiary"]) <= covered, "every bestiary enemy must appear in a codex room roster")
 
 
 def card_class(card: dict) -> int:
@@ -1893,6 +2152,10 @@ class Builder:
                 # C3-3 游侠回风：1=回风（2..4 预留，其余忽略）；仅游侠/战斗中/冷却槽 4 就绪时释放
                 trig_lines.append("execute if score @s ab_skill matches 1 if score #run ab_class matches 2 "
                                   "if score #run ab_phase matches 1 run function abyss:skill/use/5")
+            elif t == "ab_codex":
+                # C4 W1 图鉴：1..9 = 页码；0/其余忽略（任意位置可看，无阶段门）
+                for page_no in range(1, 10):
+                    trig_lines.append(f"execute if score @s ab_codex matches {page_no} run function abyss:codex/page/{page_no}")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -3103,7 +3366,13 @@ class Builder:
     def build_cleared_and_finish(self) -> None:
         p = self.pack
         # cleared
-        lines = ["# run/cleared: phase 1 and zero living enemies"]
+        lines = [
+            # C4 W1 图鉴：主阶段清场批量解锁敌+区（首行、早于 next_stage/next_act；与 spawn/a{act}s{stage} 同源）
+            *[f"execute if score #run ab_act matches {act['id']} if score #run ab_stage matches {stage_key} "
+              f"run function abyss:codex/room/a{act['id']}s{stage_key}"
+              for act in sorted(self.game["acts"], key=lambda a: a["id"]) for stage_key in ("1", "2", "3")],
+            "# run/cleared: phase 1 and zero living enemies",
+        ]
         # compute gold and marks into temps by act/stage before changing stage/act
         lines.append("scoreboard players set #gold ab_tmp 0")
         for act in self.game["acts"]:
@@ -3314,6 +3583,8 @@ class Builder:
             "title @s title " + J([text("深渊征服者", "gold", bold=True)]),
             "title @s subtitle " + J([text("三幕皆破，王座上的回响终于沉寂。", "yellow")]),
             "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1.0 1.0",
+            # C4 W1：首领图鉴兜底（正常路径由 codex/room/a{act}s3 解锁；调用方守卫防重复）
+            *self._codex_boss_fallback_lines(),
             "function abyss:finish/summary",
             "scoreboard players set #st_mode ab_stele 1",
             "function abyss:stele/carve",
@@ -3474,6 +3745,8 @@ class Builder:
             rid = relic["id"]
             p.fn(
                 f"relic/obtain/{rid}",
+                # C4 W1 图鉴：获得遗物首见（首行，调用方守卫；条目函数不做内层守卫）
+                *self._codex_relic_hook_lines(relic),
                 f"scoreboard players set #run ab_relic{rid} 1",
                 "scoreboard players add #run ab_relic_cnt 1",
                 f"scoreboard players set #run ab_last_relic {rid}",
@@ -3778,6 +4051,9 @@ class Builder:
                     text("  印记 +", "gray"), sc("#marks", "ab_tmp")),
             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
             "playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0",
+            # C4 W1 图鉴：岔路战斗/精英清场批量解锁（#run ab_node 仍为本节点；必须早于 route/complete 清 0）
+            "execute if score #run ab_node matches 1 run function abyss:codex/room/route_fight",
+            "execute if score #run ab_node matches 2 run function abyss:codex/room/route_elite",
             "function abyss:route/complete",
         ]
         p.fn("route/cleared", *cl)
@@ -3828,6 +4104,8 @@ class Builder:
         for ev in events:
             eid = ev["id"]
             ev_lines = [
+                # C4 W1 图鉴：首次展示 7 条事件之一时解锁（首行，调用方守卫；其余 13 条不挂）
+                *self._codex_event_hook_lines(ev["key"]),
                 tellraw("@s", text("【", "gold"), text(ev["name"], "gold", bold=True), text("】", "gold")),
                 tellraw("@s", text(ev["text"], "white")),
             ]
@@ -4093,6 +4371,8 @@ class Builder:
             "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2",
             "playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0",
             "scoreboard players set #run ab_rift_fight 0",
+            # C4 W1 图鉴：裂缝战斗清场批量解锁（复用 bestiary 敌种；调用方守卫条目）
+            "function abyss:codex/room/rift",
         ]
         p.fn("rift/cleared", *cl)
 
@@ -4323,6 +4603,8 @@ class Builder:
                 f'{{Tags:["{cfg["tag"]}"],width:1.0f,height:2.0f,response:1b}}')
         lines += verb_ingame.world_setup_lines(self.game)
         lines += word_altar_ingame.world_setup_lines(self.word_altar_ctx)
+        # C4 W1 图鉴书架（仅此一件套；其余三件套归 W2/W3）
+        lines += self.codex_world_setup_lines()
         p.fn("world/setup", *lines)
 
     # ----- C2: 31 zone templates / three-act staging layout / forceload inventory
@@ -5002,6 +5284,179 @@ class Builder:
                 f"advancements/{cfg['advancement']}.json",
                 class_select_advancement(cfg["tag"], f"abyss:{cfg['function']}"),
             )
+    # ----- C4 W1: codex (图鉴 60 条 / 9 页 / 首见钩子)
+
+    def codex_entry_by_key(self, cat: str, key: str) -> dict | None:
+        for entry in self.game["codex"]["entries"]:
+            if entry["cat"] == cat and entry["key"] == key:
+                return entry
+        return None
+
+    def _codex_guard_call(self, entry: dict) -> str:
+        return (f"execute unless entity @s[tag={codex_entry_tag(entry)}] "
+                f"run function abyss:{codex_entry_fn(entry)}")
+
+    def _codex_entry_lines(self, entry: dict) -> list[str]:
+        tag = codex_entry_tag(entry)
+        name = codex_entry_name(entry, self.game)
+        base = codex_entry_base(entry)
+        cat_obj = CODEX_CAT_OBJECTIVES[entry["cat"]]
+        return [
+            f"# 图鉴 {entry['cat']}/{entry['key']}：{name}（首见 +{base} 印记；N5 古碑拓片再 +1）",
+            f"tag @s add {tag}",
+            "scoreboard players add @s ab_codex_count 1",
+            f"scoreboard players add @s {cat_obj} 1",
+            f"scoreboard players add @s ab_marks {base}",
+            "# N5 古碑拓片（tag 镜像）：首见印记 +1",
+            "execute if entity @s[tag=ab_unlock_5] run scoreboard players add @s ab_marks 1",
+            tellraw("@s",
+                    text("[图鉴新条目] ", "light_purple", bold=True),
+                    text(name, "white", bold=True),
+                    text("  首见 +", "gray"), text(str(base), "white"), text(" 印记", "gray")),
+        ]
+
+    def _codex_room_lines(self, room: str, enemy_keys: list[str], zone_key: str | None = None) -> list[str]:
+        lines = [f"# 图鉴房间 {room}：清场批量解锁（与刷怪表同源；调用方守卫，条目函数无内层守卫）"]
+        for key in enemy_keys:
+            entry = self.codex_entry_by_key("enemy", key) or self.codex_entry_by_key("boss", key)
+            if entry is not None:
+                lines.append(self._codex_guard_call(entry))
+        if zone_key is not None:
+            entry = self.codex_entry_by_key("zone", zone_key)
+            if entry is not None:
+                lines.append(self._codex_guard_call(entry))
+        return lines
+
+    def _codex_header_line(self) -> str:
+        return tellraw(
+            "@s",
+            text("图鉴 ", "light_purple", bold=True),
+            sc("@s", "ab_codex_count"), text("/60 ", "white"),
+            text("· 敌 ", "gray"), sc("@s", "ab_codex_e"), text("/21 ", "white"),
+            text("· 区 ", "gray"), sc("@s", "ab_codex_z"), text("/9 ", "white"),
+            text("· 首领 ", "gray"), sc("@s", "ab_codex_b"), text("/3 ", "white"),
+            text("· 遗物 ", "gray"), sc("@s", "ab_codex_r"), text("/20 ", "white"),
+            text("· 事件 ", "gray"), sc("@s", "ab_codex_v"), text("/7", "white"),
+        )
+
+    def _codex_page_entry_lines(self, entry: dict) -> list[str]:
+        tag = codex_entry_tag(entry)
+        name = codex_entry_name(entry, self.game)
+        glyph_color = CODEX_CAT_COLORS[entry["cat"]]
+        unlocked = tellraw(
+            "@s",
+            text(entry["glyph"], glyph_color, bold=True), text(" "),
+            text(name, "white"), text(" — ", "gray"),
+            text(entry["desc"], "white"),
+            text(f" [{entry['source']}]", "dark_gray"),
+        )
+        locked = tellraw(
+            "@s",
+            text(entry["glyph"], glyph_color, bold=True), text(" "),
+            text("？？？", "dark_gray"),
+            text(f" · {entry['source']} · {CODEX_CAT_HINTS[entry['cat']]}", "gray"),
+        )
+        return [
+            f"execute if entity @s[tag={tag}] run {unlocked}",
+            f"execute unless entity @s[tag={tag}] run {locked}",
+        ]
+
+    def _codex_footer_line(self, page: int, total: int) -> str:
+        prev_page = total if page == 1 else page - 1
+        next_page = 1 if page == total else page + 1
+        return tellraw(
+            "@s",
+            click("[上一页]", "aqua", f"/trigger ab_codex set {prev_page}", f"翻到第 {prev_page} 页"),
+            text("  "),
+            text(f"{page}/{total}", "gray"),
+            text("  "),
+            click("[下一页]", "aqua", f"/trigger ab_codex set {next_page}", f"翻到第 {next_page} 页"),
+            text("  "),
+            click("[关闭]", "gray", "/trigger ab_codex set 0", "关闭图鉴"),
+        )
+
+    def _codex_boss_fallback_lines(self) -> list[str]:
+        lines = ["# C4 W1 首领图鉴兜底（正常由 codex/room/a{act}s3 解锁；调用方守卫防重复）"]
+        for entry in self.game["codex"]["entries"]:
+            if entry["cat"] == "boss":
+                lines.append(self._codex_guard_call(entry))
+        return lines
+
+    def _codex_relic_hook_lines(self, relic: dict) -> list[str]:
+        for entry in self.game["codex"]["entries"]:
+            if entry["cat"] == "relic" and entry["key"] == relic["key"]:
+                return [self._codex_guard_call(entry)]
+        raise ConfigError(f"codex missing relic entry: {relic['key']}")
+
+    def _codex_event_hook_lines(self, event_key: str) -> list[str]:
+        for entry in self.game["codex"]["entries"]:
+            if entry["cat"] == "event" and entry["key"] == event_key:
+                return [self._codex_guard_call(entry)]
+        return []
+
+    def codex_world_setup_lines(self) -> list[str]:
+        px, py, pz = CODEX_INTERACTION_POS
+        w, h = CODEX_INTERACTION_SIZE
+        return [
+            "# C4 W1 图鉴书架：旧 camp 南墙 (1862,252,2103) interaction 命中箱（右键打开图鉴，进度 abyss:codex_open）",
+            f"execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag={CODEX_INTERACTION_TAG}]",
+            f"execute in minecraft:overworld run summon minecraft:interaction {crowd(px)} {crowd(py)} {crowd(pz)} "
+            f'{{Tags:["{CODEX_INTERACTION_TAG}"],width:{crowd(w)}f,height:{crowd(h)}f,response:1b}}',
+        ]
+
+    def build_codex(self) -> None:
+        p = self.pack
+        entries = self.game["codex"]["entries"]
+        # 60 个条目函数（不做内层守卫，由调用方 unless entity @s[tag=...] 守卫）
+        for entry in entries:
+            p.fn(codex_entry_fn(entry), *self._codex_entry_lines(entry))
+        # 12 个房间函数：9 主阶段（含区条目与 a{act}s3 首领条目）+ 岔路战斗/精英 + 裂缝
+        for act in range(1, self.max_acts + 1):
+            for stage in range(1, self.stages + 1):
+                room = f"a{act}s{stage}"
+                enemy_keys = codex_stage_enemy_keys(self.game, act, str(stage))
+                p.fn(f"codex/room/{room}",
+                     *self._codex_room_lines(room, enemy_keys, zone_key=f"zone_{room}"))
+        rosters = codex_room_rosters(self.game)
+        p.fn("codex/room/route_fight", *self._codex_room_lines("route_fight", rosters["route_fight"]))
+        p.fn("codex/room/route_elite", *self._codex_room_lines("route_elite", rosters["route_elite"]))
+        p.fn("codex/room/rift", *self._codex_room_lines("rift", rosters["rift"]))
+        # 9 页聊天文本页（页头计数 + ≤8 条目×1 行 + 页脚按钮）
+        pages = codex_pages(self.game)
+        for idx, page in enumerate(pages, start=1):
+            lines = [f"# 图鉴第 {idx}/{len(pages)} 页（≤8 条 × 1 行 + 页头 + 页脚 = ≤10 行）",
+                     self._codex_header_line()]
+            for entry in page:
+                lines.extend(self._codex_page_entry_lines(entry))
+            lines.append(self._codex_footer_line(idx, len(pages)))
+            p.fn(f"codex/page/{idx}", *lines)
+        # 入口展示函数 + 可重复右键进度
+        p.fn("codex/show",
+             f"advancement revoke @s only {CODEX_ADVANCEMENT}",
+             "function abyss:codex/page/1")
+        p.data_file("advancements/codex_open.json", {
+            "criteria": {"c": {
+                "trigger": "minecraft:player_interacted_with_entity",
+                "conditions": {"entity": {
+                    "type": "minecraft:interaction",
+                    "nbt": f'{{Tags:["{CODEX_INTERACTION_TAG}"]}}',
+                }},
+            }},
+            "rewards": {"function": f"{NS}:codex/show"},
+        })
+        # 已读碑旁挂 +1（每条碑首次读取：@s ab_sread_{slot} 标识 + ab_stele_read +1；不改碑基）
+        for pos in sorted(self.game["stele"]["ring"], key=lambda p_: int(p_["slot"])):
+            slot = int(pos["slot"])
+            key = f"stele/read/{slot}"
+            body = p.functions.get(key)
+            if body is None:
+                raise ConfigError(f"codex stele hook: missing function {key}")
+            hook = [
+                f"execute unless entity @s[tag=ab_sread_{slot}] run scoreboard players add @s ab_stele_read 1",
+                f"execute unless entity @s[tag=ab_sread_{slot}] run tag @s add ab_sread_{slot}",
+            ]
+            at = 1 if body and body[0].startswith("#") else 0
+            p.functions[key] = body[:at] + hook + body[at:]
 
     def build_all(self) -> Pack:
         p = self.pack
@@ -5034,6 +5489,7 @@ class Builder:
         self.build_presence()
         self.build_word_altar()
         self.build_class_select()
+        self.build_codex()
         self.build_world()
         self.build_world_zones()
         self.build_rooms()

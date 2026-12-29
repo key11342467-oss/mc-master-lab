@@ -1,4 +1,6 @@
 # 读第 12 碑（/trigger ab_read set 12 或右键第 12 座碑身）
+execute unless entity @s[tag=ab_sread_12] run scoreboard players add @s ab_stele_read 1
+execute unless entity @s[tag=ab_sread_12] run tag @s add ab_sread_12
 scoreboard players set #st_read ab_stele 0
 execute if score #st12 ab_stele matches 1.. run scoreboard players operation #st_read ab_stele = #st12 ab_stele
 execute if score #st_read ab_stele matches 0 run tellraw @s [{"text":"（第 12 块碑还空着。）","color":"gray"}]

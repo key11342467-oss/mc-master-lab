@@ -285,8 +285,8 @@ def main() -> int:
     # ------------------------------------------------------------------ 5. pack wiring
     files = mod.build_pack(GAME)
     funcs = sorted(k for k in files if k.endswith(".mcfunction"))
-    check(len(funcs) == 1189 and len(files) == 1402,
-          f"build_pack: 1189 functions / 1402 files (1125+64 C3-3 ranger / 1336+64+2 adv; got {len(funcs)}/{len(files)})")
+    check(len(funcs) == 1271 and len(files) == 1485,
+          f"build_pack: 1271 functions / 1485 files (1125+64 C3-3+82 C4 W1 / 1336+64+82+2 adv; got {len(funcs)}/{len(files)})")
     fn = lambda name: files.get(f"data/abyss/functions/{name}.mcfunction", "")
     zones_setup = fn("world/zones_setup")
     zones_fl = fn("world/zones_forceload")
@@ -323,11 +323,11 @@ def main() -> int:
           "world/zones_sync_act dispatches #run ab_act 1/2/3 -> zones_act/N")
     # compat: legacy functions untouched in structure/count
     old_setup = fn("world/setup")
-    check(len(old_setup.splitlines()) == 296
+    check(len(old_setup.splitlines()) == 299
           and sum(1 for ln in old_setup.splitlines()
                   if "run place template abyss:rooms/" in ln) == 10
           and old_setup.count('Tags:["ab_gate"]') == 20,
-          "legacy world/setup: 296 lines (+5 C3-3 class-select) / 10 rooms / 20 ab_gate markers")
+          "legacy world/setup: 299 lines (+5 C3-3 class-select +3 C4 W1 codex) / 10 rooms / 20 ab_gate markers")
     load = fn("load")
     check(sum(1 for ln in load.splitlines() if "forceload add" in ln) == 11
           and "abyss:zones/" not in load and "zones_setup" not in load,

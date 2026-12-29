@@ -89,10 +89,10 @@ def main() -> int:
           "5 skills: shockwave + 4 ranger actives")
     check(len(mod.objective_specs(GAME)) == 204,
           f"objective count 204 (192 + C3-3 8 run + ab_mark + ab_shot/ab_bolt + ab_skill; got {len(mod.objective_specs(GAME))})")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1189
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1271
           and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 159
-          and len(FILES) == 1402,
-          "pack size 1189 functions / 159 predicates / 1402 files")
+          and len(FILES) == 1485,
+          "pack size 1271 functions / 159 predicates / 1485 files")
 
     # ---------------- 2. 卡 29..44 ----------------
     new_cards = [cards[i] for i in range(29, 45)]

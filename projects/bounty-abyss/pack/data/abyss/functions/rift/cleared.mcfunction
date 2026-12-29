@@ -29,3 +29,4 @@ tellraw @s [{"text":"[裂缝] ","color":"light_purple","bold":true},{"text":"裂
 playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.7 1.2
 playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.7 1.0
 scoreboard players set #run ab_rift_fight 0
+function abyss:codex/room/rift

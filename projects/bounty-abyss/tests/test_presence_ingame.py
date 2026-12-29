@@ -220,8 +220,8 @@ def main() -> int:
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(presence_files == expected_files,
           f"abyss:presence/* = 21 functions exactly (got {len(presence_files)})")
-    check(len(fn_files) == 1189, f"pack has 1189 abyss functions (1125 + C3-3 ranger 64; got {len(fn_files)})")
-    check(len(files) == 1402, f"pack has 1402 files (1336 + C3-3 ranger 64 + 2 advancements; got {len(files)})")
+    check(len(fn_files) == 1271, f"pack has 1271 abyss functions (1125 + C3-3 64 + C4 W1 82; got {len(fn_files)})")
+    check(len(files) == 1485, f"pack has 1485 files (1336 + C3-3 64 + C4 W1 82 + 2 advancements; got {len(files)})")
 
     # --- cleanup / spawn
     cleanup = fl("presence/cleanup")
@@ -539,7 +539,7 @@ def main() -> int:
         "PRESENCE_STATE_OBJECTIVES": 'PRESENCE_STATE_OBJECTIVES = ["ab_presence", "ab_pres_pose", '
                                      '"ab_pres_beat", "ab_pres_done"]' in src,
         "STATE_OBJECTIVES includes PRESENCE_STATE_OBJECTIVES": "+ PRESENCE_STATE_OBJECTIVES)" in src,
-        "validate_config required key presence": '"confirm", "flip",\n                "presence", "word_altar")' in src,
+        "validate_config required key presence": '"confirm", "flip",\n                "presence", "word_altar", "codex")' in src,
         "validate_config calls validate_presence": "presence_ingame.validate_presence(game)" in src,
         "build_presence defined + called": "def build_presence" in src and "self.build_presence()" in src,
         "build_presence stores ctx": "self.presence_ctx = presence_ingame.build(self.pack, self.game)" in src,
@@ -626,13 +626,13 @@ def main() -> int:
     report = lint_corpus.lint_corpus()
     counts = report["counts"]
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
-    check(counts["texts"] == 1256 and counts["narrative"] == 873 and counts["ui"] == 296
+    check(counts["texts"] == 1376 and counts["narrative"] == 993 and counts["ui"] == 296
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1256 narrative=873 ui=296 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1376 narrative=993 ui=296 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 1189, f"lint_corpus pack_files = 1189 (1125 + C3-3 ranger 64; got {counts['pack_files']})")
-    check(counts["pack_components"] == 1615, f"lint_corpus pack_components = 1615 (got {counts['pack_components']})")
+    check(counts["pack_files"] == 1271, f"lint_corpus pack_files = 1271 (1125 + C3-3 64 + C4 W1 82; got {counts['pack_files']})")
+    check(counts["pack_components"] == 1719, f"lint_corpus pack_components = 1719 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
     print()

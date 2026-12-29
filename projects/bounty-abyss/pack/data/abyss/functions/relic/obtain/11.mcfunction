@@ -1,3 +1,4 @@
+execute unless entity @s[tag=ab_cx_r_whetstone] run function abyss:codex/entry/r_whetstone
 scoreboard players set #run ab_relic11 1
 scoreboard players add #run ab_relic_cnt 1
 scoreboard players set #run ab_last_relic 11

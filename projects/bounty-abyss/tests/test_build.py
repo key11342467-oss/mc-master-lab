@@ -282,8 +282,8 @@ def main() -> int:
         check(f"data/abyss/predicates/{required_pred}" in files, f"generated predicate {required_pred}")
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
     check("minecraft:phantom" in variant2 and "minecraft:ravager" in variant2, "act 3 stage 2 variant 2 is wired")
-    check(len(funcs) == 1189 and len(preds) == 159 and len(files) == 1402,
-          f"pack size: 1189 funcs / 159 preds / 1402 files (1125 + C3-3 ranger 64 + 2 advancements; got {len(funcs)}/{len(preds)}/{len(files)})")
+    check(len(funcs) == 1271 and len(preds) == 159 and len(files) == 1485,
+          f"pack size: 1271 funcs / 159 preds / 1485 files (1125 + C3-3 64 + C4 W1 82 + 2 advancements; got {len(funcs)}/{len(preds)}/{len(files)})")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))

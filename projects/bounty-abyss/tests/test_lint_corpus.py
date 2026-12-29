@@ -234,8 +234,8 @@ def main() -> int:
     )
     missing_nouns = [n for n in freeze_names if n not in lint_corpus.PROPER_NOUNS]
     check(not missing_nouns, f"白名单覆盖冻结 §6.1 全量 {len(freeze_names)} 个专名（缺 {missing_nouns}）")
-    check(len(lint_corpus.PROPER_NOUNS) == len(set(lint_corpus.PROPER_NOUNS)) == 75,
-          f"PROPER_NOUNS 为 75 项（含 C3-3 觉醒·第二枚箭袋）且无重复（实际 {len(lint_corpus.PROPER_NOUNS)}）")
+    check(len(lint_corpus.PROPER_NOUNS) == len(set(lint_corpus.PROPER_NOUNS)) == 76,
+          f"PROPER_NOUNS 为 76 项（含 C3-3 觉醒·第二枚箭袋 与 C4 W1 垂直聚落）且无重复（实际 {len(lint_corpus.PROPER_NOUNS)}）")
     for noun in ("猎风长弓", "回风轻弩", "箭雨符文", "游侠", "守约", "积宝", "分裂", "荆棘"):
         check(lint_corpus.mask_proper_nouns(noun) == lint_corpus.MASK_CHAR * len(noun) or noun in ("分裂", "荆棘"),
               f"新专名掩蔽等长（{noun}）")
@@ -315,9 +315,9 @@ def main() -> int:
         rep_pack = lint_corpus.lint_corpus(pack_root=tmp_pack)
         cp = rep_pack["counts"]
         check(rep_pack["ok"], f"临时重建包全绿（problems={cp['problems']}）")
-        check(cp["pack_files"] == 1189, f"生成包函数文件 1189（1125 + C3-3 游侠 64，实际 {cp['pack_files']}）")
-        check(cp["pack_components"] == 1615 and cp["pack_occurrences"] == 5997,
-              f"生成包组件 1615 / 出现 5997（实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
+        check(cp["pack_files"] == 1271, f"生成包函数文件 1271（1125 + C3-3 64 + C4 W1 82，实际 {cp['pack_files']}）")
+        check(cp["pack_components"] == 1719 and cp["pack_occurrences"] == 6558,
+              f"生成包组件 1719 / 出现 6558（实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
         check(cp["pack_components"] >= 1300, f"包文本组件 ≥1300（实际 {cp['pack_components']}）")
         check(cp["pack_occurrences"] >= 5000, f"包文本出现 ≥5000（实际 {cp['pack_occurrences']}）")
         pack_text = "\n".join(

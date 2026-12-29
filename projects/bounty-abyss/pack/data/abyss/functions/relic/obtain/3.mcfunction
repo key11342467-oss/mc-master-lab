@@ -1,3 +1,4 @@
+execute unless entity @s[tag=ab_cx_r_echo_bell] run function abyss:codex/entry/r_echo_bell
 scoreboard players set #run ab_relic3 1
 scoreboard players add #run ab_relic_cnt 1
 scoreboard players set #run ab_last_relic 3

@@ -175,8 +175,11 @@ def main() -> int:
     check(all(f"scoreboard players set @s {t} 0" in trig and f"scoreboard players enable @s {t}" in trig
               for t in mod.C4_TRIGGERS),
           "player/triggers 清零并 enable 4 个 C4 trigger")
-    check(not any(re.search(rf"@s {t} .*run function", trig) for t in mod.C4_TRIGGERS),
-          "player/triggers 未写 4 个 trigger 的 dispatch 分支（留给 W1/W2/W3 接线）")
+    check(all(f"execute if score @s ab_codex matches {n} run function abyss:codex/page/{n}" in trig
+              for n in range(1, 10))
+          and not any(re.search(rf"@s {t} .*run function", trig)
+                      for t in ("ab_unlock", "ab_daily", "ab_contract_pick")),
+          "player/triggers: ab_codex 1..9 -> codex/page/N（C4 W1 已接线）；ab_unlock/ab_daily/ab_contract_pick 待 W2/W3")
 
     print(f"RESULT: {'PASS' if not FAILS else f'FAIL ({len(FAILS)})'}")
     return 0 if not FAILS else 1
