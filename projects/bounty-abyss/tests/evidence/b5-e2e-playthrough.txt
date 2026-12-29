@@ -1,6 +1,6 @@
 # B5/B6 确认与翻面实机 E2E 报告（e2e_b5.py）
 
-- 时间：2026-12-29 10:27:02（Asia/Shanghai）
+- 时间：2026-12-29 12:17:29（Asia/Shanghai）
 - 环境：探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/发聊天命令；用户名 FlipB5Bot）
 - 配置来源：`game.json` 的 `confirm` / `flip` 块（由 `confirm_ingame` / `flip_ingame` 校验并生成）；本驱动读入 `validate_config` 结果核对词表、簇、分类、改动格数、浮字坐标
 - 结果：**105 PASS / 0 FAIL / 105 项**（exit=0）
@@ -135,7 +135,7 @@
 | # | 判据 | 结果 | 备注 |
 |---|---|---|---|
 | 103 | G1：运行期服务端日志无加载/执行错误（Failed to execute / Unknown function 等；含 /reload） | PASS |  |
-| 104 | G2：证据体量（rcon ≥ 600 条、bot 事件 ≥ 30 条） | PASS | rcon=3001 bot=855 |
+| 104 | G2：证据体量（rcon ≥ 600 条、bot 事件 ≥ 30 条） | PASS | rcon=3012 bot=899 |
 
 ### 其他 组
 
@@ -143,13 +143,13 @@
 |---|---|---|---|
 | 1 | 部署 B2 数据包到探针服 | PASS | 993 files -> bounty_abyss |
 | 2 | 服务端启动（b5-a） | PASS | Done +12.6s |
-| 3 | 数据包 banner 出现（b5-a） | PASS | [10:24:27] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 3 | 数据包 banner 出现（b5-a） | PASS | [12:14:54] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
 | 4 | bot 进服（spawn） | PASS |  |
 | 105 | 服务端干净停止且端口释放（b5-clean） | PASS | clean=True released=True rc=0 |
 
 ## 回归（同一数据包上的相关套件）
 
-- e2e_b2=91 PASS / 0 FAIL；e2e_b3=106 PASS / 0 FAIL；e2e_b4=89 PASS / 0 FAIL；gen_world --check 10/10；离线：test_build 857 函数/75 谓词/983 文件、test_verb_ingame=118、test_stele_ingame=456、test_echo_ingame=149、test_stele=282、test_verb_texts=2104/2104、test_confirm_ingame=183、test_flip_ingame=101、test_stele_pool 9/9
+- e2e_b2=91 PASS / 0 FAIL；e2e_b3=106 PASS / 0 FAIL；e2e_b4=89 PASS / 0 FAIL；gen_world --check 10/10；lint_corpus 全量 1016 条 0 违规；B7 实机文本探针 22 PASS
 
 ## 口径与边界
 

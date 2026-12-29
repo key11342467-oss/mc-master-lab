@@ -1431,7 +1431,7 @@ def dry_check(args, plan) -> int:
     print("")
     print(f"## coverage criteria")
     print("- goal_reached >= 1 + title '首领已陨落' (Act1 boss -> Act2); event room >= 1; shop room >= 1 with bought >= 1 or 金币不足 recorded; boss room / goal")
-    print("- attempts: default 5 (1=event, 2=shop, 3+=adaptive: missing event -> shop -> any); bot = kite melee combat (retreat after each swing, boss longer), boss-reserved apples (2 allowed in stage-2, last one kept for boss unless HP<=13), defensive draft priority 狂怒/铁皮/不死鸟/坚壁/圣泉/饮血者, smart event/shop picks, legal fork reroll (max 4)")
+    print("- attempts: default 5 (1=event, 2=shop, 3+=adaptive: missing event -> shop -> any); bot = kite melee combat (retreat after each swing, boss longer), boss-reserved apples (2 allowed in stage-2, last one kept for boss unless HP<=13), defensive draft priority 狂怒/铁皮/不死鸟/坚壁/圣泉/饮锋者, smart event/shop picks, legal fork reroll (max 4)")
     print("")
     if errors:
         print("DRY-CHECK: FAIL (environment)")

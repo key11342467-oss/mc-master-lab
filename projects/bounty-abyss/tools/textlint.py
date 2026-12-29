@@ -19,7 +19,11 @@
         text 可为 str，或含 "text"（及可选 readings/ambiguity_kind/subject_state/coverage）的 dict。
         kind="stele"     碑文模式：全部硬规则（字数 8–40 + 禁用词 + 肉体禁词）。
         kind="narrative" 里侧长文本：同硬规则但**不查字数**（B7 扩展用）。
+        kind="ui"        UI 文案模式（B7 扩展）：只查 4 条修辞/说教硬规则（metaphor、not_x_is_y、
+                         epiphany、explanation）；技能/机制术语（金币/遗物/战斗/冷却…）与身体词
+                         在这一档**放行**（HUD、按钮、机制说明、Boss 喊话、事件选项 desc 等）。
         dict 模式下若带 readings / ambiguity_kind，只记为 warning（双读法缺失属警告级）。
+    lint_style(text) -> 同上结构（等价于 lint(text, "ui")，供 lint_corpus 直接调用）
     lint_stele(stele_dict) -> 同上结构
         硬校验：text 合法 + readings 恰 2 条非空 + ambiguity_kind ∈ 三歧义 + subject_state
         ∈ 四态 + coverage 非空。任何候选必须 lint_stele(...)["ok"] 才能返回。
@@ -444,17 +448,41 @@ def _lint_plain(text: str, kind: str) -> dict:
     }
 
 
+STYLE_RULES = ("metaphor", "not_x_is_y", "epiphany", "explanation")
+
+
+def lint_style(text: str) -> dict:
+    """UI 文案风格档（B7）：只查 metaphor / not_x_is_y / epiphany / explanation 四条硬规则。
+
+    术语（金币/遗物/战斗/冷却/Boss…）与身体词（血/手/心…）在 UI 档**放行**——HUD、按钮、
+    机制说明、Boss 喊话、事件选项 desc 等需要说清规则；但比喻、X不是Y、顿悟、解释腔仍然禁止。
+    """
+    if not isinstance(text, str):
+        raise TypeError(f"text 必须是 str，收到 {type(text).__name__}")
+    violations: list[dict] = []
+    violations += _scan_metaphor(text)
+    violations += _scan_not_x_is_y(text)
+    violations += _scan_epiphany(text)
+    violations += _scan_explanation(text)
+    violations.sort(key=lambda v: ((v["span"][0] if v["span"] else 10**9), v["rule"]))
+    return {"ok": not violations, "violations": violations, "warnings": [], "chars": count_cjk(text)}
+
+
 def lint(text, kind: str = "stele") -> dict:
     """文本 lint。返回 {"ok", "violations", "warnings", "chars"}（详见模块 docstring）。"""
-    if kind not in ("stele", "narrative"):
-        raise ValueError(f"kind 必须是 'stele' 或 'narrative'，收到 {kind!r}")
+    if kind not in ("stele", "narrative", "ui"):
+        raise ValueError(f"kind 必须是 'stele'、'narrative' 或 'ui'，收到 {kind!r}")
     if isinstance(text, dict):
         stele = text
         if "text" not in stele or not isinstance(stele.get("text"), str):
             raise ValueError("stele dict 缺少字符串字段 text")
+        if kind == "ui":
+            return lint_style(stele["text"])
         base = _lint_plain(stele["text"], kind)
         base["warnings"] += _readings_warnings(stele)
         return base
+    if kind == "ui":
+        return lint_style(text)
     return _lint_plain(text, kind)
 
 
@@ -535,7 +563,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--file", help="待检文本文件（.txt；或含 text 的 .json stele）")
     ap.add_argument("--stdin", action="store_true", help="从标准输入读文本")
     ap.add_argument("--json", action="store_true", help="输出机器可读 JSON")
-    ap.add_argument("--kind", default="stele", choices=["stele", "narrative"], help="stele=碑文(含字数 8–40)；narrative=里侧长文本(不查字数)")
+    ap.add_argument("--kind", default="stele", choices=["stele", "narrative", "ui"], help="stele=碑文(含字数 8–40)；narrative=里侧长文本(不查字数)；ui=UI 文案(仅 4 条修辞/说教硬规则)")
     args = ap.parse_args(argv)
 
     target, source = _load_cli_target(args)

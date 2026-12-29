@@ -107,7 +107,7 @@ const FORK_TAGS = new Set(['战斗', '精英', '休整', '事件', '商店']);
 const NAME_KIND = [
   ['命运岔口', 'event'],
   ['流浪商人', 'shop'],
-  ['血战岔路', 'fight'],
+  ['死战岔路', 'fight'],
   ['精英伏击', 'elite'],
   ['余烬营地', 'rest'],
 ];
@@ -115,16 +115,16 @@ const KIND_BY_TAG = { 战斗: 'fight', 精英: 'elite', 休整: 'rest', 事件: 
 
 // Smart draft policy (survival first): higher in this list = picked earlier.
 // Card ids are pack/data/abyss/functions/card/1..28: 1狂怒 2坚壁 3铁皮 4疾风 5余震铭文 6圣泉 7聚宝
-// 8饮血者 9不动如山 10深渊契约 11不死鸟之羽 12共鸣核心 13连杀 14精算师 15箭袋 16余震专精 17血契
+// 8饮锋者 9不动如山 10深渊契约 11不死鸟之羽 12共鸣核心 13连杀 14精算师 15箭袋 16余震专精 17赤契
 // 18背水一战 19战意沸腾 20战鼓 21回响核心 22过载核心 23淬毒余波 24玻璃大炮 25拾荒者 26箭匣
 // 27屠兽者 28重整旗鼓.
 // Priority for the "smart" draft policy. Fist damage = 1 + 3 per Strength level, so 狂怒 (+1
 // Strength) is the single biggest DPS jump (4 -> 7 -> 10 dmg); 铁皮 (resistance) is the
 // biggest survival jump for the boss (7 -> ~4.2 -> ~2.27 per hit with 2 stacks). 不死鸟之羽
-// (once-per-act +16 effective HP), 血契 (permanent +1 Strength for 2g/clear), 战鼓 (Strength I
+// (once-per-act +16 effective HP), 赤契 (permanent +1 Strength for 2g/clear), 战鼓 (Strength I
 // for 8s at wave start), 坚壁 (+4 max HP / level), 圣泉 (+4 HP per clear) round out the boss kit.
 const CARD_PRIORITY = [
-  '狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮血者', '血契', '战鼓', '不动如山', '余震铭文', '疾风',
+  '狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮锋者', '赤契', '战鼓', '不动如山', '余震铭文', '疾风',
   '战意沸腾', '背水一战', '重整旗鼓', '屠兽者', '共鸣核心', '余震专精', '回响核心',
   '过载核心', '连杀', '精算师', '聚宝', '拾荒者', '箭袋', '箭匣', '玻璃大炮', '淬毒余波', '深渊契约',
 ];
@@ -133,10 +133,10 @@ const CARD_RANK = Object.fromEntries(CARD_PRIORITY.map((n, i) => [n, i]));
 // Per-event choice rules (verified against pack event/show/1..12): pick the option that keeps the
 // run alive, then funds the shop / cards. Falls back to --event-pick when the event name is unknown.
 const EVENT_PICKS = {
-  血泉: (hp) => (hp < 20 ? 1 : 3),                          // 1=heal 8 (-5g, free if broke); 3=leave
+  赤泉: (hp) => (hp < 20 ? 1 : 3),                          // 1=heal 8 (-5g, free if broke); 3=leave
   篝火休息: (hp, gold) => (hp < 20 ? 1 : (gold >= 6 ? 2 : 3)), // 1=heal 8; 2=6g -> card; 3=leave
   神秘祭坛: (hp, gold) => (hp >= 17 ? 1 : (gold >= 6 ? 2 : 3)), // 1=-8HP -> card; 2=-6g -> 2 marks
-  老兵遗物: (hp) => (hp >= 16 ? 1 : 2),                    // 1=relic -4HP; 2=+12g
+  老兵旧物: (hp) => (hp >= 16 ? 1 : 2),                    // 1=relic -4HP; 2=+12g
   受伤的冒险者: (hp, gold) => (hp >= 18 ? 2 : (gold >= 8 ? 1 : 3)), // 2=+12g -4HP; 1=8g -> 3 marks
   失落宝箱: (hp) => (hp >= 17 ? 1 : (hp >= 13 ? 2 : 3)),   // 1=60% 15g+mark / 40% -4HP; 2=-4HP +8g
   迷雾宝箱: (hp, gold) => (hp >= 18 ? 1 : (gold >= 5 ? 2 : 3)), // 1=70% relic / 30% -8HP; 2=-5g -> 2 marks
@@ -219,8 +219,8 @@ Route/event/shop:
     If the preferred node (event/shop/fight/elite/rest) is not offered and --fork-restarts remains,
     the bot uses the in-game abandon: /trigger ab_abandon set 1 -> title "已离开深渊" -> wait ->
     /trigger ab_start set 1 (new run from the entrance, same attempt/username, rooms accumulate).
-  - event ("奇遇"): read the 【event name】 line and choose by a survival/gold rule (血泉 heal,
-    篝火休息 rest, 神秘祭坛/老兵遗物/迷雾宝箱 relic when HP is high, 石碑低语 safe gold, ...);
+  - event ("奇遇"): read the 【event name】 line and choose by a survival/gold rule (赤泉 heal,
+    篝火休息 rest, 神秘祭坛/老兵旧物/迷雾宝箱 relic when HP is high, 石碑低语 safe gold, ...);
     unknown events fall back to --event-pick.
   - shop ("流浪商人"): wait 1.5s -> buy up to --shop-buy items (smart: heal when HP<=15, else
     relic >= 18g, else card >= 12g) -> wait -> /trigger ab_leave set 1. Insufficient gold is
@@ -1367,7 +1367,7 @@ function handleServerText(rawText, source) {
   // shop side messages (only while a shop sequence is active)
   if (state.shop.seq || state.shop.active) noteShopMessage(text);
 
-  // event name line "【血泉】" and draft card lines "[ 1 ] 狂怒 · 普通 ..."
+  // event name line "【赤泉】" and draft card lines "[ 1 ] 狂怒 · 普通 ..."
   if (state.event.active || state.room?.name === 'event') {
     const evName = parseEventName(text);
     if (evName) { state.event.name = evName; emit('event_name', { event: evName, room: state.room?.name ?? null }); }

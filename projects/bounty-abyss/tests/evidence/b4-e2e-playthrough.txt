@@ -1,6 +1,6 @@
 # B4 动词层实机 E2E 报告（e2e_b4.py）
 
-- 时间：2026-12-29 10:23:03（Asia/Shanghai）
+- 时间：2026-12-29 11:58:37（Asia/Shanghai）
 - 环境：探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/断线/重连/右键；用户名 VerbB4Bot）
 - 文案来源：`tools/verb_texts.json`（45 条首触 + 2 条提示；本驱动读入核对 45 条）
 - 结果：**89 PASS / 0 FAIL / 89 项**（exit=0）
@@ -64,7 +64,7 @@
 | 40 | D1：休整房滑石 → 「等」首触（#v6w=1、#v6c=1） | PASS | flag=1 c=1 txt=12/12 |
 | 41 | D1：休整房「等」首触浮字内容/颜色/坐标 | PASS |  |
 | 42 | D2：离开休整房滑石 → 累计清零（#v_wait=0） | PASS | wait=0 onpad=0 |
-| 43 | D3：真实 mineflayer 右键（use_entity mouse=2 再 mouse=0 → player_interacted_with_entity → advancement abyss:verb_touch_m_6（单 criterion）→ touch/6/m）→ 休整房「摸」首触 | PASS | how='mouse=0' flag=1 use_events=[{'t': '2026-12-29T02:22:23.226Z', 'ev': 'use', 'ok': True, 'name': 'interaction', 'mouse': 2, 'id': 477, 'p |
+| 43 | D3：真实 mineflayer 右键（use_entity mouse=2 再 mouse=0 → player_interacted_with_entity → advancement abyss:verb_touch_m_6（单 criterion）→ touch/6/m）→ 休整房「摸」首触 | PASS | how='mouse=0' flag=1 use_events=[{'t': '2026-12-29T03:57:56.508Z', 'ev': 'use', 'ok': True, 'name': 'interaction', 'mouse': 2, 'id': 399, 'p |
 | 44 | D4：休整房「摸」首触后 #v6c=2、浮字 = 等 + 摸 共 14 行 | PASS | c=2 txt=14/14 |
 | 45 | D4：休整房「摸」首触浮字内容/颜色/坐标 | PASS |  |
 | 46 | D4：HUD 在该房显示「已触 2/5」 | PASS | hud=3 最近消息: ['Triggered [ab_verb] (set value to 5)', '它没再照箭头走。', 'Triggered [ab_verb] (set value to 6)', '触点只有五个：1 摸 · 2 听 · 3 等 · 4 说 · 5 读 |
@@ -76,8 +76,8 @@
 |---|---|---|---|
 | 48 | E1：进入岔路 → phase 3、#run ab_hit_fork=1 | PASS | ok=True phase=3 room=8 hit_fork=1 |
 | 49 | E1：放弃终局 → 槽 1 刻碑、清场回营（ab_head=1、phase 0） | PASS | ok=True head=1 phase=0 |
-| 50 | E2：放弃终局 title「已离开深渊」到达客户端（finish/abandon） | PASS | ev={'t': '2026-12-29T02:22:27.210Z', 'ev': 'title', 'gen': 1, 'text': '已离开深渊', 'kind': 'title'} 最近消息: ['点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3  |
-| 51 | E2：放弃刻碑 notify 出现（含「读最近的碑」按钮） | PASS | ev={'t': '2026-12-29T02:22:27.213Z', 'ev': 'message', 'gen': 1, 'text': '◆ 碑林记下了这一局。 [ 读最近的碑 ]', 'position': 'system'} 最近消息: ['点击 [ 选择 ] 或输入 |
+| 50 | E2：放弃终局 title「已离开深渊」到达客户端（finish/abandon） | PASS | ev={'t': '2026-12-29T03:58:00.481Z', 'ev': 'title', 'gen': 1, 'text': '已离开深渊', 'kind': 'title'} 最近消息: ['点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3  |
+| 51 | E2：放弃刻碑 notify 出现（含「读最近的碑」按钮） | PASS | ev={'t': '2026-12-29T03:58:00.486Z', 'ev': 'message', 'gen': 1, 'text': '◆ 碑林记下了这一局。 [ 读最近的碑 ]', 'position': 'system'} 最近消息: ['点击 [ 选择 ] 或输入 |
 | 52 | E3：ab_echo_pid ∈ abandon_1（[11, 12]）且到过岔路 → ab_crack=1 | PASS | pid=11 bucket=abandon_1 crack=1 |
 | 53 | E5：run/cleanup + verb/cleanup 清场（浮字 0、标签 45、interaction 48 保留；owner 移除；#v1c=5/#v6c=2 档案保留） | PASS | txt=0 labels=45 ints=48 owner=False c1=5 c6=2 |
 
@@ -95,7 +95,7 @@
 | 61 | F3：措辞回响：入口西墙浮字 = 上一碑实词（带金色） | PASS | pid=11 word='第一幕' pos=(1905.8, 253.9, 2093.5) raw='Text Display has the following entity data: {glow_color_override: -1, shadow: 1b, line_wi |
 | 62 | F4：本局进岔路（hit_fork=1） | PASS | ok=True hit_fork=1 |
 | 63 | F5：真实断线 → ab_orphan 累计 200 tick → 静默刻碑（槽 2，无字白碑） | PASS | quiet=1 head=2 orphan=0 |
-| 64 | F6：静默刻碑 pid ∈ white（[1, 2, 3, 4]）、到过岔路 → ab_crack=2（白碑） | PASS | pid=1 bucket=white crack=2 |
+| 64 | F6：静默刻碑 pid ∈ white（[1, 2, 3, 4]）、到过岔路 → ab_crack=2（白碑） | PASS | pid=4 bucket=white crack=2 |
 | 65 | F7：重进 → 问候「上一局没有走到尽头，碑替你记下了。」（含读碑按钮） | PASS | spawn=ok greet='◆ 上一局没有走到尽头，碑替你记下了。 [ 读最近的碑 ]' 最近消息: ['        精英带着词缀挡路，击败后额外获得一件遗物。  奖励：金币 +8 · 印记 +2 · 遗物 +1', '  [ 2 ] 【商店】流浪商人   [ 选择 ]' |
 | 66 | F7：quiet_greet 清场完成（ab_quiet=0、phase 0、room 0） | PASS | quiet=0 phase=0 room=0 |
 
@@ -106,16 +106,16 @@
 | 67 | G0：新局开始 | PASS | ok=True phase=2 |
 | 68 | G0：岔路地面 K1+K2 各 5 格 blackstone 重现（静默刻碑后下一局）、K3..K6 未刻 | PASS |  |
 | 69 | G1：上一碑为无字（white → 「常」）→ #echo_period=30 | PASS | #echo_period=30 期望 30 |
-| 70 | G1：无字碑 → 入口无实词（0 个 ab_echo_word） | PASS | pid=1 bucket=white 无字碑应无实词，实际 0 个 |
+| 70 | G1：无字碑 → 入口无实词（0 个 ab_echo_word） | PASS | pid=4 bucket=white 无字碑应无实词，实际 0 个 |
 | 71 | G2：常：站定约 1.5s 后灯走起（30 tick 一步，w_pos≥1） | PASS | w_pos=1 period=30 |
 | 72 | G3：本局进岔路（hit_fork=1） | PASS | ok=True hit_fork=1 |
 | 73 | G3：胜利终局 → 槽 3 刻碑（boss 桶） | PASS | ok=True head=3 |
-| 74 | G4：ab_echo_pid ∈ boss（[17, 18, 19]）、ab_crack=3 | PASS | pid=17 bucket=boss crack=3 |
+| 74 | G4：ab_echo_pid ∈ boss（[17, 18, 19]）、ab_crack=3 | PASS | pid=18 bucket=boss crack=3 |
 | 75 | G5：新局开始 | PASS | ok=True phase=2 |
 | 76 | G5：岔路地面 K1..K3 各 5 格 blackstone 重现（终章刻碑后下一局）、K4..K6 未刻 | PASS |  |
 | 77 | G5：上一碑为终章（boss → 「缓」）→ #echo_period=50 | PASS | #echo_period=50 期望 50 |
-| 78 | G5：措辞回响：入口浮字 = 终章碑实词（金色） | PASS | pid=17 word='尽头' pos=(1905.8, 253.9, 2093.5) raw='Text Display has the following entity data: {glow_color_override: -1, shadow: 1b, line_wid |
-| 79 | G6：缓（50t=2.5s/步）→ 首步时刻≈(50-w_t)/20s、到位后 1.2s 内不再走（一次一步）、坐标对齐航点 | PASS | wt0=2 首步t=2.371647357940674 期望≈2.40s 步数=1 bad=[] |
+| 78 | G5：措辞回响：入口浮字 = 终章碑实词（金色） | PASS | pid=18 word='一道缝' pos=(1905.8, 253.9, 2093.5) raw='Text Display has the following entity data: {glow_color_override: -1, shadow: 1b, line_wi |
+| 79 | G6：缓（50t=2.5s/步）→ 首步时刻≈(50-w_t)/20s、到位后 1.2s 内不再走（一次一步）、坐标对齐航点 | PASS | wt0=2 首步t=2.473029136657715 期望≈2.40s 步数=1 bad=[] |
 
 ### H 组
 
@@ -128,7 +128,7 @@
 | 84 | H3：岔路地面 K1..K4 各 5 格 blackstone 重现（未竟刻碑后下一局）、K5/K6 未刻 | PASS |  |
 | 85 | H3：上一碑为未竟（death → 「急」）→ #echo_period=15 | PASS | #echo_period=15 期望 15 |
 | 86 | H3：措辞回响：入口浮字 = 未竟碑实词（金色） | PASS | pid=5 word='名字' pos=(1905.8, 253.9, 2093.5) raw='Text Display has the following entity data: {glow_color_override: -1, shadow: 1b, line_widt |
-| 87 | H4：急（15t=0.75s/步）→ 首步时刻吻合、随后 1.3s 内再走 ≥1 步（w_pos mod4 循环）、坐标对齐航点 | PASS | wt0=11 首步t=0.28508687019348145 期望≈0.20s 步数=2 bad=[] |
+| 87 | H4：急（15t=0.75s/步）→ 首步时刻吻合、随后 1.3s 内再走 ≥1 步（w_pos mod4 循环）、坐标对齐航点 | PASS | wt0=10 首步t=0.28196287155151367 期望≈0.25s 步数=2 bad=[] |
 
 ### I 组
 
@@ -141,14 +141,14 @@
 | # | 判据 | 结果 | 备注 |
 |---|---|---|---|
 | 1 | 部署 B2 数据包到探针服 | PASS | 993 files -> bounty_abyss |
-| 2 | 服务端启动（b4-a） | PASS | Done +12.6s |
-| 3 | 数据包 banner 出现（b4-a） | PASS | [10:21:42] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 2 | 服务端启动（b4-a） | PASS | Done +15.1s |
+| 3 | 数据包 banner 出现（b4-a） | PASS | [11:57:15] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
 | 4 | bot 进服（spawn） | PASS |  |
 | 89 | 服务端干净停止且端口释放（b4-clean） | PASS | clean=True released=True rc=0 |
 
 ## 回归（同一数据包上的相关套件）
 
-- e2e_b2=91 PASS / 0 FAIL；e2e_b3=106 PASS / 0 FAIL；e2e_b5=105 PASS / 0 FAIL；gen_world --check 10/10；离线：test_build 857/75/983、test_verb_ingame=118、test_stele_ingame=456、test_echo_ingame=149、test_stele=282、test_verb_texts=2104/2104、test_confirm_ingame=183、test_flip_ingame=101、test_stele_pool 9/9
+- e2e_b2=91 PASS / 0 FAIL；e2e_b3=106 PASS / 0 FAIL；e2e_b5=105 PASS / 0 FAIL；gen_world --check 10/10；lint_corpus 全量 1016 条 0 违规；B7 实机文本探针 22 PASS
 
 ## 口径与边界
 

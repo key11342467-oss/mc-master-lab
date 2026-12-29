@@ -1,6 +1,6 @@
 title @s times 10 45 10
 execute if score #run ab_act matches 1 run title @s title [{"text":"第一幕 · 锈铁斗场","color":"gold","bold":true}]
-execute if score #run ab_act matches 1 run title @s subtitle [{"text":"铁锈里藏着第一滴血。","color":"gray"}]
+execute if score #run ab_act matches 1 run title @s subtitle [{"text":"铁锈里藏着第一道旧伤。","color":"gray"}]
 execute if score #run ab_act matches 2 run title @s title [{"text":"第二幕 · 余烬回廊","color":"gold","bold":true}]
 execute if score #run ab_act matches 2 run title @s subtitle [{"text":"火会熄灭，灰烬记得每一次灼烧。","color":"gray"}]
 execute if score #run ab_act matches 3 run title @s title [{"text":"第三幕 · 永夜王座","color":"gold","bold":true}]

@@ -2525,7 +2525,7 @@ class Builder:
              "function abyss:room/walk_prompt",
              "scoreboard players set #run ab_phase 6")
         for nid, wave_no, title_text, tell_text, sound in (
-                (1, 1, "岔路 · 血战", "血战开始——清空敌人后继续前行。", "entity.zombie.ambient"),
+                (1, 1, "岔路 · 死战", "死战开始——清空敌人后继续前行。", "entity.zombie.ambient"),
                 (2, 2, "岔路 · 精英伏击", "精英现身——击败它以获得遗物。", "entity.wither.spawn")):
             key = self.node_by_id[nid]["key"]
             visit_line = {"fight": "scoreboard players set #run ab_visit_fight 1",

@@ -194,9 +194,9 @@ def main() -> int:
         ("JSONL 事件名", ["ready", "login", "spawn", "message", "title", "actionbar", "walk_start", "walk_door",
                        "walk_gate", "teleport", "shop_buy", "shop_leave", "event_pick", "route_pick", "fight_start",
                        "clear", "goal_reached", "defeat", "timeout", "shutdown", "summary"]),
-        ("R2 战斗/智能选牌/事件/商店", ["CARD_RANK", "狂怒", "坚壁", "铁皮", "不动如山", "圣泉", "饮血者", "不死鸟之羽",
-                              "战鼓", "重整旗鼓", "EVENT_PICKS", "血泉", "篝火休息", "失落宝箱", "赌徒骰子", "神秘祭坛",
-                              "受伤的冒险者", "迷雾宝箱", "石碑低语", "悬赏告示", "老兵遗物", "深渊回响", "荆棘之门",
+        ("R2 战斗/智能选牌/事件/商店", ["CARD_RANK", "狂怒", "坚壁", "铁皮", "不动如山", "圣泉", "饮锋者", "不死鸟之羽",
+                              "战鼓", "重整旗鼓", "EVENT_PICKS", "赤泉", "篝火休息", "失落宝箱", "赌徒骰子", "神秘祭坛",
+                              "受伤的冒险者", "迷雾宝箱", "石碑低语", "悬赏告示", "老兵旧物", "深渊回响", "荆棘之门",
                               "healAt", "eatPending", "retreatUntil", "combat_jump", "bossIntroUntil", "draft_offer",
                               "draft_cards", "chooseDraft", "chooseShopItem", "insufficient", "kite", "focus"]),
         ("R2 岔路合法重开 (abandon+restart)", ["fork_abandon", "ab_abandon", "已离开深渊", "run_restart", "restartRun",
@@ -208,7 +208,7 @@ def main() -> int:
                                     "meleeNear", "apples <= 1 && bot.health <= 13", "bot.health <= 15",
                                     "apples >= 2 && bot.health <= 16", "apples >= 1 && bot.health <= 10",
                                     "preEaten", "prefer_any_", "swingMs: 380", "nextSkillAt = Date.now() + 4700",
-                                    "'狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮血者'"]),
+                                    "'狂怒', '铁皮', '不死鸟之羽', '坚壁', '圣泉', '饮锋者'"]),
     ]
     for name, tokens in marker_groups:
         missing = [t for t in tokens if t not in bot_src]
@@ -564,7 +564,7 @@ def main() -> int:
           ev("abandon_title", text="已离开深渊", attempt=1),
           ev("run_restart", run=2, fork_restarts=1, attempt=1),
           ev("teleport", **{"from": "camp", "to": "event"}, attempt=1),
-          ev("event_pick", option=1, event="血泉", attempt=1),
+          ev("event_pick", option=1, event="赤泉", attempt=1),
           ev("teleport", **{"from": "event", "to": "boss"}, attempt=1),
           ev("defeat", evidence="深渊吞没了你", attempt=1), ev("summary", outcome="defeat", attempt=1)]
     r2 = [ev("teleport", **{"from": "camp", "to": "shop"}, attempt=2),

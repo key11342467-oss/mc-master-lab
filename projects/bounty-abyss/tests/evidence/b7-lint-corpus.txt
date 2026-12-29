@@ -1,0 +1,21 @@
+B7 文本 lint 全量语料扫描 · evidence
+============================================================
+时间：2026-12-29 12:2x（Asia/Shanghai）
+命令：python tools/lint_corpus.py（在 projects/bounty-abyss 下；B7 改写并重建 pack 之后）
+判据：全量语料三档（stele 87 / narrative 740 / ui 189 = 1016 条）零违规、零未分类；pack 宽松档零违规。
+结果：全部通过（[OK]）
+
+## 原始输出
+lint_corpus root=D:\Workspace\Mcproj\projects\bounty-abyss
+  game.json              stele=0   narrative=246 ui=103 unclassified=0  problems=0
+  stele_pool.json        stele=87  narrative=91  ui=84  unclassified=0  problems=0
+  stele_echo.json        stele=0   narrative=83  ui=0   unclassified=0  problems=0
+  verb_texts.json        stele=0   narrative=185 ui=0   unclassified=0  problems=0
+  confirm_words.json     stele=0   narrative=117 ui=0   unclassified=0  problems=0
+  flip_texts.json        stele=0   narrative=18  ui=2   unclassified=0  problems=0
+  pack/*.mcfunction      files=857 components=1318 occurrences=5152 (ui)
+[OK] texts=1016 (stele=87 narrative=740 ui=189) violations=0 unclassified=0 problems=0 pack_components=1318
+
+## 结论
+[OK] texts=1016 (stele=87 narrative=740 ui=189) violations=0 unclassified=0 problems=0 pack_components=1318
+备注：B7 改写前首跑为 game.json 54 处问题（其余 JSON 与 pack 为 0）；46 对替换后归零。

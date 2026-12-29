@@ -1,0 +1,90 @@
+B7 文本 lint 实机探针 · evidence
+============================================================
+时间：2026-12-29 11:52:12 → 11:52:40（Asia/Shanghai）
+判据：改后的文案（赤泉 / 受伤的冒险者 / 石碑低语 / 死战岔路）经真实服务端渲染，
+      mineflayer 客户端收到对应 message/title 文本；新渲染消息无旧词；服务端日志无错。
+环境：探针服 1 个 -Xmx1G（.tools/probe-server），bot=B7ProbeBot（mineflayer + b4_verb_bot.mjs），
+      数据包 = projects/bounty-abyss/pack（B7 重建）
+结果：22 PASS / 0 FAIL / 22
+
+## 逐项断言
+ 1. [PASS] mineflayer 客户端登录并出生
+ 2. [PASS] 真实玩家 /trigger ab_start 开局（phase=2）
+ 3. [PASS] 赤泉：事件标题渲染为「【赤泉】」
+ 4. [PASS] 赤泉：选项 2 渲染为「投入金片」
+ 5. [PASS] 赤泉：选项 1「饮下泉水」/ 选项 3「离开」渲染
+ 6. [PASS] 赤泉面板：新渲染消息不含旧词
+ 7. [PASS] 赤泉·离开：结果渲染为「你绕开赤泉，继续前行。」
+ 8. [PASS] 赤泉·离开：新渲染消息不含旧词
+ 9. [PASS] 受伤的冒险者：事件标题渲染
+10. [PASS] 受伤的冒险者：改写后的正文渲染
+11. [PASS] 受伤的冒险者：选项「救治」/「搜刮」渲染
+12. [PASS] 受伤的冒险者：新渲染消息不含旧词
+13. [PASS] 石碑低语：事件标题渲染
+14. [PASS] 石碑低语：改写后的正文渲染
+15. [PASS] 石碑低语：选项「解读」/「砸碎」渲染
+16. [PASS] 石碑低语：新渲染消息不含旧词
+17. [PASS] 死战岔路：标题/聊天含「岔路 · 死战」
+18. [PASS] 死战岔路：新文案「死战开始——清空敌人后继续前行。」渲染
+19. [PASS] 死战岔路：渲染中无旧词「血战」
+20. [PASS] 死战岔路：title 包渲染（大标题）
+21. [PASS] 全部探针新渲染消息不含 12 个旧词
+22. [PASS] 服务端日志无函数/命令错误
+
+## 实机抓取到的 message / title（原样，去重保序）
+[赤泉 show][message] ◆  奇遇 ◆   0    20/0
+[赤泉 show][message] 【赤泉】
+[赤泉 show][message] 林间渗出一眼猩红泉水，雾气里带着铁锈味。
+[赤泉 show][message]   [ 1 ] 饮下泉水   [ 选择 ]
+[赤泉 show][message]         回复 8 点生命，失去 5 金币（金币不足时不扣）
+[赤泉 show][message]   [ 2 ] 投入金片   [ 选择 ]
+[赤泉 show][message]         失去 8 金币，获得 2 枚印记
+[赤泉 show][message]   [ 3 ] 离开   [ 选择 ]
+[赤泉 show][message]         不碰这眼诡异的泉水
+[赤泉 show][message] 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择：
+[赤泉 show][message] 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ]
+[赤泉 choose3][message] 你绕开赤泉，继续前行。
+[赤泉 choose3][message] ◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 3 阶段
+[赤泉 choose3][message]   流派   狂怒 0    余震 0    壁垒 0    猎手 0
+[赤泉 choose3][message]   [ 1 ] 拾荒者  ·  普通  猎手   [ 选择 ]
+[赤泉 choose3][message]         每波清空时 25% / 级概率额外获得 4 金币与 4 支箭。
+[赤泉 choose3][message]   [ 2 ] 箭匣  ·  普通  猎手   [ 选择 ]
+[赤泉 choose3][message]         每波开始时获得 4 支箭 / 级。
+[赤泉 choose3][message]   [ 3 ] 疾风  ·  普通  猎手   [ 选择 ]
+[赤泉 choose3][message]         速度 +1/级：每级移动速度 +20%。
+[赤泉 choose3][message] 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：
+[赤泉 choose3][message] 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]
+[受伤的冒险者 show][message] ◆  奇遇 ◆   0    20/0
+[受伤的冒险者 show][message] 【受伤的冒险者】
+[受伤的冒险者 show][message] 一名冒险者靠着岩壁，腿上缠着浸透暗红的布条。
+[受伤的冒险者 show][message]   [ 1 ] 救治   [ 选择 ]
+[受伤的冒险者 show][message]         花费 8 金币，获得 3 枚印记
+[受伤的冒险者 show][message]   [ 2 ] 搜刮   [ 选择 ]
+[受伤的冒险者 show][message]         获得 12 金币，但失去 4 点生命
+[受伤的冒险者 show][message]   [ 3 ] 无视   [ 选择 ]
+[受伤的冒险者 show][message]         从他身边走过，没有回头
+[受伤的冒险者 show][message] 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择：
+[受伤的冒险者 show][message] 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ]
+[石碑低语 show][message] ◆  奇遇 ◆   0    20/0
+[石碑低语 show][message] 【石碑低语】
+[石碑低语 show][message] 半埋的黑色石碑上，古文字在石面上缓缓流动。
+[石碑低语 show][message]   [ 1 ] 解读（50% 成功）   [ 选择 ]
+[石碑低语 show][message]         一半几率获得 4 枚印记，一半几率失去 4 点生命（生命不足时不会致死）
+[石碑低语 show][message]   [ 2 ] 砸碎   [ 选择 ]
+[石碑低语 show][message]         获得 8 金币
+[石碑低语 show][message]   [ 3 ] 离开   [ 选择 ]
+[石碑低语 show][message]         不触碰流动的文字
+[石碑低语 show][message] 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择：
+[石碑低语 show][message] 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ]
+[死战岔路 arrive_fight][title] 岔路 · 死战
+[死战岔路 arrive_fight][title] 死战开始——清空敌人后继续前行。
+[死战岔路 arrive_fight][message] [岔路] 死战开始——清空敌人后继续前行。
+
+服务端日志：server-b7-text-20261229-115216.log（113 行）
+- 启动：[11:52:28] [Server thread/INFO]: Done (2.309s)! For help, type "help"
+- 停服：[11:52:38] [Server thread/INFO]: Stopping server
+- 客户端拿到的非聊天事件：['chat', 'chat_sent', 'end', 'entity', 'joining', 'login', 'message', 'spawn', 'title']
+
+结论：全部通过（PASS）
+备注：本探针只验证「改后的文本能真实渲染到客户端」；数值/机制/随机分支仍由离线测试与 B2–B6 E2E 覆盖；
+      随机结果文本（如「解读」的成/败两句）在离线测试里逐条断言，这里只探确定性路径。

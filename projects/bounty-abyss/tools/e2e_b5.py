@@ -317,6 +317,18 @@ def tp_pad(ctx: Ctx, room: str) -> tuple[float, float, float]:
     return (x, y, z)
 
 
+def clear_enemies(ctx: Ctx) -> None:
+    """清掉战斗房/王座房进门时刷出的敌怪（spawn/* 召唤物带 tag=ab_enemy）；E2E 只测文本与翻面，不陪怪打。"""
+    ctx.rcon("kill @e[tag=ab_enemy]", kind="act")
+
+
+def enter_safe(ctx: Ctx, room: str, timeout: float = 6.0) -> bool:
+    """进战斗房/王座房：先进房（会触发 room/arrive_fight 刷怪），随即清掉 ab_enemy。"""
+    ok = b4.enter_room(ctx, room, timeout)
+    clear_enemies(ctx)
+    return ok
+
+
 def clean_bad(ctx: Ctx) -> list[str]:
     """收局清场断言缺项（空列表 = 清干净）。"""
     bad: list[str] = []
@@ -342,6 +354,11 @@ def clean_bad(ctx: Ctx) -> list[str]:
 def begin_run(ctx: Ctx, idx: int, rooms: list[str]) -> None:
     """开新局并断言：开局成功 / 提示 / HUD 归零 / 新局清空 / 基线复原。"""
     ok = b4.start_run(ctx)
+    # B5 只测桥面/翻面装置，不测战斗：room/enter 进战斗房会刷怪，站桩 bot 被打死后
+    # 会真实走 finish/defeat 再刻一块碑（head 多 +1，后续局槽位全偏移）。
+    # 开局 run/start 会 clear_run_effects，所以抵抗在 start 之后再给。
+    # 必须用 amplifier 4（Resistance V = 满减伤）；用 255 会按 byte 回绕成 -1 反而无效。
+    ctx.rcon(f"effect give {USERNAME} minecraft:resistance infinite 4 true", kind="setup")
     ctx.check(ok and ab_phase(ctx) == 2 and ab_room(ctx) == 1,
               f"E{idx}a：开局（ab_phase=2 / ab_room=1）",
               f"ok={ok} phase={ab_phase(ctx)} room={ab_room(ctx)}")
@@ -541,7 +558,7 @@ def run(ctx: Ctx) -> int:
         room_changed_check(ctx, "fork", "C4b：岔路翻面落格（25 格：gold→oxidized_copper、sea_lantern→glowstone，全查）")
         room_protect_check(ctx, "fork", "C4c：岔路翻面保护（4 触石 + 4 滑石未被翻动）")
 
-        ok = b4.enter_room(ctx, "combat_a")
+        ok = enter_safe(ctx, "combat_a")
         time.sleep(0.3)
         ctx.reset_bot_cursor()
         ask(ctx, 2)
@@ -618,14 +635,14 @@ def run(ctx: Ctx) -> int:
         # ---------------------------------------------------------------------
         begin_run(ctx, 3, ["rest", "elite", "combat_a", "combat_b"])
 
-        ok1 = b4.enter_room(ctx, "combat_a")
+        ok1 = enter_safe(ctx, "combat_a")
         time.sleep(0.3)
         ctx.reset_bot_cursor()
         ask(ctx, 2)
         r2 = ctx.wait_until(lambda: cw(ctx, "combat_a") == 2, 4.0, interval=0.08)
         time.sleep(0.5)
         msgs1 = msgs_since(ctx)
-        ok2 = b4.enter_room(ctx, "combat_b")
+        ok2 = enter_safe(ctx, "combat_b")
         time.sleep(0.3)
         ctx.reset_bot_cursor()
         ask(ctx, 5)
@@ -652,7 +669,7 @@ def run(ctx: Ctx) -> int:
         room_changed_check(ctx, "combat_b", "C3b：战斗房 B 翻面落格（1127 格：黑石/磨制黑石/黑石砖/錾制黑石 → 深板岩四族，采样 24）", cap=24)
         room_protect_check(ctx, "combat_b", "C3c：战斗房 B 翻面保护（4 触石 + 4 滑石未被翻动）")
 
-        ok = b4.enter_room(ctx, "combat_a")
+        ok = enter_safe(ctx, "combat_a")
         time.sleep(0.3)
         st0 = ok and cw(ctx, "combat_a") == 2 and fl(ctx, "combat_a") == 0
         tp_pad(ctx, "combat_a")
@@ -725,7 +742,7 @@ def run(ctx: Ctx) -> int:
         # ---------------------------------------------------------------------
         begin_run(ctx, 5, ["event", "shop", "boss"])
 
-        ok = b4.enter_room(ctx, "boss")
+        ok = enter_safe(ctx, "boss")
         time.sleep(0.3)
         ctx.reset_bot_cursor()
         ask(ctx, 9)

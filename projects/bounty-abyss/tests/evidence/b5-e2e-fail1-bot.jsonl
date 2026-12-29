@@ -1,0 +1,893 @@
+{"t": "2026-12-29T03:58:55.234Z", "ev": "joining", "gen": 1}
+{"t": "2026-12-29T03:58:55.753Z", "ev": "login", "gen": 1, "username": "FlipB5Bot"}
+{"t": "2026-12-29T03:58:55.805Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 132, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.806Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 134, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.806Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 130, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.806Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 133, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.806Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 129, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.807Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 131, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.807Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 11, "pos": {"x": 1862.12, "y": 253.48, "z": 2089.5}}
+{"t": "2026-12-29T03:58:55.807Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 3, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.807Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 7, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.807Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 5, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.814Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 127, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:58:55.814Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 126, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:58:55.814Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 125, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:55.814Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 124, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:55.814Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 123, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:55.815Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 128, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:58:55.815Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 4, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.815Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 2, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.815Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 6, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.815Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 10, "pos": {"x": 1862.12, "y": 255.05, "z": 2089.5}}
+{"t": "2026-12-29T03:58:55.817Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 85, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:58:55.819Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 112, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.819Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 110, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:58:55.820Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 107, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:55.820Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 8, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.823Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 9, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.824Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 108, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:58:55.824Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 109, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:58:55.825Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 111, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:58:55.827Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 82, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:58:55.830Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 100, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:58:55.831Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 102, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T03:58:55.831Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 101, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:58:55.831Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 78, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:58:55.831Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 80, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:58:55.832Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 79, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:58:55.834Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 96, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:58:55.834Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 95, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:58:55.835Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 59, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:58:55.835Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 60, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:58:55.844Z", "ev": "spawn", "gen": 1, "pos": {"x": 1869.5, "y": 252, "z": 2093.5}, "health": null}
+{"t": "2026-12-29T03:58:56.967Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 186, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:56.967Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 187, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:56.967Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 188, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:56.967Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 189, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:58:56.968Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 190, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:58:56.968Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 191, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:58:56.968Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 192, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:58:56.968Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 193, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:58:56.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 194, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:58:56.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 195, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:58:56.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 196, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:58:56.970Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 197, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:58:56.975Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 198, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:58:56.976Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 199, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:58:56.976Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 200, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:58:56.976Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 201, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:58:56.978Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 234, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:58:56.979Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 235, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:58:56.979Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 236, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:58:56.979Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 237, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:58:56.979Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 238, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 311, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 312, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 313, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 314, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 315, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 316, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 317, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 318, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:01.679Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 319, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:01.680Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 320, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:01.680Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 321, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:01.680Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 322, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:01.681Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 323, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:01.681Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 324, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:01.681Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 325, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:01.681Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 326, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:01.682Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 359, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:01.682Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 360, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:01.682Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 361, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:01.683Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 362, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:01.683Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 363, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:16.614Z", "ev": "chat_sent", "msg": "/trigger ab_word set 6"}
+{"t": "2026-12-29T03:59:16.651Z", "ev": "message", "gen": 1, "text": "不是说话的时候——先回营地开一局，进了房再说。", "position": "system"}
+{"t": "2026-12-29T03:59:17.238Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 436, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 437, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 438, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 439, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 440, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 441, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:17.259Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 442, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:17.260Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 443, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:17.260Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 444, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:17.260Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 445, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:17.260Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 446, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:17.260Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 447, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:17.261Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 448, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.262Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 449, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.262Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 450, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.262Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 451, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.263Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 484, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.264Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 485, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.264Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 486, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.264Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 487, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.264Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 488, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:17.293Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T03:59:17.294Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-29T03:59:17.295Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:17.295Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-29T03:59:17.295Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-29T03:59:17.295Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:17.295Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-29T03:59:17.295Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-29T03:59:17.296Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:17.296Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-29T03:59:17.296Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-29T03:59:17.296Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-29T03:59:17.297Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T03:59:17.297Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-29T03:59:17.297Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-29T03:59:17.297Z", "ev": "message", "gen": 1, "text": "◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。HUD 的「已触 x/5」记着这间房碰过几处。", "position": "system"}
+{"t": "2026-12-29T03:59:17.297Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T03:59:17.301Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 491, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.301Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 489, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 493, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 454, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 453, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 455, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 452, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 490, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:17.302Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 492, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:20.994Z", "ev": "chat_sent", "msg": "/trigger ab_word set 6"}
+{"t": "2026-12-29T03:59:22.455Z", "ev": "chat_sent", "msg": "/trigger ab_word set 10"}
+{"t": "2026-12-29T03:59:22.499Z", "ev": "message", "gen": 1, "text": "没听清——它只认得九个词：/trigger ab_word set 1..9（1灯 2门 3影 4火 5石 6水 7字 8风 9归）。", "position": "system"}
+{"t": "2026-12-29T03:59:23.927Z", "ev": "message", "gen": 1, "text": "[Server] 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1", "position": "chat"}
+{"t": "2026-12-29T03:59:23.927Z", "ev": "chat", "gen": 1, "username": "Server", "message": "悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1"}
+{"t": "2026-12-29T03:59:28.431Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T03:59:31.850Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 530, "pos": {"x": 1917, "y": 255.85, "z": 2101}}
+{"t": "2026-12-29T03:59:31.851Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 531, "pos": {"x": 1917, "y": 255.32, "z": 2101}}
+{"t": "2026-12-29T03:59:31.855Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 532, "pos": {"x": 1917.5, "y": 255.35, "z": 2093.5}}
+{"t": "2026-12-29T03:59:31.855Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 533, "pos": {"x": 1917.5, "y": 255.05, "z": 2093.5}}
+{"t": "2026-12-29T03:59:35.850Z", "ev": "message", "gen": 1, "text": "北门开了一道缝。", "position": "system"}
+{"t": "2026-12-29T03:59:39.850Z", "ev": "message", "gen": 1, "text": "北门开了一道缝。", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "◆ 岔路 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "三条岔路——选一条，走进对应的房间，随后进入首领战。", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 【战斗】死战岔路   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "chat", "gen": 1, "username": "1", "message": "【战斗】死战岔路   [ 选择 ]"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "        又一批敌人拦路，清空后继续前行。  奖励：金币 +12 · 印记 +1", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 【精英】精英伏击   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "chat", "gen": 1, "username": "2", "message": "【精英】精英伏击   [ 选择 ]"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "        精英带着词缀挡路，击败后额外获得一件遗物。  奖励：金币 +8 · 印记 +2 · 遗物 +1", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 【事件】命运岔口   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "chat", "gen": 1, "username": "3", "message": "【事件】命运岔口   [ 选择 ]"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "        一段未知的遭遇在等着你。  奖励：无额外奖励", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路：", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "message", "gen": 1, "text": "可选：[ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "title", "gen": 1, "text": "岔路", "kind": "title"}
+{"t": "2026-12-29T03:59:41.704Z", "ev": "title", "gen": 1, "text": "三条道路在雾中浮现", "kind": "subtitle"}
+{"t": "2026-12-29T03:59:41.749Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 495, "pos": {"x": 2023.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 494, "pos": {"x": 2003.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 464, "pos": {"x": 2052.5, "y": 252, "z": 2036.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 465, "pos": {"x": 2070.5, "y": 252, "z": 2036.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 463, "pos": {"x": 2071.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 462, "pos": {"x": 2051.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 458, "pos": {"x": 2003.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 459, "pos": {"x": 2023.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 461, "pos": {"x": 2071.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 460, "pos": {"x": 2051.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 507, "pos": {"x": 2070.5, "y": 254.55, "z": 2054.5}}
+{"t": "2026-12-29T03:59:41.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 499, "pos": {"x": 2051.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 505, "pos": {"x": 2070.5, "y": 254.55, "z": 2036.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 501, "pos": {"x": 2051.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 497, "pos": {"x": 2023.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 503, "pos": {"x": 2061, "y": 254.55, "z": 2102}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 456, "pos": {"x": 2003.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 457, "pos": {"x": 2023.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 467, "pos": {"x": 2070.5, "y": 252, "z": 2054.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 466, "pos": {"x": 2052.5, "y": 252, "z": 2054.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 506, "pos": {"x": 2052.5, "y": 254.55, "z": 2054.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 504, "pos": {"x": 2052.5, "y": 254.55, "z": 2036.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 502, "pos": {"x": 2071.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 500, "pos": {"x": 2071.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 496, "pos": {"x": 2003.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 508, "pos": {"x": 2061, "y": 254.55, "z": 2054}}
+{"t": "2026-12-29T03:59:41.752Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 498, "pos": {"x": 2013, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:42.253Z", "ev": "chat_sent", "msg": "/trigger ab_word set 5"}
+{"t": "2026-12-29T03:59:45.700Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 534, "pos": {"x": 2061, "y": 255.85, "z": 2102}}
+{"t": "2026-12-29T03:59:45.700Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 535, "pos": {"x": 2061, "y": 255.32, "z": 2102}}
+{"t": "2026-12-29T03:59:45.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 536, "pos": {"x": 2061.5, "y": 254.35, "z": 2093.5}}
+{"t": "2026-12-29T03:59:45.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 537, "pos": {"x": 2061.5, "y": 255.35, "z": 2093.5}}
+{"t": "2026-12-29T03:59:45.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 538, "pos": {"x": 2061.5, "y": 255.05, "z": 2093.5}}
+{"t": "2026-12-29T03:59:49.700Z", "ev": "message", "gen": 1, "text": "亮到第三盏停了。", "position": "system"}
+{"t": "2026-12-29T03:59:50.742Z", "ev": "title", "gen": 1, "text": "第一幕 · 锈铁斗场", "kind": "title"}
+{"t": "2026-12-29T03:59:50.742Z", "ev": "title", "gen": 1, "text": "铁锈里藏着第一道旧伤。", "kind": "subtitle"}
+{"t": "2026-12-29T03:59:50.742Z", "ev": "title", "gen": 1, "text": "第 ", "kind": "subtitle"}
+{"t": "2026-12-29T03:59:50.745Z", "ev": "message", "gen": 1, "text": "▸ 第 一幕 · 锈铁前厅  敌潮来袭", "position": "system"}
+{"t": "2026-12-29T03:59:50.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 530, "pos": {"x": 1917, "y": 255.85, "z": 2101}}
+{"t": "2026-12-29T03:59:50.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 448, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 491, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.750Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 450, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 533, "pos": {"x": 1917.5, "y": 255.05, "z": 2093.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 531, "pos": {"x": 1917, "y": 255.32, "z": 2101}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 489, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 493, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 454, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 453, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 488, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 487, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 486, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 485, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 455, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 452, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 451, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 532, "pos": {"x": 1917.5, "y": 255.35, "z": 2093.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 449, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 490, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 484, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:50.751Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 492, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:51.104Z", "ev": "chat_sent", "msg": "/trigger ab_word set 2"}
+{"t": "2026-12-29T03:59:54.550Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 543, "pos": {"x": 1965, "y": 255.85, "z": 2101}}
+{"t": "2026-12-29T03:59:54.550Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 544, "pos": {"x": 1965, "y": 255.32, "z": 2101}}
+{"t": "2026-12-29T03:59:56.577Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-29T03:59:56.577Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-29T03:59:56.577Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T03:59:56.578Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T03:59:56.578Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T03:59:56.592Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 445, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 444, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 446, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 443, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 447, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 547, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 546, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 442, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 440, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 437, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 436, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 438, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 441, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:56.603Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 439, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:58.585Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-29T03:59:58.644Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 580, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:58.644Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 581, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:58.644Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 582, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:58.644Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 583, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T03:59:58.645Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 584, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:58.645Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 585, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:58.645Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 586, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:58.645Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 587, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:58.645Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 588, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T03:59:58.646Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 589, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T03:59:58.646Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 590, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T03:59:58.646Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 591, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T03:59:58.647Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 592, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T03:59:58.647Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 593, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T03:59:58.649Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 594, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.649Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 595, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.649Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 596, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.649Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 597, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.649Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 630, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.649Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 631, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.650Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 632, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.650Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 633, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.650Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 634, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:58.654Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 675, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T03:59:58.656Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。HUD 的「已触 x/5」记着这间房碰过几处。", "position": "system"}
+{"t": "2026-12-29T03:59:58.657Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T03:59:58.661Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 639, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 598, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 600, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 635, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 601, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 637, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 638, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 636, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T03:59:58.662Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 599, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 659, "pos": {"x": 2061, "y": 254.55, "z": 1997}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 660, "pos": {"x": 2051.5, "y": 254.55, "z": 1939.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 611, "pos": {"x": 2070.5, "y": 252, "z": 2036.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 610, "pos": {"x": 2052.5, "y": 252, "z": 2036.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 612, "pos": {"x": 2052.5, "y": 252, "z": 2054.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 614, "pos": {"x": 2051.5, "y": 252, "z": 1987.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 663, "pos": {"x": 2071.5, "y": 254.55, "z": 1959.5}}
+{"t": "2026-12-29T04:00:03.900Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 655, "pos": {"x": 2051.5, "y": 254.55, "z": 1987.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 657, "pos": {"x": 2051.5, "y": 254.55, "z": 2007.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 661, "pos": {"x": 2071.5, "y": 254.55, "z": 1939.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 618, "pos": {"x": 2051.5, "y": 252, "z": 1939.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 619, "pos": {"x": 2071.5, "y": 252, "z": 1939.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 652, "pos": {"x": 2052.5, "y": 254.55, "z": 2054.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 653, "pos": {"x": 2070.5, "y": 254.55, "z": 2054.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 650, "pos": {"x": 2052.5, "y": 254.55, "z": 2036.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 651, "pos": {"x": 2070.5, "y": 254.55, "z": 2036.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 621, "pos": {"x": 2071.5, "y": 252, "z": 1959.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 620, "pos": {"x": 2051.5, "y": 252, "z": 1959.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 617, "pos": {"x": 2071.5, "y": 252, "z": 2007.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 616, "pos": {"x": 2051.5, "y": 252, "z": 2007.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 664, "pos": {"x": 2061, "y": 254.55, "z": 1957}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 656, "pos": {"x": 2071.5, "y": 254.55, "z": 1987.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 613, "pos": {"x": 2070.5, "y": 252, "z": 2054.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 615, "pos": {"x": 2071.5, "y": 252, "z": 1987.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 654, "pos": {"x": 2061, "y": 254.55, "z": 2054}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 658, "pos": {"x": 2071.5, "y": 254.55, "z": 2007.5}}
+{"t": "2026-12-29T04:00:03.901Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 662, "pos": {"x": 2051.5, "y": 254.55, "z": 1959.5}}
+{"t": "2026-12-29T04:00:03.923Z", "ev": "chat_sent", "msg": "/trigger ab_word set 4"}
+{"t": "2026-12-29T04:00:04.046Z", "ev": "chat_sent", "msg": "/trigger ab_word set 9"}
+{"t": "2026-12-29T04:00:06.350Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 677, "pos": {"x": 2061, "y": 255.85, "z": 1997}}
+{"t": "2026-12-29T04:00:06.351Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 678, "pos": {"x": 2061, "y": 255.32, "z": 1997}}
+{"t": "2026-12-29T04:00:06.353Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 679, "pos": {"x": 2061.5, "y": 255.35, "z": 2000.5}}
+{"t": "2026-12-29T04:00:06.353Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 680, "pos": {"x": 2061.5, "y": 255.05, "z": 2000.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 609, "pos": {"x": 2071.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 641, "pos": {"x": 2023.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 645, "pos": {"x": 2051.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 606, "pos": {"x": 2051.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 647, "pos": {"x": 2051.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 649, "pos": {"x": 2061, "y": 254.55, "z": 2102}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 608, "pos": {"x": 2051.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 603, "pos": {"x": 2023.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 607, "pos": {"x": 2071.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 646, "pos": {"x": 2071.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:09.951Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 648, "pos": {"x": 2071.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:10.299Z", "ev": "chat_sent", "msg": "/trigger ab_word set 1"}
+{"t": "2026-12-29T04:00:11.100Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 643, "pos": {"x": 2023.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:11.100Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 605, "pos": {"x": 2023.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:13.551Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 681, "pos": {"x": 2061, "y": 255.85, "z": 2054}}
+{"t": "2026-12-29T04:00:13.551Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 682, "pos": {"x": 2061, "y": 255.32, "z": 2054}}
+{"t": "2026-12-29T04:00:13.552Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 683, "pos": {"x": 2061.5, "y": 255.35, "z": 2045.5}}
+{"t": "2026-12-29T04:00:13.552Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 684, "pos": {"x": 2061.5, "y": 255.05, "z": 2045.5}}
+{"t": "2026-12-29T04:00:16.960Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-29T04:00:16.960Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:16.960Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T04:00:16.960Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T04:00:16.960Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T04:00:16.963Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 594, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 630, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 687, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 596, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 675, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 580, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 582, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 588, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 586, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 584, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 590, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 685, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 633, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 632, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 634, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 631, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 581, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 597, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 688, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 583, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 686, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 595, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 587, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:17.001Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 589, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:17.002Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 591, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:17.002Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 585, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:18.945Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 721, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 722, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 723, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 724, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 725, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 726, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 727, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:18.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 728, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 729, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 730, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 731, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 732, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 733, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 734, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 735, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:18.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 736, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:18.963Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 737, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.963Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 738, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.963Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 739, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.963Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 740, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 773, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 774, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 775, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 776, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 777, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:18.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 818, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-29T04:00:18.968Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T04:00:18.969Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-29T04:00:18.969Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:18.969Z", "ev": "message", "gen": 1, "text": "◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。HUD 的「已触 x/5」记着这间房碰过几处。", "position": "system"}
+{"t": "2026-12-29T04:00:18.969Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T04:00:18.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 742, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 741, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 743, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 778, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 780, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 744, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 782, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 781, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:18.970Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 779, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:24.231Z", "ev": "title", "gen": 1, "text": "第一幕 · 锈铁斗场", "kind": "title"}
+{"t": "2026-12-29T04:00:24.231Z", "ev": "title", "gen": 1, "text": "铁锈里藏着第一道旧伤。", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:24.231Z", "ev": "title", "gen": 1, "text": "第 ", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:24.232Z", "ev": "message", "gen": 1, "text": "▸ 第 一幕 · 锈铁前厅  敌潮来袭", "position": "system"}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 746, "pos": {"x": 2023.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 748, "pos": {"x": 2023.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 783, "pos": {"x": 2003.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 784, "pos": {"x": 2023.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 785, "pos": {"x": 2003.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 786, "pos": {"x": 2023.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 747, "pos": {"x": 2003.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 787, "pos": {"x": 2013, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:24.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 745, "pos": {"x": 2003.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:24.595Z", "ev": "chat_sent", "msg": "/trigger ab_word set 2"}
+{"t": "2026-12-29T04:00:25.236Z", "ev": "title", "gen": 1, "text": "第 ", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:25.236Z", "ev": "message", "gen": 1, "text": "▸ 第 一幕 · 锈铁前厅  敌潮来袭", "position": "system"}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 792, "pos": {"x": 2061, "y": 254.55, "z": 2102}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 791, "pos": {"x": 2071.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 789, "pos": {"x": 2071.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 790, "pos": {"x": 2051.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 795, "pos": {"x": 2052.5, "y": 254.55, "z": 2054.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 788, "pos": {"x": 2051.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 752, "pos": {"x": 2071.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 750, "pos": {"x": 2071.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 797, "pos": {"x": 2061, "y": 254.55, "z": 2054}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 749, "pos": {"x": 2051.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 751, "pos": {"x": 2051.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:25.251Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 755, "pos": {"x": 2052.5, "y": 252, "z": 2054.5}}
+{"t": "2026-12-29T04:00:25.602Z", "ev": "chat_sent", "msg": "/trigger ab_word set 5"}
+{"t": "2026-12-29T04:00:29.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 826, "pos": {"x": 2013, "y": 255.85, "z": 2101}}
+{"t": "2026-12-29T04:00:29.001Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 827, "pos": {"x": 2013, "y": 255.32, "z": 2101}}
+{"t": "2026-12-29T04:00:29.005Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 828, "pos": {"x": 2013.5, "y": 255.35, "z": 2093.5}}
+{"t": "2026-12-29T04:00:29.005Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 829, "pos": {"x": 2013.5, "y": 255.05, "z": 2093.5}}
+{"t": "2026-12-29T04:00:33.001Z", "ev": "message", "gen": 1, "text": "这回两格都凉。", "position": "system"}
+{"t": "2026-12-29T04:00:33.971Z", "ev": "title", "gen": 1, "text": "第 ", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:33.972Z", "ev": "message", "gen": 1, "text": "▸ 第 一幕 · 锈铁前厅  敌潮来袭", "position": "system"}
+{"t": "2026-12-29T04:00:34.002Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 775, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:34.002Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 774, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:34.002Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 777, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:34.002Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 776, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:34.002Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 738, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:34.003Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 740, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:34.003Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 818, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:00:34.003Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 739, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:34.003Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 737, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:34.003Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 773, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:36.851Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 836, "pos": {"x": 1965, "y": 255.85, "z": 2101}}
+{"t": "2026-12-29T04:00:36.852Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 837, "pos": {"x": 1965, "y": 255.32, "z": 2101}}
+{"t": "2026-12-29T04:00:36.852Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 838, "pos": {"x": 1965.5, "y": 255.35, "z": 2093.5}}
+{"t": "2026-12-29T04:00:36.853Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 839, "pos": {"x": 1965.5, "y": 255.05, "z": 2093.5}}
+{"t": "2026-12-29T04:00:40.052Z", "ev": "message", "gen": 1, "text": "FlipB5Bot was slain by 锈铁行尸", "position": "system"}
+{"t": "2026-12-29T04:00:40.054Z", "ev": "death", "gen": 1, "pos": {"x": 1967.046, "y": 252, "z": 2102.823}}
+{"t": "2026-12-29T04:00:40.101Z", "ev": "title", "gen": 1, "text": "深渊吞没了你", "kind": "title"}
+{"t": "2026-12-29T04:00:40.101Z", "ev": "title", "gen": 1, "text": "已得印记留了下来，下一次带着构筑回来。", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:40.102Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T04:00:40.102Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T04:00:40.102Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T04:00:40.104Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T04:00:40.105Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 775, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:40.105Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 725, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:40.105Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 726, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 774, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 777, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 776, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 728, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 723, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 727, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 724, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 738, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 730, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 845, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 722, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 740, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:40.106Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 847, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 849, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 818, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 732, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 721, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 739, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 737, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 731, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 729, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 773, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 848, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 846, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:40.107Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 844, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:40.108Z", "ev": "spawn", "gen": 1, "pos": {"x": 1869.5, "y": 252, "z": 2093.5}, "health": 20}
+{"t": "2026-12-29T04:00:41.052Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-29T04:00:41.052Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:41.052Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 850, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 851, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 852, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 853, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 854, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 855, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 856, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.053Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 857, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:41.055Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T04:00:52.939Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 890, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 891, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 892, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 893, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 894, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 895, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 896, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 897, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:52.961Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 898, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 899, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 900, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 901, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 902, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 903, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 904, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 905, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 906, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 907, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 908, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.962Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 909, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 910, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 911, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 912, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 913, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 946, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 947, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 948, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 949, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.964Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 950, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-29T04:00:52.968Z", "ev": "message", "gen": 1, "text": "◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。HUD 的「已触 x/5」记着这间房碰过几处。", "position": "system"}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 954, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 955, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 952, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 914, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 916, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 915, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.969Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 953, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:00:52.970Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 951, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:00:52.970Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 917, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 940, "pos": {"x": 2051.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 973, "pos": {"x": 2051.5, "y": 254.55, "z": 2007.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 941, "pos": {"x": 2071.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 939, "pos": {"x": 2071.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 988, "pos": {"x": 2099.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 975, "pos": {"x": 2061, "y": 254.55, "z": 1997}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 971, "pos": {"x": 2051.5, "y": 254.55, "z": 1987.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 976, "pos": {"x": 2051.5, "y": 254.55, "z": 1939.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 974, "pos": {"x": 2071.5, "y": 254.55, "z": 2007.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 972, "pos": {"x": 2071.5, "y": 254.55, "z": 1987.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 977, "pos": {"x": 2071.5, "y": 254.55, "z": 1939.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 936, "pos": {"x": 2051.5, "y": 252, "z": 1959.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 985, "pos": {"x": 2061, "y": 254.55, "z": 1901}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 944, "pos": {"x": 2099.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 930, "pos": {"x": 2051.5, "y": 252, "z": 1987.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 938, "pos": {"x": 2051.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 934, "pos": {"x": 2051.5, "y": 252, "z": 1939.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 981, "pos": {"x": 2051.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 931, "pos": {"x": 2071.5, "y": 252, "z": 1987.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 932, "pos": {"x": 2051.5, "y": 252, "z": 2007.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 982, "pos": {"x": 2071.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 980, "pos": {"x": 2061, "y": 254.55, "z": 1957}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 983, "pos": {"x": 2051.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 979, "pos": {"x": 2071.5, "y": 254.55, "z": 1959.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 935, "pos": {"x": 2071.5, "y": 252, "z": 1939.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 978, "pos": {"x": 2051.5, "y": 254.55, "z": 1959.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 937, "pos": {"x": 2071.5, "y": 252, "z": 1959.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 984, "pos": {"x": 2071.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:00:57.701Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 933, "pos": {"x": 2071.5, "y": 252, "z": 2007.5}}
+{"t": "2026-12-29T04:00:58.024Z", "ev": "chat_sent", "msg": "/trigger ab_word set 7"}
+{"t": "2026-12-29T04:01:01.249Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 992, "pos": {"x": 2061, "y": 255.85, "z": 1957}}
+{"t": "2026-12-29T04:01:01.249Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 993, "pos": {"x": 2061, "y": 255.32, "z": 1957}}
+{"t": "2026-12-29T04:01:01.249Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 994, "pos": {"x": 2061.5, "y": 255.35, "z": 1949.5}}
+{"t": "2026-12-29T04:01:01.249Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 995, "pos": {"x": 2061.5, "y": 255.05, "z": 1949.5}}
+{"t": "2026-12-29T04:01:05.249Z", "ev": "message", "gen": 1, "text": "烛芯爆了一下。", "position": "system"}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 990, "pos": {"x": 2109, "y": 254.55, "z": 1905}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 939, "pos": {"x": 2071.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 989, "pos": {"x": 2119.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 987, "pos": {"x": 2119.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 942, "pos": {"x": 2099.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 938, "pos": {"x": 2051.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 981, "pos": {"x": 2051.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 982, "pos": {"x": 2071.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 943, "pos": {"x": 2119.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 986, "pos": {"x": 2099.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:06.200Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 945, "pos": {"x": 2119.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:01:06.241Z", "ev": "chat_sent", "msg": "/trigger ab_word set 8"}
+{"t": "2026-12-29T04:01:07.749Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 996, "pos": {"x": 2061, "y": 255.85, "z": 1901}}
+{"t": "2026-12-29T04:01:07.749Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 997, "pos": {"x": 2061, "y": 255.32, "z": 1901}}
+{"t": "2026-12-29T04:01:07.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 998, "pos": {"x": 2056.5, "y": 254.25, "z": 1898.5}}
+{"t": "2026-12-29T04:01:07.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 999, "pos": {"x": 2066.5, "y": 254.25, "z": 1898.5}}
+{"t": "2026-12-29T04:01:07.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1000, "pos": {"x": 2061.5, "y": 255.35, "z": 1904.5}}
+{"t": "2026-12-29T04:01:07.750Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1001, "pos": {"x": 2061.5, "y": 255.05, "z": 1904.5}}
+{"t": "2026-12-29T04:01:10.582Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-29T04:01:10.582Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:10.582Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T04:01:10.582Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T04:01:10.582Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T04:01:10.585Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 891, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 890, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 893, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 892, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 894, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 912, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 910, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 896, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1011, "pos": {"x": 1862.12, "y": 253.48, "z": 2089.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1009, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1005, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1003, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1007, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 899, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 948, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 947, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 949, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 898, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 900, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 946, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 950, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 897, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 911, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1010, "pos": {"x": 1862.12, "y": 255.05, "z": 2089.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1002, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 895, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 901, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1008, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1004, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 913, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:10.599Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1006, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.555Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-29T04:01:22.611Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1044, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1045, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1046, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1047, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1048, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1049, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1050, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1051, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1052, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1053, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1054, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1055, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1056, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1057, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1058, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1059, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1060, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1061, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1062, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1063, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:22.612Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1064, "pos": {"x": 1862.12, "y": 255.05, "z": 2089.5}}
+{"t": "2026-12-29T04:01:22.613Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1065, "pos": {"x": 1862.12, "y": 253.48, "z": 2089.5}}
+{"t": "2026-12-29T04:01:22.613Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1066, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1067, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1068, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1069, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1102, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1103, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1104, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1105, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.614Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1106, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:01:22.615Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1147, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:01:22.617Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。HUD 的「已触 x/5」记着这间房碰过几处。", "position": "system"}
+{"t": "2026-12-29T04:01:22.618Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1072, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1073, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1071, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1070, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1110, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1108, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1109, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1111, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:01:22.619Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1107, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:25.952Z", "ev": "title", "gen": 1, "text": "第一幕 · 锈铁斗场", "kind": "title"}
+{"t": "2026-12-29T04:01:25.952Z", "ev": "title", "gen": 1, "text": "铁锈里藏着第一道旧伤。", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:25.952Z", "ev": "title", "gen": 1, "text": "第 ", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:25.953Z", "ev": "message", "gen": 1, "text": "▸ 第 一幕 · 锈铁前厅  敌潮来袭", "position": "system"}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1138, "pos": {"x": 2071.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1140, "pos": {"x": 2071.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1141, "pos": {"x": 2061, "y": 254.55, "z": 1901}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1139, "pos": {"x": 2051.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1137, "pos": {"x": 2051.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1100, "pos": {"x": 2099.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1098, "pos": {"x": 2099.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1096, "pos": {"x": 2051.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1094, "pos": {"x": 2051.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1146, "pos": {"x": 2109, "y": 254.55, "z": 1905}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1097, "pos": {"x": 2071.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1145, "pos": {"x": 2119.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1144, "pos": {"x": 2099.5, "y": 254.55, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1143, "pos": {"x": 2119.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1133, "pos": {"x": 2071.5, "y": 254.55, "z": 1939.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1142, "pos": {"x": 2099.5, "y": 254.55, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1101, "pos": {"x": 2119.5, "y": 252, "z": 1911.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1099, "pos": {"x": 2119.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1095, "pos": {"x": 2071.5, "y": 252, "z": 1891.5}}
+{"t": "2026-12-29T04:01:26.000Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1091, "pos": {"x": 2071.5, "y": 252, "z": 1939.5}}
+{"t": "2026-12-29T04:01:26.313Z", "ev": "chat_sent", "msg": "/trigger ab_word set 9"}
+{"t": "2026-12-29T04:01:29.553Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1152, "pos": {"x": 2109, "y": 255.85, "z": 1905}}
+{"t": "2026-12-29T04:01:29.553Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1153, "pos": {"x": 2109, "y": 255.32, "z": 1905}}
+{"t": "2026-12-29T04:01:29.554Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1154, "pos": {"x": 2109.5, "y": 254.25, "z": 1893.5}}
+{"t": "2026-12-29T04:01:29.554Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1155, "pos": {"x": 2109.5, "y": 255.35, "z": 1901.5}}
+{"t": "2026-12-29T04:01:29.554Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1156, "pos": {"x": 2109.5, "y": 255.05, "z": 1901.5}}
+{"t": "2026-12-29T04:01:32.411Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-29T04:01:32.411Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:32.411Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T04:01:32.411Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T04:01:32.411Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T04:01:32.414Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T04:01:32.450Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1105, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:32.450Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1055, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:32.450Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1104, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:32.450Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1106, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:01:32.450Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1053, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1054, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1052, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1167, "pos": {"x": 1862.12, "y": 255.05, "z": 2092.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1159, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1157, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1068, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1161, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1102, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1165, "pos": {"x": 1862.12, "y": 255.05, "z": 2089.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1047, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1163, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1162, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1147, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1045, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1066, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1046, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1044, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1051, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1050, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1048, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1049, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1166, "pos": {"x": 1862.12, "y": 253.48, "z": 2089.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1067, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1158, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1069, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1160, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1103, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1164, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:32.451Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1168, "pos": {"x": 1862.12, "y": 253.48, "z": 2092.5}}
+{"t": "2026-12-29T04:01:44.390Z", "ev": "chat_sent", "msg": "/trigger ab_start set 1"}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1201, "pos": {"x": 1865.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1202, "pos": {"x": 1867.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1203, "pos": {"x": 1871.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1204, "pos": {"x": 1873.5, "y": 252, "z": 2084.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1205, "pos": {"x": 1861.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1206, "pos": {"x": 1861.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1207, "pos": {"x": 1861.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1208, "pos": {"x": 1861.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1209, "pos": {"x": 1878.5, "y": 252, "z": 2089.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1210, "pos": {"x": 1878.5, "y": 252, "z": 2092.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1211, "pos": {"x": 1878.5, "y": 252, "z": 2095.5}}
+{"t": "2026-12-29T04:01:44.411Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1212, "pos": {"x": 1878.5, "y": 252, "z": 2098.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1213, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1214, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1215, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1216, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1217, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1218, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1219, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1220, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1221, "pos": {"x": 1862.12, "y": 255.05, "z": 2089.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1222, "pos": {"x": 1862.12, "y": 253.48, "z": 2089.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1223, "pos": {"x": 1862.12, "y": 255.05, "z": 2092.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1224, "pos": {"x": 1862.12, "y": 253.48, "z": 2092.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1225, "pos": {"x": 1907.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1226, "pos": {"x": 1927.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1227, "pos": {"x": 1907.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1228, "pos": {"x": 1927.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1261, "pos": {"x": 1907.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1262, "pos": {"x": 1927.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1263, "pos": {"x": 1907.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1264, "pos": {"x": 1927.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1265, "pos": {"x": 1917, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:01:44.412Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1306, "pos": {"x": 1905.8, "y": 253.9, "z": 2093.5}}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "◆ 悬赏深渊 ◆   0    20/0   第 1 幕 · 第 1 阶段", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "  流派   狂怒 0    余震 0    壁垒 0    猎手 0", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "  [ 1 ] 狂怒  ·  普通  狂怒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "chat", "gen": 1, "username": "1", "message": "狂怒  ·  普通  狂怒   [ 选择 ]"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "        力量 +1/级（力量 I-III）：每级近战伤害 +3。", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "  [ 2 ] 余震铭文  ·  普通  余震   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "chat", "gen": 1, "username": "2", "message": "余震铭文  ·  普通  余震   [ 选择 ]"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "        余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 / 6 格 / 60 tick）。", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "  [ 3 ] 坚壁  ·  普通  壁垒   [ 选择 ]", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "chat", "gen": 1, "username": "3", "message": "坚壁  ·  普通  壁垒   [ 选择 ]"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "        最大生命 +4/级，并立刻回复 4 点生命。", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ]", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "title", "gen": 1, "text": "悬赏深渊", "kind": "title"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "title", "gen": 1, "text": "选择一张起始秘卷", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。HUD 的「已触 x/5」记着这间房碰过几处。", "position": "system"}
+{"t": "2026-12-29T04:01:44.419Z", "ev": "message", "gen": 1, "text": "◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。", "position": "system"}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1269, "pos": {"x": 1975.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1270, "pos": {"x": 1965, "y": 254.55, "z": 2101}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1266, "pos": {"x": 1955.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1232, "pos": {"x": 1975.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1268, "pos": {"x": 1955.5, "y": 254.55, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1229, "pos": {"x": 1955.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1231, "pos": {"x": 1955.5, "y": 252, "z": 2103.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "interaction", "id": 1230, "pos": {"x": 1975.5, "y": 252, "z": 2083.5}}
+{"t": "2026-12-29T04:01:44.420Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1267, "pos": {"x": 1975.5, "y": 254.55, "z": 2083.5}}
+{"t": "2026-12-29T04:01:52.324Z", "ev": "title", "gen": 1, "text": "已离开深渊", "kind": "title"}
+{"t": "2026-12-29T04:01:52.324Z", "ev": "title", "gen": 1, "text": "已获得的印记会保留。", "kind": "subtitle"}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "message", "gen": 1, "text": "──────── 悬赏结算 ────────", "position": "system"}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "message", "gen": 1, "text": "深渊印记 +0   金币 +0   击杀 0", "position": "system"}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "message", "gen": 1, "text": "当前总印记：0", "position": "system"}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1308, "pos": {"x": 1865.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1309, "pos": {"x": 1865.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1310, "pos": {"x": 1867.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1311, "pos": {"x": 1867.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1312, "pos": {"x": 1871.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1313, "pos": {"x": 1871.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1314, "pos": {"x": 1873.5, "y": 255.05, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1315, "pos": {"x": 1873.5, "y": 253.48, "z": 2085.12}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1316, "pos": {"x": 1862.12, "y": 255.05, "z": 2089.5}}
+{"t": "2026-12-29T04:01:52.325Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1317, "pos": {"x": 1862.12, "y": 253.48, "z": 2089.5}}
+{"t": "2026-12-29T04:01:52.326Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1318, "pos": {"x": 1862.12, "y": 255.05, "z": 2092.5}}
+{"t": "2026-12-29T04:01:52.326Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1319, "pos": {"x": 1862.12, "y": 253.48, "z": 2092.5}}
+{"t": "2026-12-29T04:01:52.326Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1320, "pos": {"x": 1862.12, "y": 255.05, "z": 2095.5}}
+{"t": "2026-12-29T04:01:52.326Z", "ev": "entity", "gen": 1, "name": "text_display", "id": 1321, "pos": {"x": 1862.12, "y": 253.48, "z": 2095.5}}
+{"t": "2026-12-29T04:01:52.328Z", "ev": "message", "gen": 1, "text": "◆ 碑林记下了这一局。 [ 读最近的碑 ]", "position": "system"}
+{"t": "2026-12-29T04:02:04.258Z", "ev": "chat_sent", "msg": "/trigger ab_word set 6"}
+{"t": "2026-12-29T04:02:04.299Z", "ev": "message", "gen": 1, "text": "不是说话的时候——先回营地开一局，进了房再说。", "position": "system"}
+{"t": "2026-12-29T04:02:05.010Z", "ev": "kicked", "gen": 1, "reason": "{\"translate\":\"multiplayer.disconnect.server_shutdown\"}"}
+{"t": "2026-12-29T04:02:05.010Z", "ev": "end", "gen": 1, "reason": "socketClosed"}

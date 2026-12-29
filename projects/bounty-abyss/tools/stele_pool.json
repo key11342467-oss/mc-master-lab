@@ -966,7 +966,7 @@
           {
             "key": "blood_spring",
             "option": 2,
-            "option_label": "投入金币",
+            "option_label": "投入金片",
             "effects": {
               "gold": -8,
               "marks": 2
@@ -1040,7 +1040,7 @@
           {
             "key": "lost_chest",
             "option": 2,
-            "option_label": "献上鲜血",
+            "option_label": "以痛换金",
             "effects": {
               "hp": -4,
               "gold": 8
@@ -1149,7 +1149,7 @@
           {
             "key": "altar",
             "option": 1,
-            "option_label": "献祭鲜血",
+            "option_label": "以痛献祭",
             "effects": {
               "hp": -8,
               "card": true
@@ -1554,7 +1554,7 @@
           {
             "key": "veteran_relic",
             "option": 2,
-            "option_label": "拿走金币",
+            "option_label": "拿走钱袋",
             "effects": {
               "gold": 12
             }
@@ -1699,7 +1699,7 @@
           {
             "key": "thorn_gate",
             "option": 2,
-            "option_label": "金币开路",
+            "option_label": "金片开路",
             "effects": {
               "gold": -10,
               "marks": 3

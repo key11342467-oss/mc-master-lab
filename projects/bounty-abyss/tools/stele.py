@@ -45,7 +45,7 @@
   1. 选材：提取中止材料（abandon > death > fled > left_event）与后果材料
      （boss > event(按影响) > relic > shop > elite > rest > fight > counts）。
      两者皆无 → 白碑（`white=true`，4 条白碑模板取 3，取最短）。
-  2. 翻译：所有材料在库中已是**世界侧后果**（如 血泉→「泉浅了一寸」、营地→「火没熄」、
+  2. 翻译：所有材料在库中已是**世界侧后果**（如 赤泉→「泉浅了一寸」、营地→「火没熄」、
      商店→「货少了一件」、boss→「第三个尽头，它还在走」）；玩家视角、游戏术语全部擦除。
   3. 断环：模板里不出现因果连词，A 与 C 并列不相连；「为什么」留给读者（双读法）。
   4. 主语四态（碑龄加权，见 `SUBJECT_STATE_WEIGHTS`；age=len(prior_steles) 封顶 5）：
@@ -449,7 +449,7 @@ CATEGORIES["shop"] = {
 }
 
 CATEGORIES["fight"] = {
-    "label": "血战岔路（清路）", "role": "consequence", "kind": "free",
+    "label": "死战岔路（清路）", "role": "consequence", "kind": "free",
     "images": [
         {
             "id": "fi-quiet",
@@ -616,7 +616,7 @@ CATEGORIES["counts"] = {
 
 # ---- 事件类（12 个游戏事件 → 世界侧后果；specific + generic 各一张） -------- #
 CATEGORIES["blood_spring"] = {
-    "label": "血泉", "role": "consequence", "kind": "event",
+    "label": "赤泉", "role": "consequence", "kind": "event",
     "images": [
         {
             "id": "bs-drink", "when": {"opt": 1},
@@ -888,7 +888,7 @@ CATEGORIES["bounty_note"] = {
 }
 
 CATEGORIES["veteran_relic"] = {
-    "label": "老兵遗物", "role": "consequence", "kind": "event",
+    "label": "老兵旧物", "role": "consequence", "kind": "event",
     "images": [
         {
             "id": "vr-badge", "when": {"opt": 1},
