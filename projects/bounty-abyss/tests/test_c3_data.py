@@ -87,12 +87,12 @@ def main() -> int:
     check(len(GAME["classes"]) == 2 and sorted(classes) == [1, 2], "2 classes: blade 1 + ranger 2")
     check(len(GAME["skills"]) == 5 and sorted(skills) == [1, 2, 3, 4, 5],
           "5 skills: shockwave + 4 ranger actives")
-    check(len(mod.objective_specs(GAME)) == 192,
-          f"objective count 192 (133 baseline + 26 C4 + 12 ab_relic9..20 + ab_contract + 16 ab_lv29..44 + ab_evnext + ab_lv15_act + ab_beat/ab_p3add; got {len(mod.objective_specs(GAME))})")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1125
+    check(len(mod.objective_specs(GAME)) == 195,
+          f"objective count 195 (133 baseline + 26 C4 + 12 ab_relic9..20 + ab_contract + 16 ab_lv29..44 + ab_evnext + ab_lv15_act + ab_beat/ab_p3add + 3 ab_ct_offer1..3 C4 W2 注册; got {len(mod.objective_specs(GAME))})")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1145
           and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 159
-          and len(FILES) == 1336,
-          "pack size 1125 functions / 159 predicates / 1336 files")
+          and len(FILES) == 1358,
+          "pack size 1145 functions / 159 predicates / 1358 files (C3-1 + C4 W4 + C3 P3 + C4 W2 20 函数/2 进度)")
 
     # ---------------- 2. 卡 29..44 ----------------
     new_cards = [cards[i] for i in range(29, 45)]
@@ -370,9 +370,11 @@ def main() -> int:
     check(all(fn(f"event/fx/{eid}/1") != "" for eid in (13, 17))
           and "deferred to C3-3" in fn("event/fx/13/1"),
           "deferred: arrows effects emit data-validated placeholder only (C3-3 runtime)")
-    # 动态项保持未实装
-    check(not any(k.startswith("data/abyss/functions/contract/") for k in FILES),
-          "deferred: no contract/* hooks in C3-1 (C3-2)")
+    # 动态项保持未实装（C4 W2 已提供契约祭坛 show/pick；contract/apply 仍归 C3-2）
+    contract_fns = sorted(k.split("data/abyss/functions/contract/")[1][:-len(".mcfunction")]
+                          for k in FILES if k.startswith("data/abyss/functions/contract/"))
+    check(contract_fns == ["chosen", "offer_roll", "pick", "show"],
+          f"contract/* only C4 W2 altar functions; C3-2 contract/apply still deferred (got {contract_fns})")
     check("data/abyss/functions/skill/use/2.mcfunction" not in FILES
           and "data/abyss/functions/affix/split.mcfunction" not in FILES
           and "data/abyss/functions/affix/thorns.mcfunction" not in FILES,

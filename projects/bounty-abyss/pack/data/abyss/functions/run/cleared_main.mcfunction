@@ -34,6 +34,7 @@ scoreboard players set #s ab_tmp 10
 scoreboard players operation #t2 ab_tmp *= #s ab_tmp
 execute if score #run ab_lv14 matches 1 if score #t2 ab_tmp >= #t1 ab_tmp run scoreboard players add #gold ab_tmp 4
 execute if score #run ab_lv14 matches 2 if score #t2 ab_tmp >= #t1 ab_tmp run scoreboard players add #gold ab_tmp 8
+execute if entity @s[tag=ab_unlock_2] run scoreboard players add #gold ab_tmp 2
 scoreboard players operation @s ab_gold += #gold ab_tmp
 scoreboard players operation #run ab_gold_total += #gold ab_tmp
 scoreboard players set #marks ab_tmp 0

@@ -125,10 +125,34 @@ C4_DAILY_GLOBAL_OBJECTIVES = ["ab_day", "ab_daily_pending"]
 # 本块先按冻结名注册并随 reset_scores 清零（C3-1 合入后归 C3，勿重复添加）。
 C3_INTERFACE_RUN_OBJECTIVES = ["ab_contract"]
 STATE_OBJECTIVES = STATE_OBJECTIVES + C4_RUN_OBJECTIVES + C3_INTERFACE_RUN_OBJECTIVES
+# C4 W2：C3 契约三选一候选槽（PR-0 §2.2 冻结名 ab_ct_offer1..3，@s 持久、非 STATE）。
+# C3-1 数据层未注册（objective 计数缺 3）；W2 的 contract/show|pick 读写它们，先按冻结名注册 dummy。
+C3_INTERFACE_PERSISTENT_OBJECTIVES = ["ab_ct_offer1", "ab_ct_offer2", "ab_ct_offer3"]
 # C4 触发层：4 个 trigger（18→22；C3 的 ab_skill 由 C3-3 再加到 23）。
 # 只注册 / 清零 / enable；dispatch 分支由 W1/W2/W3 各自在 player/triggers 补。
 C4_TRIGGERS = ["ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick"]
 TRIGGERS = TRIGGERS + C4_TRIGGERS
+# C4 W2：解锁树冻结表（PR-0 §3；game.json unlock.nodes 为数据真值，此处只做校验/位值）。
+UNLOCK_FROZEN_NAMES = {
+    1: "启程", 2: "拾荒手", 3: "第二枚箭袋", 4: "旧牌匣",
+    5: "古碑拓片", 6: "复燃之羽", 7: "日晷", 8: "回声室",
+}
+UNLOCK_FROZEN_COSTS = {1: 0, 2: 15, 3: 30, 4: 50, 5: 70, 6: 90, 7: 110, 8: 135}
+UNLOCK_EFFECTS = (
+    "start_gold+4", "stage_gold+2", "class_ranger", "free_reroll",
+    "start_card+codex_bonus", "revive_25", "daily_win_plus3+contracts_6_10", "bgm_hidden",
+)
+UNLOCK_GATE_STATS = {"ab_stele_read": (0, 12), "ab_codex_count": (0, 60)}
+UNLOCK_GATE_LABELS = {"ab_stele_read": "碑词", "ab_codex_count": "图鉴"}
+UNLOCK_PENDING_C5 = {8}  # N8 回声室：购买/掩码/tag/页面正常；C5 音频效果待 C5
+# 营地交互物（旧 camp 冻结坐标，PR-0 §7；禁止改用 C2 新营地 (2432,251,2432)）
+UNLOCK_INTERACTION_TAG = "ab_unlock_int"
+UNLOCK_ADVANCEMENT = "abyss:unlock_open"
+UNLOCK_POS = (1869.0, 252.0, 2103.0)  # 觉醒祭坛：旧 camp 南墙
+CONTRACT_INTERACTION_TAG = "ab_contract_int"
+CONTRACT_ADVANCEMENT = "abyss:contract_open"
+CONTRACT_POS = (1869.0, 252.0, 2097.0)  # 契约祭坛：旧 camp 中轴（避开 12 碑环 x1861/1878 z2089..2098 与选职石台）
+CONTRACT_OFFER_FALLBACK_DAY = 20261229  # 与 W3 daily 回退日一致；#daily ab_day 未注入时使用
 # C4 HUD：遗物槽扩到 20（#run ab_relic1..20；C3-1 的遗物 9..20 合入前 9..20 恒 0）。
 HUD_RELIC_SLOTS = 20
 # C3 契约 1..10 冻结 2 字名（PR-0 §4.1）；C3-1 的 contracts[*].name 存在时优先用数据，空则回退 契约{c}。
@@ -397,6 +421,9 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
     # C4 W4：13 个玩家持久字段 + 2 个 #daily 全局 objective 注册为 dummy（不入 STATE_OBJECTIVES）
     for obj in C4_PERSISTENT_OBJECTIVES + C4_DAILY_GLOBAL_OBJECTIVES:
         add(obj, "dummy")
+    # C4 W2：C3 契约三选一候选槽（ab_ct_offer1..3，@s 持久、不入 STATE_OBJECTIVES）
+    for obj in C3_INTERFACE_PERSISTENT_OBJECTIVES:
+        add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
     for trig in TRIGGERS:
@@ -644,6 +671,7 @@ def validate_config(game: dict) -> None:
         word_altar_ingame.validate_config(game, ROOT)
     except word_altar_ingame.WordAltarConfigError as exc:
         raise ConfigError(str(exc)) from exc
+    validate_unlock(game)
 
 
 V3_RELIC_EFFECTS = {"wave_heal", "wave_gold", "skill_cooldown", "strength", "max_hp",
@@ -1044,6 +1072,132 @@ def validate_c3_data(game: dict) -> None:
             _require(aid in affixes, f"bestiary {key} references unknown affix {aid}")
     events_regular = [e for e in events if not e.get("chain_only")]
     _require(len(events_regular) == 17, "regular event pool must be 17 (12 legacy + 5 C3 heads/singles)")
+
+
+def unlock_bit(node_id: int) -> int:
+    """C4 解锁位值：N1..N8 -> 1,2,4,8,16,32,64,128（2^(n-1)）。"""
+    return 1 << (int(node_id) - 1)
+
+
+def unlock_mask(node_ids) -> int:
+    """一组节点 id 的 ab_unlock_mask 值（满解锁 255）。"""
+    return sum(unlock_bit(int(n)) for n in node_ids)
+
+
+def contract_offer_ids(day: int, cap: int) -> tuple[int, int, int]:
+    """C4 W2 契约候选确定性生成（与 contract/offer_roll 的记分板算法逐行同义）。
+
+    cap = 5（未觉醒 N7，契约 1..5）或 10（有 tag=ab_unlock_7，契约 1..10）；
+    day 非 20000101..29991231 时回退 CONTRACT_OFFER_FALLBACK_DAY(20261229)；
+    base = day % cap，三槽 = base+1、base+2、base+3（超过 cap 回绕），保证不重复。
+    """
+    cap = int(cap)
+    if cap < 3:
+        raise ConfigError(f"contract offer cap must be >= 3, got {cap}")
+    day = int(day)
+    if not (20000101 <= day <= 29991231):
+        day = CONTRACT_OFFER_FALLBACK_DAY
+    base = day % cap
+    return (base % cap + 1, (base + 1) % cap + 1, (base + 2) % cap + 1)
+
+
+def _interaction_advancement(tag: str, reward_fn: str) -> dict:
+    """右键 interaction 实体触发单 criterion advancement（rewards → 展示函数；展示函数首行 revoke）。"""
+    return {
+        "criteria": {
+            "c": {
+                "trigger": "minecraft:player_interacted_with_entity",
+                "conditions": {
+                    "entity": {
+                        "type": "minecraft:interaction",
+                        "nbt": f'{{Tags:["{tag}"]}}',
+                    },
+                },
+            }
+        },
+        "rewards": {"function": reward_fn},
+    }
+
+
+def c4_world_setup_lines() -> list[str]:
+    """world/setup 追加行：旧 camp 觉醒祭坛 / 契约祭坛 interaction（先 kill 同 tag 再 summon）。"""
+    return [
+        "# C4 W2 觉醒祭坛：旧 camp 南墙 interaction 命中箱（右键 → unlock/show，进度 abyss:unlock_open）",
+        f"execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag={UNLOCK_INTERACTION_TAG}]",
+        f"execute in minecraft:overworld run summon minecraft:interaction "
+        f"{UNLOCK_POS[0]:.1f} {UNLOCK_POS[1]:.1f} {UNLOCK_POS[2]:.1f} "
+        f'{{Tags:["{UNLOCK_INTERACTION_TAG}"],width:1.8f,height:2.8f,response:1b}}',
+        "# C4 W2 契约祭坛：旧 camp 中轴 interaction 命中箱（右键 → contract/show，进度 abyss:contract_open）",
+        f"execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag={CONTRACT_INTERACTION_TAG}]",
+        f"execute in minecraft:overworld run summon minecraft:interaction "
+        f"{CONTRACT_POS[0]:.1f} {CONTRACT_POS[1]:.1f} {CONTRACT_POS[2]:.1f} "
+        f'{{Tags:["{CONTRACT_INTERACTION_TAG}"],width:1.8f,height:2.8f,response:1b}}',
+    ]
+
+
+def validate_unlock(game: dict) -> None:
+    """C4 W2 解锁树数据校验（C4 §6.2 / PR-0 §3）。"""
+    _require("unlock" in game, "game.json missing key: unlock")
+    cfg = game["unlock"]
+    _require(isinstance(cfg, dict), "unlock must be an object")
+    for key in ("version", "currency", "mask_max", "nodes"):
+        _require(key in cfg, f"unlock missing key: {key}")
+    _require(cfg["version"] == 1, "unlock.version must be 1")
+    _require(cfg["currency"] == "ab_marks", "unlock.currency must be ab_marks")
+    _require(cfg["mask_max"] == 255, "unlock.mask_max must be 255 (8-bit node mask)")
+    nodes = cfg["nodes"]
+    _require(isinstance(nodes, list) and len(nodes) == 8, "unlock must define exactly 8 nodes")
+    _require(all(isinstance(n, dict) for n in nodes), "unlock.nodes entries must be objects")
+    _require([n.get("id") for n in nodes] == list(range(1, 9)), "unlock node ids must be 1..8 in order")
+    names: list[str] = []
+    total_cost = 0
+    for idx, node in enumerate(nodes, start=1):
+        where = f"unlock.nodes[{idx - 1}]"
+        for key in ("id", "name", "cost", "requires", "gates", "effect", "effect_text"):
+            _require(key in node, f"{where} missing {key}")
+        _require(node["id"] == idx, f"{where} id must be {idx}")
+        name = node["name"]
+        _require(isinstance(name, str) and name != "" and name.strip() == name, f"{where}.name bad")
+        _require(name == UNLOCK_FROZEN_NAMES[idx],
+                 f"{where}.name must stay {UNLOCK_FROZEN_NAMES[idx]!r} (PR-0 freeze)")
+        names.append(name)
+        cost = node["cost"]
+        _require(_is_int(cost) and cost >= 0, f"{where}.cost must be a non-negative int")
+        total_cost += cost
+        reqs = node["requires"]
+        _require(isinstance(reqs, list) and len(set(reqs)) == len(reqs), f"{where}.requires bad list")
+        for r in reqs:
+            _require(_is_int(r) and 1 <= r < idx,
+                     f"{where}.requires must reference earlier node ids, got {r!r}")
+        gates = node["gates"]
+        _require(isinstance(gates, list), f"{where}.gates must be a list")
+        seen_gates: set[str] = set()
+        for gate in gates:
+            _require(isinstance(gate, dict), f"{where}.gates entries must be objects")
+            stat = gate.get("stat")
+            _require(stat in UNLOCK_GATE_STATS, f"{where} unknown gate stat {stat!r}")
+            _require(stat not in seen_gates, f"{where} duplicate gate stat {stat}")
+            seen_gates.add(stat)
+            lo, hi = UNLOCK_GATE_STATS[stat]
+            gmin = gate.get("min")
+            _require(_is_int(gmin) and lo <= gmin <= hi,
+                     f"{where}.gates.{stat}.min out of range {lo}..{hi}")
+        _require(node["effect"] in UNLOCK_EFFECTS,
+                 f"{where}.effect {node['effect']!r} not in whitelist")
+        etext = node["effect_text"]
+        _require(isinstance(etext, str) and etext != "" and etext.strip() == etext,
+                 f"{where}.effect_text bad")
+    _require(len(set(names)) == 8, "unlock node names must be unique")
+    _require(total_cost == 500, f"unlock total cost must be 500, got {total_cost}")
+    # 与 C3 契约对接：requires_tag 必须指向本树节点 tag；unlock_marks 统一 0（PR-0 §4.1）
+    contract_tags = {f"ab_unlock_{i}" for i in range(1, 9)}
+    for c in game.get("contracts", []):
+        tag = c.get("requires_tag")
+        if tag is not None:
+            _require(tag in contract_tags,
+                     f"contract {c.get('id')} requires_tag {tag!r} is not an unlock node tag")
+        _require(c.get("unlock_marks", 0) == 0,
+                 f"contract {c.get('id')} unlock_marks must be 0 (unlock tree owns gates)")
 
 
 def card_class(card: dict) -> int:
@@ -1716,6 +1870,27 @@ class Builder:
             "execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.1 24 normal",
             "title @s actionbar " + J([text("守约", "gold", bold=True), text("  抗性提升 I", "yellow")]),
         )
+        # C4 W2 N6 复燃之羽：每局一次，生命首次 ≤25% 时回 8 生命 + 吸收 II 6 秒（照 run/phoenix_check/run/phoenix）
+        p.fn(
+            "run/revive_check",
+            "scoreboard players set #h ab_tmp 0",
+            "execute store result score #h ab_tmp run data get entity @s Health 1",
+            "scoreboard players set #t1 ab_tmp 1",
+            "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+            "scoreboard players set #t2 ab_tmp 4",
+            "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            "execute if score #run ab_revive_used matches 0 if score #h ab_tmp matches 1.. "
+            "if score #h ab_tmp <= #t1 ab_tmp run function abyss:run/revive",
+        )
+        p.fn(
+            "run/revive",
+            "scoreboard players set #run ab_revive_used 1",
+            "effect give @s minecraft:instant_health 1 1 true",
+            "effect give @s minecraft:absorption 6 1 true",
+            "execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.1 60 normal",
+            "playsound minecraft:item.totem.use master @s ~ ~ ~ 0.9 1.0",
+            "title @s actionbar " + J([text("复燃之羽燃起！", "gold", bold=True), text("  回复 8 生命 · 吸收 II 6 秒", "yellow")]),
+        )
         # Death detect: runs only when deaths changed.
         p.fn(
             "run/death_detect",
@@ -1752,6 +1927,9 @@ class Builder:
         # C4 W4：13 个持久字段缺省补 0（§6.1 含 ab_codex_z；§6.3 的“12 行”为补列前旧数）
         for obj in C4_PERSISTENT_OBJECTIVES:
             lines.append(f"execute unless score @s {obj} matches 0.. run scoreboard players add @s {obj} 0")
+        # C4 W2：C3 契约候选槽 ab_ct_offer1..3 缺省补 0（持久、非 STATE；W1/W3 不触碰）
+        for obj in C3_INTERFACE_PERSISTENT_OBJECTIVES:
+            lines.append(f"execute unless score @s {obj} matches 0.. run scoreboard players add @s {obj} 0")
         lines += [
             "execute unless entity @s[tag=ab_init] run function abyss:player/init",
             "execute if score #run ab_quiet matches 1 if entity @s[tag=ab_owner] run function abyss:stele/quiet_greet",
@@ -1763,6 +1941,8 @@ class Builder:
             "tag @s add ab_init",
             "scoreboard players add @s ab_marks 0",
             "execute unless score @s ab_class matches 1.. run scoreboard players set @s ab_class 1",
+            # C4 W2：ab_contract_pick 复位 -1（0 = 清除契约合法值），首次进服即避开 0 分支
+            "scoreboard players set @s ab_contract_pick -1",
             "scoreboard players operation @s ab_death_seen = @s ab_deaths",
             "function abyss:player/welcome",
         )
@@ -1815,8 +1995,19 @@ class Builder:
             elif t == "ab_altar":
                 # B10 投词祭坛：1.. 投下随身携带的字（与右键祭坛 interaction 同入口）
                 trig_lines.append("execute if score @s ab_altar matches 1.. run function abyss:word_altar/offer")
+            elif t == "ab_unlock":
+                # C4 W2 觉醒祭坛：1..8 购买 N1..N8；9 打开/刷新页面；0/其余忽略
+                trig_lines.append("execute if score @s ab_unlock matches 1..8 run function abyss:unlock/buy")
+                trig_lines.append("execute if score @s ab_unlock matches 9 run function abyss:unlock/show")
+            elif t == "ab_contract_pick":
+                # C4 W2 契约祭坛：0 清除并刷新；1..3 选候选；4..13 直选契约 1..10；其余忽略
+                trig_lines.append("execute if score @s ab_contract_pick matches 0..13 run function abyss:contract/pick")
         for t in TRIGGERS:
-            trig_lines.append(f"scoreboard players set @s {t} 0")
+            if t == "ab_contract_pick":
+                # 0 是合法的清除值：触发层复位为 -1，避免把默认复位误当成「清除契约」
+                trig_lines.append("scoreboard players set @s ab_contract_pick -1")
+            else:
+                trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players enable @s {t}")
         p.fn("player/triggers", *trig_lines)
@@ -1861,6 +2052,8 @@ class Builder:
             "execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check",
             # C3 守约（卡 43）：每幕一次低血抗性（ab_lv15_act）
             "execute if score #run ab_lv43 matches 1.. if score #run ab_lv15_act matches 0 run function abyss:run/keep_oath_check",
+            # C4 W2 N6 复燃之羽：每局一次生命 ≤25% 回 8 + 吸收 II 6 秒（与不死鸟独立，ab_revive_used 防重）
+            "execute if entity @s[tag=ab_unlock_6] if score #run ab_revive_used matches 0 run function abyss:run/revive_check",
         ]
         if 18 in self.card_by_id:
             fight += [
@@ -2017,6 +2210,9 @@ class Builder:
             "effect give @s minecraft:instant_health 1 20 true",
             "scoreboard players set @s ab_use 0",
             "scoreboard players set @s ab_gold 0",
+            # C4 W2：解锁树生效（N1 起始金币 +4 在 ab_gold 0 之后；N4 免费重抽标记；N5 额外随机秘卷 1 张；须在 open_draft 前）
+            # 合并期望顺序（PR-0 §4.3）：复制 @s ab_contract→#run ab_contract（reset_scores 后）→ daily/apply → contract/apply → unlock/apply → open_draft
+            "function abyss:unlock/apply",
             "scoreboard players operation @s ab_death_seen = @s ab_deaths",
             "tag @s add ab_owner",
             "scoreboard objectives setdisplay sidebar ab_hud",
@@ -2335,6 +2531,13 @@ class Builder:
         for _, cond, val in self.relics_with("reroll_discount"):
             reroll_setup.append(f"execute {cond} run scoreboard players remove #t1 ab_tmp {int(val)}")
         reroll_setup.append("execute if score #t1 ab_tmp matches ..0 run scoreboard players set #t1 ab_tmp 0")
+        # C4 W2 N4 旧牌匣：每局首次重抽免费。unlock/apply 在 N4 已觉醒时置 #run ab_free_reroll 1；
+        # 用 #t2 预判免费（同 tick 内 reroll_free 会清 ab_free_reroll，不能在付费分支再读它）。
+        reroll_setup += [
+            "scoreboard players set #t2 ab_tmp 0",
+            "execute if entity @s[tag=ab_unlock_4] if score #run ab_free_reroll matches 1 "
+            "run scoreboard players set #t2 ab_tmp 1",
+        ]
         p.fn(
             "run/reroll_request",
             *reroll_setup,
@@ -2344,10 +2547,20 @@ class Builder:
             "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 0 run "
             + tellraw("@s", text("起始秘卷固定，不可重抽；之后每波都可以重抽。", "yellow")),
             "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
-            "if score @s ab_gold < #t1 ab_tmp run "
+            "if score #t2 ab_tmp matches 1 run function abyss:run/reroll_free",
+            "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
+            "if score #t2 ab_tmp matches 0 if score @s ab_gold < #t1 ab_tmp run "
             + tellraw("@s", text("金币不足，重抽需要 ", "yellow"), sc("#t1", "ab_tmp"), text(" 金。", "yellow")),
             "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #run ab_dmode matches 1.. "
-            "if score @s ab_gold >= #t1 ab_tmp run function abyss:run/reroll_do",
+            "if score #t2 ab_tmp matches 0 if score @s ab_gold >= #t1 ab_tmp run function abyss:run/reroll_do",
+        )
+        p.fn(
+            "run/reroll_free",
+            "scoreboard players set #run ab_free_reroll 0",
+            "function abyss:draft/roll",
+            "function abyss:draft/show",
+            tellraw("@s", text("[旧牌匣] ", "gold", bold=True), text("本局首次重抽免费。", "green")),
+            "playsound minecraft:ui.button.click master @s ~ ~ ~ 0.7 1.2",
         )
         p.fn(
             "run/reroll_do",
@@ -2676,6 +2889,8 @@ class Builder:
                 lines.append(
                     f"execute if score #run ab_lv14 matches {lvl} if score #t2 ab_tmp >= #t1 ab_tmp "
                     f"run scoreboard players add #gold ab_tmp {4 * lvl}")
+        # C4 W2 N2 拾荒手：每阶段结算金币 +2（含 Boss；在金币结算后、daily 金币倍率前）
+        lines.append("execute if entity @s[tag=ab_unlock_2] run scoreboard players add #gold ab_tmp 2")
         lines += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
@@ -3792,6 +4007,316 @@ class Builder:
              f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
              f"execute {owner} if score #run ab_phase matches 5 run function abyss:shop/leave")
 
+    # ----- C4 W2: 解锁树 + 觉醒祭坛 + 契约祭坛
+
+    def build_unlock(self) -> None:
+        """C4 W2 解锁树：unlock/show|count|line/N|buy|buy_do|apply + abyss:unlock_open。"""
+        p = self.pack
+        nodes = sorted(self.game["unlock"]["nodes"], key=lambda n: n["id"])
+        node_by_id = {n["id"]: n for n in nodes}
+
+        def tag(nid: int) -> str:
+            return f"ab_unlock_{nid}"
+
+        def req_conds(node: dict) -> list[str]:
+            return [f"if entity @s[tag={tag(r)}]" for r in node["requires"]]
+
+        def gate_conds(node: dict) -> list[str]:
+            return [f"if score @s {g['stat']} matches {g['min']}.." for g in node["gates"]]
+
+        def req_text(node: dict) -> str:
+            parts = [f"需 {node['cost']} 印记"]
+            for r in node["requires"]:
+                parts.append(f"需先觉醒 N{r} {node_by_id[r]['name']}")
+            for g in node["gates"]:
+                parts.append(f"需 {UNLOCK_GATE_LABELS[g['stat']]}{g['min']}")
+            return " · " + " · ".join(parts)
+
+        # 已觉醒计数（#uc ab_tmp）
+        count_lines = ["scoreboard players set #uc ab_tmp 0"]
+        for n in nodes:
+            count_lines.append(
+                f"execute if entity @s[tag={tag(n['id'])}] run scoreboard players add #uc ab_tmp 1")
+        p.fn("unlock/count", *count_lines)
+
+        # 页面：命令 12 行（≤12）；聊天输出 10 行（页头 + 8 节点 + 页脚）
+        header = tellraw("@s",
+                         text("觉醒祭坛", "gold", bold=True),
+                         text(" · 累计印记 ", "gray"), sc("@s", "ab_marks"),
+                         text(" · 已觉醒 ", "gray"), sc("#uc", "ab_tmp"), text("/8", "gray"))
+        footer = tellraw("@s", text("点击 [解锁] 或输入 /trigger ab_unlock set 1..8 购买；/trigger ab_unlock set 9 刷新页面。", "gray"))
+        show_lines = [
+            f"advancement revoke @s only {UNLOCK_ADVANCEMENT}",
+            "function abyss:unlock/count",
+            header,
+            *[f"function abyss:unlock/line/{n['id']}" for n in nodes],
+            footer,
+        ]
+        if len(show_lines) > 12:
+            raise ConfigError(f"unlock/show exceeds 12 lines ({len(show_lines)})")
+        p.fn("unlock/show", *show_lines)
+
+        # 每个节点一行状态：已觉醒 / 可解锁（带 [解锁] click）/ 未满足（列出具体需求）
+        for n in nodes:
+            nid = n["id"]
+            name = n["name"]
+            etext = n["effect_text"]
+            cost = n["cost"]
+            pending = [text(" · 待 C5", "dark_gray")] if nid in UNLOCK_PENDING_C5 else []
+            unlocked_row = tellraw(
+                "@s", text("[✓] ", "green"), text(f"N{nid} {name}", "green", bold=True),
+                text(" · " + etext, "gray"), *pending)
+            met = [f"unless entity @s[tag={tag(nid)}]"] + req_conds(n) + gate_conds(n) + [f"if score @s ab_marks matches {cost}.."]
+            unlockable_row = tellraw(
+                "@s", text("[ ] ", "gray"), text(f"N{nid} {name}", "white", bold=True),
+                text(" · " + etext, "gray"), *pending,
+                text(f" · 需 {cost} 印记", "dark_gray"), text("  "),
+                click("[解锁]", "green", f"/trigger ab_unlock set {nid}", f"觉醒 {name}（消耗 {cost} 印记）"))
+            locked_row = tellraw(
+                "@s", text("[ ] ", "dark_gray"), text(f"N{nid} {name}", "dark_gray", bold=True),
+                text(" · " + etext, "gray"), *pending, text(req_text(n), "dark_gray"))
+            p.fn(
+                f"unlock/line/{nid}",
+                "scoreboard players set #ok ab_tmp 0",
+                f"execute {' '.join(met)} run scoreboard players set #ok ab_tmp 1",
+                f"execute if entity @s[tag={tag(nid)}] run {unlocked_row}",
+                f"execute unless entity @s[tag={tag(nid)}] if score #ok ab_tmp matches 1 run {unlockable_row}",
+                f"execute unless entity @s[tag={tag(nid)}] if score #ok ab_tmp matches 0 run {locked_row}",
+            )
+
+        # 购买：门（非挑战者 + #run ab_phase 0）→ 已觉醒 / 前置 / 门槛 / 印记不足 → buy_do
+        gatepass = "if entity @s[tag=!ab_owner] if score #run ab_phase matches 0"
+        door_msg = tellraw("@s", text("只能回到营地·觉醒祭坛解锁。", "yellow"))
+        buy_lines = [
+            "# C4 W2 觉醒祭坛购买：#t = @s ab_unlock（1..8）；先过门再逐项校验，失败报具体缺项",
+            "scoreboard players operation #t ab_tmp = @s ab_unlock",
+            "execute if score #t ab_tmp matches 1..8 if entity @s[tag=ab_owner] run " + door_msg,
+            "execute if score #t ab_tmp matches 1..8 unless entity @s[tag=ab_owner] unless score #run ab_phase matches 0 run " + door_msg,
+        ]
+        for n in nodes:
+            nid = n["id"]
+            cost = n["cost"]
+            base = f"execute {gatepass} if score #t ab_tmp matches {nid}"
+            buy_lines.append(
+                f"{base} if entity @s[tag={tag(nid)}] run "
+                + tellraw("@s", text(f"N{nid} {n['name']} 已觉醒。", "gray")))
+            locked = f"{base} unless entity @s[tag={tag(nid)}]"
+            met: list[str] = []
+            for r in n["requires"]:
+                cond = " ".join([locked] + met + [f"unless entity @s[tag={tag(r)}]"])
+                buy_lines.append(
+                    f"{cond} run "
+                    + tellraw("@s", text(f"需要先觉醒 N{r} {node_by_id[r]['name']}。", "yellow")))
+                met.append(f"if entity @s[tag={tag(r)}]")
+            for g in n["gates"]:
+                stat = g["stat"]
+                gmin = g["min"]
+                cond = " ".join([locked] + met + [f"unless score @s {stat} matches {gmin}.."])
+                buy_lines.append(
+                    f"{cond} run "
+                    + tellraw("@s", text(f"需 {UNLOCK_GATE_LABELS[stat]}{gmin}，当前 ", "yellow"),
+                              sc("@s", stat), text("。", "yellow")))
+                met.append(f"if score @s {stat} matches {gmin}..")
+            if cost > 0:
+                cond = " ".join([locked] + met + [f"if score @s ab_marks matches ..{cost - 1}"])
+                buy_lines.append(
+                    f"{cond} run "
+                    + tellraw("@s", text(f"印记不足，需 {cost} 印记，当前 ", "yellow"),
+                              sc("@s", "ab_marks"), text("。", "yellow")))
+            cond = " ".join([locked] + met + [f"if score @s ab_marks matches {cost}.."])
+            buy_lines.append(f"{cond} run function abyss:unlock/buy_do")
+        p.fn("unlock/buy", *buy_lines)
+
+        # 落账：扣印记 + 掩码位值 + 永久 tag + 回执 + 音效 + 刷新
+        do_lines = ["# C4 W2 觉醒祭坛落账：#t=节点号；双写 tag @s add ab_unlock_N 与 @s ab_unlock_mask += 2^(N-1)"]
+        for n in nodes:
+            nid = n["id"]
+            cost = n["cost"]
+            bit = unlock_bit(nid)
+            cond = f"execute if score #t ab_tmp matches {nid}"
+            if cost > 0:
+                do_lines.append(f"{cond} run scoreboard players remove @s ab_marks {cost}")
+            do_lines.append(f"{cond} run scoreboard players add @s ab_unlock_mask {bit}")
+            do_lines.append(f"{cond} run tag @s add {tag(nid)}")
+            parts = [text("[觉醒] ", "gold", bold=True), text(f"N{nid} {n['name']}", "green", bold=True),
+                     text(" — " + n["effect_text"], "gray")]
+            if nid in UNLOCK_PENDING_C5:
+                parts.append(text(" · 待 C5", "dark_gray"))
+            do_lines.append(f"{cond} run " + tellraw("@s", *parts))
+        do_lines += [
+            "playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.8 1.2",
+            "function abyss:unlock/show",
+        ]
+        p.fn("unlock/buy_do", *do_lines)
+
+        # 开局生效：N1 起始金币 +4（ab_gold 0 之后）；N4 免费重抽标记；N5 额外随机秘卷（open_draft 前）
+        p.fn(
+            "unlock/apply",
+            "# C4 W2 解锁树开局生效（run/start 在 @s ab_gold 0 之后、run/open_draft 之前调用）",
+            "# N1 启程：每局起始金币 +4",
+            "execute if entity @s[tag=ab_unlock_1] run scoreboard players add @s ab_gold 4",
+            "# N4 旧牌匣：每局首次重抽免费标记（run/reroll_request 读取）",
+            "execute if entity @s[tag=ab_unlock_4] run scoreboard players set #run ab_free_reroll 1",
+            "# N5 古碑拓片：每局开局额外 1 张随机秘卷（reward/card_random 直接入牌组，不进入选牌）",
+            "execute if entity @s[tag=ab_unlock_5] run function abyss:reward/card_random",
+            "# N2/N3/N6/N7/N8 分别在 run/cleared_main、C3-3 选职、run/tick_fighting、daily/record、C5 读取 tag",
+        )
+        p.data_file("advancements/unlock_open.json",
+                    _interaction_advancement(UNLOCK_INTERACTION_TAG, "abyss:unlock/show"))
+
+    def build_contract_altar(self) -> None:
+        """C4 W2 契约祭坛：contract/show|offer_roll|pick|chosen + abyss:contract_open。"""
+        p = self.pack
+        contracts = sorted(self.game["contracts"], key=lambda c: c["id"])
+        gate_tag = {c["id"]: c.get("requires_tag") for c in contracts}
+        free_ids = [c["id"] for c in contracts if not gate_tag[c["id"]]]
+        all_ids = [c["id"] for c in contracts]
+        cap_free = max(free_ids)
+        cap_all = max(all_ids)
+        offer_gate_tag = gate_tag.get(cap_all) or "ab_unlock_7"
+
+        # 候选生成：三槽全空时调用；日期哈希确定性轮换（与 contract_offer_ids 同义，无新增随机谓词）
+        p.fn(
+            "contract/offer_roll",
+            "# C4 W2 契约候选：三槽全空时按日期哈希生成 3 个不重复候选（1..5；觉醒 N7 后 1..10）",
+            "# base = day % cap；候选 = base+1, base+2, base+3（超过 cap 回绕）；day 未注入回退 20261229",
+            f"scoreboard players set #t1 ab_tmp {cap_free}",
+            f"execute if entity @s[tag={offer_gate_tag}] run scoreboard players set #t1 ab_tmp {cap_all}",
+            f"scoreboard players set #t2 ab_tmp {CONTRACT_OFFER_FALLBACK_DAY}",
+            "execute if score #daily ab_day matches 20000101..29991231 run "
+            "scoreboard players operation #t2 ab_tmp = #daily ab_day",
+            "scoreboard players operation #t3 ab_tmp = #t2 ab_tmp",
+            "scoreboard players operation #t3 ab_tmp %= #t1 ab_tmp",
+            "scoreboard players operation #t2 ab_tmp = #t3 ab_tmp",
+            "scoreboard players add #t2 ab_tmp 1",
+            "scoreboard players operation @s ab_ct_offer1 = #t2 ab_tmp",
+            "scoreboard players operation #t2 ab_tmp = #t3 ab_tmp",
+            "scoreboard players add #t2 ab_tmp 2",
+            "execute if score #t2 ab_tmp > #t1 ab_tmp run scoreboard players operation #t2 ab_tmp -= #t1 ab_tmp",
+            "scoreboard players operation @s ab_ct_offer2 = #t2 ab_tmp",
+            "scoreboard players operation #t2 ab_tmp = #t3 ab_tmp",
+            "scoreboard players add #t2 ab_tmp 3",
+            "execute if score #t2 ab_tmp > #t1 ab_tmp run scoreboard players operation #t2 ab_tmp -= #t1 ab_tmp",
+            "scoreboard players operation @s ab_ct_offer3 = #t2 ab_tmp",
+        )
+
+        empty_offers = ("unless score @s ab_ct_offer1 matches 1..10 unless score @s ab_ct_offer2 matches 1..10 "
+                        "unless score @s ab_ct_offer3 matches 1..10")
+        show = [
+            f"advancement revoke @s only {CONTRACT_ADVANCEMENT}",
+            f"execute {empty_offers} run function abyss:contract/offer_roll",
+        ]
+        show.append(
+            "execute unless score @s ab_contract matches 1..10 run "
+            + tellraw("@s", text("◆ 契约祭坛 ◆", "gold", bold=True),
+                      text(" 当前契约：", "gray"), text("无", "dark_gray")))
+        for c in contracts:
+            cid, name, rule = c["id"], c["name"], c["rule"]
+            show.append(
+                f"execute if score @s ab_contract matches {cid} run "
+                + tellraw("@s", text("◆ 契约祭坛 ◆", "gold", bold=True),
+                          text(" 当前契约：", "gray"), text(name, "white", bold=True),
+                          text(" — " + rule, "gray")))
+        for t in (1, 2, 3):
+            slot_obj = f"ab_ct_offer{t}"
+            show.append(
+                f"execute unless score @s {slot_obj} matches 1..10 run "
+                + tellraw("@s", text(f"候选 {t}：", "gray"), text("空", "dark_gray")))
+            for c in contracts:
+                cid, name, rule, req = c["id"], c["name"], c["rule"], gate_tag[c["id"]]
+                base = f"execute if score @s {slot_obj} matches {cid}"
+                if req:
+                    show.append(
+                        f"{base} if entity @s[tag={req}] run "
+                        + tellraw("@s", text(f"候选 {t}：", "gray"), text(name, "white", bold=True),
+                                  text(" — " + rule, "gray"), text("   "),
+                                  click(f"[选 {t}]", "green", f"/trigger ab_contract_pick set {t}",
+                                        f"选择契约 {name}")))
+                    show.append(
+                        f"{base} unless entity @s[tag={req}] run "
+                        + tellraw("@s", text(f"候选 {t}：", "gray"), text(name, "dark_gray", bold=True),
+                                  text(" — 未解锁（需觉醒日晷 N7）", "dark_gray")))
+                else:
+                    show.append(
+                        f"{base} run "
+                        + tellraw("@s", text(f"候选 {t}：", "gray"), text(name, "white", bold=True),
+                                  text(" — " + rule, "gray"), text("   "),
+                                  click(f"[选 {t}]", "green", f"/trigger ab_contract_pick set {t}",
+                                        f"选择契约 {name}")))
+        # 降级兜底：三槽仍空（正常不会发生，offer_roll 至少能填 1..5）时列出直选列表
+        for c in contracts:
+            cid, name, rule, req = c["id"], c["name"], c["rule"], gate_tag[c["id"]]
+            cond = f"execute {empty_offers}" + (f" if entity @s[tag={req}]" if req else "")
+            show.append(
+                f"{cond} run "
+                + tellraw("@s", text(f"直选 {cid}：", "gray"), text(name, "white", bold=True),
+                          text(" — " + rule, "gray"), text("   "),
+                          click(f"[选 {cid}]", "green", f"/trigger ab_contract_pick set {cid + 3}",
+                                f"直接选择契约 {name}")))
+        show.append(tellraw("@s", text(
+            "点击 [选 1..3] 选择候选，或输入 /trigger ab_contract_pick set 1..3；set 0 清除当前契约。", "gray")))
+        show.append(tellraw("@s",
+                            click("[清除契约]", "red", "/trigger ab_contract_pick set 0", "清除当前契约")))
+        show.append(
+            f"execute unless entity @s[tag={offer_gate_tag}] run "
+            + tellraw("@s", text("觉醒日晷（N7）可解锁契约 6–10。", "dark_gray")))
+        p.fn("contract/show", *show)
+
+        # 选择：0 清除；1..3 选候选（校验存在/解锁）；4..13 直选契约 t-3（校验解锁）
+        pick = [
+            "# C4 W2 契约选择：0 清除并刷新；1..3 选候选槽；4..13 直选契约 1..10（4→1 … 13→10）",
+            "execute if score @s ab_contract_pick matches 0 run scoreboard players set @s ab_contract 0",
+            "execute if score @s ab_contract_pick matches 0 run "
+            + tellraw("@s", text("[契约] ", "gold", bold=True), text("已清除当前契约。", "gray")),
+            "execute if score @s ab_contract_pick matches 0 run function abyss:contract/show",
+        ]
+        for t in (1, 2, 3):
+            slot_obj = f"ab_ct_offer{t}"
+            pick.append(
+                f"execute if score @s ab_contract_pick matches {t} unless score @s {slot_obj} matches 1..10 run "
+                + tellraw("@s", text(f"候选 {t} 为空，请选择其他候选。", "yellow")))
+            for c in contracts:
+                cid, name, req = c["id"], c["name"], gate_tag[c["id"]]
+                base = f"execute if score @s ab_contract_pick matches {t} if score @s {slot_obj} matches {cid}"
+                if req:
+                    pick.append(f"{base} if entity @s[tag={req}] run scoreboard players set @s ab_contract {cid}")
+                    pick.append(f"{base} if entity @s[tag={req}] run function abyss:contract/chosen")
+                    pick.append(
+                        f"{base} unless entity @s[tag={req}] run "
+                        + tellraw("@s", text(f"契约 {cid} {name} 未解锁：需觉醒日晷 N7。", "yellow")))
+                else:
+                    pick.append(f"{base} run scoreboard players set @s ab_contract {cid}")
+                    pick.append(f"{base} run function abyss:contract/chosen")
+        for c in contracts:
+            cid, name, req = c["id"], c["name"], gate_tag[c["id"]]
+            val = cid + 3
+            base = f"execute if score @s ab_contract_pick matches {val}"
+            if req:
+                pick.append(f"{base} if entity @s[tag={req}] run scoreboard players set @s ab_contract {cid}")
+                pick.append(f"{base} if entity @s[tag={req}] run function abyss:contract/chosen")
+                pick.append(
+                    f"{base} unless entity @s[tag={req}] run "
+                    + tellraw("@s", text(f"契约 {cid} {name} 未解锁：需觉醒日晷 N7。", "yellow")))
+            else:
+                pick.append(f"{base} run scoreboard players set @s ab_contract {cid}")
+                pick.append(f"{base} run function abyss:contract/chosen")
+        p.fn("contract/pick", *pick)
+
+        chosen = ["# C4 W2 契约落盘回执：@s ab_contract 已写入后播报并刷新契约页"]
+        for c in contracts:
+            cid, name, rule = c["id"], c["name"], c["rule"]
+            chosen.append(
+                f"execute if score @s ab_contract matches {cid} run "
+                + tellraw("@s", text("[契约] ", "gold", bold=True), text("已选择：", "gray"),
+                          text(name, "white", bold=True), text(" — " + rule, "gray")))
+        chosen += [
+            "playsound minecraft:block.amethyst_block.chime master @s ~ ~ ~ 0.6 1.2",
+            "function abyss:contract/show",
+        ]
+        p.fn("contract/chosen", *chosen)
+        p.data_file("advancements/contract_open.json",
+                    _interaction_advancement(CONTRACT_INTERACTION_TAG, "abyss:contract/show"))
+
     # ----- world layout (M1-1)
 
     def build_world(self) -> None:
@@ -3817,6 +4342,7 @@ class Builder:
         lines += stele_ingame.world_setup_lines(self.game)
         lines += verb_ingame.world_setup_lines(self.game)
         lines += word_altar_ingame.world_setup_lines(self.word_altar_ctx)
+        lines += c4_world_setup_lines()
         p.fn("world/setup", *lines)
 
     # ----- C2: 31 zone templates / three-act staging layout / forceload inventory
@@ -4481,6 +5007,8 @@ class Builder:
         self.build_flip()
         self.build_presence()
         self.build_word_altar()
+        self.build_unlock()
+        self.build_contract_altar()
         self.build_world()
         self.build_world_zones()
         self.build_rooms()

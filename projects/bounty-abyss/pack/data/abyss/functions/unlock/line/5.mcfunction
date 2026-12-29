@@ -1,0 +1,5 @@
+scoreboard players set #ok ab_tmp 0
+execute unless entity @s[tag=ab_unlock_5] if entity @s[tag=ab_unlock_2] if score @s ab_stele_read matches 8.. if score @s ab_marks matches 70.. run scoreboard players set #ok ab_tmp 1
+execute if entity @s[tag=ab_unlock_5] run tellraw @s [{"text":"[✓] ","color":"green"},{"text":"N5 古碑拓片","color":"green","bold":true},{"text":" · 每局开局 1 张随机秘卷；图鉴首见印记 +1","color":"gray"}]
+execute unless entity @s[tag=ab_unlock_5] if score #ok ab_tmp matches 1 run tellraw @s [{"text":"[ ] ","color":"gray"},{"text":"N5 古碑拓片","color":"white","bold":true},{"text":" · 每局开局 1 张随机秘卷；图鉴首见印记 +1","color":"gray"},{"text":" · 需 70 印记","color":"dark_gray"},{"text":"  "},{"text":"[解锁]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_unlock set 5"},"hoverEvent":{"action":"show_text","contents":"觉醒 古碑拓片（消耗 70 印记）"}}]
+execute unless entity @s[tag=ab_unlock_5] if score #ok ab_tmp matches 0 run tellraw @s [{"text":"[ ] ","color":"dark_gray"},{"text":"N5 古碑拓片","color":"dark_gray","bold":true},{"text":" · 每局开局 1 张随机秘卷；图鉴首见印记 +1","color":"gray"},{"text":" · 需 70 印记 · 需先觉醒 N2 拾荒手 · 需 碑词8","color":"dark_gray"}]

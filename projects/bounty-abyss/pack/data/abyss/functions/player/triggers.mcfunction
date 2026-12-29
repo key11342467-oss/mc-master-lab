@@ -17,6 +17,9 @@ execute if score @s ab_word matches 1..9 run function abyss:confirm/save
 execute if score @s ab_word matches 10.. run function abyss:confirm/bad
 execute if score @s ab_soothe matches 1.. run function abyss:presence/soothe
 execute if score @s ab_altar matches 1.. run function abyss:word_altar/offer
+execute if score @s ab_unlock matches 1..8 run function abyss:unlock/buy
+execute if score @s ab_unlock matches 9 run function abyss:unlock/show
+execute if score @s ab_contract_pick matches 0..13 run function abyss:contract/pick
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
 scoreboard players set @s ab_abandon 0
@@ -38,7 +41,7 @@ scoreboard players set @s ab_altar 0
 scoreboard players set @s ab_codex 0
 scoreboard players set @s ab_unlock 0
 scoreboard players set @s ab_daily 0
-scoreboard players set @s ab_contract_pick 0
+scoreboard players set @s ab_contract_pick -1
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help
 scoreboard players enable @s ab_abandon

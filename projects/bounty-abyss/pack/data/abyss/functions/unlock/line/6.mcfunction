@@ -1,0 +1,5 @@
+scoreboard players set #ok ab_tmp 0
+execute unless entity @s[tag=ab_unlock_6] if entity @s[tag=ab_unlock_4] if score @s ab_marks matches 90.. run scoreboard players set #ok ab_tmp 1
+execute if entity @s[tag=ab_unlock_6] run tellraw @s [{"text":"[✓] ","color":"green"},{"text":"N6 复燃之羽","color":"green","bold":true},{"text":" · 每局一次：生命≤25% 时回复 8 生命 + 吸收 II 6 秒","color":"gray"}]
+execute unless entity @s[tag=ab_unlock_6] if score #ok ab_tmp matches 1 run tellraw @s [{"text":"[ ] ","color":"gray"},{"text":"N6 复燃之羽","color":"white","bold":true},{"text":" · 每局一次：生命≤25% 时回复 8 生命 + 吸收 II 6 秒","color":"gray"},{"text":" · 需 90 印记","color":"dark_gray"},{"text":"  "},{"text":"[解锁]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_unlock set 6"},"hoverEvent":{"action":"show_text","contents":"觉醒 复燃之羽（消耗 90 印记）"}}]
+execute unless entity @s[tag=ab_unlock_6] if score #ok ab_tmp matches 0 run tellraw @s [{"text":"[ ] ","color":"dark_gray"},{"text":"N6 复燃之羽","color":"dark_gray","bold":true},{"text":" · 每局一次：生命≤25% 时回复 8 生命 + 吸收 II 6 秒","color":"gray"},{"text":" · 需 90 印记 · 需先觉醒 N4 旧牌匣","color":"dark_gray"}]

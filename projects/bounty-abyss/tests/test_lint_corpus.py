@@ -315,9 +315,9 @@ def main() -> int:
         rep_pack = lint_corpus.lint_corpus(pack_root=tmp_pack)
         cp = rep_pack["counts"]
         check(rep_pack["ok"], f"临时重建包全绿（problems={cp['problems']}）")
-        check(cp["pack_files"] == 1125, f"生成包函数文件 1125（956 + 140 C3-1 + 6 HUD + 23 P3，实际 {cp['pack_files']}）")
-        check(cp["pack_components"] == 1605 and cp["pack_occurrences"] == 5965,
-              f"生成包组件 1605 / 出现 5965（实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
+        check(cp["pack_files"] == 1145, f"生成包函数文件 1145（C3-1+W4+P3+C4 W2 20，实际 {cp['pack_files']}）")
+        check(cp["pack_components"] == 1737 and cp["pack_occurrences"] == 6419,
+              f"生成包组件 1737 / 出现 6419（实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
         check(cp["pack_components"] >= 1300, f"包文本组件 ≥1300（实际 {cp['pack_components']}）")
         check(cp["pack_occurrences"] >= 5000, f"包文本出现 ≥5000（实际 {cp['pack_occurrences']}）")
         pack_text = "\n".join(

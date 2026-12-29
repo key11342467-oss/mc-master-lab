@@ -220,8 +220,8 @@ def main() -> int:
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(presence_files == expected_files,
           f"abyss:presence/* = 21 functions exactly (got {len(presence_files)})")
-    check(len(fn_files) == 1125, f"pack has 1125 abyss functions (956 + 140 C3-1 + 6 HUD + 23 P3; got {len(fn_files)})")
-    check(len(files) == 1336, f"pack has 1336 files (1083 + 224 C3-1 + 6 HUD + 23 P3; got {len(files)})")
+    check(len(fn_files) == 1145, f"pack has 1145 abyss functions (C3-1+W4+P3+C4 W2 20; got {len(fn_files)})")
+    check(len(files) == 1358, f"pack has 1358 files (C3-1+W4+P3+C4 W2 20 函数+2 进度; got {len(files)})")
 
     # --- cleanup / spawn
     cleanup = fl("presence/cleanup")
@@ -626,13 +626,13 @@ def main() -> int:
     report = lint_corpus.lint_corpus()
     counts = report["counts"]
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
-    check(counts["texts"] == 1256 and counts["narrative"] == 873 and counts["ui"] == 296
+    check(counts["texts"] == 1272 and counts["narrative"] == 873 and counts["ui"] == 312
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1256 narrative=873 ui=296 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1272 narrative=873 ui=312 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 1125, f"lint_corpus pack_files = 1125 (956 + 140 C3-1 + 6 HUD + 23 P3; got {counts['pack_files']})")
-    check(counts["pack_components"] == 1605, f"lint_corpus pack_components = 1605 (got {counts['pack_components']})")
+    check(counts["pack_files"] == 1145, f"lint_corpus pack_files = 1145 (C3-1+W4+P3+C4 W2 20; got {counts['pack_files']})")
+    check(counts["pack_components"] == 1737, f"lint_corpus pack_components = 1737 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
     print()

@@ -9195,5 +9195,84 @@
         "act_hp_loss": 2
       }
     }
-  ]
+  ],
+  "unlock": {
+    "version": 1,
+    "currency": "ab_marks",
+    "mask_max": 255,
+    "nodes": [
+      {
+        "id": 1,
+        "name": "启程",
+        "cost": 0,
+        "requires": [],
+        "gates": [],
+        "effect": "start_gold+4",
+        "effect_text": "每局起始金币 +4"
+      },
+      {
+        "id": 2,
+        "name": "拾荒手",
+        "cost": 15,
+        "requires": [],
+        "gates": [],
+        "effect": "stage_gold+2",
+        "effect_text": "每阶段结算金币 +2"
+      },
+      {
+        "id": 3,
+        "name": "第二枚箭袋",
+        "cost": 30,
+        "requires": [],
+        "gates": [],
+        "effect": "class_ranger",
+        "effect_text": "解锁游侠"
+      },
+      {
+        "id": 4,
+        "name": "旧牌匣",
+        "cost": 50,
+        "requires": [],
+        "gates": [],
+        "effect": "free_reroll",
+        "effect_text": "每局首次重抽免费"
+      },
+      {
+        "id": 5,
+        "name": "古碑拓片",
+        "cost": 70,
+        "requires": [2],
+        "gates": [{"stat": "ab_stele_read", "min": 8}],
+        "effect": "start_card+codex_bonus",
+        "effect_text": "每局开局 1 张随机秘卷；图鉴首见印记 +1"
+      },
+      {
+        "id": 6,
+        "name": "复燃之羽",
+        "cost": 90,
+        "requires": [4],
+        "gates": [],
+        "effect": "revive_25",
+        "effect_text": "每局一次：生命≤25% 时回复 8 生命 + 吸收 II 6 秒"
+      },
+      {
+        "id": 7,
+        "name": "日晷",
+        "cost": 110,
+        "requires": [5],
+        "gates": [{"stat": "ab_codex_count", "min": 20}],
+        "effect": "daily_win_plus3+contracts_6_10",
+        "effect_text": "每日首胜印记 +5 → +8；解锁契约 6–10"
+      },
+      {
+        "id": 8,
+        "name": "回声室",
+        "cost": 135,
+        "requires": [6],
+        "gates": [{"stat": "ab_codex_count", "min": 30}],
+        "effect": "bgm_hidden",
+        "effect_text": "解锁隐藏曲目 2 首 + Boss 三阶段变奏 + 营地留声机"
+      }
+    ]
+  }
 }

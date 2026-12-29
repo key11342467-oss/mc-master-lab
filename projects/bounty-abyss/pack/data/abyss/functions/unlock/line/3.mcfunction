@@ -1,0 +1,5 @@
+scoreboard players set #ok ab_tmp 0
+execute unless entity @s[tag=ab_unlock_3] if score @s ab_marks matches 30.. run scoreboard players set #ok ab_tmp 1
+execute if entity @s[tag=ab_unlock_3] run tellraw @s [{"text":"[✓] ","color":"green"},{"text":"N3 第二枚箭袋","color":"green","bold":true},{"text":" · 解锁游侠","color":"gray"}]
+execute unless entity @s[tag=ab_unlock_3] if score #ok ab_tmp matches 1 run tellraw @s [{"text":"[ ] ","color":"gray"},{"text":"N3 第二枚箭袋","color":"white","bold":true},{"text":" · 解锁游侠","color":"gray"},{"text":" · 需 30 印记","color":"dark_gray"},{"text":"  "},{"text":"[解锁]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_unlock set 3"},"hoverEvent":{"action":"show_text","contents":"觉醒 第二枚箭袋（消耗 30 印记）"}}]
+execute unless entity @s[tag=ab_unlock_3] if score #ok ab_tmp matches 0 run tellraw @s [{"text":"[ ] ","color":"dark_gray"},{"text":"N3 第二枚箭袋","color":"dark_gray","bold":true},{"text":" · 解锁游侠","color":"gray"},{"text":" · 需 30 印记","color":"dark_gray"}]
