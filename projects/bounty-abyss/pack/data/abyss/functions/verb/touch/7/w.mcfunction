@@ -9,3 +9,4 @@ execute if score #v_first ab_vflag matches 1 run playsound minecraft:block.ameth
 execute if score #v_first ab_vflag matches 0 run tellraw @s {"text":"烛芯爆了一下。","color":"gray"}
 execute if score #v_first ab_vflag matches 0 run playsound minecraft:block.amethyst_block.resonate master @s ~ ~ ~ 0.3 1.1
 execute if score #v_first ab_vflag matches 1 run function abyss:hud/sidebar_update
+function abyss:confirm/on_wait/7

@@ -525,6 +525,9 @@ def _touch_lines(ctx: dict, r: int, v: str) -> list[str]:
         "playsound minecraft:block.amethyst_block.resonate master @s ~ ~ ~ 0.3 1.1",
         f"execute if score #v_first ab_vflag matches 1 run function {ns}:hud/sidebar_update",
     ]
+    if v == "w":
+        # B5 确认协议：等（触/重复触/站滑石）之后判定该房是否翻面（说过词 / 未翻 / 额度内才翻）
+        lines.append(f"function {ns}:confirm/on_wait/{r}")
     return lines
 
 

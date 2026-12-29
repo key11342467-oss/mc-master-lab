@@ -21,6 +21,8 @@ import gen_world  # noqa: E402
 import stele_ingame  # noqa: E402
 import echo_ingame  # noqa: E402
 import verb_ingame  # noqa: E402
+import confirm_ingame  # noqa: E402
+import flip_ingame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = "abyss"
@@ -54,7 +56,8 @@ TAG_INFO = {
 }
 
 TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pick3", "ab_buy",
-            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read", "ab_verb"]
+            "ab_reroll", "ab_deck", "ab_shop1", "ab_shop2", "ab_shop3", "ab_leave", "ab_read", "ab_verb",
+            "ab_word"]
 
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
@@ -81,6 +84,8 @@ ECHO_ARCHIVE_OBJECTIVES = ["ab_echo"]
 # B4 动词层：ab_vflag = 档案 objective（45 个触层旗标、9 个计数、4 个运行时计数器）；
 # 运行时由 run/start 的 verb/reset 清零；load 用 add 0 零初始化。
 VERB_ARCHIVE_OBJECTIVES = ["ab_vflag"]
+# B5 确认协议：ab_confirm = 档案 objective（9 个房词、9 个翻面旗、本局翻面数）；load 用 add 0 零初始化。
+CONFIRM_ARCHIVE_OBJECTIVES = ["ab_confirm"]
 STATE_OBJECTIVES = STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
@@ -276,7 +281,8 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
             specs.append((name, criteria))
 
     for obj in (STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES
-                + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES + VERB_ARCHIVE_OBJECTIVES):
+                + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES + VERB_ARCHIVE_OBJECTIVES
+                + CONFIRM_ARCHIVE_OBJECTIVES):
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -291,7 +297,7 @@ def validate_config(game: dict) -> None:
     for key in ("namespace", "version", "release", "release_name", "title", "description",
                 "pack_format", "max_acts", "stages_per_act", "player", "arena", "world",
                 "classes", "skills", "cards", "draft", "bestiary", "acts", "bosses",
-                "relics", "routes", "events", "shop", "stele", "echo", "verb"):
+                "relics", "routes", "events", "shop", "stele", "echo", "verb", "confirm", "flip"):
         _require(key in game, f"game.json missing key: {key}")
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
@@ -477,6 +483,14 @@ def validate_config(game: dict) -> None:
     try:
         verb_ingame.validate_config(game, ROOT)
     except verb_ingame.VerbConfigError as exc:
+        raise ConfigError(str(exc)) from exc
+    try:
+        confirm_ingame.validate_config(game, ROOT)
+    except confirm_ingame.ConfirmConfigError as exc:
+        raise ConfigError(str(exc)) from exc
+    try:
+        flip_ingame.validate_config(game, ROOT)
+    except flip_ingame.FlipConfigError as exc:
         raise ConfigError(str(exc)) from exc
 
 
@@ -882,6 +896,8 @@ class Builder:
         p.fn("load", *echo_ingame.load_lines())
         # B4 动词层：档案分数零初始化（add 0，/reload 不覆盖触层旗标）
         p.fn("load", *verb_ingame.load_lines())
+        # B5 确认协议：档案分数零初始化（add 0，/reload 不覆盖词与翻面状态）
+        p.fn("load", *confirm_ingame.load_lines())
         p.fn("load", f"say {self.game['title']} {self.game['release']} loaded. Use /trigger ab_help set 1")
 
         p.fn("tick",
@@ -1283,6 +1299,10 @@ class Builder:
                 trig_lines.append("execute if score @s ab_read matches 1.. run function abyss:stele/read_request")
             elif t == "ab_verb":
                 trig_lines.append("execute if score @s ab_verb matches 1.. run function abyss:verb/request")
+            elif t == "ab_word":
+                # B5 确认协议：1..9 静默登记到当前房；10.. 只提示「没听清」
+                trig_lines.append("execute if score @s ab_word matches 1..9 run function abyss:confirm/save")
+                trig_lines.append("execute if score @s ab_word matches 10.. run function abyss:confirm/bad")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -1408,6 +1428,7 @@ class Builder:
             tellraw("@s", text("10. 清空第 2 波后出现三条岔路：战斗 / 精英 / 休整 / 事件 / 商店。精英与事件可掉落遗物（共 8 件），商店可用金币购买遗物、秘卷或治疗；选路后进入首领战。", "gold")),
             tellraw("@s", text(self.game["stele"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text(self.game["verb"]["messages"]["help_line"], "aqua")),
+            tellraw("@s", text(self.game["confirm"]["messages"]["help_line"], "aqua")),
             tellraw("@s", text("注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。", "red")),
             tellraw("@s",
                     click("[ 开始挑战 ]", "green", "/trigger ab_start set 1", "开始一局悬赏深渊"),
@@ -1451,6 +1472,8 @@ class Builder:
             "function abyss:run/reset_scores",
             # B4 动词层 reset 在 world/setup（重建触石/浮字）与 reset_scores 之后：清旗标/计数/首触文本
             "function abyss:verb/reset",
+            # B5 确认协议 reset：清 9 个房词 / 9 个翻面旗 / 本局翻面数 / 上一局里侧浮字
+            "function abyss:confirm/reset",
             # B3 三回响 apply 必须在 world/setup（重放房间方块）与 reset_scores（清 ab_hit_fork）之后
             "function abyss:echo/apply",
             "scoreboard players set #run ab_room 1",
@@ -1472,6 +1495,7 @@ class Builder:
             "function abyss:hud/sidebar_update",
             "function abyss:run/open_draft",
             "function abyss:verb/hint",
+            "function abyss:confirm/hint",
             "playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 1.3",
         )
         reset = ["scoreboard players set #run ab_phase 0"]
@@ -2258,6 +2282,7 @@ class Builder:
             "execute in minecraft:overworld run kill @e[tag=ab_anchor]",
             "execute in minecraft:overworld run kill @e[type=item,x=1840,y=245,z=1870,dx=300,dy=25,dz=250]",
             "function abyss:verb/cleanup",
+            "function abyss:confirm/reset",
             "bossbar set abyss:boss players",
             "bossbar set abyss:boss visible false",
             "stopsound @s music bounty_abyss:bgm_act1",
@@ -3185,6 +3210,7 @@ class Builder:
             "function abyss:hud/relics",
             "function abyss:hud/kills",
             "function abyss:hud/verb",
+            "function abyss:hud/confirm",
         ]
         p.fn("hud/sidebar_update", *upd)
 
@@ -3232,6 +3258,14 @@ class Builder:
         """B4 动词层：abyss:verb/* 与 abyss:hud/verb（九间房 × 五块触石）。"""
         self.verb_ctx = verb_ingame.build(self.pack, self.game)
 
+    def build_confirm(self) -> None:
+        """B5 确认协议：abyss:confirm/* 与 abyss:hud/confirm（词登记 / 等→翻面判定 / 侧栏）。"""
+        self.confirm_ctx = confirm_ingame.build(self.pack, self.game)
+
+    def build_flip(self) -> None:
+        """B6 里侧翻面：abyss:flip/{r} 与 abyss:flip/text/{r}/{w}（九房翻面效果 + 词版浮字）。"""
+        self.flip_ctx = flip_ingame.build(self.pack, self.game)
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -3257,6 +3291,8 @@ class Builder:
         self.build_stele()
         self.build_echo()
         self.build_verb()
+        self.build_confirm()
+        self.build_flip()
         self.build_world()
         self.build_rooms()
         self.build_spawns()

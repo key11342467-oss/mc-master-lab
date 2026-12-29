@@ -1,0 +1,21 @@
+# B5 确认协议 reset（run/start 与 run/cleanup 调用）：清 9 词、9 翻面旗、额度、上一局里侧浮字
+scoreboard players set #c_cnt ab_confirm 0
+scoreboard players set #cw1 ab_confirm 0
+scoreboard players set #fl1 ab_confirm 0
+scoreboard players set #cw2 ab_confirm 0
+scoreboard players set #fl2 ab_confirm 0
+scoreboard players set #cw3 ab_confirm 0
+scoreboard players set #fl3 ab_confirm 0
+scoreboard players set #cw4 ab_confirm 0
+scoreboard players set #fl4 ab_confirm 0
+scoreboard players set #cw5 ab_confirm 0
+scoreboard players set #fl5 ab_confirm 0
+scoreboard players set #cw6 ab_confirm 0
+scoreboard players set #fl6 ab_confirm 0
+scoreboard players set #cw7 ab_confirm 0
+scoreboard players set #fl7 ab_confirm 0
+scoreboard players set #cw8 ab_confirm 0
+scoreboard players set #fl8 ab_confirm 0
+scoreboard players set #cw9 ab_confirm 0
+scoreboard players set #fl9 ab_confirm 0
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=ab_flip_txt]

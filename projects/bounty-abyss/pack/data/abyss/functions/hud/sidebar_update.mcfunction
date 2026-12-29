@@ -16,3 +16,4 @@ function abyss:hud/marks
 function abyss:hud/relics
 function abyss:hud/kills
 function abyss:hud/verb
+function abyss:hud/confirm

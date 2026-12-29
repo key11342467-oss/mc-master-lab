@@ -2689,5 +2689,628 @@
       "outside": "现在不在试炼里——先回营地开始一局。",
       "help_line": "12. 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。首触才会出现那一层字；重复触只给一句短的。"
     }
+  },
+  "confirm": {
+    "words": "tools/confirm_words.json",
+    "max_flips": 2,
+    "messages": {
+      "hint": "在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影 4火 5石 6水 7字 8风 9归），它不答话；下次在滑石上「等」下去，这间房就翻到里侧去。每局最多翻两间。",
+      "help_line": "13. 在房里说一个词：/trigger ab_word set 1..9（1灯 2门 3影 4火 5石 6水 7字 8风 9归）——它不应声；下次在滑石上「等」下去，这间房会翻到里侧去（每局最多翻两间）。",
+      "bad_word": "没听清——它只认得九个词：/trigger ab_word set 1..9（1灯 2门 3影 4火 5石 6水 7字 8风 9归）。",
+      "outside": "不是说话的时候——先回营地开一局，进了房再说。"
+    }
+  },
+  "flip": {
+    "texts": "tools/flip_texts.json",
+    "style": {
+      "colors": [
+        "gold",
+        "yellow"
+      ],
+      "scale": 0.92,
+      "line_width": 200,
+      "view_range": 24.0,
+      "line_gap": 0.3
+    },
+    "extra": {
+      "color": "aqua",
+      "scale": 1.1,
+      "line_width": 200,
+      "view_range": 24.0,
+      "line_gap": 0.32
+    },
+    "sound": {
+      "id": "minecraft:block.beacon.power_select",
+      "volume": 0.8,
+      "pitch": 1.4
+    },
+    "rooms": {
+      "entrance": {
+        "kind": "block",
+        "ops": [
+          {
+            "op": "fill",
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              26,
+              3,
+              26
+            ],
+            "block": "oxidized_copper",
+            "replace": "gold_block"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": []
+      },
+      "combat_a": {
+        "kind": "light",
+        "ops": [
+          {
+            "op": "setblock",
+            "at": [
+              1,
+              4,
+              7
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              1,
+              4,
+              19
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              7,
+              4,
+              1
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              7,
+              4,
+              25
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              19,
+              4,
+              1
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              19,
+              4,
+              25
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              25,
+              4,
+              7
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              25,
+              4,
+              19
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              0,
+              4,
+              13
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              8,
+              0,
+              13
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              13,
+              0,
+              8
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              13,
+              0,
+              18
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              13,
+              4,
+              0
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              13,
+              4,
+              26
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              18,
+              0,
+              13
+            ],
+            "block": "sea_lantern"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              26,
+              4,
+              13
+            ],
+            "block": "sea_lantern"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": []
+      },
+      "combat_b": {
+        "kind": "block",
+        "ops": [
+          {
+            "op": "fill",
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              26,
+              5,
+              26
+            ],
+            "block": "deepslate_bricks",
+            "replace": "blackstone"
+          },
+          {
+            "op": "fill",
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              26,
+              5,
+              26
+            ],
+            "block": "polished_deepslate",
+            "replace": "polished_blackstone"
+          },
+          {
+            "op": "fill",
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              26,
+              5,
+              26
+            ],
+            "block": "deepslate_tiles",
+            "replace": "polished_blackstone_bricks"
+          },
+          {
+            "op": "fill",
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              26,
+              5,
+              26
+            ],
+            "block": "chiseled_deepslate",
+            "replace": "chiseled_polished_blackstone"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              23,
+              1,
+              23
+            ],
+            "block": "chiseled_polished_blackstone"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": []
+      },
+      "fork": {
+        "kind": "visual",
+        "ops": [
+          {
+            "op": "fill",
+            "from": [
+              10,
+              0,
+              10
+            ],
+            "to": [
+              16,
+              0,
+              16
+            ],
+            "block": "oxidized_copper",
+            "replace": "gold_block"
+          },
+          {
+            "op": "fill",
+            "from": [
+              12,
+              0,
+              12
+            ],
+            "to": [
+              14,
+              0,
+              14
+            ],
+            "block": "glowstone",
+            "replace": "sea_lantern"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": [
+          {
+            "pos": [
+              13.5,
+              3.35,
+              13.5
+            ],
+            "lines": [
+              "四面都换了边"
+            ]
+          }
+        ]
+      },
+      "elite": {
+        "kind": "light",
+        "ops": [
+          {
+            "op": "fill",
+            "from": [
+              8,
+              0,
+              8
+            ],
+            "to": [
+              18,
+              0,
+              18
+            ],
+            "block": "redstone_lamp[lit=false]",
+            "replace": "redstone_lamp"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": []
+      },
+      "rest": {
+        "kind": "light",
+        "ops": [
+          {
+            "op": "setblock",
+            "at": [
+              7,
+              1,
+              8
+            ],
+            "block": "soul_campfire[lit=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              7,
+              1,
+              18
+            ],
+            "block": "soul_campfire[lit=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              19,
+              1,
+              8
+            ],
+            "block": "soul_campfire[lit=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              19,
+              1,
+              18
+            ],
+            "block": "soul_campfire[lit=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              8,
+              4,
+              8
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              13,
+              4,
+              8
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              18,
+              4,
+              8
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              8,
+              4,
+              18
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              13,
+              4,
+              18
+            ],
+            "block": "soul_lantern[hanging=true]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              18,
+              4,
+              18
+            ],
+            "block": "soul_lantern[hanging=true]"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          16.5
+        ],
+        "extra_texts": []
+      },
+      "event": {
+        "kind": "block",
+        "ops": [
+          {
+            "op": "fill",
+            "from": [
+              5,
+              1,
+              10
+            ],
+            "to": [
+              8,
+              3,
+              16
+            ],
+            "block": "polished_blackstone",
+            "replace": "deepslate_tiles"
+          },
+          {
+            "op": "fill",
+            "from": [
+              5,
+              1,
+              10
+            ],
+            "to": [
+              8,
+              3,
+              16
+            ],
+            "block": "gilded_blackstone",
+            "replace": "polished_deepslate"
+          },
+          {
+            "op": "fill",
+            "from": [
+              5,
+              1,
+              10
+            ],
+            "to": [
+              8,
+              3,
+              16
+            ],
+            "block": "chiseled_polished_blackstone",
+            "replace": "chiseled_deepslate"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": []
+      },
+      "shop": {
+        "kind": "visual",
+        "ops": [
+          {
+            "op": "setblock",
+            "at": [
+              10,
+              1,
+              23
+            ],
+            "block": "white_banner[rotation=0]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              16,
+              1,
+              23
+            ],
+            "block": "red_banner[rotation=0]"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          16.5
+        ],
+        "extra_texts": [
+          {
+            "pos": [
+              8.5,
+              3.25,
+              10.5
+            ],
+            "lines": [
+              "货换了颜色"
+            ]
+          },
+          {
+            "pos": [
+              18.5,
+              3.25,
+              10.5
+            ],
+            "lines": [
+              "价签没换"
+            ]
+          }
+        ]
+      },
+      "boss": {
+        "kind": "visual",
+        "ops": [
+          {
+            "op": "setblock",
+            "at": [
+              9,
+              1,
+              2
+            ],
+            "block": "white_banner[rotation=0]"
+          },
+          {
+            "op": "setblock",
+            "at": [
+              17,
+              1,
+              2
+            ],
+            "block": "white_banner[rotation=0]"
+          }
+        ],
+        "text_at": [
+          13.5,
+          4.35,
+          13.5
+        ],
+        "extra_texts": [
+          {
+            "pos": [
+              13.5,
+              3.25,
+              5.5
+            ],
+            "lines": [
+              "王座背过身去"
+            ]
+          }
+        ]
+      }
+    }
   }
 }

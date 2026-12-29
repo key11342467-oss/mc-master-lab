@@ -1,0 +1,4 @@
+# B6 里侧浮字：fork，词=影（簇 3）—— 2 行，tag ab_flip_txt
+# 位置 2061.5 255.35 2093.5
+execute in minecraft:overworld run summon minecraft:text_display 2061.5 255.35 2093.5 {Tags:["ab_flip_txt","ab_flip_fork","ab_flip_w3","ab_flip_fork_l1"],text:'{"text":"里侧 · 四向皆反","color":"gold"}',background:0,alignment:"center",billboard:"center",line_width:200,view_range:24.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.92f,0.92f,0.92f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2061.5 255.05 2093.5 {Tags:["ab_flip_txt","ab_flip_fork","ab_flip_w3","ab_flip_fork_l2"],text:'{"text":"「影」在正中。","color":"yellow"}',background:0,alignment:"center",billboard:"center",line_width:200,view_range:24.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.92f,0.92f,0.92f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}

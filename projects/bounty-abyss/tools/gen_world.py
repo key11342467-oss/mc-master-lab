@@ -135,10 +135,11 @@ ALLOWED_BLOCKS = frozenset({
     # props
     "barrel", "composter", "hay_block", "lodestone", "bell",
     # light sources (visible decor only; no `light` block)
-    "campfire", "lantern", "soul_lantern", "sea_lantern", "glowstone",
-    "shroomlight", "redstone_lamp", "candle",
+    "campfire", "soul_campfire", "lantern", "soul_lantern", "sea_lantern",
+    "glowstone", "shroomlight", "redstone_lamp", "candle",
     # cloth
     "red_wool", "white_wool", "red_carpet", "red_banner", "white_banner",
+    "amethyst_block",
 })
 FORBIDDEN_BLOCKS = frozenset({
     # quest rule: no invisible light block even though Java 1.17+ registers it
@@ -157,7 +158,8 @@ FORBIDDEN_BLOCKS = frozenset({
 # stateful blocks (lit=false, unlit candle) are handled in `_emission`.
 LIGHT_EMITTERS = {
     "sea_lantern": 15, "glowstone": 15, "shroomlight": 15, "lantern": 15,
-    "redstone_lamp": 15, "campfire": 15, "soul_lantern": 10, "candle": 3,
+    "redstone_lamp": 15, "campfire": 15, "soul_campfire": 10,
+    "soul_lantern": 10, "candle": 3,
 }
 # Support rules: hanging lanterns + chains need a block above; standing
 # lanterns, candles, campfires, banners and bells need a block below.
@@ -341,7 +343,9 @@ def _candle(room: Structure, x: int, y: int, z: int, count: int = 4) -> None:
 
 
 def _campfire(room: Structure, x: int, z: int) -> None:
-    room.set_block(x, 1, z, "campfire", {"lit": "true", "signal_fire": "true"})
+    # 只写 lit：1.20.1 放置时会把 signal_fire 按「下方是否干草块」重置为 false，
+    # 模板里写 true 只是假象（B5 实机探针证实 campfire[lit=true,signal_fire=true] 查不到）。
+    room.set_block(x, 1, z, "campfire", {"lit": "true"})
 
 
 def _floor_lamp(room: Structure, x: int, z: int) -> None:
@@ -1166,7 +1170,7 @@ def _verify_landmark_structure(name: str, room: Structure) -> list[str]:
             _expect(room, x, 1, 2, "oak_fence", p)
         for x, z in ((19, 19), (20, 19), (21, 19), (19, 20), (19, 21), (19, 22)):
             _expect(room, x, 1, z, "oak_fence", p)
-        _expect_props(room, 8, 1, 17, "campfire", {"lit": "true", "signal_fire": "true"}, p)
+        _expect_props(room, 8, 1, 17, "campfire", {"lit": "true"}, p)
         for x, z in ((7, 17), (8, 18)):
             _expect(room, x, 1, z, "hay_block", p)
         _expect(room, 8, 1, 16, "spruce_log", p)
@@ -1253,7 +1257,7 @@ def _verify_landmark_structure(name: str, room: Structure) -> list[str]:
                 _expect(room, x, 6, z, "dark_oak_log", p)
         for x in (7, 19):
             for z in (8, 18):
-                _expect_props(room, x, 1, z, "campfire", {"lit": "true", "signal_fire": "true"}, p)
+                _expect_props(room, x, 1, z, "campfire", {"lit": "true"}, p)
         for x, z in ((7, 7), (7, 9), (19, 7), (19, 9),
                      (7, 17), (7, 19), (19, 17), (19, 19)):
             _expect(room, x, 1, z, "hay_block", p)

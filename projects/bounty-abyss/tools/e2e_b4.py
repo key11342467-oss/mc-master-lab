@@ -434,6 +434,9 @@ def check_period(ctx: Ctx, want: int, label: str) -> bool:
 def reset_verb_env(ctx: Ctx) -> None:
     """清空档案/分数/实体/方块：重放 world/setup 后应回到「48 interaction / 45 标签 / 0 浮字」。"""
     ctx.rcon("function abyss:run/reset_scores", kind="setup")
+    # 上一轮若在局中结束（H 组以未竟收尾），ab_owner 标签会随玩家数据落盘，下一轮开局即被
+    # 「你已在悬赏深渊中」拒绝；清场顺手把标签摘掉（e2e_b2 的 reset 同款处理）。
+    ctx.rcon("tag @a remove ab_owner", kind="setup")
     for obj in ("ab_head", "ab_last_stele", "ab_quiet", "ab_orphan", "ab_hit_fork", "ab_room"):
         ctx.set_score("#run", obj, 0)
     for k in range(1, 13):

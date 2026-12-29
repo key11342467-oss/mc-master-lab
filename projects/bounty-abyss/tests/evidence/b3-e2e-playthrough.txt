@@ -1,6 +1,6 @@
 # B3 世界三回响实机 E2E 报告（e2e_b3.py）
 
-- 时间：2026-12-29 07:26:00（Asia/Shanghai）
+- 时间：2026-12-29 10:11:33（Asia/Shanghai）
 - 环境：探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/断线/重连；用户名 SteleB2Bot）
 - 结果：**106 PASS / 0 FAIL / 106 项**（exit=0）
 
@@ -8,9 +8,9 @@
 
 | # | 判据 | 结果 | 备注 |
 |---|---|---|---|
-| 1 | 部署 B2 数据包到探针服 | PASS | 879 files -> bounty_abyss |
-| 2 | 服务端启动（b3-a） | PASS | Done +12.6s |
-| 3 | 数据包 banner 出现（b3-a） | PASS | [07:24:40] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 1 | 部署 B2 数据包到探针服 | PASS | 993 files -> bounty_abyss |
+| 2 | 服务端启动（b3-a） | PASS | Done +13.1s |
+| 3 | 数据包 banner 出现（b3-a） | PASS | [10:10:13] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
 | 4 | bot 登录成功 | PASS |  |
 | 5 | 清场：回响档案分数归零（pid/crack/period/t/pos） | PASS | pid=0 crack=0 period=0 |
 | 6 | 清场：回响实体与碑林命中箱清空 | PASS | allay=0 word=0 int=0 |
@@ -26,25 +26,25 @@
 | 16 | A：真实岔路入口（room/enter/8）→ 到岔路，ab_hit_fork=1、phase 3 | PASS | phase=3 hit=1 |
 | 17 | A：玩家被传送到岔路大厅中心 | PASS | pos=(2061.5, 252.0, 2093.5) |
 | 18 | A：放弃 → 刻第 1 碑（head=1、phase 0） | PASS | head=1 phase=0 last=1 |
-| 19 | A：第 1 碑 = 自去（abandon_1 桶）；档案 ab_echo_pid = 碑号；#st1 同步 | PASS | pid=12 st1=12 |
+| 19 | A：第 1 碑 = 自去（abandon_1 桶）；档案 ab_echo_pid = 碑号；#st1 同步 | PASS | pid=11 st1=11 |
 | 20 | A：到过岔路 → 路径记痕 +1（crack=1） | PASS | crack=1 |
 | 21 | A：终局提示「碑林记下了这一局」+ 读碑按钮 | PASS |  |
 | 22 | A：刻碑后裂纹计数=1，但第 1 道块要等下一局开局才落（地板仍无裂纹） | PASS |  |
 | 23 | B：再开局成功（phase 2） | PASS | phase=2 |
-| 24 | B：档案 ab_echo_pid 保持上一碑 | PASS | pid=12 |
+| 24 | B：档案 ab_echo_pid 保持上一碑 | PASS | pid=11 |
 | 25 | B：上一碑家族=自去 → 灯周期 0（停） | PASS | period=0 |
-| 26 | B：措辞回响 → 上一碑实词「回头」上墙（金色浮字，入口西墙） | PASS | want=回头 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"回头"}' |
+| 26 | B：措辞回响 → 上一碑实词「第一幕」上墙（金色浮字，入口西墙） | PASS | want=第一幕 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"第一幕" |
 | 27 | B：灯重新召出 1 盏 | PASS | allay=1 |
 | 28 | B：停 → 灯在锚点（入口北侧中央，面朝出生点） | PASS | pos=(1917.5, 253.9, 2089.5) still=(1917.5, 253.9, 2089.5) |
 | 29 | B：停 → 灯 2.0s 内不动、航点索引恒 0 | PASS | wps={0} bad=[] |
 | 30 | B：岔路 K1 裂纹出现、K2..K6 未出现 | PASS |  |
 | 31 | B：再走岔路 → ab_hit_fork=1 | PASS | phase=3 hit=1 |
 | 32 | B：放弃 → 刻第 2 碑（head=2） | PASS | head=2 phase=0 last=2 |
-| 33 | B：第 2 碑=自去、裂纹 +1（crack=2） | PASS | pid=12 crack=2 |
+| 33 | B：第 2 碑=自去、裂纹 +1（crack=2） | PASS | pid=11 crack=2 |
 | 34 | B：终局提示正常 | PASS |  |
 | 35 | B：刻碑后裂纹计数=2，但第 2 道块要等下一局开局才落（地板仍只 K1） | PASS |  |
 | 36 | C：开第 3 局 → 仍按上一碑（自去）停 | PASS | phase=2 period=0 |
-| 37 | C：第 3 局实词 = 第 2 碑实词 | PASS | want=回头 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"回头"}' |
+| 37 | C：第 3 局实词 = 第 2 碑实词 | PASS | want=第一幕 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"第一幕" |
 | 38 | C：第 3 局开局地板仍是 K1..K2（两局到过岔路） | PASS |  |
 | 39 | C：走岔路 | PASS | hit=1 |
 | 40 | C：战败 → 刻第 3 碑（head=3） | PASS | head=3 phase=0 last=3 |
@@ -55,7 +55,7 @@
 | 45 | D：上一碑家族=未竟 → 灯周期 15t（急） | PASS | pid=5 period=15 |
 | 46 | D：实词「名字」上墙 | PASS | want=名字 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"名字"}' |
 | 47 | D：开局按裂纹档案回填 → K1..K3 落块、K4..K6 未落 | PASS |  |
-| 48 | D：急（15t=0.75s）→ 首步时刻与周期公式吻合，随后 1.3s 内至少再走 1 步，位置与航点对齐 | PASS | wt0=1 首步t=0.7196588516235352 期望≈0.70s 步数=2 bad=[] |
+| 48 | D：急（15t=0.75s）→ 首步时刻与周期公式吻合，随后 1.3s 内至少再走 1 步，位置与航点对齐 | PASS | wt0=1 首步t=0.722639799118042 期望≈0.70s 步数=2 bad=[] |
 | 49 | D：走岔路 | PASS | hit=1 |
 | 50 | D：胜利 → 刻第 4 碑（head=4） | PASS | head=4 phase=0 last=4 |
 | 51 | D：第 4 碑=终章（boss）；裂纹 +1（crack=4） | PASS | pid=19 crack=4 |
@@ -64,7 +64,7 @@
 | 54 | E：上一碑家族=终章 → 灯周期 50t（缓） | PASS | phase=2 period=50 |
 | 55 | E：实词「尽头」上墙 | PASS | want=尽头 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"尽头"}' |
 | 56 | E：开局按裂纹档案回填 → K1..K4 落块、K5..K6 未落 | PASS |  |
-| 57 | E：缓（50t=2.5s）→ 首步时刻与周期公式吻合，随后 1.2s 内不再走，位置与航点对齐 | PASS | wt0=31 首步t=0.948509931564331 期望≈0.95s 步数=1 bad=[] |
+| 57 | E：缓（50t=2.5s）→ 首步时刻与周期公式吻合，随后 1.2s 内不再走，位置与航点对齐 | PASS | wt0=31 首步t=0.943845272064209 期望≈0.95s 步数=1 bad=[] |
 | 58 | E：不走岔路直接战败 → 刻第 5 碑（head=5） | PASS | head=5 phase=0 last=5 |
 | 59 | E：第 5 碑=未竟；未到岔路 → 裂纹不增（仍 4） | PASS | pid=5 crack=4 |
 | 60 | E：终局提示正常 | PASS |  |
@@ -72,18 +72,18 @@
 | 62 | F：未竟 → 急 15t 再现 | PASS | period=15 |
 | 63 | F：实词「名字」上墙 | PASS | want=名字 cnt=1 pos=(1905.8, 253.9, 2093.5) raw=Text Display has the following entity data: '{"color":"gold","text":"名字"}' |
 | 64 | F：开局仍 K1..K4 | PASS |  |
-| 65 | F：急 15t 再现（首步时刻吻合、随后再走一步） | PASS | wt0=1 首步t=0.7227356433868408 期望≈0.70s 步数=2 bad=[] |
+| 65 | F：急 15t 再现（首步时刻吻合、随后再走一步） | PASS | wt0=14 首步t=0.0619049072265625 期望≈0.05s 步数=2 bad=[] |
 | 66 | F：不走岔路放弃 → 刻第 6 碑（head=6） | PASS | head=6 phase=0 last=6 |
 | 67 | F：第 6 碑=自去；裂纹仍 4 | PASS | pid=12 crack=4 |
 | 68 | F：终局提示正常 | PASS |  |
 | 69 | 服务端干净停止且端口释放（b3-restart） | PASS | clean=True released=True rc=0 |
 | 70 | 服务端启动（b3-b） | PASS | Done +12.6s |
-| 71 | 数据包 banner 出现（b3-b） | PASS | [07:25:28] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 71 | 数据包 banner 出现（b3-b） | PASS | [10:11:00] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
 | 72 | F：重启后 bot 重连成功 | PASS |  |
 | 73 | F：重启后档案分数持久（pid=第 6 碑、crack=4、period=15） | PASS | pid=12 crack=4 period=15 |
 | 74 | F：重启后回响实体持久（1 浮字 + 1 灯） | PASS | word=1 allay=1 |
 | 75 | F：重启后浮字仍是第 6 局开局写入的实词（第 5 碑实词） | PASS | want=名字 raw=Text Display has the following entity data: '{"color":"gold","text":"名字"}' |
-| 76 | F：重启后灯仍在原航点（不重置根数） | PASS | wpos=1 pos=(1921.5, 253.7, 2089.5) |
+| 76 | F：重启后灯仍在原航点（不重置根数） | PASS | wpos=3 pos=(1913.5, 253.7, 2097.5) |
 | 77 | F：重启后岔路 K1..K4 裂纹持久、K5..K6 无 | PASS |  |
 | 78 | F：重启后开局仍接档案（pid=第 6 碑） | PASS | pid=12 phase=2 |
 | 79 | F：重启后按第 6 碑（自去）→ 停 | PASS | period=0 |
@@ -91,19 +91,19 @@
 | 81 | F：重启后停灯在锚点 | PASS | pos=(1917.5, 253.9, 2089.5) |
 | 82 | F：重启后首局裂纹仍 K1..K4（确认清场重放后由档案回填） | PASS |  |
 | 83 | G：静默局走到岔路（ab_hit_fork=1） | PASS | hit=1 |
-| 84 | G：断线 200t 后静默刻第 7 碑（head=7、ab_quiet=1） | PASS | quiet=1 head=7 pid=3 |
-| 85 | G：静默无前情可依 → 白碑（white 桶）；#st7 同步 | PASS | pid=3 bucket=white |
+| 84 | G：断线 200t 后静默刻第 7 碑（head=7、ab_quiet=1） | PASS | quiet=1 head=7 pid=1 |
+| 85 | G：静默无前情可依 → 白碑（white 桶）；#st7 同步 | PASS | pid=1 bucket=white |
 | 86 | G：静默局也到过岔路 → 裂纹 +1（crack=5） | PASS | crack=5 |
 | 87 | G：静默刻碑后裂纹计数=5，块仍 K1..K4（下局开局落第 5 道） | PASS |  |
 | 88 | G：静默刻碑后局内清零（phase 0） | PASS | phase=0 period=0 |
 | 89 | G：重连 → quiet_greet 文案「上一局没有走到尽头，碑替你记下了」+ 读碑按钮 | PASS | spawn=True text=◆ 上一局没有走到尽头，碑替你记下了。 [ 读最近的碑 ] |
 | 90 | G：quiet_greet 后清场完成（ab_quiet 0、phase 0） | PASS | quiet=0 phase=0 |
 | 91 | G：玩家被送回营地中心 | PASS | pos=(1869.5, 252.0, 2093.5) want≈(1869.5, 252.0, 2093.5) |
-| 92 | G：静默刻碑后的旧回响仍留场（等下局开局才换） | PASS | pid=3 word=1 allay=1 |
+| 92 | G：静默刻碑后的旧回响仍留场（等下局开局才换） | PASS | pid=1 word=1 allay=1 |
 | 93 | G：重连后地板仍 K1..K4（第 5 道待下局开局） | PASS |  |
-| 94 | G：静默后开局 → 接白碑（pid=第 7 碑） | PASS | pid=3 phase=2 |
+| 94 | G：静默后开局 → 接白碑（pid=第 7 碑） | PASS | pid=1 phase=2 |
 | 95 | G：白碑 → 灯常速 30t | PASS | period=30 |
-| 96 | G：白碑 → 无字（浮字清空、不写新字） | PASS | pid=3 无字但浮字数=0 |
+| 96 | G：白碑 → 无字（浮字清空、不写新字） | PASS | pid=1 无字但浮字数=0 |
 | 97 | G：白碑局灯从航点 0 起步 | PASS | pos=(1913.5, 253.7, 2089.5) allay=1 |
 | 98 | G：白碑局裂纹仍 K1..K5、K6 无 | PASS |  |
 | 99 | G：白碑局不走岔路放弃 → 刻第 8 碑（head=8） | PASS | head=8 phase=0 last=8 |

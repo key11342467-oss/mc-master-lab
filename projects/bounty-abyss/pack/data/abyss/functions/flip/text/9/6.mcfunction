@@ -1,0 +1,4 @@
+# B6 里侧浮字：boss，词=水（簇 6）—— 2 行，tag ab_flip_txt
+# 位置 2109.5 255.35 1901.5
+execute in minecraft:overworld run summon minecraft:text_display 2109.5 255.35 1901.5 {Tags:["ab_flip_txt","ab_flip_boss","ab_flip_w6","ab_flip_boss_l1"],text:'{"text":"里侧 · 王座易旗","color":"gold"}',background:0,alignment:"center",billboard:"center",line_width:200,view_range:24.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.92f,0.92f,0.92f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2109.5 255.05 1901.5 {Tags:["ab_flip_txt","ab_flip_boss","ab_flip_w6","ab_flip_boss_l2"],text:'{"text":"「水」坐上去了。","color":"yellow"}',background:0,alignment:"center",billboard:"center",line_width:200,view_range:24.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.92f,0.92f,0.92f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}

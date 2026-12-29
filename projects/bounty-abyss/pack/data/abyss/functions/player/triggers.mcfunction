@@ -13,6 +13,8 @@ execute if score @s ab_shop3 matches 1.. run function abyss:shop/buy3
 execute if score @s ab_leave matches 1.. run function abyss:run/leave
 execute if score @s ab_read matches 1.. run function abyss:stele/read_request
 execute if score @s ab_verb matches 1.. run function abyss:verb/request
+execute if score @s ab_word matches 1..9 run function abyss:confirm/save
+execute if score @s ab_word matches 10.. run function abyss:confirm/bad
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
 scoreboard players set @s ab_abandon 0
@@ -28,6 +30,7 @@ scoreboard players set @s ab_shop3 0
 scoreboard players set @s ab_leave 0
 scoreboard players set @s ab_read 0
 scoreboard players set @s ab_verb 0
+scoreboard players set @s ab_word 0
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help
 scoreboard players enable @s ab_abandon
@@ -43,3 +46,4 @@ scoreboard players enable @s ab_shop3
 scoreboard players enable @s ab_leave
 scoreboard players enable @s ab_read
 scoreboard players enable @s ab_verb
+scoreboard players enable @s ab_word

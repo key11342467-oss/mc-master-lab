@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.4.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.5.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.4"
-SLICE_TAG = "v4.0.0-slice.4"
-SLICE_NAME = "V4 世界化切片 4 · 动词层"
+SLICE_VERSION = "4.0.0-slice.5"
+SLICE_TAG = "v4.0.0-slice.5"
+SLICE_NAME = "V4 世界化切片 5 · 确认与翻面"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -175,6 +175,30 @@ README_MUST = [
     "石名",
     "45 组 90 条",
     "零违规",
+    # B5 确认协议 + B6 里侧翻面 (slice 5 additions)
+    "确认协议",
+    "里侧",
+    "翻面",
+    "归纳词",
+    "九词",
+    "灯门影火石水字风归",
+    "ab_word",
+    "/trigger ab_word set 1",
+    "不是说话的时候",
+    "没听清",
+    "最多翻 2 间",
+    "已翻不重翻",
+    "按房保留",
+    "跨局保留",
+    "里侧 x/2",
+    "铜绿",
+    "深板岩",
+    "魂火",
+    "镀金",
+    "红白互换",
+    "白幡",
+    "保护格",
+    "v4-slice.5.md",
 ]
 
 FAILS: list[str] = []

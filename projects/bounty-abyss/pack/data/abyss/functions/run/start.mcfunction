@@ -2,6 +2,7 @@
 execute in minecraft:overworld run function abyss:world/setup
 function abyss:run/reset_scores
 function abyss:verb/reset
+function abyss:confirm/reset
 function abyss:echo/apply
 scoreboard players set #run ab_room 1
 scoreboard players set #run ab_phase 2
@@ -22,4 +23,5 @@ scoreboard objectives setdisplay sidebar ab_hud
 function abyss:hud/sidebar_update
 function abyss:run/open_draft
 function abyss:verb/hint
+function abyss:confirm/hint
 playsound minecraft:block.beacon.activate master @s ~ ~ ~ 0.6 1.3

@@ -249,8 +249,8 @@ def main() -> int:
     check(files == files2, "build_pack is deterministic (two builds byte-identical)")
     fn_files = sorted(k for k in files if f"data/{ns}/functions/" in k)
     verb_files = sorted(k for k in files if f"data/{ns}/functions/verb/" in k)
-    check(len(fn_files) == 743, f"pack has 743 abyss functions ({len(fn_files)})")
-    check(len(files) == 869, f"pack has 869 files ({len(files)})")
+    check(len(fn_files) == 857, f"pack has 857 abyss functions (743 B4 + 24 B5 + 90 B6; got {len(fn_files)})")
+    check(len(files) == 983, f"pack has 983 files (869 B4 + 24 B5 + 90 B6; got {len(files)})")
     check(len(verb_files) == 60, f"abyss:verb/* has 60 functions ({len(verb_files)})")
     expected_verb = ["touch_adv", "tick", "request", "reset", "cleanup", "hint"]
     expected_verb += [f"touch/{r}/{v}" for r in range(1, 10) for v in VERB_KEYS]
@@ -314,9 +314,9 @@ def main() -> int:
                 and ls[2] == f"execute if score #v{r}{v} ab_vflag matches 0 run scoreboard players set #v_first ab_vflag 1"
                 and ls[3] == f"execute if score #v_first ab_vflag matches 1 run scoreboard players set #v{r}{v} ab_vflag 1"
                 and ls[4] == f"execute if score #v_first ab_vflag matches 1 run scoreboard players add #v{r}c ab_vflag 1"
-                and len(ls) == 9 + len(first)
+                and len(ls) == 9 + len(first) + (1 if v == "w" else 0)
             )
-            if len(ls) != 9 + len(first):
+            if len(ls) != 9 + len(first) + (1 if v == "w" else 0):
                 ok_meta = False
                 continue
             # 展示实体
@@ -363,6 +363,9 @@ def main() -> int:
                 "execute if score #v_first ab_vflag matches 0 run playsound minecraft:block.amethyst_block.resonate master @s ~ ~ ~ 0.3 1.1",
                 f"execute if score #v_first ab_vflag matches 1 run function {ns}:hud/sidebar_update",
             ]
+            if v == "w":
+                # B5 确认协议：等之后判定是否翻面
+                exp_tail.append(f"function {ns}:confirm/on_wait/{r}")
             if tail != exp_tail:
                 ok_meta = False
                 print(f"  [bad tail] touch/{r}/{v}: {tail}")
@@ -598,17 +601,18 @@ def main() -> int:
     check(any("11. 营地环着十二块碑" in ln for ln in helpf), "help still lists the B2 stele line (no regression)")
 
     upd = fl("hud/sidebar_update")
-    check(upd[-1] == f"function {ns}:hud/verb" and upd[-2] == f"function {ns}:hud/kills",
-          "hud/sidebar_update calls hud/verb after kills, last")
+    check(upd[-1] == f"function {ns}:hud/confirm" and upd[-2] == f"function {ns}:hud/verb"
+          and upd[-3] == f"function {ns}:hud/kills",
+          "hud/sidebar_update calls hud/verb then hud/confirm after kills, last")
 
     # build.py source guards
     src = (PROJECT / "tools" / "build.py").read_text(encoding="utf-8")
     guards = {
         "import verb_ingame": "import verb_ingame" in src,
-        "TRIGGERS includes ab_verb": '"ab_read", "ab_verb"]' in src,
+        "TRIGGERS includes ab_verb": '"ab_read", "ab_verb",' in src and '"ab_word"]' in src,
         "VERB_ARCHIVE_OBJECTIVES": 'VERB_ARCHIVE_OBJECTIVES = ["ab_vflag"]' in src,
         "objective list includes VERB_ARCHIVE_OBJECTIVES": "+ VERB_ARCHIVE_OBJECTIVES" in src,
-        "top-level keys include verb": '"shop", "stele", "echo", "verb")' in src,
+        "top-level keys include verb": '"shop", "stele", "echo", "verb", "confirm", "flip")' in src,
         "validate_config try verb": "verb_ingame.validate_config(game, ROOT)" in src,
         "build_verb defined + called": "def build_verb" in src and "self.build_verb()" in src,
         "build_load calls verb load_lines": "verb_ingame.load_lines()" in src,

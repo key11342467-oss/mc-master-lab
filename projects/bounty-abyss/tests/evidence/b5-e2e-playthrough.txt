@@ -1,0 +1,172 @@
+# B5/B6 确认与翻面实机 E2E 报告（e2e_b5.py）
+
+- 时间：2026-12-29 10:27:02（Asia/Shanghai）
+- 环境：探针服 `.tools/probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；玩家客户端 mineflayer（真实登录/发聊天命令；用户名 FlipB5Bot）
+- 配置来源：`game.json` 的 `confirm` / `flip` 块（由 `confirm_ingame` / `flip_ingame` 校验并生成）；本驱动读入 `validate_config` 结果核对词表、簇、分类、改动格数、浮字坐标
+- 结果：**105 PASS / 0 FAIL / 105 项**（exit=0）
+
+## 判据与结果
+
+### A 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 5 | A0a：确认词表（9 词=灯门影火石水字风归 / 9 簇 × 12 词 / 额度 2 / 提示文案齐全） | PASS | words=灯门影火石水字风归 clusters=9 max_flips=2 msgs=True |
+| 6 | A0b：翻面分类（3 类 × 3 房）/ 改动格数 / 9 房 base 2 行 × 9 词渲染 / flip_tag 一致 | PASS | kinds=True lens=True texts=True kinds_val=ok |
+| 7 | A2：清场后实体 = 48 interaction / 45 标签 / 0 动词浮字 / 0 翻面浮字 / 0 碑文 | PASS | int=48 label=45 vtxt=0 flip=0 stele=0 |
+| 8 | A3：清场后分数清零（c_cnt / 9×(cw,fl) / phase=0 / room=0 / #v_show / #v_wait / 9×#v*w） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] phase=0 room=0 v_show=0 v_wait=0 vw≠0:[] |
+| 9 | A4：9 房基线（player 改动格 orig 方块均在位） | PASS |  |
+| 10 | A5：9 房 × 8 保护格（4 触石 + 4 滑石）全部就位（翻面不得动它们） | PASS |  |
+
+### B 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 11 | B0：局外说词 6——只得到「不是说话的时候」，不记词、不翻面 | PASS | outside=ok extra=[] cw1=0 fl1=0 c_cnt=0 |
+| 17 | B1：房内说 6（水）——只记下词（#cw1=6），无确认消息、不翻面；HUD 仍 0/2、已触 0/5 | PASS | cw1=6 msgs=[] fl1=0 c_cnt=0 flip_txt=0 |
+| 18 | B2：越界词 10——只得到「没听清」提示，词不变（仍 6）、不翻面 | PASS | got=True msgs=[] cw1=6 fl1=0 |
+| 19 | B3：/reload 后包已重载（confirm/hint 可调）且词保留（#cw1=6）、局内状态不变（phase=2/room=1）、实体 48/45 | PASS | hint2=ok cw1=6 phase=2 room=1 fl1=0 c_cnt=0 flip_txt=0 ints=48 labels=45 |
+| 20 | B4：站上入口滑石 50 tick → 翻面（fl1=1 / c_cnt=1 / cw1=0 / 浮字 2 / HUD 里侧 1/2 + 已触 1/5 / #v1w=1） | PASS | fl1=1 c_cnt=1 cw1=0 flip_txt=2 confirm_hud=True verb_hud=True v1w=1 v_show=1 |
+
+### C 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 21 | C1a：入口翻面浮字（2 行：文本 / 颜色金+黄 / 坐标 / 条数 2） | PASS | cid=6;  |
+| 22 | C1b：入口翻面落格（133 格 gold_block → oxidized_copper，采样 24） | PASS | 采样 24/133 格;  |
+| 23 | C1c：入口翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 28 | C4a：岔路翻面浮字（base 2 行金/黄 + 额外 1 行 aqua「四面都换了边」= 3 行） | PASS | cid=5;  |
+| 29 | C4b：岔路翻面落格（25 格：gold→oxidized_copper、sea_lantern→glowstone，全查） | PASS | 全查 25/25 格;  |
+| 30 | C4c：岔路翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 41 | C6a：休整房翻面浮字（以 9=归 成文，2 行：文本 / 颜色 / 坐标 / 条数 2） | PASS | cid=9;  |
+| 42 | C6b：休整房翻面落格（10 格：campfire→soul_campfire ×4、lantern→soul_lantern ×6，全查） | PASS | 全查 10/10 格;  |
+| 43 | C6c：休整房翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 46 | C5a：精英房翻面浮字（以 1=灯 成文，2 行：文本 / 颜色 / 坐标 / 条数 2） | PASS | cid=1;  |
+| 47 | C5b：精英房翻面落格（8 格 redstone_lamp[lit=true]→[lit=false]，全查） | PASS | 全查 8/8 格;  |
+| 48 | C5c：精英房翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 58 | C3a：战斗房 B 翻面浮字（以 5=石 成文，2 行：文本 / 颜色 / 坐标 / 条数 2） | PASS | cid=5;  |
+| 59 | C3b：战斗房 B 翻面落格（1127 格：黑石/磨制黑石/黑石砖/錾制黑石 → 深板岩四族，采样 24） | PASS | 采样 24/1127 格;  |
+| 60 | C3c：战斗房 B 翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 62 | C2a：战斗房 A 翻面浮字（以 2=影 成文，2 行：文本 / 颜色 / 坐标 / 条数 2） | PASS | cid=2;  |
+| 63 | C2b：战斗房 A 翻面落格（16 格：shroomlight→sea_lantern ×8、lantern→soul_lantern ×8，全查） | PASS | 全查 16/16 格;  |
+| 64 | C2c：战斗房 A 翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 74 | C7a：事件房翻面浮字（以 7=字 成文，2 行：文本 / 颜色 / 坐标 / 条数 2） | PASS | cid=7;  |
+| 75 | C7b：事件房翻面落格（49 格祭坛：deepslate_tiles→polished_blackstone、polished_deepslate→gilded_blackstone、chiseled_deepslate→chiseled_polished_blackstone，采样 24） | PASS | 采样 24/49 格;  |
+| 76 | C7c：事件房翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 78 | C8a：商店翻面浮字（base 2 行金/黄 + 额外 2 行 aqua「货换了颜色」「价签没换」= 4 行） | PASS | cid=8;  |
+| 79 | C8b：商店翻面落格（2 格：红/白旗帜互换：red_banner→white_banner、white_banner→red_banner，全查） | PASS | 全查 2/2 格;  |
+| 80 | C8c：商店翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+| 90 | C9a：王座房翻面浮字（base 2 行金/黄 + 额外 1 行 aqua「王座背过身去」= 3 行） | PASS | cid=9;  |
+| 91 | C9b：王座房翻面落格（2 格：两面红幡→白幡，全查） | PASS | 全查 2/2 格;  |
+| 92 | C9c：王座房翻面保护（4 触石 + 4 滑石未被翻动） | PASS |  |
+
+### D 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 24 | D1：已翻面后再站 4.6s（>80 tick）不重翻、不重发浮字（fl1=1 / c_cnt=1 / 浮字 2） | PASS | fl1=1 c_cnt=1 cw1=0 flip_txt=2 |
+| 25 | D2a：进门到岔路——本房词位空（#cw4=0）、未翻（#fl4=0） | PASS | ok=True room=8 cw4=0 fl4=0 |
+| 26 | D2b：岔路说 5（石）——词记下（#cw4=5）、无消息、未翻面；HUD 已触 0/5 | PASS | cw4=5 msgs=[] fl4=0 c_cnt=1 v_show=0 |
+| 27 | D2c：站上岔路滑石 50 tick → 翻面（fl4=1 / c_cnt=2 / cw4=0 / 浮字 5 / HUD 里侧 2/2 + 已触 1/5） | PASS | fl4=1 c_cnt=2 cw4=0 flip_txt=5 confirm_hud=True verb_hud=True v4w=1 v_show=1 |
+| 31 | D3a：满 2 间后进第三间（战斗房 A）说 2（影）——词记下（#cw2=2）、无消息、未翻面（额度挡） | PASS | ok=True cw2=2 msgs=[] fl2=0 c_cnt=2 v_show=0 |
+| 32 | D3b：站上战斗房 A 滑石 3.4s（>50 tick）——额度满不翻：fl2=0 / 词保留（#cw2=2）/ c_cnt=2 / 浮字仍 5 / HUD 里侧 2/2 + 已触 1/5 | PASS | fl2=0 cw2=2 c_cnt=2 flip_txt=5 confirm_hud=True verb_hud=True v2w=1 v_show=1 |
+| 40 | D4a：休整房（落点即滑石）——进房即说 4（火）再改口 9（归）；50 tick 时以最后一词「归」翻面：fl6=1 / c_cnt=1 / cw6=0 / 浮字 2 / HUD 里侧 1/2 | PASS | ok=True r4=True r9=True okf=True fl6=1 c_cnt=1 cw6=0 flip_txt=2 confirm_hud=True verb_hud=True v6w=1 v_show=1 |
+| 44 | D4b：进精英房说 1（灯）——词记下（#cw5=1）、无消息、未翻面（还在等滑石） | PASS | ok=True cw5=1 msgs=[] fl5=0 |
+| 45 | D4c：站上精英房滑石 → 翻面（fl5=1 / c_cnt=2 / cw5=0 / 浮字 4 = 休整 2 + 精英 2 / HUD 里侧 2/2） | PASS | fl5=1 c_cnt=2 cw5=0 flip_txt=4 confirm_hud=True verb_hud=True v5w=1 v_show=1 |
+| 56 | D5a：相邻两房各说一词（战斗房 A 2=影 → 战斗房 B 5=石）——各房 #cw 独立登记、互不覆盖、无消息 | PASS | cw2=2 cw3=5 msgs1=[] msgs2=[] fl2=0 fl3=0 c_cnt=0 |
+| 57 | D5b：站上战斗房 B 滑石 → 只翻 B：fl3=1 / c_cnt=1 / cw3=0；战斗房 A 的词保留（#cw2=2）/ 浮字 2 / HUD 1/2 | PASS | fl3=1 c_cnt=1 cw3=0 cw2=2 fl2=0 flip_txt=2 confirm_hud=True verb_hud=True v_show=1 |
+| 61 | D5c：回战斗房 A（词仍在 #cw2=2）站滑石 → 用保留的词翻 A：fl2=1 / c_cnt=2 / cw2=0 / 浮字 4（B 2 + A 2）/ HUD 2/2 | PASS | ok=True st0=True fl2=1 c_cnt=2 cw2=0 cw3=0 flip_txt=4 confirm_hud=True verb_hud=True v_show=1 |
+| 72 | D6a：进事件房说 7（字）——词记下（#cw7=7）、无消息、未翻面 | PASS | ok=True cw7=7 msgs=[] fl7=0 |
+| 73 | D6b：站上事件房滑石 → 翻面（fl7=1 / c_cnt=1 / cw7=0 / 浮字 2 / HUD 里侧 1/2） | PASS | fl7=1 c_cnt=1 cw7=0 flip_txt=2 confirm_hud=True verb_hud=True v7w=1 v_show=1 |
+| 77 | D6c：进商店（落点即滑石）——立即说 8（风），50 tick 前登记 → 翻面：fl8=1 / c_cnt=2 / cw8=0 / 浮字 6（事件 2 + 商店 4）/ HUD 2/2 | PASS | ok=True r8=True okf=True fl8=1 c_cnt=2 cw8=0 flip_txt=6 confirm_hud=True verb_hud=True v8w=1 v_show=1 |
+| 88 | D7a：进王座房说 9（归）——词记下（#cw9=9）、无消息、未翻面 | PASS | ok=True cw9=9 msgs=[] fl9=0 |
+| 89 | D7b：站上王座房滑石 → 翻面（fl9=1 / c_cnt=1 / cw9=0 / 浮字 3 = base 2 + 额外 1 / HUD 里侧 1/2） | PASS | fl9=1 c_cnt=1 cw9=0 flip_txt=3 confirm_hud=True verb_hud=True v9w=1 v_show=1 |
+
+### E 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 12 | E1a：开局（ab_phase=2 / ab_room=1） | PASS | ok=True phase=2 room=1 |
+| 13 | E1b：开局提示含「它不答话」 | PASS |  |
+| 14 | E1c：HUD「里侧 0/2」+「已触 0/5」 | PASS | confirm_hud=True verb_hud=True |
+| 15 | E1d：新局清空（c_cnt=0 / 9×(cw,fl)=0 / 翻面浮字=0 / 动词浮字=0 / #v_show=0） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] flip_txt=0 vtxt=0 v_show=0 |
+| 16 | E1e：开局基线（entrance/fork 原方块在位） | PASS |  |
+| 33 | E1f：abandon 收局（槽 1）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0） | PASS | ok=True phase=0 c_cnt=0 clean |
+| 34 | E1g：收局不重置方块——entrance/fork 翻面保留到下一局 | PASS | 2 房首格 |
+| 35 | E2a：开局（ab_phase=2 / ab_room=1） | PASS | ok=True phase=2 room=1 |
+| 36 | E2b：开局提示含「它不答话」 | PASS |  |
+| 37 | E2c：HUD「里侧 0/2」+「已触 0/5」 | PASS | confirm_hud=True verb_hud=True |
+| 38 | E2d：新局清空（c_cnt=0 / 9×(cw,fl)=0 / 翻面浮字=0 / 动词浮字=0 / #v_show=0） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] flip_txt=0 vtxt=0 v_show=0 |
+| 39 | E2e：开局基线（entrance/fork/rest/elite 原方块在位） | PASS |  |
+| 49 | E2f：abandon 收局（槽 2）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0） | PASS | ok=True phase=0 c_cnt=0 clean |
+| 50 | E2g：收局不重置方块——rest/elite 翻面保留到下一局 | PASS | 2 房首格 |
+| 51 | E3a：开局（ab_phase=2 / ab_room=1） | PASS | ok=True phase=2 room=1 |
+| 52 | E3b：开局提示含「它不答话」 | PASS |  |
+| 53 | E3c：HUD「里侧 0/2」+「已触 0/5」 | PASS | confirm_hud=True verb_hud=True |
+| 54 | E3d：新局清空（c_cnt=0 / 9×(cw,fl)=0 / 翻面浮字=0 / 动词浮字=0 / #v_show=0） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] flip_txt=0 vtxt=0 v_show=0 |
+| 55 | E3e：开局基线（rest/elite/combat_a/combat_b 原方块在位） | PASS |  |
+| 65 | E3f：abandon 收局（槽 3）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0） | PASS | ok=True phase=0 c_cnt=0 clean |
+| 66 | E3g：收局不重置方块——combat_a/combat_b 翻面保留到下一局 | PASS | 2 房首格 |
+| 67 | E4a：开局（ab_phase=2 / ab_room=1） | PASS | ok=True phase=2 room=1 |
+| 68 | E4b：开局提示含「它不答话」 | PASS |  |
+| 69 | E4c：HUD「里侧 0/2」+「已触 0/5」 | PASS | confirm_hud=True verb_hud=True |
+| 70 | E4d：新局清空（c_cnt=0 / 9×(cw,fl)=0 / 翻面浮字=0 / 动词浮字=0 / #v_show=0） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] flip_txt=0 vtxt=0 v_show=0 |
+| 71 | E4e：开局基线（combat_a/combat_b/event/shop 原方块在位） | PASS |  |
+| 81 | E4f：abandon 收局（槽 4）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0） | PASS | ok=True phase=0 c_cnt=0 clean |
+| 82 | E4g：收局不重置方块——event/shop 翻面保留到下一局 | PASS | 2 房首格 |
+| 83 | E5a：开局（ab_phase=2 / ab_room=1） | PASS | ok=True phase=2 room=1 |
+| 84 | E5b：开局提示含「它不答话」 | PASS |  |
+| 85 | E5c：HUD「里侧 0/2」+「已触 0/5」 | PASS | confirm_hud=True verb_hud=True |
+| 86 | E5d：新局清空（c_cnt=0 / 9×(cw,fl)=0 / 翻面浮字=0 / 动词浮字=0 / #v_show=0） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] flip_txt=0 vtxt=0 v_show=0 |
+| 87 | E5e：开局基线（event/shop/boss 原方块在位） | PASS |  |
+| 93 | E5f：abandon 收局（槽 5）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0） | PASS | ok=True phase=0 c_cnt=0 clean |
+| 94 | E5g：收局不重置方块——boss 翻面保留到下一局 | PASS | 1 房首格 |
+| 95 | E6a：开局（ab_phase=2 / ab_room=1） | PASS | ok=True phase=2 room=1 |
+| 96 | E6b：开局提示含「它不答话」 | PASS |  |
+| 97 | E6c：HUD「里侧 0/2」+「已触 0/5」 | PASS | confirm_hud=True verb_hud=True |
+| 98 | E6d：新局清空（c_cnt=0 / 9×(cw,fl)=0 / 翻面浮字=0 / 动词浮字=0 / #v_show=0） | PASS | c_cnt=0 cw≠0:[] fl≠0:[] flip_txt=0 vtxt=0 v_show=0 |
+| 99 | E6e：开局基线（entrance/combat_a/combat_b/fork/elite/rest/event/shop/boss 原方块在位） | PASS |  |
+| 100 | E6f：abandon 收局（槽 6）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0） | PASS | ok=True phase=0 c_cnt=0 clean |
+| 101 | E6g：收局不重置方块—— 翻面保留到下一局 | PASS | 0 房首格 |
+| 102 | E11：六局结束后局外说词 6——仍只得到「不是说话的时候」，不记词、不翻面 | PASS | outside=ok extra=[] cw1=0 fl1=0 c_cnt=0 |
+
+### G 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 103 | G1：运行期服务端日志无加载/执行错误（Failed to execute / Unknown function 等；含 /reload） | PASS |  |
+| 104 | G2：证据体量（rcon ≥ 600 条、bot 事件 ≥ 30 条） | PASS | rcon=3001 bot=855 |
+
+### 其他 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 1 | 部署 B2 数据包到探针服 | PASS | 993 files -> bounty_abyss |
+| 2 | 服务端启动（b5-a） | PASS | Done +12.6s |
+| 3 | 数据包 banner 出现（b5-a） | PASS | [10:24:27] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 4 | bot 进服（spawn） | PASS |  |
+| 105 | 服务端干净停止且端口释放（b5-clean） | PASS | clean=True released=True rc=0 |
+
+## 回归（同一数据包上的相关套件）
+
+- e2e_b2=91 PASS / 0 FAIL；e2e_b3=106 PASS / 0 FAIL；e2e_b4=89 PASS / 0 FAIL；gen_world --check 10/10；离线：test_build 857 函数/75 谓词/983 文件、test_verb_ingame=118、test_stele_ingame=456、test_echo_ingame=149、test_stele=282、test_verb_texts=2104/2104、test_confirm_ingame=183、test_flip_ingame=101、test_stele_pool 9/9
+
+## 口径与边界
+
+- 真实玩家动作：`/trigger ab_start set 1` 开局、`/trigger ab_word set n` 说词由 mineflayer 客户端发聊天命令；翻面浮字/额外浮字用 RCON `data get entity` 读 NBT（文本/颜色/`Pos` 坐标），方块用 `execute if block`，分数用 `scoreboard players get`，实体用 `execute if entity` 计数。
+- RCON 仅用于：清场初始化与读取；`tp` 到滑石/门口站位（模拟站位，与步行到同一坐标等价；真实走门/步行不在本脚本）；`room/enter/{n}` 模拟「走进某房」（与走门同一入口函数；真实战斗不触发、真实终局不走）；`finish/abandon` 模拟放弃终局；`/reload` 测试 archive 持久；`confirm/hint` 调用验证包重载。本脚本不发送 RCON setblock 造翻面、不直接写翻面分数、不直接调 `flip/*` / `confirm/go/*`。
+- **未验证**：① 真人肉眼观感（翻面浮字字号/朝向/可读性；铜绿、魂灯、深板岩、鎏金祭坛、白幡等里侧材质观感；翻面音效听感）；② 真实走门/真实战斗/真实终局流程里完成整套「说词→滑石→翻面」（房间到达与终局由 RCON 模拟，说词与翻面触发链路本身是真实的）；③ 多人并发（确认/翻面状态为全局单份，与 B2/B3/B4 同）；④ 翻面在战斗/事件结算等其它模块中的耦合（如战斗房 A 翻面后战斗是否照常——本次仅验证翻面机制本身）。
+- 数据包证据：`tests/evidence/b5-e2e-rcon.jsonl`、`b5-e2e-bot.jsonl`、`b5-e2e-server.log`（本次服务端日志）。
+
+## 备注 / 观察
+
+- 六局翻面编排：局1 入口 等→水 + 岔路 等→石（战斗房 A 说 2 等 3.4s 被额度挡）；局2 休整 4→改口 9→归 + 精英 说 1 等→灯；局3 战斗房 A 说 2 / B 说 5 → B 等翻 → 回 A 用保留词翻；局4 事件 说 7 等→字 + 商店 即说 8 等→风；局5 王座 说 9 等→归；局6 九房基线复原后 abandon，再局外说词。
+- 说词后「无任何消息」成立的前提：`gamerule sendCommandFeedback false` 抑制 `/trigger` 自身的命令反馈；tellraw 的 bad_word / outside / hint 不受影响。B0 在开局前、E11 在收局后各验证一次局外说词。
+- /reload 后 `#cw1=6`、phase=2、room=1、flip 浮字 0 保持不变（archive 不被 load 重置），且 `abyss:confirm/hint` 仍可调用并送出提示（证明包已重载完成）；reload 期间 48 interaction / 45 标签不变。
+- 休整房/商店的 `room/enter` 落点正在滑石上（与入口/战斗房/岔路/王座不同）：D4a 进房后连发 4→9 两词，在 50 tick 前以「归」翻面（改口语义）；D6c 进商店后立即说 8。若机器更慢导致 50 tick 先到，D4a/D6c 会失败而非误过。
+- 已把主树 main 的 pack 部署回探针服（B2 包已被替换回去）
+
+## 清理
+
+- 探针服已 `stop` 并确认 25567/25577 释放；bot 进程退出；主树 pack 已重新部署；`gamerule sendCommandFeedback` 已恢复 true。探针世界存档保留本次六局翻面的最终状态（第 6 局开局已 world/setup 复原 + 第 6 局未翻，最终为原始态）。
+

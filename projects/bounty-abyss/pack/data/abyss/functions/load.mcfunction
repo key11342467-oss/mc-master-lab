@@ -71,6 +71,7 @@ scoreboard objectives add ab_head dummy
 scoreboard objectives add ab_last_stele dummy
 scoreboard objectives add ab_echo dummy
 scoreboard objectives add ab_vflag dummy
+scoreboard objectives add ab_confirm dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_start trigger
@@ -88,6 +89,7 @@ scoreboard objectives add ab_shop3 trigger
 scoreboard objectives add ab_leave trigger
 scoreboard objectives add ab_read trigger
 scoreboard objectives add ab_verb trigger
+scoreboard objectives add ab_word trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -308,4 +310,23 @@ scoreboard players add #v_first ab_vflag 0
 scoreboard players add #v_wait ab_vflag 0
 scoreboard players add #v_onpad ab_vflag 0
 scoreboard players add #v_show ab_vflag 0
+scoreboard players add #cw1 ab_confirm 0
+scoreboard players add #fl1 ab_confirm 0
+scoreboard players add #cw2 ab_confirm 0
+scoreboard players add #fl2 ab_confirm 0
+scoreboard players add #cw3 ab_confirm 0
+scoreboard players add #fl3 ab_confirm 0
+scoreboard players add #cw4 ab_confirm 0
+scoreboard players add #fl4 ab_confirm 0
+scoreboard players add #cw5 ab_confirm 0
+scoreboard players add #fl5 ab_confirm 0
+scoreboard players add #cw6 ab_confirm 0
+scoreboard players add #fl6 ab_confirm 0
+scoreboard players add #cw7 ab_confirm 0
+scoreboard players add #fl7 ab_confirm 0
+scoreboard players add #cw8 ab_confirm 0
+scoreboard players add #fl8 ab_confirm 0
+scoreboard players add #cw9 ab_confirm 0
+scoreboard players add #fl9 ab_confirm 0
+scoreboard players add #c_cnt ab_confirm 0
 say 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1

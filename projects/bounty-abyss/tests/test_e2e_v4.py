@@ -222,10 +222,10 @@ def main() -> int:
     hud_dir = PACK / "data" / "abyss" / "functions" / "hud"
     hud_files = sorted(hud_dir.glob("*.mcfunction"))
     hud_names = {f.name for f in hud_files}
-    check(len(hud_files) == 8 and {"hp.mcfunction", "gold.mcfunction", "stage.mcfunction", "marks.mcfunction",
-                                   "relics.mcfunction", "kills.mcfunction", "verb.mcfunction",
+    check(len(hud_files) == 9 and {"hp.mcfunction", "gold.mcfunction", "stage.mcfunction", "marks.mcfunction",
+                                   "relics.mcfunction", "kills.mcfunction", "verb.mcfunction", "confirm.mcfunction",
                                    "sidebar_update.mcfunction"} <= hud_names,
-          f"pack hud 函数 8 个（7 行 + sidebar_update；B4 增 verb 行）(实际 {len(hud_files)}: {sorted(hud_names)})")
+          f"pack hud 函数 9 个（8 行 + sidebar_update；B4 增 verb 行，B5 增 confirm 行）(实际 {len(hud_files)}: {sorted(hud_names)})")
     check(bool(hud_files) and all('"' not in f.read_text(encoding="utf-8") for f in hud_files),
           "pack hud/*.mcfunction 不含引号假名（1.20.1 引号会原样存储；带空格则整文件加载失败）")
     hp_txt = (hud_dir / "hp.mcfunction").read_text(encoding="utf-8") if (hud_dir / "hp.mcfunction").is_file() else ""

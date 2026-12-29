@@ -7,10 +7,10 @@
 
 **Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、28 张秘卷与 4 条流派协同、6 个精英词缀、三首领、每幕第 2 波后的三选一岔路（血战/精英/休整/事件/商店）、12 个事件与 8 件遗物，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 4 · 动词层**（`4.0.0-slice.4`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
+- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 5 · 确认与翻面**（`4.0.0-slice.5`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
 - 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.4.zip`（V4 切片 4 预览；切片 1–3 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.5.zip`（V4 切片 5 预览；切片 1–4 zip 保留）
+- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
 - 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
 
 ## 历史作品（Day 1）：每日悬赏令
@@ -88,6 +88,19 @@
 
 > 证据与复现见 [docs/versions/v4-slice.4.md](docs/versions/v4-slice.4.md) §5；B4 实机日志 `projects/bounty-abyss/tests/evidence/b4-e2e-*`；研究/实现报告 `docs/research/2026-12-29-b4-verb.md`、文本 `docs/research/2026-12-29-b4-verb-texts.md`、实机 `docs/research/2026-12-29-b4-verb-e2e.md`。
 
+### 验收结果（2026-12-29 · V4 世界化切片 5 · 确认与翻面）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 离线：构建 + 确认/翻面接线 + 文本 + 回归 | `test_build.py` PASS（`BUILD: 857 functions, 75 predicates, 983 files`）；`test_confirm_ingame.py` **183 PASS**；`test_flip_ingame.py` **101 PASS**；`test_e2e_b5.py --final` **215 PASS**；`test_verb_ingame.py` 118；`test_stele_ingame.py` 456；`test_echo_ingame.py` 149；`test_verb_texts.py` 9/9 节 2104/2104；`test_e2e_v4.py` 175；`test_e2e_b4.py --final` 178；`test_slice.py` 54；`gen_world.py --check` 10/10 | PASS |
+| B5/B6 实机（Fabric 1.20.1 + Carpet + Mineflayer + RCON） | `tools/e2e_b5.py`：**105 PASS / 0 FAIL**（A–G 七组 + 部署/启停：九词/九簇/额度 2、说词静默、滑石 50 tick 翻面、已翻不重翻、满 2 间第 3 间不翻、按房保留、收局清场但方块留到下一局、`/reload` 词保留、9 房改动格数 133/16/1127/25/8/10/49/2/2 + 抽样格 + 72 保护格 + 浮字 NBT） | PASS |
+| B2 / B3 / B4 回归（B5/B6 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL；`tools/e2e_b3.py`：106 PASS / 0 FAIL；`tools/e2e_b4.py`：89 PASS / 0 FAIL | PASS |
+| 切片 5 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.5.zip`（996 条目，1,239,060 B，sha256 `dbcd0b59…68e0ef`）；`test_slice.py` **54 PASS / 0 FAIL**；切片 1–4 zip 未被改动 | PASS |
+| 真人观感 / 真人鼠标右键 / 多人 | 未做（里侧材质观感、翻面浮字/音效、HUD 第 8 行观感、真人右键/踩踏、多人并发均未人工验收） | **未验证** |
+| `e2e_v4` 自动通关（M1-5） | 切片 2 遗留 1/20 次通关（不稳定），切片 5 未重跑；`test_e2e_v4.py` 175 PASS 仍在 | **部分验证（不稳定）** |
+
+> 证据与复现见 [docs/versions/v4-slice.5.md](docs/versions/v4-slice.5.md) §5；B5/B6 实机日志 `projects/bounty-abyss/tests/evidence/b5-e2e-*`；研究/实现报告 `docs/research/2026-12-29-b5-confirm-flip-e2e.md`、世界勘察 `docs/research/2026-12-29-b5-world-survey.md`。
+
 ## 仓库地图
 
 ```
@@ -108,7 +121,7 @@ Mcproj/
 │  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
 ├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
 ├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
-├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + 切片 2–4）
+├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + 切片 2–5）
 ├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
 ├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
 ├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
@@ -156,9 +169,10 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 - [x] Day 3：V4 切片 2 · 碑林（M1 收口 + B1 碑文引擎 + B2 营地碑林；B2 实机 91 项；见 daily/2026-12-29.md）
 - [x] Day 3 追加：V4 切片 3 · 回响（B3 世界三回响：实词浮字 / 游荡的灯 / 岔路裂纹；e2e_b3 106 项 + B2 回归 91 项；切片 3 已发布；见 daily/2026-12-29.md §10）
 - [x] Day 3 追加：V4 切片 4 · 动词层（B4 九室五动词：摸 / 听 / 等 / 说 / 读；45 组 90 条文本；HUD「已触 x/5」；e2e_b4 89 项 + B2/B3 回归；切片 4 已发布；见 daily/2026-12-29.md §11）
+- [x] Day 3 追加：V4 切片 5 · 确认与翻面（B5 确认协议：九词说词不确认 + B6 里侧翻面：九房三类 1,372 格 / 每局最多 2 间 / 翻字 + 保护格 / HUD「里侧 x/2」；e2e_b5 105 项 + B2/B3/B4 回归；切片 5 已发布；见 daily/2026-12-29.md §12）
 - [ ] `e2e_v4` 自动通关调稳：6 轮 20 次仅 1 次通关（03:16；03:22/03:33/03:48/03:55 各 0/3、04:02 0/5），bot 生存 RNG → 防御向抽牌/走位/尝试次数，稳定后再作为回归
 - [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 第 7 行观感、BGM 听感、B1 18 条双读法人工抽样
-- [ ] V4 后续：B5 确认协议 → B6 里侧特性 → B7 lint 全量接入 → B8/B9 → 卷三九室与游侠
+- [ ] V4 后续：B7 lint 全量接入 → B8 裂缝回廊 → B9 存在型精英 → B10 投词祭坛（可选）→ 卷三九室与游侠
 - [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
 - [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
@@ -171,6 +185,8 @@ python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
+| [2026-12-29-b5-confirm-flip-e2e.md](docs/research/2026-12-29-b5-confirm-flip-e2e.md) | B5/B6 实机：105 项 E2E（九房翻面格数/抽样块/保护格/浮字、确认协议、六局编排、`/reload` 词保留）、收敛过程、B2/B3/B4 回归、未验证项 | 主代理实测；子代理 b5-world-survey 世界勘察；真人未验 |
+| [2026-12-29-b5-world-survey.md](docs/research/2026-12-29-b5-world-survey.md) | B5/B6 世界勘察：9 房逐族方块清点、可换格数、保护格、建议断言与坐标 | 子代理 b5-world-survey 交付；主代理复核并用于 flip 配置 |
 | [2026-12-29-b4-verb-e2e.md](docs/research/2026-12-29-b4-verb-e2e.md) | B4 动词层实机：89 项 E2E、收敛过程、与 B2/B3 回归、未验证项 | 子代理 b4-e2e 实测 + 主代理复核 | 已复核（主代理重跑/独立判读）；真人未验 |
 | [2026-12-29-b4-verb.md](docs/research/2026-12-29-b4-verb.md) | B4 空白动词层：五动词 × 九室锚点、首触/重复触、等 50/80 tick、HUD、兜底、实现与验收 | 主代理自写；离线 118 + 实机 89 项 |
 | [2026-12-29-b4-verb-texts.md](docs/research/2026-12-29-b4-verb-texts.md) | B4 文本：45 组 90 条（首触 2 行 + 重复短句）、lint、撞句、首字分布 | 子代理 b4-texts 交付；主代理复核 2104/2104 断言 |

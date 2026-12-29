@@ -1,0 +1,6 @@
+# B6 里侧翻面：shop（visual）—— 音效 + 2 条方块指令（改 2 格） + 2 处额外浮字；下一局 world/setup 重放模板复位
+execute in minecraft:overworld run playsound minecraft:block.beacon.power_select master @s ~ ~ ~ 0.8 1.4
+execute in minecraft:overworld run setblock 2058 252 1911 white_banner[rotation=0]
+execute in minecraft:overworld run setblock 2064 252 1911 red_banner[rotation=0]
+execute in minecraft:overworld run summon minecraft:text_display 2056.5 254.25 1898.5 {Tags:["ab_flip_txt","ab_flip_shop","ab_flip_shop_x1_1"],text:'{"text":"货换了颜色","color":"aqua"}',background:0,alignment:"center",billboard:"center",line_width:200,view_range:24.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.1f,1.1f,1.1f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}
+execute in minecraft:overworld run summon minecraft:text_display 2066.5 254.25 1898.5 {Tags:["ab_flip_txt","ab_flip_shop","ab_flip_shop_x2_1"],text:'{"text":"价签没换","color":"aqua"}',background:0,alignment:"center",billboard:"center",line_width:200,view_range:24.0f,shadow:1b,see_through:0b,transformation:{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.1f,1.1f,1.1f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}

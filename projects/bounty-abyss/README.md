@@ -4,21 +4,21 @@
 
 - 当前稳定版本：**V3 奇遇与遗物**（`3.0.0`）
 - 发布包：`dist/bounty-abyss-v3.0.0.zip`（放进 `<存档>/datapacks/` 即可）
-- **V4 世界化切片 4（预览，`4.0.0-slice.4`）**：`dist/bounty-abyss-v4.0.0-slice.4.zip` — 切片 1–3 全部内容（十间真 3D 房间、铁栅门推进、侧边栏 HUD、10 个自绘图标与图标字体、1 首 BGM 与 5 个音效、**营地碑林**、**世界三回响**）+ **B4 动词层**（九室 × 五动词：摸 / 听 / 等 / 说 / 读；首触才出字、重复触只给短句、滑石等待、HUD「已触 x/5」、`/trigger ab_verb` 兜底）；试玩与限制见 [docs/versions/v4-slice.4.md](../../docs/versions/v4-slice.4.md)
-- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
+- **V4 世界化切片 5（预览，`4.0.0-slice.5`）**：`dist/bounty-abyss-v4.0.0-slice.5.zip` — 切片 1–4 全部内容（十间真 3D 房间、侧边栏 HUD、资源包、**营地碑林**、**世界三回响**、**B4 五动词**）+ **B5 确认协议**（房内说九词之一：`/trigger ab_word set 1..9`，只记下不确认）＋ **B6 里侧翻面**（记词后在滑石「等」满 50 tick，整房翻到里侧：9 房三类 1,372 格变化 + 翻面浮字 + HUD「里侧 x/2」，每局最多翻 2 间）；试玩与限制见 [docs/versions/v4-slice.5.md](../../docs/versions/v4-slice.5.md)
+- 版本详情与实测：[docs/versions/v3.md](../../docs/versions/v3.md) · [V2](../../docs/versions/v2.md) · [V1](../../docs/versions/v1.md) · [V4 切片 5](../../docs/versions/v4-slice.5.md) · [V4 切片 4](../../docs/versions/v4-slice.4.md) · [V4 切片 3](../../docs/versions/v4-slice.3.md) · [V4 切片 2](../../docs/versions/v4-slice.2.md) · [V4 切片 1（已被取代）](../../docs/versions/v4-slice.1.md)
 - V1–V6 路线与进度：[docs/versions/README.md](../../docs/versions/README.md)
 
-## V4 世界化切片 4 试玩（预览）
+## V4 世界化切片 5 试玩（预览）
 
-切片 4 在切片 1–3（**十间 3D 房间**与走门推进、侧边栏 HUD、资源包与 BGM、**营地碑林**、**世界三回响**）之上，加了 **B4 动词层**：除了营地，每一间房都藏着五处可触——**摸**（纹石）、**听**（回音石）、**等**（2×2 滑石，站上去等 2.5 秒）、**说**（低语石）、**读**（刻字石）。第一次触到某一层，才会浮出那一层的两行字（并响起提示音）；再触只给一句短句、不再出字。侧栏第 7 行显示当前房间「已触 x/5」。每一层写什么由房间实景决定（入口的门与灯、战斗巷的锈与风、岔口的雾与三条路、首领的王座…）。碑林与回响仍是「一局留下的痕迹」：营地的碑刻着你这一局做过的事，下一局的入口与岔路会回响上一块碑；动词层则是「这一间房此刻才被你说出来」的里侧。规则、卡牌、敌人、事件、遗物与 V3 完全相同（内容冻结）。
+切片 5 在切片 4（**十间 3D 房间**与走门推进、侧边栏 HUD、资源包与 BGM、**营地碑林**、**世界三回响**、**B4 五动词**）之上，加了 **B5 确认协议** 与 **B6 里侧翻面**：除了营地，每一间房都有一个属于它的**词**（入口「灯」、战斗房「门」「影」、岔路「风」、精英房「火」、休整房「石」、事件房「水」、商店「字」、王座「归」）。在房里用 `/trigger ab_word set 1..9` 说出这个词——**它不应声、不确认、不判对错**，只是记下了。然后走到那间房的 2×2 **滑石**上「等」（站满 2.5 秒）：整间房翻到**里侧**——入口的金块长铜绿、战斗房的檐灯换成魂灯、精英房的红石灯全灭、王座的绯幡换白、商店的红白旗互换……翻面时会浮出两行字、响起一声钟，侧栏第 8 行显示「里侧 x/2」。**每局最多翻两间**；已经翻过的房再站不会重翻；翻面在收局后保留到下一局开局（重放世界复位）——而 `/reload` 不会丢掉你说过的词。规则、卡牌、敌人、事件、遗物与 V3 完全相同（内容冻结）。
 
-1. 解压 `dist/bounty-abyss-v4.0.0-slice.4.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
+1. 解压 `dist/bounty-abyss-v4.0.0-slice.5.zip` 到新文件夹，得到 `datapack/`、`resourcepack/` 与 `README.md`。
 2. 把 `datapack/` 里的内容放进存档的 `<世界>/datapacks/bounty_abyss/`；把 `resourcepack/BountyAbyssResources.zip` 复制成 `<世界>/resources.zip`。
 3. 用 1.20.1 进世界，聊天栏点「开始挑战」或 `/trigger ab_start set 1`；首次开始会在远处自动放置十间房并传送，**等 2–3 秒**。
 4. 清光房间里的敌人，等聊天栏提示「前路已开」，再走进**铁栅门 / 裂隙**进入下一间；岔路、事件、商店与抽秘卷照旧用聊天栏按钮或 `/trigger`。
-5. 每间房逛一逛：四角各有一块带字的小石头（**摸 / 听 / 说 / 读**），房中央附近有一块 2×2 的**滑石**（站上去等 2.5 秒 = **等**）。第一次触到会给两行浮字；再触只有一句短句。也可以 `/trigger ab_verb set 1`..`5`（1 摸 2 听 3 等 4 说 5 读）兜底。
-6. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）；下一局入口大厅会浮着上一碑的实词，游荡的灯按碑的类别换节律，到过岔路会让岔路地板多一道裂纹。
-7. 已知限制：只有第一幕、没有游侠与 B5+ 碑名系统（确认协议 / 里侧翻面）；自动通关脚本仍在调稳；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；**尚未真人试玩**，浮字观感、滑石手感、真机右键/踩踏未验收。细节与验证状态见 [docs/versions/v4-slice.4.md](../../docs/versions/v4-slice.4.md)。
+5. 每间房先做旧的五件事（摸 / 听 / 等 / 说 / 读，`/trigger ab_verb set 1..5` 兜底）；然后**说词**：`/trigger ab_word set 1..9`（1 灯 2 门 3 影 4 火 5 石 6 水 7 字 8 风 9 归）——说错了没关系，同一房再说不覆盖别的房，后说的词覆盖本房旧词。再去房中央的 2×2 滑石上站 2.5 秒 → 翻到里侧；侧栏第 8 行「里侧 x/2」。
+6. 一局结束（或中途退出再进）后，聊天栏会提示「碑林记下了这一局」——点「[ 读最近的碑 ]」，或走到营地三面的碑前**右键**，或 `/trigger ab_read set 1`..`12`（13 = 最近的碑）；下一局入口大厅会浮着上一碑的实词，游荡的灯按碑的类别换节律，到过岔路会让岔路地板多一道裂纹。翻过的房在下局开局前仍是里侧，开局 `world/setup` 复位。
+7. 已知限制：只有第一幕、没有游侠与 B7+（裂缝回廊 / 存在型精英 / 投词祭坛）；自动通关脚本仍在调稳；BGM 由数据包手动触发（首尾无缝、循环处有极小接缝）；说词不是自由聊天输入（只认 `/trigger ab_word set 1..9`）；**尚未真人试玩**，里侧材质观感、翻面浮字/音效、HUD 第 8 行、真机右键/踩踏未验收。细节与验证状态见 [docs/versions/v4-slice.5.md](../../docs/versions/v4-slice.5.md)。
 
 ## 一分钟上手
 
@@ -118,23 +118,24 @@
 
 证据：`tests/evidence/b2-e2e-playthrough.txt`（91 项）、`b2-e2e-rcon.jsonl`、`b2-e2e-bot.jsonl`、`b2-e2e-server.log`、`tests/evidence/v4-e2e-*`、`docs/research/2026-12-29-b2-stele-grove.md`、`docs/research/2026-12-29-b2-stele-pool.md`、`docs/versions/v4-slice.2.md`。
 
-## 验证状态（V4 切片 4 · 动词层）
+## 验证状态（V4 切片 5 · 确认与翻面）
 
 | 判据 | 实测 | 结论 |
 |---|---|---|
-| 离线不变量 + 文本 + 动词层接线 | `test_build.py` PASS（`BUILD: 743 functions, 75 predicates, 869 files`）；`test_verb_texts.py` **9/9 节 2104/2104**；`test_verb_ingame.py` **118 PASS**；`test_stele_ingame.py` 456；`test_echo_ingame.py` 149；`test_e2e_v4.py` 175；`test_e2e_b4.py --final` 178；`test_slice.py` 54；`gen_world.py --check` 10/10 | PASS |
-| 切片 4 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.4.zip`（882 条目，1,170,835 B，sha256 `318d4d92…eccfd4`）；`test_slice.py` 54 PASS；切片 1–3 zip 未被改动 | PASS |
-| B4 动词层实机（Fabric 1.20.1 + Carpet + Mineflayer + RCON） | `tools/e2e_b4.py`：**89 PASS / 0 FAIL**（A–I 九组 + 部署/启停共 89 项；含真实右键 D3（mineflayer `use_entity` → `player_interacted_with_entity` → 单 criterion 进度 `abyss:verb_touch_m_6` → `touch/6/m`）；4 次刻碑（放弃/静默/终章/未竟）+ 4 道裂纹） | PASS |
-| B2 回归（B4 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL | PASS |
-| B3 回归（B4 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | PASS |
-| 真人观感 / 真人鼠标右键 / 踩滑石 / 多人 | 未做（浮字大小位置、滑石 2.5s 手感、HUD 第 7 行观感、真人鼠标右键/踩踏、多人并发；协议层真实右键 D3 已过） | **未验证** |
+| 离线不变量 + 确认/翻面接线 + 文本 | `test_build.py` PASS（`BUILD: 857 functions, 75 predicates, 983 files`）；`test_confirm_ingame.py` **183 PASS**；`test_flip_ingame.py` **101 PASS**；`test_e2e_b5.py --final` **215 PASS**；`test_verb_texts.py` **9/9 节 2104/2104**；`test_verb_ingame.py` 118；`test_stele_ingame.py` 456；`test_echo_ingame.py` 149；`test_e2e_b4.py --final` 178；`test_e2e_v4.py` 175；`test_slice.py` 54；`gen_world.py --check` 10/10 | PASS |
+| 切片 5 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.5.zip`（996 条目，1,239,060 B，sha256 `dbcd0b59…68e0ef`）；`test_slice.py` 54 PASS；切片 1–4 zip 未被改动 | PASS |
+| B5/B6 实机（Fabric 1.20.1 + Carpet + Mineflayer + RCON） | `tools/e2e_b5.py`：**105 PASS / 0 FAIL**（A–G 七组 + 部署/启停：九词/九簇/额度 2、说词静默、滑石 50 tick 翻面、已翻不重翻、满 2 间第 3 间不翻、按房保留、收局清场但方块保留到下一局、`/reload` 词保留、9 房改动格数 133/16/1127/25/8/10/49/2/2 + 抽样格 + 72 保护格 + 浮字 NBT） | PASS |
+| B2 回归（B5/B6 改动后） | `tools/e2e_b2.py`：91 PASS / 0 FAIL | PASS |
+| B3 回归（B5/B6 改动后） | `tools/e2e_b3.py`：106 PASS / 0 FAIL | PASS |
+| B4 回归（B5/B6 改动后） | `tools/e2e_b4.py`：89 PASS / 0 FAIL | PASS |
+| 真人观感 / 真人鼠标右键 / 踩滑石 / 多人 | 未做（铜绿/魂灯/深板岩/鎏金祭坛/白幡等里侧材质观感、翻面浮字字号与音效、HUD 第 8 行观感、真人右键/踩踏、多人并发；协议层触石右键 D3 已过） | **未验证** |
 
-证据：`tests/evidence/b4-e2e-playthrough.txt`、`b4-e2e-rcon.jsonl`、`b4-e2e-bot.jsonl`、`b4-e2e-server.log`、`docs/research/2026-12-29-b4-verb.md`、`2026-12-29-b4-verb-texts.md`、`2026-12-29-b4-verb-e2e.md`、`docs/versions/v4-slice.4.md`。
+证据：`tests/evidence/b5-e2e-playthrough.txt`（105 项）、`b5-e2e-rcon.jsonl`、`b5-e2e-bot.jsonl`、`b5-e2e-server.log`、`tests/evidence/b2-e2e-*`、`b3-e2e-*`、`b4-e2e-*`、`docs/research/2026-12-29-b5-confirm-flip-e2e.md`、`docs/research/2026-12-29-b5-world-survey.md`、`docs/versions/v4-slice.5.md`。
 
-## 已知限制（V3 / V4 切片 4）
+## 已知限制（V3 / V4 切片 5）
 
 - 仅 1 个职业（剑士），无第二职业（游侠在 V4）、无局外解锁树/热度/每日契约（V5）、无第四幕/无尽回廊/觉醒终极技/全量图鉴（V6）。
-- V4 切片 4 仍只有第一幕；无 B5+ 碑名系统（确认协议 / 里侧翻面 / 裂缝回廊 / 存在型精英）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定、`ab_vflag` 计数为全局单份（多人未定义）；B4 触石真实右键仅在协议层（mineflayer）验证，真人客户端未验。
+- V4 切片 5 仍只有第一幕；无 B7+ 碑名系统（裂缝回廊 / 存在型精英 / 投词祭坛）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定；确认/翻面 `ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 均为全局单份（多人未定义）；说词只认 `/trigger ab_word set 1..9`（无自由文本解析，词簇 108 只是归纳词表）；满额或已翻时静默不提示；B5/B6 实机用 RCON 模拟进房与收局（说词与翻面链路真实），真人客户端观感/操作未验。
 - 真实客户端自动化原型仍有 2 项未过（actionbar HUD、真实战斗击杀归因），且未对 V3 复测；真人手感、平衡和时长仍需试玩校准。
 - 事件/商店/遗物数值为手调，尚未做自动平衡模拟。
 - 数据包要求 Java 版 1.20.1（`pack_format 15`），不兼容基岩版或其他版本。
@@ -154,16 +155,22 @@ projects/bounty-abyss/
   tools/echo_ingame.py # B3 世界三回响接线（实词浮字 / 游荡的灯 / 岔路裂纹）
   tools/verb_texts.py  # B4 动词层文本（45 组 90 条）校验/查表
   tools/verb_ingame.py # B4 动词层接线（触石/滑石/浮字/重复触/HUD/兜底）
+  tools/confirm_ingame.py # B5 确认协议接线（九词触发/记词/翻面触发/重置/提示）
+  tools/confirm_words.json # B5 归纳词表（9 词 × 12 词簇）
+  tools/flip_ingame.py # B6 里侧翻面接线（九房 ops/保护格/浮字/音效/额度）
+  tools/flip_texts.json # B6 翻面浮字文本（9 房 × 2 行）
   tools/textlint.py    # 碑文/叙事文风 lint
   tools/make_slice.py  # V4 切片发布包（确定性）打包
   tools/e2e_v4.py      # M1-5 自动通关驱动（探针服 + bot）
   tools/e2e_b2.py      # B2 碑林实机 E2E（RCON + bot）
   tools/e2e_b3.py      # B3 三回响实机 E2E（RCON + bot）
   tools/e2e_b4.py      # B4 动词层实机 E2E（RCON + bot）
+  tools/e2e_b5.py      # B5/B6 确认与翻面实机 E2E（RCON + bot）
   tests/test_build.py  # 离线不变量测试（含 1 万局地图模拟）
   tests/test_stele*.py # B1/B2 碑文离线测试（引擎/语料/数据包接线）
   tests/test_stele_echo.py / test_echo_ingame.py  # B3 实词映射 / 三回响接线
   tests/test_verb_texts.py / test_verb_ingame.py  # B4 文本 / 动词层接线
+  tests/test_confirm_ingame.py / test_flip_ingame.py / test_e2e_b5.py  # B5/B6 接线 / 翻面 / 实机证据校验
   tests/e2e_rcon.py    # 真服务端 RCON 整局回归（含岔路/事件/商店）
   tests/e2e_v2.py      # 真服务端 RCON V2 场景回归
   tests/e2e_v3.py      # 真服务端 RCON V3 场景测试（岔路/事件/遗物/商店）
@@ -175,4 +182,4 @@ projects/bounty-abyss/
 
 ---
 
-V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 4 已可试玩**（先看 [docs/versions/v4-slice.4.md](../../docs/versions/v4-slice.4.md)）：十间房走门 + 营地碑林 + 世界三回响 + 五动词里侧；一局留下的痕迹会刻成碑、回响在下一局，而每间房还有五层要玩家亲手触发的空白。之后是 B5 确认协议与 B6 里侧翻面、卷三「九室与游侠」与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。
+V3 在三幕循环里插入岔路、12 个事件、8 件遗物与商店，让每局路线与资源分配都不再固定。V4 选择「世界化」：把整局游戏搬进会走、会推门、会读碑的 3D 地牢（[债与碑 · 碑林远征](../../docs/design/2026-12-28-vnext-concept.md)），**切片 5 已可试玩**（先看 [docs/versions/v4-slice.5.md](../../docs/versions/v4-slice.5.md)）：十间房走门 + 营地碑林 + 世界三回响 + 五动词 + 说词确认 + 里侧翻面；一局留下的痕迹会刻成碑、回响在下一局，而每间房还能被说「翻」到里侧。之后是 B7 文本 lint 全量接入、B8 裂缝回廊、B9 存在型精英、卷三「九室与游侠」与卷四验收。完整路线见 [docs/versions/README.md](../../docs/versions/README.md)。
