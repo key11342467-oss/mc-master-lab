@@ -802,10 +802,10 @@ check({"薄暮", "丰饶", "贫困", "猎杀", "复苏", "重赏", "轻装", "�
 rep = lint_corpus.lint_corpus()
 check(rep["ok"] and rep["counts"]["unclassified"] == 0 and rep["counts"]["violations"] == 0,
       f"lint_corpus 全量：0 违规 / 0 未分类（texts={rep['counts']['texts']}）")
-check(rep["counts"]["texts"] == 1458 and rep["counts"]["ui"] == 345
+check(rep["counts"]["texts"] == 1474 and rep["counts"]["ui"] == 361
       and rep["counts"]["narrative"] == 1026 and rep["counts"]["stele"] == 87,
-      "lint_corpus 计数：texts=1458（stele 87 / narrative 1026 / ui 345；W3 合并后全量）")
-check(rep["counts"]["pack_files"] == 1433, "lint_corpus pack_files = 1433（W3 合并后全量）")
+      "lint_corpus 计数：texts=1474（stele 87 / narrative 1026 / ui 361；W2 合并后全量）")
+check(rep["counts"]["pack_files"] == 1453, "lint_corpus pack_files = 1453（W2 合并后全量）")
 check(all(f"data/abyss/functions/{n}.mcfunction" in files for n in
           ("daily/ensure", "daily/apply", "daily/on_stage", "daily/show",
            "daily/start", "daily/record", "daily/summary", "daily/gold_mod",

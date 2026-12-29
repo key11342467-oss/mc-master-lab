@@ -15,6 +15,9 @@ execute unless score @s ab_daily_bestd matches 0.. run scoreboard players add @s
 execute unless score @s ab_daily_today matches 0.. run scoreboard players add @s ab_daily_today 0
 execute unless score @s ab_daily_day matches 0.. run scoreboard players add @s ab_daily_day 0
 execute unless score @s ab_daily_clear matches 0.. run scoreboard players add @s ab_daily_clear 0
+execute unless score @s ab_ct_offer1 matches 0.. run scoreboard players add @s ab_ct_offer1 0
+execute unless score @s ab_ct_offer2 matches 0.. run scoreboard players add @s ab_ct_offer2 0
+execute unless score @s ab_ct_offer3 matches 0.. run scoreboard players add @s ab_ct_offer3 0
 execute unless entity @s[tag=ab_init] run function abyss:player/init
 execute if score #run ab_quiet matches 1 if entity @s[tag=ab_owner] run function abyss:stele/quiet_greet
 function abyss:player/triggers

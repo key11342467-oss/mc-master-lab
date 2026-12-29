@@ -504,8 +504,8 @@ def section_entry_and_interaction() -> None:
     # W3 日晷已并入；W2 两件套（觉醒祭坛/契约祭坛）待 W2 分支合并
     check("ab_daily_int" in "\n".join(setup),
           "world/setup 含 W3 日晷 ab_daily_int（1876,252,2103）")
-    check("ab_unlock_int" not in "\n".join(setup) and "ab_contract_int" not in "\n".join(setup),
-          "world/setup 未放 W2 两件套（归 W2）")
+    check("ab_unlock_int" in "\n".join(setup) and "ab_contract_int" in "\n".join(setup),
+          "world/setup 含 W2 两件套 ab_unlock_int（1869,252,2103）/ ab_contract_int（1869,252,2097）")
     adv_files = sorted(k.split("/")[-1] for k in FILES if "/advancements/" in k)
     check("codex_open.json" in adv_files and "altar_offer.json" in adv_files
           and sum(1 for a in adv_files if a.startswith("stele_read_")) == 12
@@ -799,8 +799,8 @@ def section_hud_persist_and_structure() -> None:
     check({"ab_codex_count", "ab_codex_e", "ab_codex_z", "ab_codex_b", "ab_codex_r",
            "ab_codex_v", "ab_stele_read", "ab_codex"} <= spec_names,
           "codex 相关 objective/trigger 已在 objective_specs 注册（未新增重复名）")
-    check(len(mod.objective_specs(GAME)) == len(spec_names) == 207,
-          f"objective 名总数 207（192 + C3-3 12 + C3-2 3；实际 {len(spec_names)}）")
+    check(len(mod.objective_specs(GAME)) == len(spec_names) == 210,
+          f"objective 名总数 210（192 + C3-3 12 + C3-2 3 + C4 W2 3；实际 {len(spec_names)}）")
 
 
 def main() -> int:

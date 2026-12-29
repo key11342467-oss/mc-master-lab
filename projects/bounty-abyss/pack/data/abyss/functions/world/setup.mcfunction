@@ -300,3 +300,9 @@ execute in minecraft:overworld run summon minecraft:interaction 1862.0 252.0 210
 # C4 W3 日晷：旧 camp 南墙 (1876,252,2103) 的 interaction 命中箱（先 kill 同 tag 再 summon；右键 → 进度 abyss:daily_open → daily/show）
 execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_daily_int]
 execute in minecraft:overworld run summon minecraft:interaction 1876.5 252.0 2103.5 {Tags:["ab_daily_int"],width:1.6f,height:2.4f,response:1b}
+# C4 W2 觉醒祭坛：旧 camp 南墙 interaction 命中箱（右键 → unlock/show，进度 abyss:unlock_open）
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_unlock_int]
+execute in minecraft:overworld run summon minecraft:interaction 1869.0 252.0 2103.0 {Tags:["ab_unlock_int"],width:1.8f,height:2.8f,response:1b}
+# C4 W2 契约祭坛：旧 camp 中轴 interaction 命中箱（右键 → contract/show，进度 abyss:contract_open）
+execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_contract_int]
+execute in minecraft:overworld run summon minecraft:interaction 1869.0 252.0 2097.0 {Tags:["ab_contract_int"],width:1.8f,height:2.8f,response:1b}

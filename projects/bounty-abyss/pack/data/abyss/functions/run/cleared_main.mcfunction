@@ -52,6 +52,7 @@ execute if score #run ab_contract matches 6 run scoreboard players set #t2 ab_tm
 execute if score #run ab_contract matches 6 run scoreboard players operation #gold ab_tmp *= #t1 ab_tmp
 execute if score #run ab_contract matches 6 run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp
 execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4
+execute if entity @s[tag=ab_unlock_2] run scoreboard players add #gold ab_tmp 2
 function abyss:daily/gold_mod
 scoreboard players operation @s ab_gold += #gold ab_tmp
 scoreboard players operation #run ab_gold_total += #gold ab_tmp

@@ -134,6 +134,9 @@ scoreboard objectives add ab_daily_pending dummy
 scoreboard objectives add ab_mark dummy
 scoreboard objectives add ab_ehp dummy
 scoreboard objectives add ab_ehp_prev dummy
+scoreboard objectives add ab_ct_offer1 dummy
+scoreboard objectives add ab_ct_offer2 dummy
+scoreboard objectives add ab_ct_offer3 dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_shot minecraft.used:minecraft.bow

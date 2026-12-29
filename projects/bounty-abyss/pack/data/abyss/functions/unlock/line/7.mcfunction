@@ -1,0 +1,5 @@
+scoreboard players set #ok ab_tmp 0
+execute unless entity @s[tag=ab_unlock_7] if entity @s[tag=ab_unlock_5] if score @s ab_codex_count matches 20.. if score @s ab_marks matches 110.. run scoreboard players set #ok ab_tmp 1
+execute if entity @s[tag=ab_unlock_7] run tellraw @s [{"text":"[✓] ","color":"green"},{"text":"N7 日晷","color":"green","bold":true},{"text":" · 每日首胜印记 +5 → +8；解锁契约 6–10","color":"gray"}]
+execute unless entity @s[tag=ab_unlock_7] if score #ok ab_tmp matches 1 run tellraw @s [{"text":"[ ] ","color":"gray"},{"text":"N7 日晷","color":"white","bold":true},{"text":" · 每日首胜印记 +5 → +8；解锁契约 6–10","color":"gray"},{"text":" · 需 110 印记","color":"dark_gray"},{"text":"  "},{"text":"[解锁]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_unlock set 7"},"hoverEvent":{"action":"show_text","contents":"觉醒 日晷（消耗 110 印记）"}}]
+execute unless entity @s[tag=ab_unlock_7] if score #ok ab_tmp matches 0 run tellraw @s [{"text":"[ ] ","color":"dark_gray"},{"text":"N7 日晷","color":"dark_gray","bold":true},{"text":" · 每日首胜印记 +5 → +8；解锁契约 6–10","color":"gray"},{"text":" · 需 110 印记 · 需先觉醒 N5 古碑拓片 · 需 图鉴20","color":"dark_gray"}]

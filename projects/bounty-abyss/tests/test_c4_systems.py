@@ -165,6 +165,12 @@ def main() -> int:
               for o in mod.C4_PERSISTENT_OBJECTIVES]
     check(all(ptick_lines.count(ln) == 1 for ln in want_p) and len(want_p) == 13,
           "player/tick 追加 13 行持久字段缺省补 0（§6.3 的 12 行为补列前旧数）")
+    check(set(mod.C3_INTERFACE_PERSISTENT_OBJECTIVES) == {"ab_ct_offer1", "ab_ct_offer2", "ab_ct_offer3"}
+          and set(mod.C3_INTERFACE_PERSISTENT_OBJECTIVES) <= spec_names
+          and not (set(mod.C3_INTERFACE_PERSISTENT_OBJECTIVES) & set(mod.STATE_OBJECTIVES))
+          and all(f"execute unless score @s {o} matches 0.. run scoreboard players add @s {o} 0" in ptick_lines
+                  for o in mod.C3_INTERFACE_PERSISTENT_OBJECTIVES),
+          "C4 W2：C3 候选槽 ab_ct_offer1..3 注册 dummy + player/tick 补 0，不入 STATE_OBJECTIVES")
 
     reset = fn("run/reset_scores")
     check(all(f"scoreboard players set #run {o} 0" in reset
@@ -174,16 +180,18 @@ def main() -> int:
           "reset_scores 清 7 run 状态 + #run ab_contract；持久 13 字段不被 reset_scores/cleanup 触碰")
 
     trig = fn("player/triggers")
-    check(all(f"scoreboard players set @s {t} 0" in trig and f"scoreboard players enable @s {t}" in trig
-              for t in mod.C4_TRIGGERS),
-          "player/triggers 清零并 enable 4 个 C4 trigger")
+    check(all((f"scoreboard players set @s {t} 0" if t != "ab_contract_pick"
+               else "scoreboard players set @s ab_contract_pick -1") in trig
+              and f"scoreboard players enable @s {t}" in trig for t in mod.C4_TRIGGERS),
+          "player/triggers 复位并 enable 4 个 C4 trigger（ab_contract_pick 复位 -1；0=清除合法值）")
     check(all(f"execute if score @s ab_codex matches {n} run function abyss:codex/page/{n}" in trig
               for n in range(1, 10))
           and "execute if score @s ab_daily matches 1 run function abyss:daily/show" in trig
           and "execute if score @s ab_daily matches 2 run function abyss:daily/start" in trig
-          and not any(re.search(rf"@s {t} .*run function", trig)
-                      for t in ("ab_unlock", "ab_contract_pick")),
-          "player/triggers: ab_codex 1..9 -> codex/page/N；ab_daily 1/2 -> daily/show|start（C4 W1+W3 已接线）；ab_unlock/ab_contract_pick 待 W2")
+          and "execute if score @s ab_unlock matches 1..8 run function abyss:unlock/buy" in trig
+          and "execute if score @s ab_unlock matches 9 run function abyss:unlock/show" in trig
+          and "execute if score @s ab_contract_pick matches 0..13 run function abyss:contract/pick" in trig,
+          "player/triggers 四件套已全部接线：ab_codex 1..9→codex/page/N；ab_daily 1/2→daily/show|start；ab_unlock 1..8→unlock/buy、9→unlock/show；ab_contract_pick 0..13→contract/pick")
 
     print(f"RESULT: {'PASS' if not FAILS else f'FAIL ({len(FAILS)})'}")
     return 0 if not FAILS else 1

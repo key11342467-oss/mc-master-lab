@@ -474,7 +474,10 @@ def main() -> int:
         s = ln.strip()
         if s.startswith("#") or any(u in s for u in allowed_unguarded):
             continue
-        if "ab_contract_act" in s or "ab_contract_pick" in s:
+        if "ab_contract_act" in s or "ab_contract_pick" in s or "ab_contract_int" in s:
+            continue
+        # W2 契约祭坛：显示/落盘持久选择（@s ab_contract）非局内 #run 钩子，豁免
+        if "@s ab_contract" in s and "#run ab_contract" not in s:
             continue
         if "if score #run ab_contract" not in s and "unless score #run ab_contract" not in s:
             unguarded.append((k.split("/functions/")[1], s[:80]))

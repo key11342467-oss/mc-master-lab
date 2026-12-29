@@ -27,8 +27,11 @@ execute if score @s ab_codex matches 6 run function abyss:codex/page/6
 execute if score @s ab_codex matches 7 run function abyss:codex/page/7
 execute if score @s ab_codex matches 8 run function abyss:codex/page/8
 execute if score @s ab_codex matches 9 run function abyss:codex/page/9
+execute if score @s ab_unlock matches 1..8 run function abyss:unlock/buy
+execute if score @s ab_unlock matches 9 run function abyss:unlock/show
 execute if score @s ab_daily matches 1 run function abyss:daily/show
 execute if score @s ab_daily matches 2 run function abyss:daily/start
+execute if score @s ab_contract_pick matches 0..13 run function abyss:contract/pick
 execute if score @s ab_skill matches 1 if score #run ab_class matches 2 if score #run ab_phase matches 1 run function abyss:skill/use/5
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
@@ -51,7 +54,7 @@ scoreboard players set @s ab_altar 0
 scoreboard players set @s ab_codex 0
 scoreboard players set @s ab_unlock 0
 scoreboard players set @s ab_daily 0
-scoreboard players set @s ab_contract_pick 0
+scoreboard players set @s ab_contract_pick -1
 scoreboard players set @s ab_skill 0
 scoreboard players enable @s ab_start
 scoreboard players enable @s ab_help

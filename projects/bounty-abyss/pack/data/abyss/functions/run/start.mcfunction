@@ -30,6 +30,7 @@ execute in minecraft:overworld run tp @s 1917.5 252.0 2093.5 0 0
 effect give @s minecraft:instant_health 1 20 true
 scoreboard players set @s ab_use 0
 scoreboard players set @s ab_gold 0
+function abyss:unlock/apply
 scoreboard players operation @s ab_death_seen = @s ab_deaths
 tag @s add ab_owner
 scoreboard objectives setdisplay sidebar ab_hud

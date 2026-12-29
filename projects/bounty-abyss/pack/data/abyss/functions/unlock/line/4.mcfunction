@@ -1,0 +1,5 @@
+scoreboard players set #ok ab_tmp 0
+execute unless entity @s[tag=ab_unlock_4] if score @s ab_marks matches 50.. run scoreboard players set #ok ab_tmp 1
+execute if entity @s[tag=ab_unlock_4] run tellraw @s [{"text":"[✓] ","color":"green"},{"text":"N4 旧牌匣","color":"green","bold":true},{"text":" · 每局首次重抽免费","color":"gray"}]
+execute unless entity @s[tag=ab_unlock_4] if score #ok ab_tmp matches 1 run tellraw @s [{"text":"[ ] ","color":"gray"},{"text":"N4 旧牌匣","color":"white","bold":true},{"text":" · 每局首次重抽免费","color":"gray"},{"text":" · 需 50 印记","color":"dark_gray"},{"text":"  "},{"text":"[解锁]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_unlock set 4"},"hoverEvent":{"action":"show_text","contents":"觉醒 旧牌匣（消耗 50 印记）"}}]
+execute unless entity @s[tag=ab_unlock_4] if score #ok ab_tmp matches 0 run tellraw @s [{"text":"[ ] ","color":"dark_gray"},{"text":"N4 旧牌匣","color":"dark_gray","bold":true},{"text":" · 每局首次重抽免费","color":"gray"},{"text":" · 需 50 印记","color":"dark_gray"}]

@@ -220,8 +220,8 @@ def main() -> int:
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(presence_files == expected_files,
           f"abyss:presence/* = 21 functions exactly (got {len(presence_files)})")
-    check(len(fn_files) == 1433, f"pack has 1433 abyss functions (956 + 140 C3-1 + 6 HUD + 23 P3 + 64 C3-3 + 82 C4 W1 + 151 C3-2 + 11 C4 W3; got {len(fn_files)})")
-    check(len(files) == 1661, f"pack has 1661 files (1433 funcs + 172 preds + 52 structures + 4 adv; got {len(files)})")
+    check(len(fn_files) == 1453, f"pack has 1453 abyss functions (956 + 140 C3-1 + 6 HUD + 23 P3 + 64 C3-3 + 82 C4 W1 + 151 C3-2 + 11 C4 W3 + 20 C4 W2; got {len(fn_files)})")
+    check(len(files) == 1683, f"pack has 1683 files (1453 funcs + 172 preds + 55 adv + 3 meta; got {len(files)})")
 
     # --- cleanup / spawn
     cleanup = fl("presence/cleanup")
@@ -626,13 +626,13 @@ def main() -> int:
     report = lint_corpus.lint_corpus()
     counts = report["counts"]
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
-    check(counts["texts"] == 1458 and counts["narrative"] == 1026 and counts["ui"] == 345
+    check(counts["texts"] == 1474 and counts["narrative"] == 1026 and counts["ui"] == 361
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1458 narrative=1026 ui=345 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1474 narrative=1026 ui=361 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 1433, f"lint_corpus pack_files = 1433 (1433 funcs; got {counts['pack_files']})")
-    check(counts["pack_components"] == 2183, f"lint_corpus pack_components = 2183 (got {counts['pack_components']})")
+    check(counts["pack_files"] == 1453, f"lint_corpus pack_files = 1453 (1453 funcs; got {counts['pack_files']})")
+    check(counts["pack_components"] == 2305, f"lint_corpus pack_components = 2305 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
     print()

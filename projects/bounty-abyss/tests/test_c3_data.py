@@ -87,12 +87,12 @@ def main() -> int:
     check(len(GAME["classes"]) == 2 and sorted(classes) == [1, 2], "2 classes: blade 1 + ranger 2")
     check(len(GAME["skills"]) == 5 and sorted(skills) == [1, 2, 3, 4, 5],
           "5 skills: shockwave + 4 ranger actives")
-    check(len(mod.objective_specs(GAME)) == 207,
-          f"objective count 207 (195 + C3-3 8 run + ab_mark + ab_shot/ab_bolt + ab_skill = 204 + C3-2 3 = 207; got {len(mod.objective_specs(GAME))})")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1433
+    check(len(mod.objective_specs(GAME)) == 210,
+          f"objective count 210 (207 + C4 W2 3 persistent ab_ct_offer1..3; got {len(mod.objective_specs(GAME))})")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1453
           and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 172
-          and len(FILES) == 1661,
-          "pack size 1433 functions / 172 predicates / 1661 files")
+          and len(FILES) == 1683,
+          "pack size 1453 functions / 172 predicates / 1683 files")
 
     # ---------------- 2. 卡 29..44 ----------------
     new_cards = [cards[i] for i in range(29, 45)]

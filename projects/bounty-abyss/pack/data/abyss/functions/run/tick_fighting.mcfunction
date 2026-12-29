@@ -14,6 +14,7 @@ execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase
 execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check
 execute if score #run ab_lv43 matches 1.. if score #run ab_lv15_act matches 0 run function abyss:run/keep_oath_check
 execute if score #run ab_contract matches 5 if score #run ab_contract_act matches 0 run function abyss:contract/revive_check
+execute if entity @s[tag=ab_unlock_6] if score #run ab_revive_used matches 0 run function abyss:run/revive_check
 # last stand (card 18): refresh regeneration while at or below half health
 scoreboard players set #h ab_tmp 0
 execute store result score #h ab_tmp run data get entity @s Health 1
