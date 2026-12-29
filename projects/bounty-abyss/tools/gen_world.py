@@ -154,6 +154,21 @@ FORBIDDEN_BLOCKS = frozenset({
     "spawner", "trial_spawner",
 })
 
+# --- B10 投词祭坛：三块「一寸」结构（奇遇房祭坛东侧的桥 / 水 / 路地块）----------
+# 5x3x3（x, y, z）：本地 y=0 落在奇遇房地板相对 y=1（房间 floor 在 y=0）；
+# 全部格子显式写入（含 air），place template 时整块覆盖。只用 1.20.1 既有方块。
+WORD_ALTAR_EFFECTS = ("bridge", "water", "road")
+WORD_ALTAR_SIZE = (5, 3, 3)
+WORD_ALTAR_BLOCKS = frozenset({
+    "air", "oak_planks", "oak_fence", "chiseled_deepslate", "water", "dirt_path",
+    "cobblestone", "mossy_cobblestone", "stone_bricks",
+})
+WORD_ALTAR_LANDMARK = {
+    "bridge": {"oak_planks": 15, "oak_fence": 10},
+    "water": {"chiseled_deepslate": 12, "water": 3},
+    "road": {"dirt_path": 5, "cobblestone": 3, "mossy_cobblestone": 5, "stone_bricks": 2},
+}
+
 # Block-light emitters used by the BFS.  Values are vanilla light levels;
 # stateful blocks (lit=false, unlit candle) are handled in `_emission`.
 LIGHT_EMITTERS = {
@@ -1560,6 +1575,158 @@ def write_rooms(out_dir: Path | None = None) -> dict[str, int]:
     return written
 
 
+# --------------------------------------------------------------------------- B10 投词祭坛
+
+def _altar_blank() -> Structure:
+    """5x3x3 全显式 air 底稿（保证 NBT blocks 覆盖整个地块体积）。"""
+    room = Structure(WORD_ALTAR_SIZE)
+    sx, sy, sz = WORD_ALTAR_SIZE
+    for x in range(sx):
+        for y in range(sy):
+            for z in range(sz):
+                room.set_block(x, y, z, "air")
+    return room
+
+
+def build_word_altar(effect: str) -> Structure:
+    """B10 一寸结构：bridge 木板桥 + 木栏；water 錾制深板岩池沿 + 3 格水；road 土径 + 石缘。"""
+    if effect not in WORD_ALTAR_EFFECTS:
+        raise ValueError(f"unknown word altar effect: {effect!r}")
+    room = _altar_blank()
+    if effect == "bridge":
+        for x in range(5):
+            for z in range(3):
+                room.set_block(x, 0, z, "oak_planks")
+        for x in range(5):
+            for z in (0, 2):
+                room.set_block(x, 1, z, "oak_fence")
+        _auto_connect(room, "oak_fence", FENCE_ATTACH)
+    elif effect == "water":
+        for x in range(5):
+            for z in range(3):
+                if x in (0, 4) or z in (0, 2):
+                    room.set_block(x, 0, z, "chiseled_deepslate")
+                else:
+                    room.set_block(x, 0, z, "water", {"level": "0"})
+    else:  # road
+        for x in range(5):
+            room.set_block(x, 0, 1, "dirt_path")
+            room.set_block(x, 0, 0, "cobblestone" if x % 2 == 0 else "mossy_cobblestone")
+            room.set_block(x, 0, 2, "mossy_cobblestone" if (x + 1) % 2 == 1 else "stone_bricks")
+    return room
+
+
+def verify_word_altar(effect: str, room: Structure) -> list[str]:
+    """自检一块一寸结构：尺寸、调色板、地标数量、层次（y=1..2 只允许桥栏）。"""
+    problems: list[str] = []
+    if tuple(room.size) != WORD_ALTAR_SIZE:
+        problems.append(f"size {room.size} != {WORD_ALTAR_SIZE}")
+        return problems
+    counts: dict[str, int] = {}
+    for (x, y, z), sid in room._blocks.items():
+        name, props = room._palette[sid]
+        short = name.split(":", 1)[1]
+        if short not in WORD_ALTAR_BLOCKS:
+            problems.append(f"block {short} at {(x, y, z)} not in WORD_ALTAR_BLOCKS")
+        counts[short] = counts.get(short, 0) + 1
+        if y >= 1 and short != "air":
+            if not (effect == "bridge" and y == 1 and short == "oak_fence" and z in (0, 2)):
+                problems.append(f"unexpected block {short} at upper cell {(x, y, z)}")
+        if short == "water":
+            if effect != "water" or props.get("level") != "0":
+                problems.append(f"water only allowed in water plot at level=0 ({(x, y, z)}, {props})")
+        if short == "oak_fence":
+            need = {"north", "east", "south", "west", "waterlogged"}
+            if set(props) != need:
+                problems.append(f"oak_fence at {(x, y, z)} missing connection states: {props}")
+    # 显式 air 网格必须完整
+    if len(room._blocks) != WORD_ALTAR_SIZE[0] * WORD_ALTAR_SIZE[1] * WORD_ALTAR_SIZE[2]:
+        problems.append(f"blocks {len(room._blocks)} != full volume")
+    for short, minimum in WORD_ALTAR_LANDMARK[effect].items():
+        if counts.get(short, 0) < minimum:
+            problems.append(f"landmark {short}: {counts.get(short, 0)} < {minimum}")
+    if effect == "bridge":
+        if any(room._palette[sid][0].split(":", 1)[1] in ("water", "dirt_path")
+               for sid in room._blocks.values()):
+            problems.append("bridge contains foreign material")
+    elif effect == "water":
+        water_cells = sorted((x, y, z) for (x, y, z), sid in room._blocks.items()
+                             if room._palette[sid][0].split(":", 1)[1] == "water")
+        if water_cells != [(1, 0, 1), (2, 0, 1), (3, 0, 1)]:
+            problems.append(f"water cells {water_cells} != center 3x1 pool")
+    elif effect == "road":
+        paths = sorted((x, y, z) for (x, y, z), sid in room._blocks.items()
+                       if room._palette[sid][0].split(":", 1)[1] == "dirt_path")
+        if paths != [(x, 0, 1) for x in range(5)]:
+            problems.append(f"road dirt_path cells {paths} != z=1 strip")
+    return problems
+
+
+def default_word_altar_dir() -> Path:
+    return PROJECT_ROOT / "pack" / "data" / NS / "structures" / "word_altar"
+
+
+def write_word_altar(out_dir: Path | None = None) -> dict[str, int]:
+    """Write and validate the 3 B10 one-inch templates; returns effect -> byte size."""
+    out_dir = out_dir or default_word_altar_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: dict[str, int] = {}
+    for effect in WORD_ALTAR_EFFECTS:
+        room = build_word_altar(effect)
+        problems = verify_word_altar(effect, room)
+        if problems:
+            raise ValueError(
+                f"word altar {effect} failed self-check ({len(problems)} problem(s)):\n  - "
+                + "\n  - ".join(problems))
+        data = room.to_gzip()
+        if build_word_altar(effect).to_gzip() != data:
+            raise ValueError(f"word altar {effect} is not deterministic")
+        target = out_dir / f"{effect}.nbt"
+        target.write_bytes(data)
+        name_read, root, raw = read_nbt_file(target)
+        if name_read != "" or root.type != 10 or raw != room.to_nbt():
+            raise ValueError(f"word altar {effect}: bad NBT round-trip")
+        written[effect] = len(data)
+    return written
+
+
+def _check_word_altar(out_dir: Path) -> int:
+    """Validate existing B10 word-altar templates (same rules as write_word_altar)."""
+    bad = 0
+    for effect in WORD_ALTAR_EFFECTS:
+        path = out_dir / f"{effect}.nbt"
+        fresh_room = build_word_altar(effect)
+        problems = verify_word_altar(effect, fresh_room)
+        if not path.exists():
+            print(f"WORD-ALTAR {effect}: MISSING")
+            bad += 1
+            continue
+        try:
+            name_read, root, raw = read_nbt_file(path)
+        except Exception as exc:  # noqa: BLE001
+            print(f"WORD-ALTAR {effect}: BAD ({exc})")
+            bad += 1
+            continue
+        if name_read != "" or root.type != 10:
+            print(f"WORD-ALTAR {effect}: BAD (root name={name_read!r}, type={root.type})")
+            bad += 1
+            continue
+        if problems:
+            print(f"WORD-ALTAR {effect}: BAD self-check ({len(problems)}): {problems}")
+            bad += 1
+            continue
+        if path.read_bytes() != fresh_room.to_gzip():
+            print(f"WORD-ALTAR {effect}: STALE (run without --check to regenerate)")
+            bad += 1
+            continue
+        print(f"WORD-ALTAR {effect}: OK ({path.stat().st_size} B, bytes == fresh build, self-check PASS)")
+    if bad:
+        print(f"CHECK: {bad}/{len(WORD_ALTAR_EFFECTS)} word-altar templates not OK in {out_dir}")
+    else:
+        print(f"CHECK: {len(WORD_ALTAR_EFFECTS)}/{len(WORD_ALTAR_EFFECTS)} word-altar templates OK in {out_dir}")
+    return bad
+
+
 def validate_world_config(world: dict) -> list[str]:
     problems: list[str] = []
     if not isinstance(world, dict):
@@ -1651,9 +1818,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--game", type=Path, default=PROJECT_ROOT / "game.json")
     args = ap.parse_args(argv)
     out_dir = args.out or default_out_dir()
+    altar_dir = out_dir.parent / "word_altar"
     if args.check:
-        return _check_existing(out_dir)
+        rc_rooms = _check_existing(out_dir)
+        rc_altar = _check_word_altar(altar_dir)
+        return 1 if (rc_rooms or rc_altar) else 0
     written = write_rooms(out_dir)
+    altar_written = write_word_altar(altar_dir)
+    print(f"WORD-ALTAR {len(altar_written)}/{len(WORD_ALTAR_EFFECTS)} written to {altar_dir} "
+          f"(B10: bridge / water / road, 5x3x3 each)")
     print(f"ROOMS {len(written)}/{len(ROOM_ORDER)} written to {out_dir} "
           f"(act 1: 叠墙聚落 · 锈铁斗场; visible decor light only, no `light` block)")
     print(f"  {'room':9s} {'label':6s} {'theme':26s} {'bytes':>6s} {'nonair':>6s} "

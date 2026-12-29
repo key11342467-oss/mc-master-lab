@@ -13,5 +13,6 @@ tellraw @s [{"text":"10. 清空第 2 波后出现三条岔路：战斗 / 精英 
 tellraw @s [{"text":"11. 营地环着十二块碑（碑林）：每局结束——不论胜败、放弃，或中途离开——都会刻下一块记着你这一局的碑。右键碑身或 /trigger ab_read set 1..12 读碑（13 读最近的碑）。","color":"aqua"}]
 tellraw @s [{"text":"12. 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上去等一等。首触才会出现那一层字；重复触只给一句短的。","color":"aqua"}]
 tellraw @s [{"text":"13. 在房里说一个词：/trigger ab_word set 1..9（1灯 2门 3影 4火 5石 6水 7字 8风 9归）——它不应声；下次在滑石上「等」下去，这间房会翻到里侧去（每局最多翻两间）。","color":"aqua"}]
+tellraw @s [{"text":"14. 读碑会磨掉碑名末字，掉下的字随身带着（一次一字）。到奇遇房的祭坛投下（右键祭坛或 /trigger ab_altar set 1），世界会长出桥、水或路的一寸。","color":"aqua"}]
 tellraw @s [{"text":"注意：开局会清掉力量/抗性/速度/生命提升/伤害吸收/抗火/再生等战斗增益；结束后会收回补给并清理这些效果。","color":"red"}]
 tellraw @s [{"text":"[ 开始挑战 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_start set 1"},"hoverEvent":{"action":"show_text","contents":"开始一局悬赏深渊"}},{"text":"   "},{"text":"[ 关闭 ]","color":"gray","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_help set 1"},"hoverEvent":{"action":"show_text","contents":"关闭提示"}}]

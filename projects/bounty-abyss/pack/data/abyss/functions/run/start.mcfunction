@@ -5,6 +5,7 @@ function abyss:presence/cleanup
 function abyss:verb/reset
 function abyss:confirm/reset
 function abyss:echo/apply
+function abyss:word_altar/apply
 scoreboard players set #run ab_room 1
 scoreboard players set #run ab_phase 2
 scoreboard players set #run ab_act 1

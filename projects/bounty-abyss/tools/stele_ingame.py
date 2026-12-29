@@ -551,6 +551,8 @@ def _read_slot_lines(stele: dict, pool: dict, slot: int) -> list[str]:
         title = _title(stele, slot, family_for_bucket(entry["bucket"]))
         lines.append(f"execute if score #st_read ab_stele matches {eid} run "
                      + _tr([{"text": f"【{title}】", "color": stele["title_color"], "bold": True}]))
+    # B10 读碑掉词：非空碑在题名之后、正文之前挂 word_altar/read/{slot}（#st_read 仍为该碑条目号）
+    lines.append(f"execute if score #st_read ab_stele matches 1.. run function abyss:word_altar/read/{slot}")
     lines.append("execute if score #st_read ab_stele matches 1.. run function abyss:stele/read_show")
     return lines
 

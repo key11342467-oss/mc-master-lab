@@ -57,6 +57,7 @@ NARRATIVE_PATTERNS = (
     r"flip\.rooms\.[^.]+\.extra_texts\[\*\]\.lines\[\*\]",
     r"presence\.acts\.[^.]+\.name",
     r"presence\.acts\.[^.]+\.poses\[\*\]",
+    r"word_altar\.effects\.[^.]+\.label",
     r"routes\.nodes\[\*\]\.name",
     r"relics\[\*\]\.name",
     r"synergies\[\*\]\.name",
@@ -73,6 +74,7 @@ UI_PATTERNS = (
     r"classes\[\*\]\.kit\[\*\]\.lore\[\*\]",
     r"affixes\.[^.]+\.(name|prefix)",
     r"presence\.acts\.[^.]+\.(actionbar|spawn_line|prompt|soothe_ok|disturb|dismiss|vanish|none)",
+    r"word_altar\.messages\.[^.]+",
 )
 _NARRATIVE_RE = tuple(re.compile("^" + p + "$") for p in NARRATIVE_PATTERNS)
 _UI_RE = tuple(re.compile("^" + p + "$") for p in UI_PATTERNS)

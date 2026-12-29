@@ -3374,5 +3374,66 @@
         "none": "此刻没有可安抚的存在。"
       }
     }
+  },
+  "word_altar": {
+    "room": "event",
+    "anchor": [
+      9.0,
+      1.0,
+      13.5
+    ],
+    "width": 1.8,
+    "height": 2.8,
+    "effects": {
+      "bridge": {
+        "label": "桥",
+        "structure": "word_altar/bridge",
+        "site": [
+          15,
+          1,
+          10
+        ]
+      },
+      "water": {
+        "label": "水",
+        "structure": "word_altar/water",
+        "site": [
+          15,
+          1,
+          13
+        ]
+      },
+      "road": {
+        "label": "路",
+        "structure": "word_altar/road",
+        "site": [
+          15,
+          1,
+          16
+        ]
+      }
+    },
+    "words": {
+      "字": "bridge",
+      "遇": "bridge",
+      "遗": "bridge",
+      "去": "water",
+      "竟": "water",
+      "歇": "water",
+      "章": "road",
+      "取": "road",
+      "物": "road",
+      "伏": "road",
+      "刃": "road"
+    },
+    "messages": {
+      "gain": "碑名磨掉末字：{word}，这一字收下了。",
+      "worn": "这一块碑名已经磨掉一字，再读也掉不出字了。",
+      "full": "随身已有一字，先投进祭坛，再来取字。",
+      "empty": "祭坛上没有字可收。先去碑林读一块碑。",
+      "raised": "祭坛收下{word}，{label}长出一寸。",
+      "already": "祭坛收下{word}，{label}已有一寸，不再长。",
+      "help_line": "14. 读碑会磨掉碑名末字，掉下的字随身带着（一次一字）。到奇遇房的祭坛投下（右键祭坛或 /trigger ab_altar set 1），世界会长出桥、水或路的一寸。"
+    }
   }
 }

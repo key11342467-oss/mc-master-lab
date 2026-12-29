@@ -82,6 +82,7 @@ scoreboard objectives add ab_last_stele dummy
 scoreboard objectives add ab_echo dummy
 scoreboard objectives add ab_vflag dummy
 scoreboard objectives add ab_confirm dummy
+scoreboard objectives add ab_waltar dummy
 scoreboard objectives add ab_deaths deathCount
 scoreboard objectives add ab_use minecraft.used:minecraft.fishing_rod
 scoreboard objectives add ab_start trigger
@@ -101,6 +102,7 @@ scoreboard objectives add ab_read trigger
 scoreboard objectives add ab_verb trigger
 scoreboard objectives add ab_word trigger
 scoreboard objectives add ab_soothe trigger
+scoreboard objectives add ab_altar trigger
 scoreboard objectives add ab_lv1 dummy
 scoreboard objectives add ab_lv2 dummy
 scoreboard objectives add ab_lv3 dummy
@@ -350,4 +352,20 @@ scoreboard players add #fl8 ab_confirm 0
 scoreboard players add #cw9 ab_confirm 0
 scoreboard players add #fl9 ab_confirm 0
 scoreboard players add #c_cnt ab_confirm 0
+# B10 投词祭坛：档案分数零初始化（add 0，/reload 不覆盖磨损的碑名与长出的一寸）
+scoreboard players add #worn1 ab_waltar 0
+scoreboard players add #worn2 ab_waltar 0
+scoreboard players add #worn3 ab_waltar 0
+scoreboard players add #worn4 ab_waltar 0
+scoreboard players add #worn5 ab_waltar 0
+scoreboard players add #worn6 ab_waltar 0
+scoreboard players add #worn7 ab_waltar 0
+scoreboard players add #worn8 ab_waltar 0
+scoreboard players add #worn9 ab_waltar 0
+scoreboard players add #worn10 ab_waltar 0
+scoreboard players add #worn11 ab_waltar 0
+scoreboard players add #worn12 ab_waltar 0
+scoreboard players add #raised_bridge ab_waltar 0
+scoreboard players add #raised_water ab_waltar 0
+scoreboard players add #raised_road ab_waltar 0
 say 悬赏深渊 · Bounty Abyss V3 loaded. Use /trigger ab_help set 1
