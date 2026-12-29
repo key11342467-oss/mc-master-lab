@@ -53,7 +53,7 @@ jobs:
           print(f"{path}: {len(names)} entries")
           PY
 
-      - name: V4 world templates + nine-zone templates + resource pack + stele + echoes + verb layer + confirm/flip + text lint + deterministic slice
+      - name: V4 world templates + nine-zone templates + resource pack + stele + echoes + verb layer + confirm/flip + C3-1 data + C4 systems + text lint + deterministic slice
         run: |
           python projects/bounty-abyss/tools/gen_world.py --check
           python projects/bounty-abyss/tests/test_gen_world.py
@@ -69,8 +69,10 @@ jobs:
           python projects/bounty-abyss/tests/test_flip_ingame.py
           python projects/bounty-abyss/tests/test_presence_ingame.py
           python projects/bounty-abyss/tests/test_word_altar_ingame.py
+          python projects/bounty-abyss/tests/test_c3_data.py
+          python projects/bounty-abyss/tests/test_c4_systems.py
           python projects/bounty-abyss/tests/test_lint_corpus.py
-          python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.10.zip
+          python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.11.zip
           python projects/bounty-abyss/tests/test_slice.py
           python projects/bounty-abyss/tests/test_e2e_b8.py --final
 
@@ -78,15 +80,19 @@ jobs:
 # - 这里只跑不需要 Minecraft 服务端的离线检查；实机 E2E 需要 Fabric 1.20.1 + Carpet + RCON + Java 17。
 # - Bounty Board 的 21 项实机记录：projects/bounty-board/tests/EVIDENCE-2026-12-27.md
 # - Bounty Abyss 的整局 RCON 冒烟见 projects/bounty-abyss/tests/e2e_rcon.py；证据在 projects/bounty-abyss/tests/evidence/。
-# - V4 切片包（v4.0.0-slice.10）由 make_slice.py 生成（确定性），test_slice.py 核对结构与 dist 中已提交的 zip 字节一致（Windows 上字节一致；Linux 仅允许 NBT gzip 流差异，见 test_slice.py 注释）。
+# - V4 切片包（v4.0.0-slice.11）由 make_slice.py 生成（确定性），test_slice.py 核对结构与 dist 中已提交的 zip 字节一致（Windows 上字节一致；Linux 仅允许 NBT gzip 流差异，见 test_slice.py 注释）。
 # - C2 九区模板离线检查：test_gen_world.py（31 个 zones 模板 NBT、三主题、三幕独立翼区、31 条 forceload=200 区块与旧 44 合计 244/256、world/zones_* 7 个入口、runtime_wired=false 与旧十房运行时零改动）。
 # - B2 碑林离线检查：test_stele.py（生成器 + lint）、test_stele_pool.py（语料库）、test_stele_ingame.py（数据包接线）。
 # - B3 三回响离线检查：test_stele_echo.py（实词映射）、test_echo_ingame.py（数据包接线）。
 # - B4 动词层离线检查：test_verb_texts.py（45 组 90 条文本 + lint + 撞句）、test_verb_ingame.py（数据包接线、锚点实景校验）。
 # - B5/B6 确认与翻面离线检查：test_confirm_ingame.py（九词/词簇/记词/触发/HUD/提示）、test_flip_ingame.py（九房 ops/保护格/浮字/额度/builder）。
-# - B7 文本整肃离线检查：test_lint_corpus.py（三档语料分类 1016 条 + 严格档 0 违规 + 12 旧名绝迹 + pack 宽松档 + CLI/baseline）。
+# - B7 文本整肃离线检查：test_lint_corpus.py（三档语料分类 + 严格档 0 违规 + 12 旧名绝迹 + pack 宽松档 + CLI/baseline；切片 11 现全量 1,256 条 + 1,605 组件）。
 # - B9 存在型精英离线检查：test_presence_ingame.py（21 个 presence/* 函数、三拍节律、安抚/惊动/摆脱/清场/清理、配置校验）。
 # - B10 投词祭坛离线检查：test_word_altar_ingame.py（配置校验、33 个 word_altar/* 函数、读碑掉词/磨损、祭坛投词与固定映射、幂等/复原、3 个结构 NBT、成功投词后不再追加空手提示的顺序回归、453 项断言）；B10 实机 e2e_b10.py 89 项 PASS（探针服 + mineflayer 真实右键；证据 tests/evidence/b10-e2e-*）不在 CI 跑。
 # - B8 实机 E2E 证据离线校验：test_e2e_b8.py --final（647 项证据结构/公式/报告/回归摘要/驱动静态检查；实机驱动 e2e_b8.py 不在 CI 跑）。
+# - C3-1 内容层离线检查：test_c3_data.py（44 卡 / 20 遗物 / 20 事件 / 10 契约 / 8 词缀 / 游侠数据与 5 技能 / validate_c3_data / 事件链与 acts / 静态注入 / 1.20.1 治疗归一化 / 游侠 kit 接线，127 项断言）。
+# - C4 侧栏 HUD 与公共注册离线检查：test_c4_systems.py（14 行 + ab_hud 显示名 / 15 个 hud/* 文件 / 假名 752 / 7 本局状态 + 13 持久字段 + 2 个 #daily + 4 个待接线 trigger / reset_scores 不清持久）。
+# - C3 Boss 二/三阶段离线检查：test_build.py（enrage 0.65 + P3 0.35、boss/p3 23 函数、ab_beat/ab_p3add、落点 schedule 与增援上限）；实机未验证（进 P3、落点、增援、e2e_rcon 45% 断言、e2e_v4 未重跑）。
+# - PR-0 冻结：卡池按 class 过滤（剑士 30 / 游侠 44）、lint 专名白名单 74 项与 contracts/classes/skills 分类；U1–U6 待决。
 # - C2 九区模板实机未验证（真实 /place template、开顶昼夜/天气、静水不流、TPS ≥19.5、三幕实机走通、真人试玩），不在 CI 跑。
-# - 不含需要 Fabric 服务端/客户端的测试：e2e_rcon.py、e2e_v2.py、e2e_v3.py、e2e_v4.py、e2e_b2.py、e2e_b3.py、e2e_b4.py、e2e_b5.py、e2e_b8.py、e2e_b9.py、e2e_b10.py、m1_playthrough.mjs、b2_stele_bot.mjs、b3 相关 bot、b4_verb_bot.mjs、b5 相关 bot（见 docs/versions/v4-slice.10.md 的验证状态表）。
+# - 不含需要 Fabric 服务端/客户端的测试：e2e_rcon.py、e2e_v2.py、e2e_v3.py、e2e_v4.py、e2e_b2.py、e2e_b3.py、e2e_b4.py、e2e_b5.py、e2e_b8.py、e2e_b9.py、e2e_b10.py、m1_playthrough.mjs、b2_stele_bot.mjs、b3 相关 bot、b4_verb_bot.mjs、b5 相关 bot（见 docs/versions/v4-slice.11.md 的验证状态表）。

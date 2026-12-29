@@ -9,7 +9,7 @@ deflate), README install strings, manifest schema and the M1-3 resource pack
 facts are hard-coded here and recomputed from the produced zip / pack tree.
 Covers:
   * make_slice.py CLI into two temp dirs -> byte-identical zips, same sha256
-  * shipped dist/bounty-abyss-v4.0.0-slice.10.zip == fresh rebuild (byte-identical
+  * shipped dist/bounty-abyss-v4.0.0-slice.11.zip == fresh rebuild (byte-identical
     on Windows; on other toolchains: same entry list + zip metadata, non-NBT
     entries byte-equal, differing .nbt rooms gzip-decompress-equal, manifest equal
     apart from NBT-derived digests/sizes — deflate/gzip streams vary by zlib toolchain)
@@ -27,7 +27,7 @@ Covers:
   * missing --pack / --resourcepack and corrupt resourcepack fail clearly
   * refuses to write --out inside the datapack directory
   * custom --pack/--resourcepack/--out overrides build a minimal slice
-  * existing dist release zips (v1-v3 and slice.1-slice.9) are untouched
+  * existing dist release zips (v1-v3 and slice.1-slice.10) are untouched
 """
 from __future__ import annotations
 
@@ -52,9 +52,9 @@ DIST = PROJECT / "dist"
 GAME_JSON = PROJECT / "game.json"
 
 # --- Independent oracle (agreed contract; keep in sync with the report) -----
-SLICE_VERSION = "4.0.0-slice.10"
-SLICE_TAG = "v4.0.0-slice.10"
-SLICE_NAME = "V4 世界化切片 10 · 九区模板"
+SLICE_VERSION = "4.0.0-slice.11"
+SLICE_TAG = "v4.0.0-slice.11"
+SLICE_NAME = "V4 世界化切片 11 · 内容层与侧栏"
 ZIP_NAME = f"bounty-abyss-v{SLICE_VERSION}.zip"
 SHIP = DIST / ZIP_NAME
 FIXED_DATE = (2026, 12, 29, 0, 0, 0)
@@ -202,8 +202,6 @@ README_MUST = [
     "文本整肃",
     "三档",
     "1016 条",
-    "1,062 条",
-    "1,405 组件",
     "零违规",
     "lint_corpus",
     "12 个旧名",
@@ -279,6 +277,66 @@ README_MUST = [
     "九区模板（C2）的边界",
     "投词祭坛已补做实机 E2E",
     "v4-slice.10.md",
+    # C3-1 内容层 + C4 侧栏 HUD + Boss P3 + PR-0 冻结 (slice 11 additions)
+    "切片 11",
+    "1,256 条",
+    "1,605 组件",
+    "1,125 函数",
+    "159 谓词",
+    "1,336",
+    "1,380",
+    "3,591,894",
+    "内容层",
+    "C3-1",
+    "44 张",
+    "20 件",
+    "20 场",
+    "10 条契约",
+    "8 种词缀",
+    "游侠",
+    "远目",
+    "守约",
+    "积宝",
+    "箭雨",
+    "追猎箭",
+    "穿云箭",
+    "回风",
+    "治疗归一化",
+    "事件链",
+    "C4",
+    "侧栏 HUD 14 行",
+    "14 行",
+    "752",
+    "本局印记",
+    "契约",
+    "每日",
+    "图鉴",
+    "ab_codex",
+    "ab_unlock",
+    "ab_daily",
+    "ab_contract_pick",
+    "ab_skill",
+    "未接线",
+    "三阶段",
+    "65%",
+    "35%",
+    "塌墙",
+    "圣咏",
+    "碑影",
+    "落石",
+    "火柱",
+    "落碑",
+    "ab_beat",
+    "ab_p3add",
+    "PR-0",
+    "卡池",
+    "class",
+    "专名白名单",
+    "74 项",
+    "test_c3_data.py",
+    "test_c4_systems.py",
+    "127 PASS",
+    "v4-slice.11.md",
 ]
 
 FAILS: list[str] = []
