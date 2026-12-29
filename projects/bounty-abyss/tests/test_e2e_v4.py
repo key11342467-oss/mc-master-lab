@@ -424,10 +424,33 @@ def main() -> int:
     check('for p in (ROOT / ".tools", SERVER_DIR)' in e2e_src,
           "RconSession.connect 先找 .tools/rcon.py，再回退 .tools/probe-server/rcon.py（.tools 被清理时仍可起驱动）")
 
+    # CI 上没有探针服/Java/世界目录：为环境相关断言造一个最小"假环境"，不依赖本机真实路径
+    _env_tmp = tempfile.TemporaryDirectory(prefix="e2e_v4_env_")
+    _TMP = Path(_env_tmp.name)
+    (_TMP / "probe" / "bounty-demo-v3-world-20261228").mkdir(parents=True)
+    (_TMP / "probe" / "server.properties").write_text("level-name=bounty-demo-v3-world-20261228\n", encoding="utf-8")
+    (_TMP / "probe" / "fabric-server-launch.jar").write_bytes(b"fake")
+    (_TMP / "pack").mkdir()
+    (_TMP / "pack" / "pack.mcmeta").write_text("{}", encoding="utf-8")
+    (_TMP / "game.json").write_text("{}", encoding="utf-8")
+    (_TMP / "BountyAbyssResources.zip").write_bytes(b"fake")
+    (_TMP / "m1_playthrough.mjs").write_text("// fake bot\n", encoding="utf-8")
+    (_TMP / "java.exe").write_bytes(b"")
+    (_TMP / "node.exe").write_bytes(b"")
+    orig_env = (e2e.SERVER_DIR, e2e.PACK_DIR, e2e.GAME_JSON, e2e.RESOURCEPACK_ZIP, e2e.JAVA, e2e.NODE, e2e.BOT_SCRIPT)
+    e2e.SERVER_DIR = _TMP / "probe"
+    e2e.PACK_DIR = _TMP / "pack"
+    e2e.GAME_JSON = _TMP / "game.json"
+    e2e.RESOURCEPACK_ZIP = _TMP / "BountyAbyssResources.zip"
+    e2e.JAVA = str(_TMP / "java.exe")
+    e2e.NODE = str(_TMP / "node.exe")
+    e2e.BOT_SCRIPT = _TMP / "m1_playthrough.mjs"
+
     # deploy targets vs server.properties
     sp = e2e.read_server_properties()
     dep = e2e.deploy_targets()
-    check(dep["datapack_dst"] == SERVER_DIR / sp.get("level-name", "?") / "datapacks" / "bounty_abyss",
+    _level = sp.get("level-name") or "bounty-demo-v3-world-20261228"
+    check(dep["datapack_dst"] == Path(e2e.SERVER_DIR) / _level / "datapacks" / "bounty_abyss",
           f"deploy datapack 目标 = <level-name>/datapacks/bounty_abyss (level-name={sp.get('level-name')})")
     check(dep["world_dir"].is_dir(), f"active world 目录存在: {dep['world_dir']}")
     check(dep["resources_dst"] == dep["world_dir"] / "resources.zip", "resourcepack 目标 = <world>/resources.zip")
@@ -475,7 +498,7 @@ def main() -> int:
 
     cmd = e2e.bot_command(args, plan[0], Path("D:/x/v4-e2e-attempt1.jsonl"))
     joined = " ".join(cmd)
-    check(cmd[0] == e2e.NODE and cmd[1] == str(BOT), "bot_command: node + tools/bot-e2e/m1_playthrough.mjs")
+    check(cmd[0] == e2e.NODE and cmd[1] == str(e2e.BOT_SCRIPT), "bot_command: node + e2e.BOT_SCRIPT")
     cmd_bad = []
     for t in ["--host", "127.0.0.1", "--port", "25567", "--username", "AbyssM1Bot", "--version", "1.20.1",
               "--auto-start", "--pick", "1", "--event-pick", "1", "--route-prefer", "event", "--shop-buy", "1",
@@ -751,28 +774,6 @@ def main() -> int:
           "driver 以 evaluate_result 合并 coverage 与 failed-load 门禁并在证据中给出 OVERALL")
 
     # =========================================================================================
-    # CI 上没有探针服/Java/世界目录：为环境门禁测试造一个最小"假环境"，断言不依赖本机真实路径
-    _env_tmp = tempfile.TemporaryDirectory(prefix="e2e_v4_env_")
-    _TMP = Path(_env_tmp.name)
-    (_TMP / "probe" / "bounty-demo-v3-world-20261228").mkdir(parents=True)
-    (_TMP / "probe" / "server.properties").write_text("level-name=bounty-demo-v3-world-20261228\n", encoding="utf-8")
-    (_TMP / "probe" / "fabric-server-launch.jar").write_bytes(b"fake")
-    (_TMP / "pack").mkdir()
-    (_TMP / "pack" / "pack.mcmeta").write_text("{}", encoding="utf-8")
-    (_TMP / "game.json").write_text("{}", encoding="utf-8")
-    (_TMP / "BountyAbyssResources.zip").write_bytes(b"fake")
-    (_TMP / "m1_playthrough.mjs").write_text("// fake bot\n", encoding="utf-8")
-    (_TMP / "java.exe").write_bytes(b"")
-    (_TMP / "node.exe").write_bytes(b"")
-    orig_env = (e2e.SERVER_DIR, e2e.PACK_DIR, e2e.GAME_JSON, e2e.RESOURCEPACK_ZIP, e2e.JAVA, e2e.NODE, e2e.BOT_SCRIPT)
-    e2e.SERVER_DIR = _TMP / "probe"
-    e2e.PACK_DIR = _TMP / "pack"
-    e2e.GAME_JSON = _TMP / "game.json"
-    e2e.RESOURCEPACK_ZIP = _TMP / "BountyAbyssResources.zip"
-    e2e.JAVA = str(_TMP / "java.exe")
-    e2e.NODE = str(_TMP / "node.exe")
-    e2e.BOT_SCRIPT = _TMP / "m1_playthrough.mjs"
-
     section("8. Environment checks (injected ports/java lists; no real processes touched)")
     orig_port, orig_java, orig_java_path, orig_bot_path = e2e.port_open, e2e.list_java_processes, e2e.JAVA, e2e.BOT_SCRIPT
 
