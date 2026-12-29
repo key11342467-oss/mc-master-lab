@@ -5,7 +5,7 @@
 
 验证 B5「说词确认 → 滑石等 → 翻面」与 B6「九房翻面 + 每次开局复原」在真实 1.20.1 服务端上的行为：
   A. 清场静态：9 词 / 9 簇 × 12 词 / 翻面额度 2 / 提示文案；翻面分类（3 类 × 3 房）与改动格数；
-     48 interaction / 45 标签 / 0 浮字；9 房基线方块采样与 72 格保护（36 触石 + 36 滑石）；
+     55 interaction / 45 标签 / 0 浮字；9 房基线方块采样与 72 格保护（36 触石 + 36 滑石）；
   B. 说词：局外说词只得到「不是说话的时候」；房内说词只记下词、无确认消息、不翻面；越界词只得到
      「没听清」；/reload 后词与局内状态保留（archive 不清）、包已重载；站上滑石 50 tick 才翻面；
   C. 翻面：9 房各自翻面后 base 2 行（金/黄）+ 额外浮字（aqua：岔路 1 / 商店 2 / 王座 1）的
@@ -13,7 +13,7 @@
   D. 确认协议：说词 → 滑石等 → 翻面（词被消费）；已翻不重翻；满 2 间后第 3 间只说词不翻；
      两词不同房各自登记、后房翻面不影响前房保留的词；休整/商店落点即滑石（进房立即说词才翻）；
      每局从新局重置（翻面复原/计数清零）；
-  E. 收局：每局 abandon 后清场（浮字 0 / 48 interaction / 45 标签 / 计数 0），已翻方块保留到
+  E. 收局：每局 abandon 后清场（浮字 0 / 55 interaction / 45 标签 / 计数 0），已翻方块保留到
      下一局；下一局基线复原（world/setup 重放）；六局不同翻面组合；局外再说词仍只得到提示；
   G. 运行期服务端日志无加载/执行错误；证据体量（rcon / bot 记录条数）。
 
@@ -342,7 +342,7 @@ def clean_bad(ctx: Ctx) -> list[str]:
     if n != 0:
         bad.append(f"flip_txt={n}")
     n_i, n_l, n_v = b4.ints(ctx), b4.vlabels(ctx), b4.vtxt(ctx)
-    if n_i != 48:
+    if n_i != 55:
         bad.append(f"int={n_i}")
     if n_l != 45:
         bad.append(f"label={n_l}")
@@ -386,7 +386,7 @@ def end_run(ctx: Ctx, idx: int, head: int, flipped: list[str]) -> None:
     time.sleep(0.6)
     bad = clean_bad(ctx)
     clean = (ab_phase(ctx) == 0 and c_cnt(ctx) == 0 and not bad)
-    ctx.check(ok and clean, f"E{idx}f：abandon 收局（槽 {head}）——清场（浮字 0 / 48 interaction / 45 标签 / 计数 0）",
+    ctx.check(ok and clean, f"E{idx}f：abandon 收局（槽 {head}）——清场（浮字 0 / 55 interaction / 45 标签 / 计数 0）",
               f"ok={ok} phase={ab_phase(ctx)} c_cnt={c_cnt(ctx)} " + ("; ".join(bad) or "clean"))
     retention_check(ctx, flipped, f"E{idx}g：收局不重置方块——{'/'.join(flipped)} 翻面保留到下一局")
 
@@ -432,8 +432,8 @@ def run(ctx: Ctx) -> int:
                   f"kinds={KINDS == EXPECT_KINDS} lens={lens_ok} texts={texts_ok} kinds_val={KINDS if not kinds_ok else 'ok'}")
 
         n_int, n_lab, n_v, n_f = b4.ints(ctx), b4.vlabels(ctx), b4.vtxt(ctx), flip_txt_n(ctx)
-        ctx.check(n_int == 48 and n_lab == 45 and n_v == 0 and n_f == 0 and b4.stele_txt(ctx) == 0,
-                  "A2：清场后实体 = 48 interaction / 45 标签 / 0 动词浮字 / 0 翻面浮字 / 0 碑文",
+        ctx.check(n_int == 55 and n_lab == 45 and n_v == 0 and n_f == 0 and b4.stele_txt(ctx) == 0,
+                  "A2：清场后实体 = 55 interaction / 45 标签 / 0 动词浮字 / 0 翻面浮字 / 0 碑文",
                   f"int={n_int} label={n_lab} vtxt={n_v} flip={n_f} stele={b4.stele_txt(ctx)}")
 
         cw_bad = [r for r in ROOM_NAMES if cw(ctx, r) != 0]
@@ -507,8 +507,8 @@ def run(ctx: Ctx) -> int:
         hint2 = ctx.wait_chat("它不答话", 4.0)
         reload_ok = (bool(hint2) and cw(ctx, "entrance") == 6 and ab_phase(ctx) == 2 and ab_room(ctx) == 1
                      and fl(ctx, "entrance") == 0 and c_cnt(ctx) == 0 and flip_txt_n(ctx) == 0
-                     and b4.ints(ctx) == 48 and b4.vlabels(ctx) == 45)
-        ctx.check(reload_ok, "B3：/reload 后包已重载（confirm/hint 可调）且词保留（#cw1=6）、局内状态不变（phase=2/room=1）、实体 48/45",
+                     and b4.ints(ctx) == 55 and b4.vlabels(ctx) == 45)
+        ctx.check(reload_ok, "B3：/reload 后包已重载（confirm/hint 可调）且词保留（#cw1=6）、局内状态不变（phase=2/room=1）、实体 55/45",
                   f"hint2={'ok' if hint2 else 'timeout'} cw1={cw(ctx, 'entrance')} phase={ab_phase(ctx)} room={ab_room(ctx)} "
                   f"fl1={fl(ctx, 'entrance')} c_cnt={c_cnt(ctx)} flip_txt={flip_txt_n(ctx)} ints={b4.ints(ctx)} labels={b4.vlabels(ctx)}")
 
@@ -806,7 +806,7 @@ def run(ctx: Ctx) -> int:
         ctx.note("说词后「无任何消息」成立的前提：`gamerule sendCommandFeedback false` 抑制 `/trigger` 自身的命令反馈；"
                  "tellraw 的 bad_word / outside / hint 不受影响。B0 在开局前、E11 在收局后各验证一次局外说词。")
         ctx.note("/reload 后 `#cw1=6`、phase=2、room=1、flip 浮字 0 保持不变（archive 不被 load 重置），且 `abyss:confirm/hint` "
-                 "仍可调用并送出提示（证明包已重载完成）；reload 期间 48 interaction / 45 标签不变。")
+                 "仍可调用并送出提示（证明包已重载完成）；reload 期间 55 interaction / 45 标签不变。")
         ctx.note("休整房/商店的 `room/enter` 落点正在滑石上（与入口/战斗房/岔路/王座不同）：D4a 进房后连发 4→9 两词，"
                  "在 50 tick 前以「归」翻面（改口语义）；D6c 进商店后立即说 8。若机器更慢导致 50 tick 先到，D4a/D6c 会失败而非误过。")
     finally:

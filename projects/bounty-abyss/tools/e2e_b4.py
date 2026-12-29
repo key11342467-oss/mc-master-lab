@@ -4,7 +4,7 @@
 回归：同包另跑 e2e_b2（碑林）与 e2e_b3（回响），结果经 --regression 写入本证据；本驱动不内联重跑它们。
 
 验证 B4「九房五触」在真实 1.20.1 服务端上的行为（不是离线单测的复述）：
-  1. 部署 B4 数据包到探针服，启动、banner、datapack 加载；清场后检查 48 个 interaction
+  1. 部署 B4 数据包到探针服，启动、banner、datapack 加载；清场后检查 55 个 interaction
      （36 触石 + 12 碑）、45 个标签浮字（36 石标 + 9 滑石标）、0 浮字、触石/滑石方块就位；
   2. 真实玩家 `/trigger ab_start set 1` 开局 → 入口提示、HUD「已触 0/5」；
   3. 入口四触石用 `/trigger ab_verb set 1/2/4/5` 兜底触发：首触出字（内容/颜色/坐标）、
@@ -432,7 +432,7 @@ def check_period(ctx: Ctx, want: int, label: str) -> bool:
 
 # --------------------------------------------------------------------------- 清场
 def reset_verb_env(ctx: Ctx) -> None:
-    """清空档案/分数/实体/方块：重放 world/setup 后应回到「48 interaction / 45 标签 / 0 浮字」。"""
+    """清空档案/分数/实体/方块：重放 world/setup 后应回到「55 interaction / 45 标签 / 0 浮字」。"""
     ctx.rcon("function abyss:run/reset_scores", kind="setup")
     # 上一轮若在局中结束（H 组以未竟收尾），ab_owner 标签会随玩家数据落盘，下一轮开局即被
     # 「你已在悬赏深渊中」拒绝；清场顺手把标签摘掉（e2e_b2 的 reset 同款处理）。
@@ -466,7 +466,7 @@ def reset_verb_env(ctx: Ctx) -> None:
             break
     ctx.rcon("function abyss:world/setup", kind="setup")
     ctx.wait_until(
-        lambda: ints(ctx) == 48 and vlabels(ctx) == 45 and vtxt(ctx) == 0 and stele_txt(ctx) == 0
+        lambda: ints(ctx) == 55 and vlabels(ctx) == 45 and vtxt(ctx) == 0 and stele_txt(ctx) == 0
         and allay_n(ctx) == 0 and echo_word_n(ctx) == 0,
         8.0,
     )
@@ -492,8 +492,8 @@ def run(ctx: Ctx) -> int:
         # =====================================================================
         n_int, n_lab, n_txt, n_st = ints(ctx), vlabels(ctx), vtxt(ctx), stele_txt(ctx)
         ctx.check(
-            n_int == 48 and n_lab == 45 and n_txt == 0 and n_st == 0 and allay_n(ctx) == 0 and echo_word_n(ctx) == 0,
-            "A1：清场后实体 = 48 interaction（36 触石 + 12 碑）/ 45 标签 / 0 浮字 / 0 碑文 / 0 回响",
+            n_int == 55 and n_lab == 45 and n_txt == 0 and n_st == 0 and allay_n(ctx) == 0 and echo_word_n(ctx) == 0,
+            "A1：清场后实体 = 55 interaction（36 触石 + 12 碑 + 2 选职石 + 1 投词祭坛 + 4 四件套）/ 45 标签 / 0 浮字 / 0 碑文 / 0 回响",
             f"interaction={n_int} label={n_lab} verb_txt={n_txt} stele_txt={n_st} allay={allay_n(ctx)} word={echo_word_n(ctx)}",
         )
         # 石方块 9 房 × 4
@@ -751,10 +751,10 @@ def run(ctx: Ctx) -> int:
         )
         ctx.note("E4：裂纹在刻碑后「下一局 run/start → echo/apply」重放（B3 语义），故 K1 的方块断言放在 F0 新局开局后。")
         ctx.check(
-            vtxt(ctx) == 0 and vlabels(ctx) == 45 and ints(ctx) == 48
+            vtxt(ctx) == 0 and vlabels(ctx) == 45 and ints(ctx) == 55
             and not ctx.exists("@a[tag=ab_owner]")
             and room_count(ctx, "entrance") == 5 and room_count(ctx, "rest") == 2,
-            "E5：run/cleanup + verb/cleanup 清场（浮字 0、标签 45、interaction 48 保留；owner 移除；#v1c=5/#v6c=2 档案保留）",
+            "E5：run/cleanup + verb/cleanup 清场（浮字 0、标签 45、interaction 55 保留；owner 移除；#v1c=5/#v6c=2 档案保留）",
             f"txt={vtxt(ctx)} labels={vlabels(ctx)} ints={ints(ctx)} owner={ctx.exists('@a[tag=ab_owner]')} "
             f"c1={room_count(ctx, 'entrance')} c6={room_count(ctx, 'rest')}",
         )

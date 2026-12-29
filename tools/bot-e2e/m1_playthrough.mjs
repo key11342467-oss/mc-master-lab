@@ -1558,7 +1558,7 @@ function combatTick() {
     const apples = countItem('golden_apple');
     const meleeNear = combatThreats(4.6).filter((h) => MELEE.has(h.e.name)).length;
     // boss intro: top up before the ravager closes in
-    if (boss && c.bossIntroUntil && now < c.bossIntroUntil && now >= state.nextHealAt && apples >= 2 && bot.health <= 18 && nm >= 4.2) {
+    if (boss && c.bossIntroUntil && now < c.bossIntroUntil && now >= state.nextHealAt && apples >= 1 && bot.health <= 18 && nm >= 4.2) {
       c.bossIntroUntil = 0;
       eatGolden();
     } else if (boss && now >= state.nextHealAt && bot.health <= 15) {
@@ -1575,9 +1575,10 @@ function combatTick() {
       } else if (apples >= 2 && bot.health <= 16 && safe) {
         // stage 2 / route fights: spend one of two apples, but keep the second one for the boss
         eatGolden();
-      } else if (apples <= 1 && bot.health <= 11 && safe) {
-        // the last apple is the boss opener: only use it here when HP<=11, otherwise enter the boss
-        // with it (previously <=13 burned both apples in combat_b -> boss at 0 apples, see smoke run)
+      } else if (apples <= 1 && bot.health <= 8 && (meleeNear <= 1 || bot.health <= 6)) {
+        // the last apple is the boss opener: keep it through route fights unless HP<=8 (and the
+        // moment is safe); C3-2 low_hp_speed/alley made route mobs chip harder, and burning the
+        // last apple in combat_b left the boss room at 0 apples -> ravager died but husks won.
         eatGolden();
       }
     }

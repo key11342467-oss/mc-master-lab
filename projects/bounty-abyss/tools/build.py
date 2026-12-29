@@ -7067,7 +7067,7 @@ class Builder:
         p.fn(
             "beh/leap",
             *inc_tags("beh_leap", 3),
-            "execute at @s facing entity @a[tag=ab_owner,limit=1] run tp @s ^ ^ ^3",
+            "execute at @s facing entity @a[tag=ab_owner,limit=1] eyes run tp @s ^ ^ ^3",
             "execute at @s as @a[tag=ab_owner,distance=..2.5] run damage @s 3 minecraft:generic",
             "execute at @s run particle minecraft:cloud ~ ~ ~ 0.3 0.1 0.3 0.02 8 normal",
             "playsound minecraft:entity.fox.leap master @a ~ ~ ~ 0.7 1.0",
@@ -7157,7 +7157,7 @@ class Builder:
         )
         for step in range(1, 11):
             lines = [
-                "execute as @e[tag=ab_enemy,tag=beh_charging] at @s facing entity @a[tag=ab_owner,limit=1] "
+                "execute as @e[tag=ab_enemy,tag=beh_charging] at @s facing entity @a[tag=ab_owner,limit=1] eyes "
                 "run tp @s ^ ^ ^0.6",
             ]
             if step == 10:
@@ -7188,7 +7188,7 @@ class Builder:
             "beh/arrow_tick",
             "execute at @s if entity @a[tag=ab_owner,distance=..1.2] as @a[tag=ab_owner,distance=..1.2] run damage @s 3 minecraft:generic",
             "execute at @s if entity @a[tag=ab_owner,distance=..1.2] run kill @s",
-            "execute at @s if entity @a[tag=ab_owner,distance=1.3..] facing entity @a[tag=ab_owner,limit=1] "
+            "execute at @s if entity @a[tag=ab_owner,distance=1.3..] facing entity @a[tag=ab_owner,limit=1] eyes "
             "run tp @s ^ ^ ^0.5",
         )
         p.fn(
@@ -7368,7 +7368,7 @@ class Builder:
             "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_final_pressure",
             "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done",
             "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run attribute @s "
-            "minecraft:generic.attack_damage modifier add 00000000-0000-0000-0000-0000000000c8 beh_pressure 2 addition",
+            "minecraft:generic.attack_damage modifier add 00000000-0000-0000-0000-0000000000c8 beh_pressure 2 add",
             "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:speed 6 0 true",
         )
 
@@ -7418,13 +7418,13 @@ class Builder:
         p.fn(
             "beh/pounce",
             "tag @s add beh_pouncing",
-            "execute at @s facing entity @a[tag=ab_owner,limit=1] run tp @s ^ ^ ^3",
+            "execute at @s facing entity @a[tag=ab_owner,limit=1] eyes run tp @s ^ ^ ^3",
             "execute at @s as @a[tag=ab_owner,distance=..2.5] run damage @s 3 minecraft:generic",
             "schedule function abyss:beh/pounce2 10t",
         )
         p.fn(
             "beh/pounce2",
-            "execute as @e[tag=ab_enemy,tag=beh_pouncing] at @s facing entity @a[tag=ab_owner,limit=1] "
+            "execute as @e[tag=ab_enemy,tag=beh_pouncing] at @s facing entity @a[tag=ab_owner,limit=1] eyes "
             "run tp @s ^ ^ ^3",
             "execute as @e[tag=ab_enemy,tag=beh_pouncing] at @s as @a[tag=ab_owner,distance=..2.5] run damage @s 3 minecraft:generic",
             "tag @e[tag=ab_enemy,tag=beh_pouncing] remove beh_pouncing",

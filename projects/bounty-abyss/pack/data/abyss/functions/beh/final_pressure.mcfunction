@@ -8,5 +8,5 @@ scoreboard players set #t2 ab_tmp 100
 scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp
 execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_final_pressure
 execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done
-execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run attribute @s minecraft:generic.attack_damage modifier add 00000000-0000-0000-0000-0000000000c8 beh_pressure 2 addition
+execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run attribute @s minecraft:generic.attack_damage modifier add 00000000-0000-0000-0000-0000000000c8 beh_pressure 2 add
 execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:speed 6 0 true
