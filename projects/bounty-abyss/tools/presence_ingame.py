@@ -360,6 +360,8 @@ def _reward_lines(ctx: dict) -> list[str]:
         "scoreboard players set #run ab_pres_beat 0",
         f"execute in minecraft:overworld run kill @e[tag={TAG}]",
         f"function {ns}:relic/grant_random",
+        # C3-2 契约·丰饶（2）：存在安抚的遗物回报 +1 件（保留 #ok 语义）
+        f"execute if score #run ab_contract matches 2 run function {ns}:relic/grant_extra",
         "execute if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10",
         "execute if score #ok ab_tmp matches 0 run tellraw @s "
         + _J([_text("[存在] ", "gold", bold=True), _text("遗物已集齐，改为获得 10 金币。", "yellow")]),

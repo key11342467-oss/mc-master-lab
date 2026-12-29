@@ -62,11 +62,8 @@ scoreboard players operation #run ab_maxhp += #t1 ab_tmp
 execute if score #run ab_syn1 matches 1 run scoreboard players add #run ab_maxhp 4
 execute if score #run ab_syn3 matches 1 run scoreboard players add #run ab_maxhp 4
 execute if score #run ab_relic5 matches 1 run scoreboard players add #run ab_maxhp 4
-scoreboard players set #t2 ab_tmp 0
-scoreboard players operation #t2 ab_tmp = #run ab_maxhp
-scoreboard players remove #t2 ab_tmp 20
-scoreboard players set #t3 ab_tmp 4
-scoreboard players operation #t2 ab_tmp /= #t3 ab_tmp
+execute if score #run ab_contract matches 7 run scoreboard players remove #run ab_maxhp 6
+scoreboard players set #t2 ab_tmp 7
 execute if score #t2 ab_tmp matches 1 run effect give @s minecraft:health_boost infinite 0 true
 execute if score #t2 ab_tmp matches 2 run effect give @s minecraft:health_boost infinite 1 true
 execute if score #t2 ab_tmp matches 3 run effect give @s minecraft:health_boost infinite 2 true

@@ -1,7 +1,8 @@
 execute if score @s ab_start matches 1.. run function abyss:lobby/start_request
 execute if score @s ab_help matches 1.. run function abyss:lobby/help
 execute if score @s ab_abandon matches 1.. run function abyss:lobby/abandon_request
-execute if score @s ab_pick1 matches 1.. run function abyss:run/pick1
+execute if score @s ab_pick1 matches 4 run function abyss:run/take_offer4_request
+execute if score @s ab_pick1 matches 1..3 run function abyss:run/pick1
 execute if score @s ab_pick2 matches 1.. run function abyss:run/pick2
 execute if score @s ab_pick3 matches 1.. run function abyss:run/pick3
 execute if score @s ab_buy matches 1.. run function abyss:run/buy_heal

@@ -87,12 +87,12 @@ def main() -> int:
     check(len(GAME["classes"]) == 2 and sorted(classes) == [1, 2], "2 classes: blade 1 + ranger 2")
     check(len(GAME["skills"]) == 5 and sorted(skills) == [1, 2, 3, 4, 5],
           "5 skills: shockwave + 4 ranger actives")
-    check(len(mod.objective_specs(GAME)) == 192,
-          f"objective count 192 (133 baseline + 26 C4 + 12 ab_relic9..20 + ab_contract + 16 ab_lv29..44 + ab_evnext + ab_lv15_act + ab_beat/ab_p3add; got {len(mod.objective_specs(GAME))})")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1125
-          and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 159
-          and len(FILES) == 1336,
-          "pack size 1125 functions / 159 predicates / 1336 files")
+    check(len(mod.objective_specs(GAME)) == 195,
+          f"objective count 195 (192 + C3-2 ab_contract_act/ab_ehp/ab_ehp_prev; got {len(mod.objective_specs(GAME))})")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1276
+          and len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 172
+          and len(FILES) == 1500,
+          "pack size 1276 functions / 172 predicates / 1500 files")
 
     # ---------------- 2. 卡 29..44 ----------------
     new_cards = [cards[i] for i in range(29, 45)]
@@ -370,13 +370,14 @@ def main() -> int:
     check(all(fn(f"event/fx/{eid}/1") != "" for eid in (13, 17))
           and "deferred to C3-3" in fn("event/fx/13/1"),
           "deferred: arrows effects emit data-validated placeholder only (C3-3 runtime)")
-    # 动态项保持未实装
-    check(not any(k.startswith("data/abyss/functions/contract/") for k in FILES),
-          "deferred: no contract/* hooks in C3-1 (C3-2)")
+    # 动态项：C3-2 已实装 contract/affix/behaviors；游侠技能仍留给 C3-3
+    check("data/abyss/functions/contract/apply.mcfunction" in FILES
+          and all(f"data/abyss/functions/contract/apply/{cid}.mcfunction" in FILES for cid in range(1, 11)),
+          "C3-2: contract/apply + apply/1..10 present")
     check("data/abyss/functions/skill/use/2.mcfunction" not in FILES
-          and "data/abyss/functions/affix/split.mcfunction" not in FILES
-          and "data/abyss/functions/affix/thorns.mcfunction" not in FILES,
-          "deferred: no ranger skill functions / affix split,thorns functions (C3-3/C3-2)")
+          and "data/abyss/functions/affix/split.mcfunction" in FILES
+          and "data/abyss/functions/affix/thorns.mcfunction" in FILES,
+          "C3-2: affix split,thorns present; ranger skill functions still deferred to C3-3")
     check("ab_skill" not in mod.TRIGGERS and len(mod.TRIGGERS) == 22,
           "deferred: ab_skill trigger not registered yet (C3-3); TRIGGERS stays 22 (C4 4 registered)")
     check("ab_shot" not in mod.PLAYER_CRITERIA and "ab_bolt" not in mod.PLAYER_CRITERIA,

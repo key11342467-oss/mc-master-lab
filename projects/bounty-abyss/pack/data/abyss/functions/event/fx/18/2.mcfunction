@@ -1,3 +1,6 @@
-scoreboard players add @s ab_gold 4
+execute if score #run ab_contract matches 1 run scoreboard players add @s ab_gold 5
+execute unless score #run ab_contract matches 1 run scoreboard players add @s ab_gold 4
 playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.6 1.0
-scoreboard players add #run ab_run_marks 2
+scoreboard players set #marks ab_tmp 2
+scoreboard players set #bonus ab_tmp 0
+function abyss:marks_award

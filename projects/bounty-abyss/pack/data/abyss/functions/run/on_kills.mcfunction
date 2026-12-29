@@ -10,3 +10,5 @@ execute if score #run ab_relic10 matches 1 run function abyss:relic/kill_gold_10
 execute if score #run ab_relic17 matches 1 run function abyss:relic/kill_gold_17
 execute if score #run ab_relic10 matches 1 run function abyss:relic/kill_arrows_10
 execute if score #run ab_relic17 matches 1 run function abyss:relic/kill_arrows_17
+execute if score #run ab_contract matches 10 run scoreboard players operation @s ab_gold += #delta ab_tmp
+execute if score #run ab_contract matches 10 run scoreboard players operation #run ab_gold_total += #delta ab_tmp

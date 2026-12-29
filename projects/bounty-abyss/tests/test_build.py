@@ -281,9 +281,10 @@ def main() -> int:
                           "event/r/1/1.json", "event/r/2/13.json", "event/r/3/14.json", "event/2/1.json"):
         check(f"data/abyss/predicates/{required_pred}" in files, f"generated predicate {required_pred}")
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
-    check("minecraft:phantom" in variant2 and "minecraft:ravager" in variant2, "act 3 stage 2 variant 2 is wired")
-    check(len(funcs) == 1125 and len(preds) == 159 and len(files) == 1336,
-          f"pack size: 1125 funcs / 159 preds / 1336 files (956+140 C3-1+6 HUD+23 P3; got {len(funcs)}/{len(preds)}/{len(files)})")
+    check("minecraft:phantom" in variant2 and "spawn/elite/rav_elite3b" in variant2,
+          "act 3 stage 2 variant 2 is wired (phantom summon + rav_elite3b elite spawner)")
+    check(len(funcs) == 1276 and len(preds) == 172 and len(files) == 1500,
+          f"pack size: 1276 funcs / 172 preds / 1500 files (+C3-2 contracts/affixes/33 behaviors; got {len(funcs)}/{len(preds)}/{len(files)})")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))
@@ -330,8 +331,11 @@ def main() -> int:
     check("ab_bought1" in shop_show and "ab_bought2" in shop_show and "ab_bought3" in shop_show
           and "ab_leave" in shop_show, "shop/show renders three offers and the leave button")
     shop_buy1 = files["data/abyss/functions/shop/buy1.mcfunction"]
-    check("shop/buy1_do" in shop_buy1 and "ab_gold matches 18.." in shop_buy1,
-          "shop/buy1 charges 18 gold and guards insufficient funds")
+    shop_buy1_body = files.get("data/abyss/functions/shop/buy1_body.mcfunction", "")
+    check("shop/buy1_body" in shop_buy1 and "ab_contract matches 3" in shop_buy1
+          and "shop/buy1_do" in shop_buy1_body and "scoreboard players set #cost ab_tmp 18" in shop_buy1_body
+          and "scoreboard players set #cost ab_tmp 27" in shop_buy1_body,
+          "shop/buy1 guards poverty (3) and uses #cost 18 / contract-6 27")
     relic_grant = files["data/abyss/functions/relic/grant_random.mcfunction"]
     check("ab_relic1" in relic_grant and "ab_relic20" in relic_grant and "relic/obtain/1" in relic_grant
           and "relic/obtain/20" in relic_grant,
@@ -694,10 +698,11 @@ def main() -> int:
           "event chain: next=14/16/18 written by the head options")
     check("ab_evnext" not in fn("event/opt/13/2") and "ab_evnext" not in fn("event/opt/13/3"),
           "event chain: options without next do not touch ab_evnext")
-    check("ab_gold 2" in fn("event/fx/13/1") and "ab_run_marks 1" in fn("event/fx/13/3")
+    check("ab_gold 2" in fn("event/fx/13/1") and "marks_award" in fn("event/fx/13/3")
+          and "#marks ab_tmp 1" in fn("event/fx/13/3")
           and "relic/grant_random" in fn("event/fx/14/1") and "damage @s 3 minecraft:magic" in fn("event/fx/14/1")
           and "instant_health 1 0" in fn("event/fx/17/2") and "instant_health 1 1" in fn("event/fx/18/3"),
-          "C3 events: gold/marks/hp/relic fx lines follow the existing event fx pattern")
+          "C3 events: gold/marks(marks_award)/hp/relic fx lines follow the existing event fx pattern")
     check(all("# arrows: deferred to C3-3" in fn(f"event/fx/{eid}/1") for eid in (13, 17)),
           "C3 events: arrows effects are validated + marked deferred to C3-3")
     show13 = fn("event/show/13")
@@ -724,8 +729,10 @@ def main() -> int:
           and contracts[6]["effects"].get("skill_cooldown_delta") == -15
           and contracts[9]["effects"].get("kill_gold_add") == 1,
           "contract effect numbers follow C3 §4.2 table")
-    check(not any(k.startswith("contract/") for k in files),
-          "contract hooks stay unimplemented in C3-1 (no contract/* functions; deferred to C3-2)")
+    check(fn("contract/apply") and all(fn(f"contract/apply/{cid}") for cid in range(1, 11)),
+          "C3-2 contract/apply dispatches 1..10 (0 = no-op)")
+    check(fn("affix/split") and fn("affix/thorns") and fn("marks_award") and fn("beh/tick"),
+          "C3-2 affix/split, affix/thorns, marks_award and beh/tick exist")
 
     # ---- V3 map simulation: 10,000 runs, no dead ends, full reachability, deterministic ----
     sim_spec = importlib.util.spec_from_file_location("abyss_map_sim", PROJECT / "tools" / "map_sim.py")

@@ -43,7 +43,7 @@ EXPECTED_FUNCTIONS = sorted(
     + [f"presence/prompt/{a}" for a in (1, 2, 3)]
 )
 STATE_OBJECTIVES = ["ab_presence", "ab_pres_pose", "ab_pres_beat", "ab_pres_done"]
-ALLOWED_OBJECTIVES = set(STATE_OBJECTIVES) | {"ab_soothe", "ab_act", "ab_tmp", "ab_gold"}
+ALLOWED_OBJECTIVES = set(STATE_OBJECTIVES) | {"ab_soothe", "ab_act", "ab_tmp", "ab_gold", "ab_contract"}
 
 
 def check(cond: bool, label: str) -> None:
@@ -220,8 +220,8 @@ def main() -> int:
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(presence_files == expected_files,
           f"abyss:presence/* = 21 functions exactly (got {len(presence_files)})")
-    check(len(fn_files) == 1125, f"pack has 1125 abyss functions (956 + 140 C3-1 + 6 HUD + 23 P3; got {len(fn_files)})")
-    check(len(files) == 1336, f"pack has 1336 files (1083 + 224 C3-1 + 6 HUD + 23 P3; got {len(files)})")
+    check(len(fn_files) == 1276, f"pack has 1276 abyss functions (956 + 140 C3-1 + 6 HUD + 23 P3; got {len(fn_files)})")
+    check(len(files) == 1500, f"pack has 1500 files (1083 + 224 C3-1 + 6 HUD + 23 P3; got {len(files)})")
 
     # --- cleanup / spawn
     cleanup = fl("presence/cleanup")
@@ -626,13 +626,13 @@ def main() -> int:
     report = lint_corpus.lint_corpus()
     counts = report["counts"]
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
-    check(counts["texts"] == 1256 and counts["narrative"] == 873 and counts["ui"] == 296
+    check(counts["texts"] == 1322 and counts["narrative"] == 906 and counts["ui"] == 329
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1256 narrative=873 ui=296 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1322 narrative=906 ui=329 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 1125, f"lint_corpus pack_files = 1125 (956 + 140 C3-1 + 6 HUD + 23 P3; got {counts['pack_files']})")
-    check(counts["pack_components"] == 1605, f"lint_corpus pack_components = 1605 (got {counts['pack_components']})")
+    check(counts["pack_files"] == 1276, f"lint_corpus pack_files = 1276 (956 + 140 C3-1 + 6 HUD + 23 P3; got {counts['pack_files']})")
+    check(counts["pack_components"] == 2005, f"lint_corpus pack_components = 2005 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
     print()

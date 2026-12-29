@@ -1,5 +1,8 @@
 scoreboard players add #run ab_beat 1
 execute if score #run ab_beat matches 600.. run scoreboard players set #run ab_beat 0
+function abyss:beh/tick
+function abyss:affix/split
+function abyss:affix/thorns
 scoreboard players set #alive ab_tmp 0
 execute in minecraft:overworld as @e[tag=ab_enemy] run scoreboard players add #alive ab_tmp 1
 scoreboard players operation #delta ab_tmp = #run ab_alive_prev
@@ -10,6 +13,7 @@ execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase
 execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 2 run function abyss:boss/p3/tick
 execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check
 execute if score #run ab_lv43 matches 1.. if score #run ab_lv15_act matches 0 run function abyss:run/keep_oath_check
+execute if score #run ab_contract matches 5 if score #run ab_contract_act matches 0 run function abyss:contract/revive_check
 # last stand (card 18): refresh regeneration while at or below half health
 scoreboard players set #h ab_tmp 0
 execute store result score #h ab_tmp run data get entity @s Health 1

@@ -124,7 +124,11 @@ C4_DAILY_GLOBAL_OBJECTIVES = ["ab_day", "ab_daily_pending"]
 # C3-1 同轮并行未合入：#run ab_contract 是 C3 的 run 状态（PR-0 §4.2），HUD 契约行要读；
 # 本块先按冻结名注册并随 reset_scores 清零（C3-1 合入后归 C3，勿重复添加）。
 C3_INTERFACE_RUN_OBJECTIVES = ["ab_contract"]
-STATE_OBJECTIVES = STATE_OBJECTIVES + C4_RUN_OBJECTIVES + C3_INTERFACE_RUN_OBJECTIVES
+# C3-2：复苏每幕一次防重（run 状态）；荆棘每实体血量比较（实体分数 objective）
+C3_2_RUN_OBJECTIVES = ["ab_contract_act"]
+C3_2_ENTITY_OBJECTIVES = ["ab_ehp", "ab_ehp_prev"]
+STATE_OBJECTIVES = (STATE_OBJECTIVES + C4_RUN_OBJECTIVES + C3_INTERFACE_RUN_OBJECTIVES
+                    + C3_2_RUN_OBJECTIVES)
 # C4 触发层：4 个 trigger（18→22；C3 的 ab_skill 由 C3-3 再加到 23）。
 # 只注册 / 清零 / enable；dispatch 分支由 W1/W2/W3 各自在 player/triggers 补。
 C4_TRIGGERS = ["ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick"]
@@ -397,6 +401,9 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
     # C4 W4：13 个玩家持久字段 + 2 个 #daily 全局 objective 注册为 dummy（不入 STATE_OBJECTIVES）
     for obj in C4_PERSISTENT_OBJECTIVES + C4_DAILY_GLOBAL_OBJECTIVES:
         add(obj, "dummy")
+    # C3-2：荆棘每实体血量比较（dummy，不随 reset_scores 清零，按实体自然销毁）
+    for obj in C3_2_ENTITY_OBJECTIVES:
+        add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
     for trig in TRIGGERS:
@@ -538,8 +545,25 @@ def validate_config(game: dict) -> None:
             _require(isinstance(affix.get(num_key, 0), (int, float)), f"affix {aid} bad {num_key}")
         for eff in affix.get("effects", []):
             _require(eff["id"] in EFFECT_IDS, f"affix {aid} bad effect {eff.get('id')}")
+    behaviors = game.get("behaviors", [])
+    behavior_keys = [b.get("key") for b in behaviors]
+    if behaviors:
+        _require(len(behaviors) == 33, f"C3 behaviors count must be 33 (got {len(behaviors)})")
+        _require(len(behavior_keys) == len(set(behavior_keys)),
+                 "behavior keys must be unique")
+        for bh in behaviors:
+            for bkey in ("id", "key", "name", "tag", "beat", "desc"):
+                _require(bkey in bh, f"behavior {bh.get('id')} missing {bkey}")
+            _require(re.fullmatch(r"[a-z0-9_]+", bh["key"]) is not None,
+                     f"bad behavior key {bh['key']!r}")
+            _require(bh["tag"] == "beh_" + bh["key"],
+                     f"behavior {bh['id']} tag must be beh_<key>")
+            _require(isinstance(bh["beat"], int) and 0 <= bh["beat"] < 600,
+                     f"behavior {bh['id']} beat out of range 0..599")
     for key, enemy in game["bestiary"].items():
         _require(enemy["mob"] in MOB_IDS, f"bestiary {key} unknown mob {enemy.get('mob')}")
+        for bkey in enemy.get("behaviors", []):
+            _require(bkey in behavior_keys, f"bestiary {key} references unknown behavior {bkey}")
         for field in ("name", "hp", "atk", "speed"):
             _require(field in enemy, f"bestiary {key} missing {field}")
         _require(enemy["hp"] > 0 and enemy["atk"] >= 0 and enemy["speed"] > 0, f"bestiary {key} bad stats")
@@ -1123,6 +1147,9 @@ class Builder:
         self.synergy_by_id = {s["id"]: s for s in self.synergies}
         self.synergy_index = {s["id"]: i for i, s in enumerate(self.synergies, start=1)}
         self.affixes = game.get("affixes", {})
+        self.behaviors = game.get("behaviors", [])
+        self.behavior_by_key = {b["key"]: b for b in self.behaviors}
+        self._elite_spawn_built: set[str] = set()
         self.relics = sorted(game.get("relics", []), key=lambda r: r["id"])
         self.relic_by_id = {r["id"]: r for r in self.relics}
         self.routes = game.get("routes", {"slots": 3, "attempts": 8, "nodes": []})
@@ -1206,6 +1233,7 @@ class Builder:
         out["armor"] = round(armor, 3)
         out["kbr"] = round(min(1.0, kbr), 3)
         out["name"] = "·".join(prefixes + [e["name"]])
+        out["affix_ids"] = affix_ids
         return out
 
     # ----- common helpers
@@ -1228,14 +1256,27 @@ class Builder:
                 f"{crowd(point[0])} {crowd(point[1])} {crowd(point[2])} {self.enemy_nbt(enemy, boss=boss, extra_tags=extra_tags)}")
 
     def enemy_nbt(self, e: dict, boss: bool = False, extra_tags: list[str] | None = None) -> str:
+        affix_ids = list(e.get("affixes") or [])
         e = self.resolved_enemy(e)
         tags = ["ab_enemy"]
         if e.get("elite"):
             tags.append("ab_elite")
         if boss:
             tags.append("ab_boss")
+        kind = e.get("_key")
+        if kind:
+            tags.append(f"ab_kind_{kind}")
+        # C3 §5：词缀实体 tag（分裂/荆棘驱动 affix/* 函数）
+        for aid in affix_ids:
+            tags.append(f"aff_{aid}")
+        # C3 §6：bestiary 行为统一用 beh_<key> 实体 tag 驱动扫描
+        for bkey in e.get("behaviors", []):
+            tags.append(f"beh_{bkey}")
         if extra_tags:
             tags.extend(extra_tags)
+        # 去重并保持顺序
+        seen_tags: set[str] = set()
+        tags = [t for t in tags if not (t in seen_tags or seen_tags.add(t))]
         name_color = e.get("color") or ("red" if boss else ("gold" if e.get("elite") else "white"))
         name_json = J({"text": e["name"], "color": name_color, "italic": False})
         hp = e["hp"]
@@ -1286,25 +1327,152 @@ class Builder:
             "speed": boss["speed"], "armor": boss.get("armor", 0), "kbr": boss.get("kbr", 0),
             "hand": boss.get("hand"), "offhand": boss.get("offhand"),
             "effects": boss.get("effects", []), "elite": False, "size": boss.get("size"),
-            "color": boss.get("name_color", "red"),
+            "color": boss.get("name_color", "red"), "_key": f"boss_{boss['id']}",
         }
+
+    def enemy_variant(self, e: dict, hp_mult: float = 1.0, speed_mult: float = 1.0,
+                      affix_ids: list[str] | None = None) -> dict:
+        """Pure enemy copy with contract/affix stat multipliers applied before resolved_enemy."""
+        out = dict(e)
+        out["hp"] = round(float(e["hp"]) * hp_mult, 4)
+        out["speed"] = round(float(e["speed"]) * speed_mult, 5)
+        if affix_ids is not None:
+            out["affixes"] = list(affix_ids)
+        return out
+
+    def _contract_summon_line(self, enemy: dict, point: list[float] | None,
+                              cond: str, boss: bool = False) -> str:
+        if point is None:
+            coord = "~ ~ ~"
+        else:
+            coord = f"{crowd(point[0])} {crowd(point[1])} {crowd(point[2])}"
+        nbt = self.enemy_nbt(enemy, boss=boss)
+        prefix = f"execute in minecraft:overworld {cond} run " if cond else "execute in minecraft:overworld run "
+        return f"{prefix}summon minecraft:{enemy['mob']} {coord} {nbt}"
+
+    def elite_spawn_fn(self, key: str) -> str:
+        """Generate spawn/elite/<key>: random 1 affix (contract 4: 2 distinct) + contract 1/2 stats.
+
+        Called with `execute in minecraft:overworld positioned <x> <y> <z> run function ...`.
+        """
+        p = self.pack
+        if key in self._elite_spawn_built:
+            return f"spawn/elite/{key}"
+        self._elite_spawn_built.add(key)
+        base = self.game["bestiary"][key]
+        base = dict(base)
+        base["_key"] = key
+        affix_ids = list(self.affixes.keys())
+        n = len(affix_ids)
+        lines: list[str] = []
+        # 随机第一词缀（均匀 1/n）
+        lines += ["scoreboard players set #aff1 ab_tmp 0", "scoreboard players set #aff2 ab_tmp 0",
+                  "scoreboard players set #affd ab_tmp 0"]
+        for idx, chance in conditional_chances([1.0] * n):
+            if chance is None:
+                lines.append(f"execute if score #aff1 ab_tmp matches 0 run scoreboard players set #aff1 ab_tmp {idx}")
+            else:
+                pred = f"affix/roll/a{idx}"
+                self.pred_file(pred, chance)
+                lines.append(f"execute if score #aff1 ab_tmp matches 0 if predicate abyss:{pred} "
+                             f"run scoreboard players set #aff1 ab_tmp {idx}")
+        # 契约·猎杀（4）：第二词缀；否则 #aff2 保持 0
+        lines.append("execute if score #run ab_contract matches 4 run function abyss:affix/roll_second")
+        roll_second = ["scoreboard players set #affd ab_tmp 0"]
+        for idx, chance in conditional_chances([1.0] * (n - 1)):
+            if chance is None:
+                roll_second.append(f"execute if score #affd ab_tmp matches 0 run scoreboard players set #affd ab_tmp {idx}")
+            else:
+                pred = f"affix/roll/d{idx}"
+                self.pred_file(pred, chance)
+                roll_second.append(f"execute if score #affd ab_tmp matches 0 if predicate abyss:{pred} "
+                                   f"run scoreboard players set #affd ab_tmp {idx}")
+        roll_second += [
+            "scoreboard players operation #aff2 ab_tmp = #aff1 ab_tmp",
+            "scoreboard players operation #aff2 ab_tmp += #affd ab_tmp",
+            f"execute if score #aff2 ab_tmp matches {n + 1}.. run scoreboard players remove #aff2 ab_tmp {n}",
+        ]
+        p.fn("affix/roll_second", *roll_second)
+
+        def nbt_for(aids: list[str], hp_mult: float = 1.0, speed_mult: float = 1.0) -> str:
+            var = self.enemy_variant(base, hp_mult=hp_mult, speed_mult=speed_mult, affix_ids=aids)
+            return self.enemy_nbt(var)
+
+        # 默认 / 契约 1（移速×1.3）/ 契约 2（生命×1.25）：各 1 条词缀
+        for a1 in range(1, n + 1):
+            aid = affix_ids[a1 - 1]
+            lines.append(
+                f"execute unless score #run ab_contract matches 1 unless score #run ab_contract matches 2 "
+                f"unless score #run ab_contract matches 4 if score #aff1 ab_tmp matches {a1} "
+                f"run summon minecraft:{base['mob']} ~ ~ ~ {nbt_for([aid])}")
+            lines.append(
+                f"execute if score #run ab_contract matches 1 if score #aff1 ab_tmp matches {a1} "
+                f"run summon minecraft:{base['mob']} ~ ~ ~ {nbt_for([aid], speed_mult=1.3)}")
+            lines.append(
+                f"execute if score #run ab_contract matches 2 if score #aff1 ab_tmp matches {a1} "
+                f"run summon minecraft:{base['mob']} ~ ~ ~ {nbt_for([aid], hp_mult=1.25)}")
+        # 契约·猎杀（4）：两条不重复词缀
+        for a1 in range(1, n + 1):
+            for a2 in range(1, n + 1):
+                if a1 == a2:
+                    continue
+                aids = [affix_ids[a1 - 1], affix_ids[a2 - 1]]
+                lines.append(
+                    f"execute if score #run ab_contract matches 4 if score #aff1 ab_tmp matches {a1} "
+                    f"if score #aff2 ab_tmp matches {a2} run summon minecraft:{base['mob']} ~ ~ ~ {nbt_for(aids)}")
+        p.fn(f"spawn/elite/{key}", *lines)
+        return f"spawn/elite/{key}"
 
     def spawn_group_lines(self, group: dict, start_point_index: int = 0,
                           room: str | None = None) -> tuple[list[str], int]:
         """Spawn one wave group (bestiary refs + count). Returns lines and next point index.
 
         With ``room`` set the spawn points are the room-local ``world.spawn_points``.
+        契约钩子：1 薄暮移速×1.3；2 丰饶生命×1.25；4 猎杀精英词缀+1；8 增援每波每敌种 count+1。
         """
-        enemy = self.game["bestiary"][group["enemy"]]
-        lines = []
-        count = int(group.get("count", 1))
+        key = group["enemy"]
+        enemy = dict(self.game["bestiary"][key])
+        enemy["_key"] = key
+        lines: list[str] = []
+        base_count = int(group.get("count", 1))
+        # 契约·增援（8）：多 1 只（即使未选契约 8 也预留一个点位，保证同组点位分配稳定）
+        total = base_count + 1
         points = self.arena["spawn_points"] if room is None else self.world["spawn_points"]
         idx = start_point_index
-        for _ in range(count):
+        is_elite = bool(enemy.get("elite"))
+        elite_fn = self.elite_spawn_fn(key) if is_elite else ""
+        for i in range(total):
             point = points[idx % len(points)]
             if room is not None:
                 point = self.room_point(room, point)
-            lines.append(self.summon_line(enemy, point))
+            if is_elite:
+                cond8 = "if score #run ab_contract matches 8"
+                pos = f"{crowd(point[0])} {crowd(point[1])} {crowd(point[2])}"
+                if i < base_count:
+                    lines.append(f"execute in minecraft:overworld positioned {pos} "
+                                 f"unless score #run ab_contract matches 8 run function abyss:{elite_fn}")
+                    lines.append(f"execute in minecraft:overworld positioned {pos} "
+                                 f"{cond8} run function abyss:{elite_fn}")
+                else:
+                    lines.append(f"execute in minecraft:overworld positioned {pos} "
+                                 f"{cond8} run function abyss:{elite_fn}")
+            else:
+                base_line = self._contract_summon_line(
+                    enemy, point,
+                    "unless score #run ab_contract matches 1 unless score #run ab_contract matches 2 "
+                    "unless score #run ab_contract matches 8")
+                speed_line = self._contract_summon_line(
+                    self.enemy_variant(enemy, speed_mult=1.3), point,
+                    "if score #run ab_contract matches 1")
+                hp_line = self._contract_summon_line(
+                    self.enemy_variant(enemy, hp_mult=1.25), point,
+                    "if score #run ab_contract matches 2")
+                c8_line = self._contract_summon_line(
+                    enemy, point, "if score #run ab_contract matches 8")
+                if i < base_count:
+                    lines += [base_line, speed_line, hp_line, c8_line]
+                else:
+                    lines.append(c8_line)
             idx += 1
         return lines, idx
 
@@ -1510,17 +1678,16 @@ class Builder:
             lines.append(f"execute {cond} run scoreboard players add #run ab_maxhp {int(val)}")
         for _, cond, val in self.relics_with("max_hp"):
             lines.append(f"execute {cond} run scoreboard players add #run ab_maxhp {int(val)}")
+        # C3-2 契约·轻装（7）：最大生命 -6（与卡/遗物 max_hp 加法叠加，ab_maxhp 与属性同步）
+        lines.append("execute if score #run ab_contract matches 7 run scoreboard players remove #run ab_maxhp 6")
         max_bonus = 4 * (self.card_by_id[2]["max_level"] if 2 in self.card_by_id else 0)
         max_bonus += sum(int(v) for _, _, v in self.active_synergy_flags("max_hp"))
         max_bonus += sum(int(v) for _, _, v in self.relics_with("max_hp"))
         max_units = max(0, max_bonus // 4)
         if max_units > 0:
+            # health_boost 只按正向加成计算（轻装 -6 不改变加成单位数；基础最大生命由 contract/apply/7 设为 14）
             lines += [
-                "scoreboard players set #t2 ab_tmp 0",
-                "scoreboard players operation #t2 ab_tmp = #run ab_maxhp",
-                "scoreboard players remove #t2 ab_tmp 20",
-                "scoreboard players set #t3 ab_tmp 4",
-                "scoreboard players operation #t2 ab_tmp /= #t3 ab_tmp",
+                "scoreboard players set #t2 ab_tmp " + str(max_units),
             ]
             for amp in range(max_units):
                 lines.append(
@@ -1662,6 +1829,9 @@ class Builder:
               for r in self.relics if "kill_gold" in r.get("effects", {})],
             *[f"execute if score #run ab_relic{r['id']} matches 1 run function abyss:relic/kill_arrows_{r['id']}"
               for r in self.relics if "kill_arrows" in r.get("effects", {})],
+            # C3-2 契约·贪利（10）：每击杀 +1 金（含同 tick 多杀与分裂子体；#delta = 本 tick 击杀数）
+            "execute if score #run ab_contract matches 10 run scoreboard players operation @s ab_gold += #delta ab_tmp",
+            "execute if score #run ab_contract matches 10 run scoreboard players operation #run ab_gold_total += #delta ab_tmp",
         )
         p.fn(
             "run/blood_tick",
@@ -1738,6 +1908,89 @@ class Builder:
             "execute if score #h ab_tmp matches 1.. run function abyss:finish/defeat",
         )
 
+    # ----- C3-2 contracts / shared mark & relic helpers
+
+    def build_contracts(self) -> None:
+        p = self.pack
+        # 契约·apply：0 = 无操作；1..10 分派（钩子读取 #run ab_contract matches <id>）
+        dispatch = ["# C3-2 contract/apply：按本局契约 id 应用一次性效果（0 = 无操作）"]
+        for cid in range(1, 11):
+            dispatch.append(f"execute if score #run ab_contract matches {cid} run function abyss:contract/apply/{cid}")
+        p.fn("contract/apply", *dispatch)
+        notes = {
+            1: "# 薄暮：钩子读取 #run ab_contract=1（敌移速×1.3 / 波清路线事件金币×1.4 向下取整）",
+            2: "# 丰饶：钩子读取 #run ab_contract=2（敌最大生命×1.25 / 精英安抚事件遗物回报+1，商店不加）",
+            3: "# 贫困：钩子读取 #run ab_contract=3（商店拒付 / 选牌第 4 槽 draft/roll_slot4）",
+            4: "# 猎杀：钩子读取 #run ab_contract=4（精英 2 条不重复词缀 / marks_award ×1.5 上取整）",
+            5: "# 复苏：每幕一次低血回复 8（ab_contract_act 防重）/ Boss 生命×1.3",
+            6: "# 重赏：钩子读取 #run ab_contract=6（波清路线金币×1.5 / 商店价 27·18·15）",
+            7: "# 轻装：最大生命 -6（属性/ab_maxhp 同步）/ 主动技能冷却 -15",
+            8: "# 增援：生成器每波每敌种 count+1 / 波清金币 +4",
+            9: "# 偷闲：休整回复 8→4 / 每幕开始 +6 金（act_intro）",
+            10: "# 贪利：每击杀 +1 金（on_kills，按同 tick 击杀数）/ 每幕开始 -2 生命最低 1",
+        }
+        for cid in range(1, 11):
+            lines = [notes[cid]]
+            if cid == 5:
+                lines.append("scoreboard players set #run ab_contract_act 0")
+            if cid == 7:
+                lines += [
+                    "attribute @s minecraft:generic.max_health base set 14",
+                    "function abyss:run/effects",
+                ]
+            p.fn(f"contract/apply/{cid}", *lines)
+        # 复苏低血检测（30% 上限、每幕一次）
+        p.fn(
+            "contract/revive_check",
+            "scoreboard players set #h ab_tmp 0",
+            "execute store result score #h ab_tmp run data get entity @s Health 1",
+            "scoreboard players set #t1 ab_tmp 3",
+            "scoreboard players operation #t1 ab_tmp *= #run ab_maxhp",
+            "scoreboard players set #t2 ab_tmp 10",
+            "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run function abyss:contract/revive",
+        )
+        p.fn(
+            "contract/revive",
+            "scoreboard players set #run ab_contract_act 1",
+            "effect give @s minecraft:instant_health 1 1 true",
+            "execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.1 48 normal",
+            "playsound minecraft:item.totem.use master @s ~ ~ ~ 0.8 1.1",
+            "title @s actionbar " + J([text("契约·复苏", "gold", bold=True), text("  回复 8 生命", "yellow")]),
+        )
+        # 统一印记结算顺序：基础 → 契约倍率（猎杀 ×1.5 向上取整）→ 固定加值 → 积宝（finish/bank）→ 下限 0
+        # 契约·贪利（10）：每幕开始 -2 生命，最低 1
+        p.fn(
+            "contract/greed_act",
+            "scoreboard players set #h ab_tmp 0",
+            "execute store result score #h ab_tmp run data get entity @s Health 1",
+            "execute if score #h ab_tmp matches 3.. run damage @s 2 minecraft:magic",
+            "execute if score #h ab_tmp matches 2 run damage @s 1 minecraft:magic",
+        )
+        # 契约·丰饶（2）：遗物回报额外 +1 件（保留 #ok 语义：至少成功一件即 #ok=1）
+        p.fn(
+            "relic/grant_extra",
+            "scoreboard players set #ok1 ab_tmp 0",
+            "execute if score #ok ab_tmp matches 1 run scoreboard players set #ok1 ab_tmp 1",
+            "function abyss:relic/grant_random",
+            "execute if score #ok ab_tmp matches 1 run scoreboard players set #ok1 ab_tmp 1",
+            "scoreboard players operation #ok ab_tmp = #ok1 ab_tmp",
+        )
+        p.fn(
+            "marks_award",
+            "# 输入 #marks ab_tmp（基础）、#bonus ab_tmp（固定加值）",
+            "execute if score #run ab_contract matches 4 run scoreboard players operation #t1 ab_tmp = #marks ab_tmp",
+            "execute if score #run ab_contract matches 4 run scoreboard players set #t2 ab_tmp 3",
+            "execute if score #run ab_contract matches 4 run scoreboard players operation #t1 ab_tmp *= #t2 ab_tmp",
+            "execute if score #run ab_contract matches 4 run scoreboard players add #t1 ab_tmp 1",
+            "execute if score #run ab_contract matches 4 run scoreboard players set #t2 ab_tmp 2",
+            "execute if score #run ab_contract matches 4 run scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            "execute if score #run ab_contract matches 4 run scoreboard players operation #marks ab_tmp = #t1 ab_tmp",
+            "scoreboard players operation #marks ab_tmp += #bonus ab_tmp",
+            "execute if score #marks ab_tmp matches ..0 run scoreboard players set #marks ab_tmp 0",
+            "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
+        )
+
     # ----- tick / hud
 
     def build_tick(self) -> None:
@@ -1787,7 +2040,11 @@ class Builder:
                 trig_lines.append("execute if score @s ab_help matches 1.. run function abyss:lobby/help")
             elif t == "ab_abandon":
                 trig_lines.append("execute if score @s ab_abandon matches 1.. run function abyss:lobby/abandon_request")
-            elif t in ("ab_pick1", "ab_pick2", "ab_pick3"):
+            elif t == "ab_pick1":
+                # 契约·贫困（3）：ab_pick1 取值 4 选择第 4 张（避免新增 trigger，冻结 TRIGGERS 不变）
+                trig_lines.append("execute if score @s ab_pick1 matches 4 run function abyss:run/take_offer4_request")
+                trig_lines.append("execute if score @s ab_pick1 matches 1..3 run function abyss:run/pick1")
+            elif t in ("ab_pick2", "ab_pick3"):
                 slot = t[-1]
                 trig_lines.append(f"execute if score @s {t} matches 1.. run function abyss:run/pick{slot}")
             elif t == "ab_buy":
@@ -1850,6 +2107,10 @@ class Builder:
             # C3 shared combat beat: +1 per fighting tick, wraps to 0 at 600 (values 1..599, 0 on wrap)
             "scoreboard players add #run ab_beat 1",
             "execute if score #run ab_beat matches 600.. run scoreboard players set #run ab_beat 0",
+            # C3-2 敌人行为扫描（beh/<key>）与词缀 split/thorns
+            "function abyss:beh/tick",
+            "function abyss:affix/split",
+            "function abyss:affix/thorns",
             "scoreboard players set #alive ab_tmp 0",
             "execute in minecraft:overworld as @e[tag=ab_enemy] run scoreboard players add #alive ab_tmp 1",
             "scoreboard players operation #delta ab_tmp = #run ab_alive_prev",
@@ -1861,6 +2122,8 @@ class Builder:
             "execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check",
             # C3 守约（卡 43）：每幕一次低血抗性（ab_lv15_act）
             "execute if score #run ab_lv43 matches 1.. if score #run ab_lv15_act matches 0 run function abyss:run/keep_oath_check",
+            # C3-2 契约·复苏（5）：每幕一次低血自动回 8（ab_contract_act 防重）
+            "execute if score #run ab_contract matches 5 if score #run ab_contract_act matches 0 run function abyss:contract/revive_check",
         ]
         if 18 in self.card_by_id:
             fight += [
@@ -1992,6 +2255,10 @@ class Builder:
             "# M1-2: place the 10 world rooms, then spawn the player in the entrance hall",
             "execute in minecraft:overworld run function abyss:world/setup",
             "function abyss:run/reset_scores",
+            # C3-2 契约：reset_scores 之后复制 @s ab_contract → #run ab_contract，再应用本局契约效果
+            # （W3 的 daily/apply 将插在 copy 与 contract/apply 之间；W2 的 contract/show|pick 另归下轮）
+            "scoreboard players operation #run ab_contract = @s ab_contract",
+            "function abyss:contract/apply",
             # B9 存在型精英：清状态与实体（在 reset_scores 之后）
             "function abyss:presence/cleanup",
             # B4 动词层 reset 在 world/setup（重建触石/浮字）与 reset_scores 之后：清旗标/计数/首触文本
@@ -2054,11 +2321,14 @@ class Builder:
             "scoreboard players set #offer1 ab_tmp 0",
             "scoreboard players set #offer2 ab_tmp 0",
             "scoreboard players set #offer3 ab_tmp 0",
+            "scoreboard players set #offer4 ab_tmp 0",
             "scoreboard players set #card ab_tmp 0",
             "scoreboard players set #ok ab_tmp 0",
             "function abyss:draft/roll_slot1",
             "function abyss:draft/roll_slot2",
             "function abyss:draft/roll_slot3",
+            # 契约·贫困（3）：第 4 个候选槽
+            "execute if score #run ab_contract matches 3 run function abyss:draft/roll_slot4",
         )
 
     # ----- draft
@@ -2066,11 +2336,17 @@ class Builder:
     def build_draft(self) -> None:
         p = self.pack
         slots = 3
+        # 契约·贫困（3）：选牌 4 选 1，第 4 槽与 1..3 共用同一套抽取/去重/权重逻辑
+        draft_slots = 4
         attempts = int(self.game["draft"]["attempts"])
         fixed = list(self.game["draft"].get("start_fixed", []))
         if fixed:
-            p.fn("draft/fixed_start", *[f"scoreboard players set #offer{s} ab_tmp {cid}" for s, cid in enumerate(fixed, start=1)])
-        for s in range(1, slots + 1):
+            fixed_lines = [f"scoreboard players set #offer{s} ab_tmp {cid}" for s, cid in enumerate(fixed, start=1)]
+            fixed_lines.append("scoreboard players set #offer4 ab_tmp 0")
+            # 契约·贫困（3）：开局固定 3 选之外再抽第 4 张
+            fixed_lines.append("execute if score #run ab_contract matches 3 run function abyss:draft/roll_slot4")
+            p.fn("draft/fixed_start", *fixed_lines)
+        for s in range(1, draft_slots + 1):
             lines = [f"scoreboard players set #offer{s} ab_tmp 0"]
             for i in range(attempts):
                 if i == 0:
@@ -2170,14 +2446,15 @@ class Builder:
             if card.get("class", 0):
                 cond += f" if score #run ab_class matches {card['class']}"
             chk.append(f"execute {cond} run scoreboard players set #ok ab_tmp 1")
-        for s in range(1, slots + 1):
+        for s in range(1, draft_slots + 1):
             chk.append(f"execute if score #offer{s} ab_tmp matches 1.. if score #card ab_tmp = #offer{s} ab_tmp "
                        f"run scoreboard players set #ok ab_tmp 0")
         p.fn("draft/check", *chk)
         p.fn("draft/clear_offers",
              "scoreboard players set #offer1 ab_tmp 0",
              "scoreboard players set #offer2 ab_tmp 0",
-             "scoreboard players set #offer3 ab_tmp 0")
+             "scoreboard players set #offer3 ab_tmp 0",
+             "scoreboard players set #offer4 ab_tmp 0")
 
         # show
         show = [
@@ -2204,6 +2481,11 @@ class Builder:
         for s in range(1, slots + 1):
             for card in self.cards:
                 show.append(f"execute if score #offer{s} ab_tmp matches {card['id']} run function abyss:draft/line/{s}/{card['id']}")
+        for card in self.cards:
+            show.append(f"execute if score #run ab_contract matches 3 if score #offer4 ab_tmp matches {card['id']} "
+                        f"run function abyss:draft/line/4/{card['id']}")
+        show.append("execute if score #run ab_contract matches 3 run "
+                    + tellraw("@s", text("契约·贫困：可选四张秘卷，第 4 张用 /trigger ab_pick1 set 4 选择。", "gold")))
         show.append(tellraw("@s", text("点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷：", "yellow")))
         heal_btn = click(f"[ 休整 · {self.player['heal_cost']} 金 +{4 * (self.player['heal_amp'] + 1)} HP ]",
                          "green", "/trigger ab_buy set 1", "首领战后的休整期，每幕一次：花金币回复生命")
@@ -2224,7 +2506,7 @@ class Builder:
                               reroll_btn, text("   "), abandon_btn, text("   "), deck_btn))
         p.fn("draft/show", *show)
 
-        for s in range(1, slots + 1):
+        for s in range(1, draft_slots + 1):
             for card in self.cards:
                 cid = card["id"]
                 rc = RARITY[card["rarity"]]
@@ -2234,13 +2516,14 @@ class Builder:
                     tag_parts.append(text("  ", "dark_gray"))
                     tag_parts.append(ic(tag))
                     tag_parts.append(text(info["label"], info["color"]))
+                pick_cmd = f"/trigger ab_pick{s} set 1" if s <= slots else "/trigger ab_pick1 set 4"
                 line1 = [
                     text("  [ ", "dark_gray"), text(str(s), "yellow", bold=True), text(" ] ", "dark_gray"),
                     text(card["name"], rc["color"], bold=True),
                     text("  ·  ", "dark_gray"), text(rc["label"], rc["color"]),
                     *tag_parts,
                     text("   "),
-                    click("[ 选择 ]", "green", f"/trigger ab_pick{s} set 1", f"选择「{card['name']}」"),
+                    click("[ 选择 ]", "green", pick_cmd, f"选择「{card['name']}」"),
                 ]
                 line2 = [text("        " + card["desc"], "gray")]
                 p.fn(f"draft/line/{s}/{cid}",
@@ -2329,6 +2612,25 @@ class Builder:
                 "function abyss:draft/clear_offers",
                 "function abyss:run/advance",
             )
+        # 契约·贫困（3）：第 4 槽（/trigger ab_pick1 set 4 触发）
+        p.fn(
+            "run/take_offer4_request",
+            "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
+            "execute if entity @s[tag=ab_owner] unless score #run ab_phase matches 2 run "
+            + tellraw("@s", text("现在没有可以选择的选项。", "gray")),
+            "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #offer4 ab_tmp matches 0 run "
+            + tellraw("@s", text("这个选项是空的，请选择其他秘卷。", "yellow")),
+            "execute if entity @s[tag=ab_owner] if score #run ab_phase matches 2 if score #offer4 ab_tmp matches 1.. "
+            "run function abyss:run/take_offer4",
+        )
+        p.fn(
+            "run/take_offer4",
+            "scoreboard players operation #card ab_tmp = #offer4 ab_tmp",
+            "function abyss:draft/apply",
+            "function abyss:draft/picked",
+            "function abyss:draft/clear_offers",
+            "function abyss:run/advance",
+        )
 
         rcost = int(self.player.get("reroll_cost", 5))
         reroll_setup = [f"scoreboard players set #t1 ab_tmp {rcost}"]
@@ -2386,10 +2688,17 @@ class Builder:
         p.fn("run/act_intro",
              *act_gold_lines,
              *act_arrow_lines,
+             # C3-2 契约·偷闲（9）：每幕开始 +6 金（同入 ab_gold_total）
+             "execute if score #run ab_contract matches 9 run scoreboard players add @s ab_gold 6",
+             "execute if score #run ab_contract matches 9 run scoreboard players add #run ab_gold_total 6",
+             # C3-2 契约·贪利（10）：每幕开始 -2 生命，最低 1
+             "execute if score #run ab_contract matches 10 run function abyss:contract/greed_act",
              "execute if score #run ab_act matches 2.. run stopsound @s music bounty_abyss:bgm_act1",
              "scoreboard players set #run ab_bphase 0",
              "scoreboard players set #run ab_phx 0",
              "scoreboard players set #run ab_lv15_act 0",
+             # C3-2 复苏：每幕重置一次防重标记
+             "scoreboard players set #run ab_contract_act 0",
              "scoreboard players set #run ab_newact 0",
              "playsound minecraft:entity.ender_dragon.growl master @s ~ ~ ~ 0.5 0.8")
 
@@ -2534,6 +2843,9 @@ class Builder:
                 "execute if score #dmg ab_tmp matches ..0 run scoreboard players set #dmg ab_tmp 1",
                 f"execute if score #rad ab_tmp matches {cap_radius + 1}.. run scoreboard players set #rad ab_tmp {cap_radius}",
                 "execute if score #rad ab_tmp matches ..0 run scoreboard players set #rad ab_tmp 1",
+                # C3-2 契约·轻装（7）：主动技能冷却 -15 tick（不低于各自下限；
+                # 游侠 ab_cd2/3/4 的 -15 由 B 线按同一契约键处理）
+                "execute if score #run ab_contract matches 7 run scoreboard players remove #cd ab_tmp 15",
                 f"execute if score #cd ab_tmp matches ..{min_cd - 1} run scoreboard players set #cd ab_tmp {min_cd}",
             ]
             # Count targets once, before any damage: echo_core needs the pre-hit count.
@@ -2676,12 +2988,24 @@ class Builder:
                 lines.append(
                     f"execute if score #run ab_lv14 matches {lvl} if score #t2 ab_tmp >= #t1 ab_tmp "
                     f"run scoreboard players add #gold ab_tmp {4 * lvl}")
+        # C3-2 契约金币（作用于波清全部金币合计）：1 薄暮 ×1.4（×7/5 向下取整）、
+        # 6 重赏 ×1.5（×3/2 向下取整）、8 增援 波清 +4
+        for cid, num, den in ((1, 7, 5), (6, 3, 2)):
+            lines += [
+                f"execute if score #run ab_contract matches {cid} run scoreboard players set #t1 ab_tmp {num}",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players set #t2 ab_tmp {den}",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp *= #t1 ab_tmp",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp",
+            ]
+        lines.append("execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4")
         lines += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
         ]
-        # marks
+        # marks：基础进入 #marks、固定加值进入 #bonus；统一由 marks_award 按
+        # 基础 → 契约倍率（猎杀 ×1.5 上取整）→ 固定加值 → 下限 0 结算
         lines.append("scoreboard players set #marks ab_tmp 0")
+        lines.append("scoreboard players set #bonus ab_tmp 0")
         for act in self.game["acts"]:
             for stage_key in ("1", "2"):
                 stage = act["stages"][stage_key]
@@ -2691,10 +3015,10 @@ class Builder:
             lines.append(
                 f"execute if score #run ab_act matches {act['id']} if score #run ab_stage matches 3 "
                 f"run scoreboard players set #marks ab_tmp {act['boss_marks']}")
-        # C3 悬赏令残页（boss_marks）：击败首领（第 3 阶段清场）时额外印记
+        # C3 悬赏令残页（boss_marks）：击败首领（第 3 阶段清场）时额外印记（固定加值，在契约倍率之后加入）
         for _, cond, val in self.relics_with("boss_marks"):
-            lines.append(f"execute {cond} if score #run ab_stage matches 3 run scoreboard players add #marks ab_tmp {int(val)}")
-        lines.append("scoreboard players operation #run ab_run_marks += #marks ab_tmp")
+            lines.append(f"execute {cond} if score #run ab_stage matches 3 run scoreboard players add #bonus ab_tmp {int(val)}")
+        lines.append("function abyss:marks_award")
         # quiver (card 15): 4 arrows per level after each cleared wave
         arrow_item = self.arrow_item()
         if 15 in self.card_by_id:
@@ -2799,6 +3123,8 @@ class Builder:
             if 10 in self.card_by_id else "# no contract penalty",
             "execute if score #run ab_lv44 matches 1.. run function abyss:finish/hoard"
             if 44 in self.card_by_id else "# no hoard conversion",
+            # 结算顺序：基础→契约/遗物倍率→固定加值→积宝→下限 0
+            "execute if score #run ab_run_marks matches ..0 run scoreboard players set #run ab_run_marks 0",
             "scoreboard players operation #m ab_tmp = #run ab_run_marks",
             "scoreboard players operation #g ab_tmp = #run ab_gold_total",
             "scoreboard players operation #k ab_tmp = #run ab_kills",
@@ -2874,6 +3200,8 @@ class Builder:
             "scoreboard players set @s ab_use 0",
             "scoreboard players operation @s ab_death_seen = @s ab_deaths",
             "tag @s remove ab_owner",
+            # C3-2 轻装：结束本局恢复玩家基础最大生命
+            "execute if score #run ab_contract matches 7 run attribute @s minecraft:generic.max_health base set 20",
             "function abyss:run/reset_scores",
             "execute store result score @s ab_vita run data get entity @s Health 1",
         )
@@ -2918,7 +3246,13 @@ class Builder:
         lines: list[str] = []
         gold = int(fx.get("gold", 0))
         if gold > 0:
-            lines.append(f"scoreboard players add @s ab_gold {gold}")
+            # C3-2 契约·薄暮（1）：事件金币收益 ×1.4 向下取整
+            scaled = gold * 14 // 10
+            if scaled != gold:
+                lines.append(f"execute if score #run ab_contract matches 1 run scoreboard players add @s ab_gold {scaled}")
+                lines.append(f"execute unless score #run ab_contract matches 1 run scoreboard players add @s ab_gold {gold}")
+            else:
+                lines.append(f"scoreboard players add @s ab_gold {gold}")
             lines.append("playsound bounty_abyss:sfx_coin master @s ~ ~ ~ 0.6 1.0")
         elif gold < 0:
             lines.append(f"scoreboard players remove @s ab_gold {-gold}")
@@ -2934,12 +3268,19 @@ class Builder:
             ]
         marks = int(fx.get("marks", 0))
         if marks > 0:
-            lines.append(f"scoreboard players add #run ab_run_marks {marks}")
+            # C3-2 统一印记结算（契约·猎杀 ×1.5 上取整）
+            lines += [
+                f"scoreboard players set #marks ab_tmp {marks}",
+                "scoreboard players set #bonus ab_tmp 0",
+                "function abyss:marks_award",
+            ]
         elif marks < 0:
             lines.append(f"scoreboard players remove #run ab_run_marks {-marks}")
             lines.append("execute if score #run ab_run_marks matches ..0 run scoreboard players set #run ab_run_marks 0")
         if fx.get("relic"):
             lines.append("function abyss:relic/grant_random")
+            # C3-2 契约·丰饶（2）：事件遗物回报 +1 件（商店不加）
+            lines.append("execute if score #run ab_contract matches 2 run function abyss:relic/grant_extra")
             lines.append("execute if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10")
         if fx.get("card"):
             lines.append("function abyss:reward/card_random")
@@ -3182,11 +3523,17 @@ class Builder:
             "route/arrive_rest",
             "function abyss:draft/clear_offers",
             "scoreboard players set #run ab_visit_rest 1",
-            *([f"effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
+            # C3-2 契约·偷闲（9）：休整回复减半（8→4，向下取整）
+            *([f"execute unless score #run ab_contract matches 9 run effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
+            *([f"execute if score #run ab_contract matches 9 run effect give @s minecraft:instant_health 1 {max(0, rest_amp - 1)} true"] if rest_amp else []),
             "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal",
             "playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
-            tellraw("@s", text("[岔路] ", "gold", bold=True),
-                    text(f"你在余烬营地休整，回复 {rest_hp} 点生命。" if rest_amp else "你在余烬营地休整了片刻。", "green")),
+            "execute unless score #run ab_contract matches 9 run " + tellraw(
+                "@s", text("[岔路] ", "gold", bold=True),
+                text(f"你在余烬营地休整，回复 {rest_hp} 点生命。" if rest_amp else "你在余烬营地休整了片刻。", "green")),
+            "execute if score #run ab_contract matches 9 run " + tellraw(
+                "@s", text("[岔路] ", "gold", bold=True),
+                text(f"你在余烬营地休整，回复 {4 * (max(0, rest_amp - 1) + 1)} 点生命。" if rest_amp else "你在余烬营地休整了片刻。", "green")),
             "function abyss:route/complete",
         )
         p.fn(
@@ -3258,10 +3605,20 @@ class Builder:
                 continue  # C3 弦音盒/铜弦匣：金币随箭矢在波始发放（run/wave_start）
             cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
         cl.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
+        # C3-2 契约金币（岔路/裂缝清场）：1 薄暮 ×1.4（×7/5）、6 重赏 ×1.5（×3/2）、8 增援 +4
+        for cid, num, den in ((1, 7, 5), (6, 3, 2)):
+            cl += [
+                f"execute if score #run ab_contract matches {cid} run scoreboard players set #t1 ab_tmp {num}",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players set #t2 ab_tmp {den}",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp *= #t1 ab_tmp",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp",
+            ]
+        cl.append("execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4")
         cl += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
-            "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
+            "scoreboard players set #bonus ab_tmp 0",
+            "function abyss:marks_award",
         ]
         # C3 赤铜哨（low_wave_heal）：岔路/裂缝清场同样在其它回复之前判定
         cl += self._low_wave_heal_lines()
@@ -3271,6 +3628,8 @@ class Builder:
         if self.node_by_id[2].get("reward", {}).get("relic"):
             cl += [
                 "execute if score #run ab_node matches 2 run function abyss:relic/grant_random",
+                # C3-2 契约·丰饶（2）：精英房遗物回报 +1 件
+                "execute if score #run ab_node matches 2 if score #run ab_contract matches 2 run function abyss:relic/grant_extra",
                 "execute if score #run ab_node matches 2 if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10",
                 "execute if score #run ab_node matches 2 if score #ok ab_tmp matches 0 run "
                 + tellraw("@s", text("[岔路] ", "gold", bold=True), text("遗物已集齐，改为获得 10 金币。", "yellow")),
@@ -3572,10 +3931,20 @@ class Builder:
                 continue  # C3 弦音盒/铜弦匣：金币随箭矢在波始发放（run/wave_start）
             cl.append(f"execute {cond} run scoreboard players add #gold ab_tmp {int(val)}")
         cl.append("execute if score #gold ab_tmp matches ..0 run scoreboard players set #gold ab_tmp 0")
+        # C3-2 契约金币（裂缝清场）：1 薄暮 ×1.4（×7/5）、6 重赏 ×1.5（×3/2）、8 增援 +4
+        for cid, num, den in ((1, 7, 5), (6, 3, 2)):
+            cl += [
+                f"execute if score #run ab_contract matches {cid} run scoreboard players set #t1 ab_tmp {num}",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players set #t2 ab_tmp {den}",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp *= #t1 ab_tmp",
+                f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp",
+            ]
+        cl.append("execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4")
         cl += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
-            "scoreboard players operation #run ab_run_marks += #marks ab_tmp",
+            "scoreboard players set #bonus ab_tmp 0",
+            "function abyss:marks_award",
         ]
         # C3 赤铜哨（low_wave_heal）：岔路/裂缝清场同样在其它回复之前判定
         cl += self._low_wave_heal_lines()
@@ -3585,6 +3954,8 @@ class Builder:
         if self.node_by_id[2].get("reward", {}).get("relic"):
             cl += [
                 "execute if score #run ab_rift_fight matches 2 run function abyss:relic/grant_random",
+                # C3-2 契约·丰饶（2）：精英房遗物回报 +1 件
+                "execute if score #run ab_rift_fight matches 2 if score #run ab_contract matches 2 run function abyss:relic/grant_extra",
                 "execute if score #run ab_rift_fight matches 2 if score #ok ab_tmp matches 0 run scoreboard players add @s ab_gold 10",
                 "execute if score #run ab_rift_fight matches 2 if score #ok ab_tmp matches 0 run "
                 + tellraw("@s", text("[裂缝] ", "light_purple", bold=True), text("遗物已集齐，改为获得 10 金币。", "yellow")),
@@ -3608,11 +3979,17 @@ class Builder:
         p.fn("rift/start_rest",
              *clear,
              "function abyss:draft/clear_offers",
-             *([f"effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
+             # C3-2 契约·偷闲（9）：休整回复减半（8→4，向下取整）
+             *([f"execute unless score #run ab_contract matches 9 run effect give @s minecraft:instant_health 1 {rest_amp} true"] if rest_amp else []),
+             *([f"execute if score #run ab_contract matches 9 run effect give @s minecraft:instant_health 1 {max(0, rest_amp - 1)} true"] if rest_amp else []),
              "execute at @s run particle minecraft:heart ~ ~1.2 ~ 0.4 0.4 0.4 0.02 10 normal",
              "playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
-             tellraw("@s", text("[裂缝] ", "light_purple", bold=True),
-                     text(f"你在裂缝中的余烬营地休整，回复 {rest_hp} 点生命。" if rest_amp else "你在裂缝中的余烬营地休整了片刻。", "green")),
+             "execute unless score #run ab_contract matches 9 run " + tellraw(
+                 "@s", text("[裂缝] ", "light_purple", bold=True),
+                 text(f"你在裂缝中的余烬营地休整，回复 {rest_hp} 点生命。" if rest_amp else "你在裂缝中的余烬营地休整了片刻。", "green")),
+             "execute if score #run ab_contract matches 9 run " + tellraw(
+                 "@s", text("[裂缝] ", "light_purple", bold=True),
+                 text(f"你在裂缝中的余烬营地休整，回复 {4 * (max(0, rest_amp - 1) + 1)} 点生命。" if rest_amp else "你在裂缝中的余烬营地休整了片刻。", "green")),
              "function abyss:rift/resume_fight")
 
         # 奇遇类裂缝：复用奇遇系统，选完经 event_done 回到本幕战斗
@@ -3657,6 +4034,15 @@ class Builder:
         hcost = int(self.shop["heal_cost"])
         hamp = int(self.shop["heal_amp"])
         hhp = 4 * (hamp + 1)
+        # 契约·重赏（6）：商店价格 ×1.5，向下取整（18→27 / 12→18 / 10→15）
+        rcost6, ccost6, hcost6 = rcost * 3 // 2, ccost * 3 // 2, hcost * 3 // 2
+
+        def price_setup(base: int, enhanced: int) -> list[str]:
+            return [
+                f"scoreboard players set #cost ab_tmp {base}",
+                f"execute if score #run ab_contract matches 6 run scoreboard players set #cost ab_tmp {enhanced}",
+            ]
+
         abandon_btn = click("[ 放弃本次悬赏 ]", "red", "/trigger ab_abandon set 1", "结束本局，保留已得印记")
         deck_btn = click("[ 查看构筑 ]", "light_purple", "/trigger ab_deck set 1", "查看持有的秘卷、流派层数、协同与遗物")
         # eligibility check for a single card (no duplicate-offer exclusion)
@@ -3668,6 +4054,15 @@ class Builder:
                 cond += f" if score #run ab_class matches {card['class']}"
             chk.append(f"execute {cond} run scoreboard players set #ok ab_tmp 1")
         p.fn("shop/check_card", *chk)
+
+        def offer_tellraw(price: int) -> list:
+            return [
+                text("  [ ", "dark_gray"), text("1", "yellow", bold=True), text(" ] ", "dark_gray"),
+                text("遗物盲盒", "light_purple", bold=True),
+                text(f"  随机获得一件未拥有的遗物（{price} 金）", "gray"), text("   "),
+                click(f"[ 购买 · {price} 金 ]", "green", "/trigger ab_shop1 set 1", "随机获得一件未拥有的遗物"),
+            ]
+
         show = [
             "execute store result score @s ab_vita run data get entity @s Health 1",
             "scoreboard players set #t3 ab_tmp 0",
@@ -3679,19 +4074,25 @@ class Builder:
                     ic("gold"), text(" ", "gray"), sc("@s", "ab_gold"),
                     text("   ", "dark_gray"), ic("hp"), text(" ", "gray"), sc("@s", "ab_vita"), text("/", "dark_gray"), sc("#run", "ab_maxhp")),
             tellraw("@s", text("用金币换取力量（每项限购一次）：", "gray")),
+            "execute if score #run ab_contract matches 3 run "
+            + tellraw("@s", text("契约·贫困：商人不做你的生意，商品无法购买。", "yellow")),
             "execute if score #run ab_bought1 matches 1.. run " + tellraw(
                 "@s", text("  [ 1 ] ", "dark_gray"), text("遗物盲盒", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
             "execute if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 1 run " + tellraw(
                 "@s", text("  [ 1 ] ", "dark_gray"), text("遗物盲盒", "dark_gray", bold=True), text("  — 遗物已集齐", "dark_gray")),
-            "execute if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 run " + tellraw(
-                "@s",
-                text("  [ ", "dark_gray"), text("1", "yellow", bold=True), text(" ] ", "dark_gray"),
-                text("遗物盲盒", "light_purple", bold=True),
-                text(f"  随机获得一件未拥有的遗物（{rcost} 金）", "gray"), text("   "),
-                click(f"[ 购买 · {rcost} 金 ]", "green", "/trigger ab_shop1 set 1", "随机获得一件未拥有的遗物")),
+            "execute if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 if score #run ab_contract matches 6 run "
+            + tellraw("@s", *offer_tellraw(rcost6)),
+            "execute if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 unless score #run ab_contract matches 6 run "
+            + tellraw("@s", *offer_tellraw(rcost)),
             "execute if score #run ab_bought2 matches 1.. run " + tellraw(
                 "@s", text("  [ 2 ] ", "dark_gray"), text("秘卷残页", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
-            "execute if score #run ab_bought2 matches 0 run " + tellraw(
+            "execute if score #run ab_bought2 matches 0 if score #run ab_contract matches 6 run " + tellraw(
+                "@s",
+                text("  [ ", "dark_gray"), text("2", "yellow", bold=True), text(" ] ", "dark_gray"),
+                text("秘卷残页", "aqua", bold=True),
+                text(f"  随机获得并升级一张可用秘卷（{ccost6} 金）", "gray"), text("   "),
+                click(f"[ 购买 · {ccost6} 金 ]", "green", "/trigger ab_shop2 set 1", "随机获得并升级一张可用秘卷")),
+            "execute if score #run ab_bought2 matches 0 unless score #run ab_contract matches 6 run " + tellraw(
                 "@s",
                 text("  [ ", "dark_gray"), text("2", "yellow", bold=True), text(" ] ", "dark_gray"),
                 text("秘卷残页", "aqua", bold=True),
@@ -3699,7 +4100,13 @@ class Builder:
                 click(f"[ 购买 · {ccost} 金 ]", "green", "/trigger ab_shop2 set 1", "随机获得并升级一张可用秘卷")),
             "execute if score #run ab_bought3 matches 1.. run " + tellraw(
                 "@s", text("  [ 3 ] ", "dark_gray"), text("疗伤药膏", "dark_gray", bold=True), text("  — 已售出", "dark_gray")),
-            "execute if score #run ab_bought3 matches 0 run " + tellraw(
+            "execute if score #run ab_bought3 matches 0 if score #run ab_contract matches 6 run " + tellraw(
+                "@s",
+                text("  [ ", "dark_gray"), text("3", "yellow", bold=True), text(" ] ", "dark_gray"),
+                text("疗伤药膏", "green", bold=True),
+                text(f"  回复 {hhp} 点生命（{hcost6} 金）", "gray"), text("   "),
+                click(f"[ 购买 · {hcost6} 金 ]", "green", "/trigger ab_shop3 set 1", f"花费 {hcost6} 金币回复 {hhp} 点生命")),
+            "execute if score #run ab_bought3 matches 0 unless score #run ab_contract matches 6 run " + tellraw(
                 "@s",
                 text("  [ ", "dark_gray"), text("3", "yellow", bold=True), text(" ] ", "dark_gray"),
                 text("疗伤药膏", "green", bold=True),
@@ -3716,24 +4123,36 @@ class Builder:
         ]
         p.fn("shop/show", *show)
         owner = "if entity @s[tag=ab_owner]"
+        blocked_msg = "execute " + owner + " if score #run ab_phase matches 5 if score #run ab_contract matches 3 run " + tellraw(
+            "@s", text("契约·贫困：金币被推回钱袋，商人不肯松口。", "yellow"))
+
+        # ---- 购买入口：契约·贫困拒付；所有价格读 #cost（契约·重赏 6 时 ×1.5）
         p.fn(
             "shop/buy1",
             "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
             f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+            blocked_msg,
+            "execute unless score #run ab_contract matches 3 if entity @s[tag=ab_owner] if score #run ab_phase matches 5 "
+            "run function abyss:shop/buy1_body",
+        )
+        p.fn(
+            "shop/buy1_body",
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 1 run "
             + tellraw("@s", text("遗物盲盒已经售出了。", "yellow")),
             "scoreboard players set #t2 ab_tmp 1",
             *[f"execute if score #run ab_relic{r['id']} matches 0 run scoreboard players set #t2 ab_tmp 0" for r in relics],
+            *price_setup(rcost, rcost6),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 1 run "
             + tellraw("@s", text("遗物已集齐，商人没有可卖的遗物了。", "gray")),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 "
-            f"if score @s ab_gold matches ..{rcost - 1} run "
-            + tellraw("@s", text(f"金币不足，遗物盲盒需要 {rcost} 金。", "yellow")),
+            "if score @s ab_gold < #cost ab_tmp run "
+            + tellraw("@s", text("金币不足，遗物盲盒需要 ", "yellow"), sc("#cost", "ab_tmp"), text(" 金。", "yellow")),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought1 matches 0 if score #t2 ab_tmp matches 0 "
-            f"if score @s ab_gold matches {rcost}.. run function abyss:shop/buy1_do",
+            "if score @s ab_gold >= #cost ab_tmp run function abyss:shop/buy1_do",
         )
         p.fn("shop/buy1_do",
-             f"scoreboard players remove @s ab_gold {rcost}",
+             *price_setup(rcost, rcost6),
+             "scoreboard players operation @s ab_gold -= #cost ab_tmp",
              "scoreboard players set #run ab_bought1 1",
              "scoreboard players set #run ab_bought 1",
              "function abyss:relic/grant_random",
@@ -3744,17 +4163,25 @@ class Builder:
             "shop/buy2",
             "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
             f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+            blocked_msg,
+            "execute unless score #run ab_contract matches 3 if entity @s[tag=ab_owner] if score #run ab_phase matches 5 "
+            "run function abyss:shop/buy2_body",
+        )
+        p.fn(
+            "shop/buy2_body",
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought2 matches 1 run "
             + tellraw("@s", text("秘卷残页已经售出了。", "yellow")),
+            *price_setup(ccost, ccost6),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought2 matches 0 "
-            f"if score @s ab_gold matches ..{ccost - 1} run "
-            + tellraw("@s", text(f"金币不足，秘卷残页需要 {ccost} 金。", "yellow")),
+            "if score @s ab_gold < #cost ab_tmp run "
+            + tellraw("@s", text("金币不足，秘卷残页需要 ", "yellow"), sc("#cost", "ab_tmp"), text(" 金。", "yellow")),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought2 matches 0 "
-            f"if score @s ab_gold matches {ccost}.. run function abyss:shop/buy2_do",
+            "if score @s ab_gold >= #cost ab_tmp run function abyss:shop/buy2_do",
         )
         p.fn("shop/buy2_do",
+             *price_setup(ccost, ccost6),
              "function abyss:reward/card_random",
-             f"execute if score #ok ab_tmp matches 1.. run scoreboard players remove @s ab_gold {ccost}",
+             "execute if score #ok ab_tmp matches 1.. run scoreboard players operation @s ab_gold -= #cost ab_tmp",
              "execute if score #ok ab_tmp matches 1.. run scoreboard players set #run ab_bought2 1",
              "execute if score #ok ab_tmp matches 1.. run scoreboard players set #run ab_bought 2",
              "execute if score #ok ab_tmp matches 0 run "
@@ -3764,24 +4191,32 @@ class Builder:
             "shop/buy3",
             "execute unless entity @s[tag=ab_owner] run " + tellraw("@s", text("你不在悬赏中。", "gray")),
             f"execute {owner} unless score #run ab_phase matches 5 run " + tellraw("@s", text("现在不在商店中。", "gray")),
+            blocked_msg,
+            "execute unless score #run ab_contract matches 3 if entity @s[tag=ab_owner] if score #run ab_phase matches 5 "
+            "run function abyss:shop/buy3_body",
+        )
+        p.fn(
+            "shop/buy3_body",
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought3 matches 1 run "
             + tellraw("@s", text("疗伤药膏已经售出了。", "yellow")),
+            *price_setup(hcost, hcost6),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought3 matches 0 "
-            f"if score @s ab_gold matches ..{hcost - 1} run "
-            + tellraw("@s", text(f"金币不足，疗伤药膏需要 {hcost} 金。", "yellow")),
+            "if score @s ab_gold < #cost ab_tmp run "
+            + tellraw("@s", text("金币不足，疗伤药膏需要 ", "yellow"), sc("#cost", "ab_tmp"), text(" 金。", "yellow")),
             f"execute {owner} if score #run ab_phase matches 5 if score #run ab_bought3 matches 0 "
-            f"if score @s ab_gold matches {hcost}.. run function abyss:shop/buy3_do",
+            "if score @s ab_gold >= #cost ab_tmp run function abyss:shop/buy3_do",
         )
         p.fn("shop/buy3_do",
+             *price_setup(hcost, hcost6),
              "scoreboard players set #h ab_tmp 0",
              "execute store result score #h ab_tmp run data get entity @s Health 1",
              "execute if score #h ab_tmp >= #run ab_maxhp run " + tellraw("@s", text("生命已满，无需治疗。", "gray")),
-             f"execute if score #h ab_tmp < #run ab_maxhp run scoreboard players remove @s ab_gold {hcost}",
+             "execute if score #h ab_tmp < #run ab_maxhp run scoreboard players operation @s ab_gold -= #cost ab_tmp",
              "execute if score #h ab_tmp < #run ab_maxhp run scoreboard players set #run ab_bought3 1",
              f"execute if score #h ab_tmp < #run ab_maxhp run effect give @s minecraft:instant_health 1 {hamp} true",
              "execute if score #h ab_tmp < #run ab_maxhp run playsound minecraft:item.honey_bottle.drink master @s ~ ~ ~ 0.8 1.0",
-             f"execute if score #h ab_tmp < #run ab_maxhp run "
-             + tellraw("@s", text(f"花费 {hcost} 金币，回复 {hhp} 点生命。", "green")),
+             "execute if score #h ab_tmp < #run ab_maxhp run "
+             + tellraw("@s", text("花费 ", "green"), sc("#cost", "ab_tmp"), text(f" 金币，回复 {hhp} 点生命。", "green")),
              "function abyss:shop/show")
         p.fn("shop/leave",
              "execute unless score #run ab_rift_on matches 1 run function abyss:route/complete",
@@ -4067,15 +4502,33 @@ class Builder:
         for boss in self.bosses:
             bid = boss["id"]
             enemy = self.boss_as_enemy(boss)
+            boss_hp = float(boss["hp"])
+            bmax = int(round(boss_hp))
+            bmax_c2 = int(round(boss_hp * 1.25))
+            bmax_c5 = int(round(boss_hp * 1.3))
+            boss_point = self.room_point("boss", self.world["boss_spawn"])
+            enemy_c1 = self.enemy_variant(enemy, speed_mult=1.3)
+            enemy_c2 = self.enemy_variant(enemy, hp_mult=1.25)
+            enemy_c5 = self.enemy_variant(enemy, hp_mult=1.3)
+            default_cond = ("unless score #run ab_contract matches 1 unless score #run ab_contract matches 2 "
+                            "unless score #run ab_contract matches 5")
             lines = [
                 f"# boss {bid}: {boss['name']}",
-                f"scoreboard players set #run ab_bmax {boss['hp']}",
+                "scoreboard players set #run ab_bmax 0",
+                # 契约：1 薄暮移速×1.3；2 丰饶生命×1.25；5 复苏首领生命×1.3（ab_bmax 与阈值同基准）
+                f"execute {default_cond} run scoreboard players set #run ab_bmax {bmax}",
+                f"execute if score #run ab_contract matches 1 run scoreboard players set #run ab_bmax {bmax}",
+                f"execute if score #run ab_contract matches 2 run scoreboard players set #run ab_bmax {bmax_c2}",
+                f"execute if score #run ab_contract matches 5 run scoreboard players set #run ab_bmax {bmax_c5}",
                 "scoreboard players set #run ab_bphase 0",
                 "scoreboard players set #run ab_beat 0",
                 "scoreboard players set #run ab_p3add 0",
                 "execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_p3warn]",
                 f"scoreboard players set #run ab_bossid {bid}",
-                self.summon_line(enemy, self.room_point("boss", self.world["boss_spawn"]), boss=True),
+                self._contract_summon_line(enemy_c1, boss_point, "if score #run ab_contract matches 1", boss=True),
+                self._contract_summon_line(enemy_c2, boss_point, "if score #run ab_contract matches 2", boss=True),
+                self._contract_summon_line(enemy_c5, boss_point, "if score #run ab_contract matches 5", boss=True),
+                self._contract_summon_line(enemy, boss_point, default_cond, boss=True),
             ]
             pi = 0
             for add in boss.get("initial_adds", []):
@@ -4096,12 +4549,19 @@ class Builder:
                 "playsound minecraft:entity.ender_dragon.growl master @s ~ ~ ~ 0.8 0.8",
             ]
             p.fn(f"boss/spawn/{bid}", *lines)
+            boss_hp = float(boss["hp"])
+            bmax = int(round(boss_hp))
+            bmax_c2 = int(round(boss_hp * 1.25))
+            bmax_c5 = int(round(boss_hp * 1.3))
             p.fn(
                 f"boss/bar/{bid}",
                 f"bossbar set abyss:boss name {J({'text': boss['name'], 'color': boss['bar_color']})}",
                 f"bossbar set abyss:boss color {boss['bar_color']}",
                 "bossbar set abyss:boss style notched_10",
-                f"bossbar set abyss:boss max {boss['hp']}",
+                f"execute unless score #run ab_contract matches 2 unless score #run ab_contract matches 5 "
+                f"run bossbar set abyss:boss max {bmax}",
+                f"execute if score #run ab_contract matches 2 run bossbar set abyss:boss max {bmax_c2}",
+                f"execute if score #run ab_contract matches 5 run bossbar set abyss:boss max {bmax_c5}",
                 "bossbar set abyss:boss players @a[tag=ab_owner]",
                 "bossbar set abyss:boss visible true",
             )
@@ -4112,15 +4572,28 @@ class Builder:
         p.fn("boss/check", *checks)
         for boss in self.bosses:
             bid = boss["id"]
-            p2_threshold, p3_threshold = boss_thresholds(boss)
+            # 阈值按本场实际上限 #run ab_bmax 计算（契约 2/5 放大 Boss 血量时阈值同步放大）
+            p2_pct = int(round(float(boss["enrage"]["threshold"]) * 100))
+            p3_pct = int(round(float(boss["p3"]["threshold"]) * 100))
+            pct_lines = []
+            for var, pct in (("#th1", p2_pct), ("#th2", p3_pct)):
+                pct_lines += [
+                    f"scoreboard players set {var} ab_tmp 0",
+                    f"scoreboard players operation {var} ab_tmp = #run ab_bmax",
+                    f"scoreboard players set #t1 ab_tmp {pct}",
+                    f"scoreboard players operation {var} ab_tmp *= #t1 ab_tmp",
+                    "scoreboard players set #t2 ab_tmp 100",
+                    f"scoreboard players operation {var} ab_tmp /= #t2 ab_tmp",
+                ]
             p.fn(
                 f"boss/check_{bid}",
                 "scoreboard players set #bhp ab_tmp 0",
                 "execute in minecraft:overworld store result score #bhp ab_tmp run data get entity @e[tag=ab_boss,limit=1] Health 1",
-                f"execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0 "
-                f"if score #bhp ab_tmp matches ..{p2_threshold} run function abyss:boss/enrage/{bid}",
-                f"execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 1 "
-                f"if score #bhp ab_tmp matches ..{p3_threshold} run function abyss:boss/p3/{bid}",
+                *pct_lines,
+                "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0 "
+                "if score #bhp ab_tmp <= #th1 ab_tmp run function abyss:boss/enrage/" + str(bid),
+                "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 1 "
+                "if score #bhp ab_tmp <= #th2 ab_tmp run function abyss:boss/p3/" + str(bid),
             )
             enrage = boss["enrage"]
             en = ["scoreboard players set #run ab_bphase 1"]
@@ -4451,6 +4924,599 @@ class Builder:
         """B10 投词祭坛：abyss:word_altar/*（读碑掉词 / 祭坛投词 / 桥·水·路一寸）。"""
         self.word_altar_ctx = word_altar_ingame.build(self.pack, self.game)
 
+    # ----- C3-2 affixes (split / thorns) + 33 enemy behaviors
+
+    def build_affix_and_behaviors(self) -> None:
+        p = self.pack
+        self._build_affix_functions()
+        self._build_behaviors()
+
+    def _build_affix_functions(self) -> None:
+        p = self.pack
+        # ---- 词缀·分裂（split）：每 20 tick 扫描 aff_split 且未触发；首次 <=50% 分出 2 小体
+        p.fn(
+            "affix/split",
+            "# 每 20 tick 扫描分裂词缀（aff_split，未触发 ab_split_done）",
+            "scoreboard players operation #t1 ab_tmp = #run ab_beat",
+            "scoreboard players set #t2 ab_tmp 20",
+            "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "execute if score #t1 ab_tmp matches 0 as @e[tag=ab_enemy,tag=aff_split,tag=!ab_split_done] at @s "
+            "run function abyss:affix/split_one",
+        )
+        p.fn(
+            "affix/split_one",
+            "scoreboard players set #h ab_tmp 0",
+            "execute store result score #h ab_tmp run data get entity @s Health 1",
+            "scoreboard players set #m ab_tmp 0",
+            'execute store result score #m ab_tmp run data get entity @s Attributes[{Name:"generic.max_health"}].Base 1',
+            "scoreboard players set #t1 ab_tmp 50",
+            "scoreboard players operation #t1 ab_tmp *= #m ab_tmp",
+            "scoreboard players set #t2 ab_tmp 100",
+            "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run function abyss:affix/split_do",
+        )
+        p.fn(
+            "affix/split_do",
+            "tag @s add ab_split_done",
+            *[f"execute if entity @s[tag=ab_kind_{key}] run function abyss:affix/split_child/{key}"
+              for key, e in self.game["bestiary"].items() if e.get("elite")],
+        )
+        # 子体 NBT：hp = 母体 max_hp × 0.4、atk = 母体 atk × 0.7、无词缀、ab_split_child
+        for key, base in self.game["bestiary"].items():
+            if not base.get("elite"):
+                continue
+            child_lines: list[str] = ["# 分裂子体：无词缀、无行为；按母体 giant/berserk 词缀与契约 2 重算"]
+            for giant, c2 in ((False, False), (True, False), (False, True), (True, True)):
+                hp_mult = 0.4 * (1.4 if giant else 1.0) * (1.25 if c2 else 1.0)
+                for berserk in (False, True):
+                    conds = [
+                        "if entity @s[tag=aff_giant]" if giant else "unless entity @s[tag=aff_giant]",
+                        "if score #run ab_contract matches 2" if c2 else "unless score #run ab_contract matches 2",
+                        "if entity @s[tag=aff_berserk]" if berserk else "unless entity @s[tag=aff_berserk]",
+                    ]
+                    cond = " ".join(conds)
+                    child = self.enemy_variant(base, hp_mult=hp_mult, affix_ids=[])
+                    child["elite"] = False
+                    child["behaviors"] = []
+                    child_atk = (float(base["atk"]) + (2.0 if berserk else 0.0)) * 0.7
+                    child["atk"] = round(child_atk, 3)
+                    nbt = self.enemy_nbt(child, extra_tags=["ab_split_child"])
+                    for _ in range(2):
+                        child_lines.append(
+                            f"execute {cond} run summon minecraft:{base['mob']} ~ ~ ~ {nbt}")
+            p.fn(f"affix/split_child/{key}", *child_lines)
+
+        # ---- 词缀·荆棘（thorns）：每 5 tick 扫；受击后 4 格内玩家反伤 2，每 20 tick 一次
+        p.fn(
+            "affix/thorns",
+            "# 每 5 tick 扫描荆棘词缀；每 20 tick 最多反伤一次",
+            "scoreboard players operation #t1 ab_tmp = #run ab_beat",
+            "scoreboard players set #t2 ab_tmp 5",
+            "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "execute if score #t1 ab_tmp matches 0 as @e[tag=ab_enemy,tag=aff_thorns] at @s "
+            "run function abyss:affix/thorns_scan",
+        )
+        p.fn(
+            "affix/thorns_scan",
+            "execute store result score @s ab_ehp run data get entity @s Health 1",
+            "scoreboard players operation #t1 ab_tmp = #run ab_beat",
+            "scoreboard players set #t2 ab_tmp 20",
+            "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "execute if score #t1 ab_tmp matches 0 if score @s ab_ehp < @s ab_ehp_prev "
+            "run function abyss:affix/thorns_hit",
+            "execute if score @s ab_ehp >= @s ab_ehp_prev run scoreboard players operation @s ab_ehp_prev = @s ab_ehp",
+        )
+        p.fn(
+            "affix/thorns_hit",
+            "execute at @s run damage @a[tag=ab_owner,distance=..4] 2 minecraft:generic",
+            "execute at @s run particle minecraft:crit ~ ~1 ~ 0.3 0.3 0.3 0.05 10 normal",
+            "playsound minecraft:enchant.thorns.hit master @a ~ ~ ~ 0.6 1.0",
+            "scoreboard players operation @s ab_ehp_prev = @s ab_ehp",
+        )
+
+    def _build_behaviors(self) -> None:
+        p = self.pack
+        behaviors = {b["key"]: b for b in self.behaviors}
+        tick: list[str] = ["# C3-2 行为总扫描（tag=ab_enemy + beh_<key>，节拍复用 #run ab_beat）"]
+
+        def beats(interval: int) -> list[int]:
+            return list(range(interval, 600, interval)) + [0]
+
+        def add_tick(cond: str, selector: str, func: str) -> None:
+            tick.append(f"execute {cond} as @e[{selector}] at @s run function abyss:{func}")
+
+        def add_tick_if(cond: str, selector: str, if_cond: str, func: str) -> None:
+            tick.append(f"execute {cond} as @e[{selector}] at @s {if_cond} run function abyss:{func}")
+
+        def hp_check_lines(pct: int) -> list[str]:
+            return [
+                "scoreboard players set #h ab_tmp 0",
+                "execute store result score #h ab_tmp run data get entity @s Health 1",
+                "scoreboard players set #m ab_tmp 0",
+                'execute store result score #m ab_tmp run data get entity @s Attributes[{Name:"generic.max_health"}].Base 1',
+                f"scoreboard players set #t1 ab_tmp {pct}",
+                "scoreboard players operation #t1 ab_tmp *= #m ab_tmp",
+                "scoreboard players set #t2 ab_tmp 100",
+                "scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            ]
+
+        def inc_tags(prefix: str, n: int) -> list[str]:
+            lines = []
+            for i in range(n, 1, -1):
+                lines.append(
+                    f"execute if entity @s[tag={prefix}_{i - 1}] unless entity @s[tag={prefix}_{i}] "
+                    f"run tag @s add {prefix}_{i}")
+            lines.append(f"execute unless entity @s[tag={prefix}_1] run tag @s add {prefix}_1")
+            return lines
+
+        def enemy_nbt_of(key: str, extra: list[str] | None = None) -> str:
+            e = dict(self.game["bestiary"][key])
+            e["_key"] = key
+            return self.enemy_nbt(e, extra_tags=extra)
+
+        def add_summon_lines(key: str) -> list[tuple[str, str]]:
+            # 行为召唤的援兵同样吃契约 1（移速×1.3）/ 2（生命×1.25）；默认 0/其它契约走基线
+            e = dict(self.game["bestiary"][key])
+            e["_key"] = key
+            mob = e["mob"]
+            base_nbt = self.enemy_nbt(e, extra_tags=["beh_add"])
+            c1_nbt = self.enemy_nbt(self.enemy_variant(e, speed_mult=1.3), extra_tags=["beh_add"])
+            c2_nbt = self.enemy_nbt(self.enemy_variant(e, hp_mult=1.25), extra_tags=["beh_add"])
+            return [
+                ("unless score #run ab_contract matches 1 unless score #run ab_contract matches 2",
+                 f"run summon minecraft:{mob} ~ ~ ~ {base_nbt}"),
+                ("if score #run ab_contract matches 1", f"run summon minecraft:{mob} ~ ~ ~ {c1_nbt}"),
+                ("if score #run ab_contract matches 2", f"run summon minecraft:{mob} ~ ~ ~ {c2_nbt}"),
+            ]
+
+        def marker_behavior(key: str, radius: float, dmg: int, warn: int,
+                            self_center: bool = False, extra: list[str] | None = None,
+                            particle: str = "minecraft:smoke", sound: str = "minecraft:block.stone.break"):
+            tag = f"ab_beh_{key}"
+            spawn_pos = "execute at @s" if self_center else "execute at @a[tag=ab_owner,limit=1]"
+            p.fn(
+                f"beh/{key}",
+                f"{spawn_pos} run summon minecraft:marker ~ ~ ~ "
+                f'{{Tags:["ab_beh_warn","{tag}"]}}',
+                f"execute at @e[type=minecraft:marker,tag={tag},limit=1] run particle {particle} ~ ~0.2 ~ 1.0 0.1 1.0 0.01 20 normal",
+                f"execute at @e[type=minecraft:marker,tag={tag},limit=1] run playsound {sound} master @a ~ ~ ~ 0.7 0.7",
+                f"schedule function abyss:beh/{key}_hit {warn}t",
+            )
+            hit = [
+                f"execute at @e[type=minecraft:marker,tag={tag},limit=1] run particle {particle} ~ ~0.3 ~ 1.2 0.2 1.2 0.02 30 normal",
+                f"execute at @e[type=minecraft:marker,tag={tag},limit=1] run playsound {sound} master @a ~ ~ ~ 0.9 0.5",
+                f"execute at @e[type=minecraft:marker,tag={tag},limit=1] run damage @a[tag=ab_owner,distance=..{radius}] {dmg} minecraft:generic",
+            ]
+            if extra:
+                hit.extend(extra)
+            hit.append(f"kill @e[type=minecraft:marker,tag={tag}]")
+            p.fn(f"beh/{key}_hit", *hit)
+
+        # ---- A1 / A2 被动（原版 AI）
+        p.fn("beh/melee", "# A1 近身缠斗：原版近战 AI（零新写）")
+        p.fn("beh/ranged", "# A2 远程定射：原版弓/法术 AI（零新写）")
+
+        # ---- A3 扑击（beat 120，5..9 格，每场最多 3 次）
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}",
+                        "tag=ab_enemy,tag=beh_leap,tag=!beh_leap_3",
+                        "if entity @a[tag=ab_owner,distance=5..9]", "beh/leap")
+        p.fn(
+            "beh/leap",
+            *inc_tags("beh_leap", 3),
+            "execute at @s facing entity @a[tag=ab_owner,limit=1] run tp @s ^ ^ ^3",
+            "execute at @s run damage @a[tag=ab_owner,distance=..2.5] 3 minecraft:generic",
+            "execute at @s run particle minecraft:cloud ~ ~ ~ 0.3 0.1 0.3 0.02 8 normal",
+            "playsound minecraft:entity.fox.leap master @a ~ ~ ~ 0.7 1.0",
+        )
+
+        # ---- A4 侧移游走（beat 60 倍数，4..10 格）
+        p.fn("beh/strafe", "execute at @s run tp @s ^1.5 ^ ^")
+        p.fn("beh/strafe_left", "execute at @s run tp @s ^-1.5 ^ ^")
+        for i, b in enumerate(beats(60)):
+            fn = "beh/strafe" if i % 2 == 0 else "beh/strafe_left"
+            add_tick_if(f"if score #run ab_beat matches {b}",
+                        "tag=ab_enemy,tag=beh_strafe",
+                        "if entity @a[tag=ab_owner,distance=4..10]", fn)
+
+        # ---- A5 退避（beat 80 倍数，生命<=30% 且 4 格内有目标，一次，3 步后退）
+        for b in beats(80):
+            add_tick_if(f"if score #run ab_beat matches {b}",
+                        "tag=ab_enemy,tag=beh_retreat,tag=!beh_done_retreat",
+                        "if entity @a[tag=ab_owner,distance=..4]", "beh/retreat")
+        p.fn(
+            "beh/retreat",
+            *hp_check_lines(30),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_retreat",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_retreating",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run schedule function abyss:beh/retreat_step1 20t",
+        )
+        for step in (1, 2, 3):
+            lines = ["execute as @e[tag=ab_enemy,tag=beh_retreating] at @s run tp @s ^ ^ ^-1"]
+            if step < 3:
+                lines.append(f"schedule function abyss:beh/retreat_step{step + 1} 20t")
+            else:
+                lines.append("tag @e[tag=ab_enemy,tag=beh_retreating] remove beh_retreating")
+            p.fn(f"beh/retreat_step{step}", *lines)
+
+        # ---- A6 征召援兵（beat 160 一次；当幕近战+远程各 1，存活上限 2）
+        act_pairs = {1: ("z_rust", "sk_rust"), 2: ("ws_ember", "b_ember"), 3: ("pb_abyss", "b_abyss")}
+        for b in beats(160):
+            add_tick("if score #run ab_beat matches " + str(b),
+                     "tag=ab_enemy,tag=beh_call,tag=!beh_done_call", "beh/call")
+        call_lines = [
+            "tag @s add beh_done_call",
+            "tag @s add beh_done",
+            "execute store result score #t1 ab_tmp if entity @e[tag=ab_enemy,tag=beh_add]",
+        ]
+        for act, (mk, rk) in act_pairs.items():
+            for add_key in (mk, rk):
+                for cond, cmd in add_summon_lines(add_key):
+                    call_lines.append(
+                        f"execute if score #t1 ab_tmp matches 0 if score #run ab_act matches {act} "
+                        f"{cond} {cmd}")
+        p.fn("beh/call", *call_lines)
+
+        # ---- A7 濒危加速（生命<=40% 一次：速度 I 5 秒）
+        tick.append("execute as @e[tag=ab_enemy,tag=beh_low_hp_speed,tag=!beh_done_low_hp_speed] at @s "
+                    "run function abyss:beh/low_hp_speed")
+        p.fn(
+            "beh/low_hp_speed",
+            *hp_check_lines(40),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_low_hp_speed",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:speed 5 0 true",
+            "execute at @s run particle minecraft:cloud ~ ~1 ~ 0.3 0.3 0.3 0.03 8 normal",
+        )
+
+        # ---- A8 群体鼓舞（beat 100 倍数：8 格内友军速度 I 3 秒）
+        for b in beats(100):
+            add_tick(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_rally", "beh/rally")
+        p.fn(
+            "beh/rally",
+            "execute at @s run effect give @e[tag=ab_enemy,distance=..8] minecraft:speed 3 0 true",
+            "execute at @s run particle minecraft:note ~ ~1.5 ~ 0.5 0.3 0.5 0.02 8 normal",
+        )
+
+        # ---- B1 蓄力冲锋（beat 100 倍数，6..12 格；预警 + 10 步每 2 tick 0.6 格，末步 5 伤）
+        for b in beats(100):
+            add_tick_if(f"if score #run ab_beat matches {b}",
+                        "tag=ab_enemy,tag=beh_charge,tag=!beh_charging",
+                        "if entity @a[tag=ab_owner,distance=6..12]", "beh/charge")
+        p.fn(
+            "beh/charge",
+            "tag @s add beh_charging",
+            "execute at @s run particle minecraft:enchanted_hit ~ ~1 ~ 0.4 0.3 0.4 0.05 12 normal",
+            "playsound minecraft:entity.ravager.roar master @a ~ ~ ~ 0.6 1.2",
+            "title @s actionbar " + J(text("精英冲锋", "red", bold=True)),
+            "schedule function abyss:beh/charge_step1 2t",
+        )
+        for step in range(1, 11):
+            lines = [
+                "execute as @e[tag=ab_enemy,tag=beh_charging] at @s facing entity @a[tag=ab_owner,limit=1] "
+                "run tp @s ^ ^ ^0.6",
+            ]
+            if step == 10:
+                lines += [
+                    "execute as @e[tag=ab_enemy,tag=beh_charging] at @s run damage @a[tag=ab_owner,distance=..2.5] 5 minecraft:generic",
+                    "tag @e[tag=ab_enemy,tag=beh_charging] remove beh_charging",
+                ]
+            else:
+                lines.append(f"schedule function abyss:beh/charge_step{step + 1} 2t")
+            p.fn(f"beh/charge_step{step}", *lines)
+
+        # ---- B2 震地（beat 160，3..6 格；20 tick 预警，半径 3 伤 4 + 击退）
+        marker_behavior("slam", 3, 4, 20, self_center=True,
+                        extra=[
+                            "execute at @e[type=minecraft:marker,tag=ab_beh_slam,limit=1] run tp "
+                            "@a[tag=ab_owner,distance=..3] ^ ^ ^1.5",
+                        ],
+                        sound="minecraft:entity.ravager.stunned")
+        for b in beats(160):
+            add_tick_if(f"if score #run ab_beat matches {b}",
+                        "tag=ab_enemy,tag=beh_slam",
+                        "if entity @a[tag=ab_owner,distance=3..6]", "beh/slam")
+
+        # ---- 箭矢辅助（B3 连珠三射 / D1 交叉火力困难：箭矢 NoGravity + 每 tick 朝玩家移动并命中）
+        arrow_nbt = '{Tags:["ab_beh_arrow"],damage:3.0d,Motion:[0.0d,0.0d,0.0d],NoGravity:1b}'
+        tick.append("execute as @e[type=minecraft:arrow,tag=ab_beh_arrow] at @s run function abyss:beh/arrow_tick")
+        p.fn(
+            "beh/arrow_tick",
+            "execute at @s if entity @a[tag=ab_owner,distance=..1.2] run damage @a[tag=ab_owner,distance=..1.2] 3 minecraft:generic",
+            "execute at @s if entity @a[tag=ab_owner,distance=..1.2] run kill @s",
+            "execute at @s if entity @a[tag=ab_owner,distance=1.3..] facing entity @a[tag=ab_owner,limit=1] "
+            "run tp @s ^ ^ ^0.5",
+        )
+        p.fn(
+            "beh/triple",
+            f"execute at @s run summon minecraft:arrow ~ ~1 ~ {arrow_nbt}",
+            f"execute at @s run summon minecraft:arrow ~0.3 ~1.1 ~ {arrow_nbt}",
+            f"execute at @s run summon minecraft:arrow ~-0.3 ~1.1 ~ {arrow_nbt}",
+            "playsound minecraft:entity.arrow.shoot master @a ~ ~ ~ 0.7 1.0",
+        )
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}",
+                        "tag=ab_enemy,tag=beh_triple",
+                        "if entity @a[tag=ab_owner,distance=5..14]", "beh/triple")
+
+        # ---- B4 护卫召唤（beat 60 首次 + 生命<=50% 一次，共 2 次；每次 2 名近战，存活上限 4）
+        melee_by_act = {1: "z_rust", 2: "ws_ember", 3: "pb_abyss"}
+        spawn_guard = []
+        for act, mk in melee_by_act.items():
+            for _ in range(2):
+                for cond, cmd in add_summon_lines(mk):
+                    spawn_guard.append(f"execute if score #run ab_act matches {act} {cond} {cmd}")
+        p.fn("beh/guard_spawn", *spawn_guard)
+        p.fn(
+            "beh/guard_summon",
+            "execute store result score #t1 ab_tmp if entity @e[tag=ab_enemy,tag=beh_add]",
+            "execute if score #t1 ab_tmp matches ..2 run function abyss:beh/guard_spawn",
+        )
+        p.fn("beh/guard", "tag @s add beh_guard_1", "tag @s add beh_done", "function abyss:beh/guard_summon")
+        p.fn(
+            "beh/guard_hp",
+            *hp_check_lines(50),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_guard_2",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run function abyss:beh/guard_summon",
+        )
+        for b in beats(60):
+            add_tick(f"if score #run ab_beat matches {b}",
+                     "tag=ab_enemy,tag=beh_guard,tag=!beh_guard_1", "beh/guard")
+        tick.append("execute as @e[tag=ab_enemy,tag=beh_guard,tag=beh_guard_1,tag=!beh_guard_2] at @s "
+                    "run function abyss:beh/guard_hp")
+
+        # ---- B5 回春光环（beat 80 倍数，4 格内友军 instant_health，每场最多 3 次）
+        for b in beats(80):
+            add_tick(f"if score #run ab_beat matches {b}",
+                     "tag=ab_enemy,tag=beh_heal_aura,tag=!beh_heal_aura_3", "beh/heal_aura")
+        p.fn(
+            "beh/heal_aura",
+            *inc_tags("beh_heal_aura", 3),
+            "execute at @s run effect give @e[tag=ab_enemy,distance=..4] minecraft:instant_health 1 0 true",
+            "execute at @s run particle minecraft:heart ~ ~1 ~ 0.4 0.3 0.4 0.02 10 normal",
+        )
+
+        # ---- B6 受击闪现（生命每降 25% 触发一次，每场<=2 次；先低血再中血，避免同 tick 双触发）
+        tick.append("execute as @e[tag=ab_enemy,tag=beh_blink,tag=!beh_blink_2] at @s "
+                    "run function abyss:beh/blink")
+        p.fn(
+            "beh/blink",
+            *hp_check_lines(50),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp "
+            "if entity @s[tag=beh_blink_1] unless entity @s[tag=beh_blink_2] run function abyss:beh/blink_second",
+            *hp_check_lines(75),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp "
+            "unless entity @s[tag=beh_blink_1] run function abyss:beh/blink_first",
+        )
+        for suffix, tag_name in (("first", "beh_blink_1"), ("second", "beh_blink_2")):
+            p.fn(
+                f"beh/blink_{suffix}",
+                f"tag @s add {tag_name}",
+                "tag @s add beh_done",
+                "execute at @a[tag=ab_owner,limit=1] run tp @s ^ ^ ^-4",
+                "effect give @s minecraft:speed 2 0 true",
+                "execute at @s run particle minecraft:witch ~ ~1 ~ 0.3 0.3 0.3 0.05 12 normal",
+                "playsound minecraft:entity.enderman.teleport master @a ~ ~ ~ 0.6 1.1",
+            )
+
+        # ---- B7 濒危毒雾（生命<=25% 一次：3 格毒雾 5 秒，每 20 tick 1 伤）
+        tick.append("execute as @e[tag=ab_enemy,tag=beh_cloud,tag=!beh_done_cloud] at @s "
+                    "run function abyss:beh/cloud")
+        p.fn(
+            "beh/cloud",
+            *hp_check_lines(25),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_cloud",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_clouding",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run schedule function abyss:beh/cloud_end 100t",
+        )
+        p.fn("beh/cloud_end", "tag @e[tag=ab_enemy,tag=beh_clouding] remove beh_clouding")
+        for b in beats(20):
+            add_tick(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_clouding", "beh/cloud_hit")
+        p.fn(
+            "beh/cloud_hit",
+            "execute at @s run damage @a[tag=ab_owner,distance=..3] 1 minecraft:magic",
+            "execute at @s run particle minecraft:entity_effect ~ ~1 ~ 0.5 0.3 0.5 0.05 12 normal",
+        )
+
+        # ---- B8 重装架势（生命<=60% 一次：抗性提升 I 5s + 吸收 8 点 5s）
+        tick.append("execute as @e[tag=ab_enemy,tag=beh_stance,tag=!beh_done_stance] at @s "
+                    "run function abyss:beh/stance")
+        p.fn(
+            "beh/stance",
+            *hp_check_lines(60),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_stance",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:resistance 5 0 true",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:absorption 5 1 true",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run title @s actionbar "
+            + J(text("重装架势", "gold", bold=True)),
+        )
+
+        # ---- C1 落石（beat 120，6 格内：目标脚下 20 tick 预警，半径 2 伤 3）
+        marker_behavior("rockfall", 2, 3, 20)
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_rockfall",
+                        "if entity @a[tag=ab_owner,distance=..6]", "beh/rockfall")
+
+        # ---- C2 窄巷包抄（beat 100 倍数，目标距>=8 且 8 格内>=2 友军）
+        for b in beats(100):
+            tick.append(
+                f"execute if score #run ab_beat matches {b} as @e[tag=ab_enemy,tag=beh_alley] at @s "
+                f"if entity @a[tag=ab_owner,distance=8..] run function abyss:beh/alley")
+        p.fn(
+            "beh/alley",
+            "execute store result score #t1 ab_tmp if entity @e[tag=ab_enemy,distance=..8]",
+            "execute if score #t1 ab_tmp matches 2.. at @s run effect give @e[tag=ab_enemy,distance=..8] minecraft:speed 3 0 true",
+            "execute if score #t1 ab_tmp matches 2.. at @s run particle minecraft:cloud ~ ~1 ~ 0.5 0.2 0.5 0.02 8 normal",
+        )
+
+        # ---- C3 唱诗回响（beat 100 倍数：自身抗性 I 3s，6 格内友军 2s）
+        for b in beats(100):
+            add_tick(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_chant", "beh/chant")
+        p.fn(
+            "beh/chant",
+            "execute at @s run effect give @e[tag=ab_enemy,distance=..6] minecraft:resistance 2 0 true",
+            "effect give @s minecraft:resistance 3 0 true",
+            "execute at @s run particle minecraft:note ~ ~1.5 ~ 0.5 0.3 0.5 0.02 8 normal",
+        )
+
+        # ---- C4 烛火附着（beat 140，4..10 格：20 tick 预警，半径 2.5 伤 3）
+        marker_behavior("candle", 2.5, 3, 20, particle="minecraft:flame", sound="minecraft:block.fire.ambient")
+        for b in beats(140):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_candle",
+                        "if entity @a[tag=ab_owner,distance=4..10]", "beh/candle")
+
+        # ---- C5 铜环震荡（beat 160，4 格内：自身圆心 24 tick 预警，半径 4 伤 3 + 缓慢 I 2s）
+        marker_behavior("ring", 4, 3, 24, self_center=True,
+                        extra=[
+                            "execute at @e[type=minecraft:marker,tag=ab_beh_ring,limit=1] run effect give "
+                            "@a[tag=ab_owner,distance=..4] minecraft:slowness 2 0 true",
+                        ],
+                        particle="minecraft:crit", sound="minecraft:block.bell.use")
+        for b in beats(160):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_ring",
+                        "if entity @a[tag=ab_owner,distance=..4]", "beh/ring")
+
+        # ---- C6 碑影落点（beat 120，7 格内：24 tick 预警，半径 2.5 伤 4）
+        marker_behavior("stele", 2.5, 4, 24, particle="minecraft:large_smoke", sound="minecraft:block.anvil.land")
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_stele",
+                        "if entity @a[tag=ab_owner,distance=..7]", "beh/stele")
+
+        # ---- C7 静水拖步（beat 100，8 格内：玩家缓慢 I 3s；自身速度 I 2s）
+        for b in beats(100):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_stillwater",
+                        "if entity @a[tag=ab_owner,distance=..8]", "beh/stillwater")
+        p.fn(
+            "beh/stillwater",
+            "execute at @s run effect give @a[tag=ab_owner,distance=..8] minecraft:slowness 3 0 true",
+            "effect give @s minecraft:speed 2 0 true",
+            "execute at @s run particle minecraft:effect ~ ~1 ~ 0.4 0.2 0.4 0.02 8 normal",
+        )
+
+        # ---- C8 终末加压（生命<=50% 一次：攻击 +2 + 速度 I 6s）
+        tick.append("execute as @e[tag=ab_enemy,tag=beh_final_pressure,tag=!beh_done_final_pressure] at @s "
+                    "run function abyss:beh/final_pressure")
+        p.fn(
+            "beh/final_pressure",
+            *hp_check_lines(50),
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done_final_pressure",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run tag @s add beh_done",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run attribute @s "
+            "minecraft:generic.attack_damage modifier add 00000000-0000-0000-0000-0000000000c8 beh_pressure 2 addition",
+            "execute if score #h ab_tmp matches 1.. if score #h ab_tmp <= #t1 ab_tmp run effect give @s minecraft:speed 6 0 true",
+        )
+
+        # ---- D1 交叉火力（beat 100，6..14 格：两箭各 3 伤）
+        p.fn(
+            "beh/volley",
+            f"execute at @s run summon minecraft:arrow ~ ~1 ~ {arrow_nbt}",
+            f"execute at @s run summon minecraft:arrow ~0.2 ~1.0 ~ {arrow_nbt}",
+            "playsound minecraft:entity.arrow.shoot master @a ~ ~ ~ 0.7 1.1",
+        )
+        for b in beats(100):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_volley",
+                        "if entity @a[tag=ab_owner,distance=6..14]", "beh/volley")
+
+        # ---- D2 走射（beat 60：后撤 1.5 + 侧移 1）
+        p.fn("beh/kite", "execute at @s run tp @s ^1.0 ^ ^-1.5")
+        for b in beats(60):
+            add_tick(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_kite", "beh/kite")
+
+        # ---- D3 蛮力猛击（beat 120，2.5 格内：6 伤并后推 2 格 + 动作栏）
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_crush",
+                        "if entity @a[tag=ab_owner,distance=..2.5]", "beh/crush")
+        p.fn(
+            "beh/crush",
+            "execute at @s run damage @a[tag=ab_owner,distance=..2.5] 6 minecraft:generic",
+            "execute at @s run tp @a[tag=ab_owner,distance=..2.5] ^ ^ ^2",
+            "title @s actionbar " + J(text("猛击", "red", bold=True)),
+            "playsound minecraft:entity.player.attack.knockback master @a ~ ~ ~ 0.8 1.0",
+        )
+
+        # ---- D4 重踏（beat 140，3 格内：自身圆心 16 tick 预警，半径 3 伤 3 + 缓慢 I 2s）
+        marker_behavior("stomp", 3, 3, 16, self_center=True,
+                        extra=[
+                            "execute at @e[type=minecraft:marker,tag=ab_beh_stomp,limit=1] run effect give "
+                            "@a[tag=ab_owner,distance=..3] minecraft:slowness 2 0 true",
+                        ],
+                        sound="minecraft:entity.ravager.stunned")
+        for b in beats(140):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_stomp",
+                        "if entity @a[tag=ab_owner,distance=..3]", "beh/stomp")
+
+        # ---- D5 疾扑（beat 100，6..10 格：连扑 2 次，每次落点靠近玩家 2.5 格内 3 伤）
+        for b in beats(100):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_pounce",
+                        "if entity @a[tag=ab_owner,distance=6..10]", "beh/pounce")
+        p.fn(
+            "beh/pounce",
+            "tag @s add beh_pouncing",
+            "execute at @s facing entity @a[tag=ab_owner,limit=1] run tp @s ^ ^ ^3",
+            "execute at @s run damage @a[tag=ab_owner,distance=..2.5] 3 minecraft:generic",
+            "schedule function abyss:beh/pounce2 10t",
+        )
+        p.fn(
+            "beh/pounce2",
+            "execute as @e[tag=ab_enemy,tag=beh_pouncing] at @s facing entity @a[tag=ab_owner,limit=1] "
+            "run tp @s ^ ^ ^3",
+            "execute as @e[tag=ab_enemy,tag=beh_pouncing] at @s run damage @a[tag=ab_owner,distance=..2.5] 3 minecraft:generic",
+            "tag @e[tag=ab_enemy,tag=beh_pouncing] remove beh_pouncing",
+        )
+
+        # ---- D6 旋风斩（beat 120，2.5 格内：即时 4 伤 + sweep_attack）
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_whirl",
+                        "if entity @a[tag=ab_owner,distance=..2.5]", "beh/whirl")
+        p.fn(
+            "beh/whirl",
+            "execute at @s run damage @a[tag=ab_owner,distance=..2.5] 4 minecraft:generic",
+            "execute at @s run particle minecraft:sweep_attack ~ ~1 ~ 1.5 0.2 1.5 0.02 16 normal",
+            "playsound minecraft:entity.player.attack.sweep master @a ~ ~ ~ 0.8 1.0",
+        )
+
+        # ---- D7 腐化之触（beat 140，3 格内：凋零 I 3 秒）
+        for b in beats(140):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_decay_touch",
+                        "if entity @a[tag=ab_owner,distance=..3]", "beh/decay_touch")
+        p.fn(
+            "beh/decay_touch",
+            "execute at @s run effect give @a[tag=ab_owner,distance=..3] minecraft:wither 3 0 true",
+            "execute at @s run particle minecraft:entity_effect ~ ~1 ~ 0.4 0.3 0.4 0.03 10 normal",
+        )
+
+        # ---- D8 火球术（beat 120，6..16 格：20 tick 预警，半径 2.5 伤 4）
+        marker_behavior("fireball", 2.5, 4, 20, particle="minecraft:flame", sound="minecraft:entity.blaze.shoot")
+        for b in beats(120):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_fireball",
+                        "if entity @a[tag=ab_owner,distance=6..16]", "beh/fireball")
+
+        # ---- D9 影袭（beat 60 首次 + beat 160 倍数；玩家距>=9 格）
+        tick.append("execute if score #run ab_beat matches 60 as @e[tag=ab_enemy,tag=beh_shadow_strike,"
+                    "tag=!beh_done_shadow_strike] at @s if entity @a[tag=ab_owner,distance=9..] "
+                    "run function abyss:beh/shadow_strike")
+        for b in beats(160):
+            add_tick_if(f"if score #run ab_beat matches {b}", "tag=ab_enemy,tag=beh_shadow_strike",
+                        "if entity @a[tag=ab_owner,distance=9..]", "beh/shadow_strike")
+        p.fn(
+            "beh/shadow_strike",
+            "tag @s add beh_done_shadow_strike",
+            "tag @s add beh_done",
+            "execute at @a[tag=ab_owner,limit=1] run tp @s ^1.5 ^ ^-4",
+            "effect give @s minecraft:speed 2 0 true",
+            "execute at @s run particle minecraft:soul ~ ~1 ~ 0.3 0.3 0.3 0.05 10 normal",
+            "playsound minecraft:entity.enderman.teleport master @a ~ ~ ~ 0.6 1.1",
+        )
+
+        p.fn("beh/tick", *tick)
+        # 数据保底：33 条 behavior 都有 beh/<key> 函数
+        for key in behaviors:
+            if f"beh/{key}" not in self.pack.functions:
+                p.fn(f"beh/{key}", f"# {key}（数据占位）")
+
     def build_all(self) -> Pack:
         p = self.pack
         p.meta["pack_format"] = self.game["pack_format"]
@@ -4462,6 +5528,8 @@ class Builder:
         self.build_kits()
         self.build_effects()
         self.build_hooks()
+        self.build_contracts()
+        self.build_affix_and_behaviors()
         self.build_tick()
         self.build_lobby()
         self.build_run_lifecycle()
