@@ -70,6 +70,7 @@ jobs:
           python projects/bounty-abyss/tests/test_lint_corpus.py
           python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.8.zip
           python projects/bounty-abyss/tests/test_slice.py
+          python projects/bounty-abyss/tests/test_e2e_b8.py --final
 
 # 说明：
 # - 这里只跑不需要 Minecraft 服务端的离线检查；实机 E2E 需要 Fabric 1.20.1 + Carpet + RCON + Java 17。
@@ -82,4 +83,5 @@ jobs:
 # - B5/B6 确认与翻面离线检查：test_confirm_ingame.py（九词/词簇/记词/触发/HUD/提示）、test_flip_ingame.py（九房 ops/保护格/浮字/额度/builder）。
 # - B7 文本整肃离线检查：test_lint_corpus.py（三档语料分类 1016 条 + 严格档 0 违规 + 12 旧名绝迹 + pack 宽松档 + CLI/baseline）。
 # - B9 存在型精英离线检查：test_presence_ingame.py（21 个 presence/* 函数、三拍节律、安抚/惊动/摆脱/清场/清理、配置校验）。
-# - 不含需要 Fabric 服务端/客户端的测试：e2e_rcon.py、e2e_v2.py、e2e_v3.py、e2e_v4.py、e2e_b2.py、e2e_b3.py、e2e_b4.py、e2e_b5.py、e2e_b9.py、m1_playthrough.mjs、b2_stele_bot.mjs、b3 相关 bot、b4_verb_bot.mjs、b5 相关 bot（见 docs/versions/v4-slice.8.md 的验证状态表）。
+# - B8 实机 E2E 证据离线校验：test_e2e_b8.py --final（647 项证据结构/公式/报告/回归摘要/驱动静态检查；实机驱动 e2e_b8.py 不在 CI 跑）。
+# - 不含需要 Fabric 服务端/客户端的测试：e2e_rcon.py、e2e_v2.py、e2e_v3.py、e2e_v4.py、e2e_b2.py、e2e_b3.py、e2e_b4.py、e2e_b5.py、e2e_b8.py、e2e_b9.py、m1_playthrough.mjs、b2_stele_bot.mjs、b3 相关 bot、b4_verb_bot.mjs、b5 相关 bot（见 docs/versions/v4-slice.8.md 的验证状态表）。

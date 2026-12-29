@@ -1,0 +1,700 @@
+# B8 裂缝回廊实机 E2E 报告（e2e_b8.py）
+
+- 时间：2026-12-29 15:40:38（Asia/Shanghai）；耗时 129s
+- 环境：探针服 `D:\Workspace\Mcproj\.tools\probe-server`（Fabric 1.20.1 + Carpet，1G 堆，端口 25567/RCON 25577）；数据包 `D:\Workspace\Mcproj\projects\bounty-abyss\pack`；玩家客户端 mineflayer（真实登录/**真实 /trigger 命令**，用户名 RiftB8Bot）
+- 结果：**647 PASS / 0 FAIL / 647 项**（exit=0）
+
+## 判据与结果
+
+### A 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 8 | A1 开局 /trigger ab_start → phase 2、入口房、第一幕第 1 阶段 | PASS | phase=2 room=1 act=1 stage=1 |
+| 9 | A2 开局后玩家带 ab_owner（局内） | PASS |  |
+| 10 | A3 选卷菜单头「◆ 悬赏深渊 ◆」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ \| ◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上 \| ◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影  |
+| 11 | A4 选卷标题「悬赏深渊 / 选择一张起始秘卷」 | PASS | ['悬赏深渊', '选择一张起始秘卷'] |
+| 12 | A5 起始三选一固定为 1/5/2（狂怒/余震铭文/坚壁） | PASS | offers=[1, 5, 2] |
+| 13 | A6 起始 dmode=0、newact=1 | PASS | dmode=0 newact=1 |
+| 14 | A7 起始选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=2 | PASS | phase=6 next=2 offers=[1, 5, 2] |
+| 15 | A8 起始选卷 选中第 1 张（#card=1） | PASS | #card=1 |
+| 16 | A9 起始选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 17 | A10 起始选卷 秘卷 1 生效（lv1 0→1） | PASS | lv1=1 |
+| 18 | A11 起始选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房'] |
+| 19 | A12 act1 战斗房A 进房 room 2 → phase 1 且敌潮出现 | PASS | room=2 phase=1 enemies=3 |
+| 20 | A13 act1 战斗房A 敌潮 (3,) 敌 / 0 精英 | PASS | enemies=3 elites=0 |
+| 21 | A14 act1 战斗房A 幕首标题「第一幕 · 锈铁斗场」 | PASS | ['第一幕 · 锈铁斗场', '铁锈里藏着第一道旧伤。', '第 '] |
+| 22 | A15 act1 战斗房A 幕首 intro 消费 newact→0 | PASS | newact=0 |
+| 23 | A16 act1 幕首副标题「铁锈里藏着第一道旧伤。」 | PASS | ['第一幕 · 锈铁斗场', '铁锈里藏着第一道旧伤。', '第 '] |
+| 24 | A17 act1 首个战斗房不触发裂缝（rift_gate=0 / rift1=0） | PASS | gate=0 rift1=0 |
+| 25 | A18 act1 战斗房A 清场 → phase 2（下一阶段开卷） | PASS | phase=2 |
+| 26 | A19 act1 战斗房A 本波清场结算 金币 +8 · 印记 +1（公式核对） | PASS | 实测=(8, 1, '[深渊] 本波肃清！  金币 +8  印记 +1'); base=8 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 27 | A20 act1 战斗房A gold_total 增量 = 8 | PASS | 0→8 |
+| 28 | A21 act1 战斗房A run_marks 增量 = 1 | PASS | 0→1 |
+| 29 | A22 act1 战斗房A 击杀累计 +3 | PASS | 0→3 |
+| 30 | A23 act1 战斗房A 未出现裂缝清场结算 | PASS |  |
+| 31 | A24 act1 战斗房A 后：stage 2 / dmode 1 / run_marks 1 | PASS | stage=2 dmode=1 rm=1 |
+| 32 | A25 act1 二选 选卷：/trigger ab_pick1 → phase 6、ab_next=3 | PASS | phase=6 next=3 offers=[4, 1, 15] |
+| 33 | A26 act1 二选 选中第 1 张（#card=4） | PASS | #card=4 |
+| 34 | A27 act1 二选 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：疾风 [普通] — 速度 +1/级：每级移动速度 +20%。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 35 | A28 act1 二选 秘卷 4 生效（lv4 0→1） | PASS | lv4=1 |
+| 36 | A29 act1 二选 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房 · 深处'] |
+| 37 | A30 act1 战斗房B 进房 room 3 → phase 1 且敌潮出现 | PASS | room=3 phase=1 enemies=4 |
+| 38 | A31 act1 战斗房B 敌潮 (4,) 敌 / 1 精英 | PASS | enemies=4 elites=1 |
+| 39 | A32 act1 战斗房B 清场 → phase 6 / ab_next=8（go_fork） | PASS | phase=6 next=8 |
+| 40 | A33 go_fork：ab_next=8（岔路大厅） | PASS | next=8 |
+| 41 | A34 act1 战斗房B 本波清场结算 金币 +10 · 印记 +1（公式核对） | PASS | 实测=(10, 1, '[深渊] 本波肃清！  金币 +10  印记 +1'); base=10 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 42 | A35 act1 战斗房B gold_total 增量 = 10 | PASS | 8→18 |
+| 43 | A36 act1 战斗房B run_marks 增量 = 1 | PASS | 1→2 |
+| 44 | A37 act1 战斗房B 击杀累计 +4 | PASS | 3→7 |
+| 45 | A38 act1 战斗房B 未出现裂缝清场结算 | PASS |  |
+| 46 | A39 go_fork 标题「前路已开 / → 岔路大厅」 | PASS | ['前路已开', '→ 岔路大厅'] |
+| 47 | A40 act1 岔路 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 48 | A41 act1 岔路 岔路三选一互不重复且 ∈1..5：[3, 2, 4] | PASS | offers=[3, 2, 4] |
+| 49 | A42 act1 岔路 岔路菜单头「◆ 岔路 ◆」 | PASS |         一段未知的遭遇在等着你。  奖励：无额外奖励 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 50 | A43 act1 岔路 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 51 | A44 act1 岔路 菜单头显示「第 1 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 52 | A45 act1 岔路 岔路说明文案 | PASS |  |
+| 53 | A46 act1 岔路 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 54 | A47 act1 岔路 选第 1 条路 → ab_node=3（休整·余烬营地）/ ab_next=5 | PASS | phase=6 node=3 next=5 |
+| 55 | A48 act1 岔路 未选两路记入裂缝槽 ab_rift1=2 / ab_rift2=4 | PASS | rift1=2 rift2=4 |
+| 56 | A49 act1 岔路 选路后「前路已开」 | PASS | ['前路已开', '→ 余烬营地'] |
+| 57 | A50 act1 岔路 走门副标题「→ 余烬营地」 | PASS | ['前路已开', '→ 余烬营地'] |
+| 58 | A51 act1 岔路 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 59 | A52 act1 岔路 节点3（休整·余烬营地）→ 直接回选卷（phase 2） | PASS | phase=2 room=5 |
+| 60 | A53 act1 岔路 休整提示「你在余烬营地休整，回复 8 点生命。」 | PASS |         余震：伤害 +2、范围 +1 格、冷却 -10 tick / 级（上限 10 伤 \|   [ 3 ] 狂怒  ·  普通  狂怒   [ 选择 ] \|         力量 +1/级（力量 I-III）：每级近战伤害 +3。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重 |
+| 61 | A54 act1 岔路 休整节点完成态：stage 3 / node 0 / dmode 1 | PASS | stage=3 node=0 dmode=1 |
+| 62 | A55 act1 岔路 休整节点不改金币/印记 | PASS | gt 18→18 rm 2→2 |
+| 63 | A56 act1 三选 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[3, 5, 1] |
+| 64 | A57 act1 三选 选中第 1 张（#card=3） | PASS | #card=3 |
+| 65 | A58 act1 三选 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：铁皮 [普通] — 抗性提升 +1/级：每级受到的伤害 -20%。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 66 | A59 act1 三选 秘卷 3 生效（lv3 0→1） | PASS | lv3=1 |
+| 67 | A60 act1 三选 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 68 | A61 act1 首领 进首领房 room 9 → phase 1 且首领 101 出现 | PASS | enemies=1 bossid=101 |
+| 69 | A62 act1 首领 首领房仅 1 个首领（无精英） | PASS | enemies=1 elites=0 |
+| 70 | A63 act1 首领 首领参数 bossid=101 / bmax=80 | PASS | bossid=101 bmax=80 |
+| 71 | A64 act1 首领清场 → phase 2（next_act） | PASS | phase=2 |
+| 72 | A65 act1 首领 本波清场结算 金币 +18 · 印记 +2（公式核对） | PASS | 实测=(18, 2, '[深渊] 本波肃清！  金币 +18  印记 +2'); base=18 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 73 | A66 act1 首领 gold_total 增量 = 18 | PASS | 18→36 |
+| 74 | A67 act1 首领 run_marks 增量 = 2 | PASS | 2→4 |
+| 75 | A68 act1 首领 击杀累计 +1 | PASS | 7→8 |
+| 76 | A69 act1 首领 未出现裂缝清场结算 | PASS |  |
+| 77 | A70 act1 首领陨落 → act 2 / stage 1 / newact=1 / 稀有选卷 dmode=2 | PASS | act=2 stage=1 newact=1 dmode=2 |
+| 78 | A71 首领陨落标题「首领已陨落 / 从三张稀有以上的秘卷中抉择」 | PASS | ['首领已陨落', '从三张稀有以上的秘卷中抉择'] |
+| 79 | A72 稀有选卷菜单「◆ 悬赏深渊 ◆」 | PASS |         余震对精英与首领额外造成 2 点伤害。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整 · 20 金 +8 HP ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 |
+| 80 | A73 act2 起始稀有选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=2 | PASS | phase=6 next=2 offers=[10, 22, 27] |
+| 81 | A74 act2 起始稀有选卷 选中第 1 张（#card=10） | PASS | #card=10 |
+| 82 | A75 act2 起始稀有选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：深渊契约 [稀有] — 立刻获得 30 金币；本局结束时深渊印记 -4（不会低于  \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 83 | A76 act2 起始稀有选卷 秘卷 10 生效（lv10 0→1） | PASS | lv10=1 |
+| 84 | A77 act2 起始稀有选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房'] |
+| 85 | A78 act2 首个战斗房（room 2, newact=1）：自然触发裂缝 → phase 7 / rift_gate=1 | PASS | phase=7 gate=1 room=2 |
+| 86 | A79 裂缝两路 = act1 岔路未选的两路（2 / 4） | PASS | rift1=2 rift2=4 |
+| 87 | A80 选路前未开打（enemies=0 / rift_fight=0） | PASS | enemies=0 rift_fight=0 |
+| 88 | A81 act2 裂缝 菜单头「◆ 裂缝回廊 ◆ · 第 2 幕」 | PASS |   [ 3 ] 【绕开】不入裂缝，继续前行   [ 绕开 ] \| 点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 89 | A82 act2 裂缝 菜单说明文案 | PASS |  |
+| 90 | A83 act2 裂缝 标题「裂缝回廊 / 未选择的路在低语」 | PASS | ['裂缝回廊', '未选择的路在低语'] |
+| 91 | A84 act2 裂缝 未出现 【战斗】死战岔路 行 | PASS |  |
+| 92 | A85 act2 裂缝 第 1 行 = 【精英】精英伏击 + [ 选择 ] | PASS |  |
+| 93 | A86 act2 裂缝 精英伏击 奖励行「金币 +8 · 印记 +2 · 遗物 +1」 | PASS |  |
+| 94 | A87 act2 裂缝 精英伏击 描述行 | PASS |  |
+| 95 | A88 act2 裂缝 未出现 【休整】余烬营地 行 | PASS |  |
+| 96 | A89 act2 裂缝 第 2 行 = 【事件】命运岔口 + [ 选择 ] | PASS |  |
+| 97 | A90 act2 裂缝 命运岔口 奖励行「无额外奖励」 | PASS |  |
+| 98 | A91 act2 裂缝 命运岔口 描述行 | PASS |  |
+| 99 | A92 act2 裂缝 未出现 【商店】流浪商人 行 | PASS |  |
+| 100 | A93 act2 裂缝 第 3 行【绕开】不入裂缝，继续前行 + [ 绕开 ] | PASS |  |
+| 101 | A94 act2 裂缝 操作提示行 | PASS |  |
+| 102 | A95 act2 裂缝 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 103 | A96 绕开（/trigger ab_pick3）：rift/dismiss → 直接开打（phase 1） | PASS | phase=1 enemies=4 |
+| 104 | A97 绕开后 rift1/2/gate/fight/on 清 0 | PASS | r1=0 r2=0 gate=0 fight=0 on=0 |
+| 105 | A98 绕开走普通敌潮 a2s1（4 敌 0 精英） | PASS | enemies=4 elites=0 |
+| 106 | A99 绕开提示「[裂缝] 你绕开了裂缝，继续前行。」 | PASS | Triggered [ab_pick3] (set value to 1) \| ▸ 第 二幕 · 余烬长廊  敌潮来袭 \| [裂缝] 你绕开了裂缝，继续前行。 |
+| 107 | A100 幕首标题「第二幕 · 余烬回廊」 | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 108 | A101 未进入裂缝战（无「裂隙中的敌潮」标题） | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 109 | A102 幕首 intro 消费 newact→0 | PASS | newact=0 |
+| 110 | A103 act2 绕开后首战清场 → phase 2（stage 2 开卷） | PASS | phase=2 |
+| 111 | A104 act2 战斗房A（绕开） 本波清场结算 金币 +12 · 印记 +2（公式核对） | PASS | 实测=(12, 2, '[深渊] 本波肃清！  金币 +12  印记 +2'); base=12 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 112 | A105 act2 战斗房A（绕开） gold_total 增量 = 12 | PASS | 36→48 |
+| 113 | A106 act2 战斗房A（绕开） run_marks 增量 = 2 | PASS | 4→6 |
+| 114 | A107 act2 战斗房A（绕开） 击杀累计 +4 | PASS | 8→12 |
+| 115 | A108 act2 战斗房A（绕开） 未出现裂缝清场结算 | PASS |  |
+| 116 | A109 act2 战斗房A 后：stage 2 / dmode 1 | PASS | stage=2 dmode=1 |
+| 117 | A110 act2 二选 选卷：/trigger ab_pick1 → phase 6、ab_next=3 | PASS | phase=6 next=3 offers=[5, 25, 15] |
+| 118 | A111 act2 二选 选中第 1 张（#card=5） | PASS | #card=5 |
+| 119 | A112 act2 二选 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：余震铭文 [普通] — 余震：伤害 +2、范围 +1 格、冷却 -10 tick  \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 120 | A113 act2 二选 秘卷 5 生效（lv5 0→1） | PASS | lv5=1 |
+| 121 | A114 act2 二选 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房 · 深处'] |
+| 122 | A115 act2 战斗房B 进房 room 3 → phase 1 且敌潮出现 | PASS | room=3 phase=1 enemies=4 |
+| 123 | A116 act2 战斗房B 敌潮 (4,) 敌 / 1 精英 | PASS | enemies=4 elites=1 |
+| 124 | A117 act2 战斗房B 清场 → phase 6 / next=8（go_fork） | PASS | phase=6 next=8 |
+| 125 | A118 act2 战斗房B 本波清场结算 金币 +14 · 印记 +2（公式核对） | PASS | 实测=(14, 2, '[深渊] 本波肃清！  金币 +14  印记 +2'); base=14 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 126 | A119 act2 战斗房B gold_total 增量 = 14 | PASS | 48→62 |
+| 127 | A120 act2 战斗房B run_marks 增量 = 2 | PASS | 6→8 |
+| 128 | A121 act2 战斗房B 击杀累计 +4 | PASS | 12→16 |
+| 129 | A122 act2 战斗房B 未出现裂缝清场结算 | PASS |  |
+| 130 | A123 go_fork 副标题「→ 岔路大厅」 | PASS | ['前路已开', '→ 岔路大厅'] |
+| 131 | A124 act2 岔路 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 132 | A125 act2 岔路 岔路三选一互不重复且 ∈1..5：[2, 5, 3] | PASS | offers=[2, 5, 3] |
+| 133 | A126 act2 岔路 岔路菜单头「◆ 岔路 ◆」 | PASS |         在篝火旁喘息片刻，回复 8 点生命。  奖励：回复 8 生命 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 134 | A127 act2 岔路 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 135 | A128 act2 岔路 菜单头显示「第 2 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 136 | A129 act2 岔路 岔路说明文案 | PASS |  |
+| 137 | A130 act2 岔路 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 138 | A131 act2 岔路 选第 2 条路 → ab_node=5（商店·流浪商人）/ ab_next=7 | PASS | phase=6 node=5 next=7 |
+| 139 | A132 act2 岔路 未选两路记入裂缝槽 ab_rift1=2 / ab_rift2=3 | PASS | rift1=2 rift2=3 |
+| 140 | A133 act2 岔路 选路后「前路已开」 | PASS | ['前路已开', '→ 流浪商人'] |
+| 141 | A134 act2 岔路 走门副标题「→ 流浪商人」 | PASS | ['前路已开', '→ 流浪商人'] |
+| 142 | A135 act2 岔路 走门提示 | PASS | Triggered [ab_pick2] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 143 | A136 act2 岔路 节点5（商店·流浪商人）→ phase 5 | PASS | phase=5 room=7 |
+| 144 | A137 act2 岔路 商店菜单头（◆ 流浪商人 ◆） | PASS | 已拥有遗物（0/8）： \|   （暂无遗物） \| 可选：[ 离开商店 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 145 | A138 act2 岔路 商店说明「每项限购一次」 | PASS |  |
+| 146 | A139 act2 岔路 商店标题「流浪商人 / 用金币换取力量」 | PASS | ['流浪商人', '用金币换取力量'] |
+| 147 | A140 act2 岔路 商店 /trigger ab_leave → 回选卷（phase 2 / stage 3） | PASS | phase=2 stage=3 |
+| 148 | A141 act2 岔路 离店提示「[商店] 你带着货物离开了流浪商人。」 | PASS |   [ 3 ] 箭匣  ·  普通  猎手   [ 选择 ] \|         每波开始时获得 4 支箭 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ \| [商店] 你带着货物离开了流浪商人。 |
+| 149 | A142 act2 岔路 商店节点完成态：stage 3 / node 0 / dmode 1 | PASS | stage=3 node=0 dmode=1 |
+| 150 | A143 act2 岔路 未购物离店不改金币/印记 | PASS | ab_gold 92→92 gt 62→62 rm 8→8 |
+| 151 | A144 act2 岔路 商店节点未出现裂缝结算 | PASS |  |
+| 152 | A145 act2 三选 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[3, 5, 26] |
+| 153 | A146 act2 三选 选中第 1 张（#card=3） | PASS | #card=3 |
+| 154 | A147 act2 三选 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：铁皮 [普通] — 抗性提升 +1/级：每级受到的伤害 -20%。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 155 | A148 act2 三选 秘卷 3 生效（lv3 1→2） | PASS | lv3=2 |
+| 156 | A149 act2 三选 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 157 | A150 act2 首领 进首领房 room 9 → phase 1 且首领 201 出现 | PASS | enemies=1 bossid=201 |
+| 158 | A151 act2 首领 首领房仅 1 个首领（无精英） | PASS | enemies=1 elites=0 |
+| 159 | A152 act2 首领 首领参数 bossid=201 / bmax=120 | PASS | bossid=201 bmax=120 |
+| 160 | A153 act2 首领清场 → phase 2（next_act → act3） | PASS | phase=2 |
+| 161 | A154 act2 首领 本波清场结算 金币 +24 · 印记 +4（公式核对） | PASS | 实测=(24, 4, '[深渊] 本波肃清！  金币 +24  印记 +4'); base=24 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 162 | A155 act2 首领 gold_total 增量 = 24 | PASS | 62→86 |
+| 163 | A156 act2 首领 run_marks 增量 = 4 | PASS | 8→12 |
+| 164 | A157 act2 首领 击杀累计 +1 | PASS | 16→17 |
+| 165 | A158 act2 首领 未出现裂缝清场结算 | PASS |  |
+| 166 | A159 act2 首领陨落 → act 3 / stage 1 / newact=1 / 稀有选卷 dmode=2 | PASS | act=3 stage=1 newact=1 dmode=2 |
+| 167 | A160 首领陨落标题「首领已陨落」再次出现 | PASS | ['首领已陨落', '从三张稀有以上的秘卷中抉择'] |
+| 168 | A161 act3 起始稀有选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=2 | PASS | phase=6 next=2 offers=[16, 17, 14] |
+| 169 | A162 act3 起始稀有选卷 选中第 1 张（#card=16） | PASS | #card=16 |
+| 170 | A163 act3 起始稀有选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：余震专精 [史诗] — 余震：伤害 +1、冷却 -15 tick（不会突破上限）。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 171 | A164 act3 起始稀有选卷 秘卷 16 生效（lv16 0→1） | PASS | lv16=1 |
+| 172 | A165 act3 起始稀有选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房'] |
+| 173 | A166 act3 首个战斗房：自然触发裂缝 → phase 7 / rift_gate=1 | PASS | phase=7 gate=1 |
+| 174 | A167 act3 裂缝两路 = act2 岔路未选的两路（2 / 3，含精英 2） | PASS | rift1=2 rift2=3 |
+| 175 | A168 act3 裂缝 菜单头「◆ 裂缝回廊 ◆ · 第 3 幕」 | PASS |   [ 3 ] 【绕开】不入裂缝，继续前行   [ 绕开 ] \| 点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 176 | A169 act3 裂缝 菜单说明文案 | PASS |  |
+| 177 | A170 act3 裂缝 标题「裂缝回廊 / 未选择的路在低语」 | PASS | ['裂缝回廊', '未选择的路在低语'] |
+| 178 | A171 act3 裂缝 未出现 【战斗】死战岔路 行 | PASS |  |
+| 179 | A172 act3 裂缝 第 1 行 = 【精英】精英伏击 + [ 选择 ] | PASS |  |
+| 180 | A173 act3 裂缝 精英伏击 奖励行「金币 +8 · 印记 +2 · 遗物 +1」 | PASS |  |
+| 181 | A174 act3 裂缝 精英伏击 描述行 | PASS |  |
+| 182 | A175 act3 裂缝 第 2 行 = 【休整】余烬营地 + [ 选择 ] | PASS |  |
+| 183 | A176 act3 裂缝 余烬营地 奖励行「回复 8 生命」 | PASS |  |
+| 184 | A177 act3 裂缝 余烬营地 描述行 | PASS |  |
+| 185 | A178 act3 裂缝 未出现 【事件】命运岔口 行 | PASS |  |
+| 186 | A179 act3 裂缝 未出现 【商店】流浪商人 行 | PASS |  |
+| 187 | A180 act3 裂缝 第 3 行【绕开】不入裂缝，继续前行 + [ 绕开 ] | PASS |  |
+| 188 | A181 act3 裂缝 操作提示行 | PASS |  |
+| 189 | A182 act3 裂缝 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 190 | A183 选裂缝第 1 行（精英）：rift/start_fight → phase 1 | PASS | phase=1 enemies=3 elites=1 |
+| 191 | A184 ab_rift_fight=2（记录本次裂缝为精英） | PASS | rift_fight=2 |
+| 192 | A185 进入裂缝战后 rift1/2/gate/on 清 0 | PASS | r1=0 r2=0 gate=0 on=0 |
+| 193 | A186 裂缝精英敌潮 = 3 敌 / 1 精英（rift/wave/2） | PASS | enemies=3 elites=1 |
+| 194 | A187 裂缝战提示「未选择的路在此回响——清空敌人！」 | PASS | Triggered [ab_pick1] (set value to 1) \| [裂缝] 未选择的路在此回响——清空敌人！ |
+| 195 | A188 裂缝战副标题「裂隙中的敌潮」 | PASS | ['第三幕 · 永夜王座', '王座之下，所有名字都只剩回声。', '裂缝回廊', '裂隙中的敌潮'] |
+| 196 | A189 act3 幕首标题「第三幕 · 永夜王座」 | PASS | ['第三幕 · 永夜王座', '王座之下，所有名字都只剩回声。', '裂缝回廊', '裂隙中的敌潮'] |
+| 197 | A190 act3 幕首 intro 消费 newact→0 | PASS | newact=0 |
+| 198 | A191 （自然/编排）精英裂缝已进入 | PASS | forced_elite=False |
+| 199 | A192 本次清场无拾荒随机项（lv25=0 / #scav=0） | PASS | lv25=0 scav=0 |
+| 200 | A193 裂缝精英清场 → phase 2（stage 2 开卷） | PASS | phase=2 stage=2 |
+| 201 | A194 裂隙清场结算 金币 +8 · 印记 +2（公式核对） | PASS | 实测=(8, 2, '[裂缝] 裂隙肃清！  金币 +8  印记 +2'); base=8 lv7=0 syn4=0 relic2=0 |
+| 202 | A195 本波清场结算 金币 +16 · 印记 +3（公式核对） | PASS | 实测=(16, 3, '[深渊] 本波肃清！  金币 +16  印记 +3'); base=16 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 203 | A196 结算顺序：先「裂隙肃清」后「本波肃清」 | PASS | idx_r=1 idx_w=2; msgs=['\ue007 获得遗物：战旗残片 — 战斗中获得力量 I', '[裂缝] 裂隙肃清！  金币 +8  印记 +2', '[深渊] 本波肃清！  金币 +16  印记 +3', '◆ 悬赏深渊 ◆  \ue004 140   \ue006 20/20 ', '  流派  \ue000 狂怒 1   \ue001 余震 2   \ue002 ', '   |
+| 204 | A197 gold_total 增量 = 裂隙 8 + 本波 16 = 24 | PASS | 86→110 |
+| 205 | A198 run_marks 增量 = 2 + 3 = 5 | PASS | 12→17 |
+| 206 | A199 击杀累计 +3 | PASS | 17→20 |
+| 207 | A200 裂缝精英掉落实得遗物：遗物数 +1（#ok=1） | PASS | relic_cnt 0→1 #ok=1 |
+| 208 | A201 「遗物已集齐」提示与遗物数一致 | PASS | full=False |
+| 209 | A202 出现「获得遗物：…」提示 | PASS |   [ 2 ] 拾荒者  ·  普通  猎手   [ 选择 ] \|         每波清空时 25% / 级概率额外获得 4 金币与 4 支箭。 \|   [ 3 ] 精算师  ·  稀有  猎手   [ 选择 ] \|         每波清空时若生命不低于上限的 90%，额外获得 4 金币 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set  |
+| 210 | A203 清场后 ab_rift_fight=0 | PASS | rift_fight=0 |
+| 211 | A204 裂缝精英战后：stage 2 / dmode 1 | PASS | stage=2 dmode=1 |
+| 212 | A205 act3 二选 选卷：/trigger ab_pick1 → phase 6、ab_next=3 | PASS | phase=6 next=3 offers=[6, 25, 14] |
+| 213 | A206 act3 二选 选中第 1 张（#card=6） | PASS | #card=6 |
+| 214 | A207 act3 二选 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：圣泉 [普通] — 每波清空后回复 4 点生命 / 级。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 215 | A208 act3 二选 秘卷 6 生效（lv6 0→1） | PASS | lv6=1 |
+| 216 | A209 act3 二选 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房 · 深处'] |
+| 217 | A210 act3 战斗房B 进房 room 3 → phase 1 且敌潮出现 | PASS | room=3 phase=1 enemies=4 |
+| 218 | A211 act3 战斗房B 敌潮 (3, 4) 敌 / 1 精英 | PASS | enemies=4 elites=1 |
+| 219 | A212 act3 战斗房B 清场 → phase 6 / next=8（go_fork） | PASS | phase=6 next=8 |
+| 220 | A213 act3 战斗房B 本波清场结算 金币 +18 · 印记 +3（公式核对） | PASS | 实测=(18, 3, '[深渊] 本波肃清！  金币 +18  印记 +3'); base=18 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 221 | A214 act3 战斗房B gold_total 增量 = 18 | PASS | 110→128 |
+| 222 | A215 act3 战斗房B run_marks 增量 = 3 | PASS | 17→20 |
+| 223 | A216 act3 战斗房B 击杀累计 +4 | PASS | 20→24 |
+| 224 | A217 act3 战斗房B 未出现裂缝清场结算 | PASS |  |
+| 225 | A218 act3 岔路 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 226 | A219 act3 岔路 岔路三选一互不重复且 ∈1..5：[4, 1, 3] | PASS | offers=[4, 1, 3] |
+| 227 | A220 act3 岔路 岔路菜单头「◆ 岔路 ◆」 | PASS |         在篝火旁喘息片刻，回复 8 点生命。  奖励：回复 8 生命 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 228 | A221 act3 岔路 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 229 | A222 act3 岔路 菜单头显示「第 3 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 230 | A223 act3 岔路 岔路说明文案 | PASS |  |
+| 231 | A224 act3 岔路 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 232 | A225 act3 岔路 选第 1 条路 → ab_node=4（事件·命运岔口）/ ab_next=6 | PASS | phase=6 node=4 next=6 |
+| 233 | A226 act3 岔路 未选两路记入裂缝槽 ab_rift1=1 / ab_rift2=3 | PASS | rift1=1 rift2=3 |
+| 234 | A227 act3 岔路 选路后「前路已开」 | PASS | ['前路已开', '→ 奇遇'] |
+| 235 | A228 act3 岔路 走门副标题「→ 奇遇」 | PASS | ['前路已开', '→ 奇遇'] |
+| 236 | A229 act3 岔路 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 237 | A230 act3 岔路 节点4（事件·命运岔口）→ phase 4 / ab_event=3 | PASS | phase=4 event=3 |
+| 238 | A231 act3 岔路 奇遇菜单头（◆ 奇遇 ◆） | PASS |         看穿他的把戏，转身离开 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 239 | A232 act3 岔路 奇遇标题「奇遇 / 命运的分岔」 | PASS | ['奇遇', '命运的分岔'] |
+| 240 | A233 act3 岔路 奇遇选项提示行 | PASS |  |
+| 241 | A234 act3 岔路 奇遇选 1（/trigger ab_pick1 → opt1）→ 回选卷（phase 2 / event 0） | PASS | phase=2 event=0 stage=3 |
+| 242 | A235 act3 岔路 事件节点完成态：stage 3 / node 0 / dmode 1 | PASS | stage=3 node=0 dmode=1 |
+| 243 | A236 act3 岔路 事件后自动开卷 | PASS |         力量 +1/级（力量 I-III）：每级近战伤害 +3。 \|   [ 3 ] 重整旗鼓  ·  稀有  壁垒   [ 选择 ] \|         每波清空时若生命不高于一半，回复 4 点生命；2 级回复 8 点。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 |
+| 244 | A237 act3 岔路 事件不改 gold_total | PASS | 128→128 |
+| 245 | A238 act3 岔路 事件节点未出现裂缝结算 | PASS |  |
+| 246 | A239 act3 三选 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[5, 1, 28] |
+| 247 | A240 act3 三选 选中第 1 张（#card=5） | PASS | #card=5 |
+| 248 | A241 act3 三选 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：余震铭文 [普通] — 余震：伤害 +2、范围 +1 格、冷却 -10 tick  \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 249 | A242 act3 三选 秘卷 5 生效（lv5 1→2） | PASS | lv5=2 |
+| 250 | A243 act3 三选 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 251 | A244 act3 首领 进首领房 room 9 → phase 1 且首领 301 出现 | PASS | enemies=1 bossid=301 |
+| 252 | A245 act3 首领 首领房仅 1 个首领（无精英） | PASS | enemies=1 elites=0 |
+| 253 | A246 act3 首领 首领参数 bossid=301 / bmax=180 | PASS | bossid=301 bmax=180 |
+| 254 | A247 act3 首领清场 → phase 0（finish/victory） | PASS | phase=0 enemies=0 |
+| 255 | A248 终局本波无拾荒随机项（lv25=0 → 金币可精确复算） | PASS | lv25=0 |
+| 256 | A249 act3 首领（终局） 本波清场结算 金币 +30 · 印记 +6（公式核对） | PASS | 实测=(30, 6, '[深渊] 本波肃清！  金币 +30  印记 +6'); base=30 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 257 | A250 act3 首领（终局） 未出现裂缝清场结算 | PASS |  |
+| 258 | A251 结算行「深渊印记 +m 金币 +g 击杀 k」出现 | PASS | summary='深渊印记 +27   金币 +158   击杀 25' |
+| 259 | A252 结算印记 m = run_marks+6+5-4*lv10 = 27 | PASS | 实测 m=27（run_marks_before=20 lv10=1） |
+| 260 | A253 结算金币 g = 旧 128 + 终局本波 30 = 158 | PASS | 实测 g=158 pre_gt=128 |
+| 261 | A254 结算击杀 k = 25 | PASS | 实测 k=25 k_before=24 |
+| 262 | A255 结算临时分 #m/#g/#k 与期望一致 | PASS | #m=27 #g=158 #k=25 exp=(27,158,25) |
+| 263 | A256 档案 ab_marks +27 | PASS | 94→121 |
+| 264 | A257 终局清理后 run 分数清零（ab_kills=0） | PASS | kills=0 |
+| 265 | A258 结算标题行「──────── 悬赏结算 ────────」 | PASS | [深渊] 本波肃清！  金币 +30  印记 +6 \| ──────── 悬赏结算 ──────── \| 深渊印记 +27   金币 +158   击杀 25 \| 当前总印记：121 \| ◆ 碑林记下了这一局。 [ 读最近的碑 ] |
+| 266 | A259 结算行「当前总印记：…」 | PASS | [深渊] 本波肃清！  金币 +30  印记 +6 \| ──────── 悬赏结算 ──────── \| 深渊印记 +27   金币 +158   击杀 25 \| 当前总印记：121 \| ◆ 碑林记下了这一局。 [ 读最近的碑 ] |
+| 267 | A260 胜利标题「深渊征服者 / 三幕皆破，王座上的回响终于沉寂。」 | PASS | ['深渊征服者', '三幕皆破，王座上的回响终于沉寂。'] |
+| 268 | A261 刻碑通知「碑林记下了这一局。[ 读最近的碑 ]」 | PASS | [深渊] 本波肃清！  金币 +30  印记 +6 \| ──────── 悬赏结算 ──────── \| 深渊印记 +27   金币 +158   击杀 25 \| 当前总印记：121 \| ◆ 碑林记下了这一局。 [ 读最近的碑 ] |
+| 269 | A262 顺序：本波肃清 → 悬赏结算 → 碑林通知 | PASS | idx w=0 s=1 b=4 |
+| 270 | A263 刻碑：ab_head 0→1、ab_last_stele=1 | PASS | head=1 last=1 |
+| 271 | A264 刻碑类型 st_mode=1（胜利→boss 碑） | PASS | st_mode=1 |
+| 272 | A265 终局清理：phase 0 / run_marks=0 / gold_total=0 | PASS | phase=0 rm=0 gt=0 |
+| 273 | A266 终局后移除 ab_owner 标签 | PASS |  |
+| 274 | A267 终局清场：无残留敌人/首领 | PASS | enemies=0 |
+| 275 | A268 终局后玩家被传回营地 (1869.5, 252, 2093.5) | PASS | pos=(1869.5, 252.0, 2093.5) |
+| 276 | A269 终局清理后玩家 ab_gold=0 | PASS | ab_gold=0 |
+
+### I 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 277 | I1 开局 /trigger ab_start → phase 2、入口房、第一幕第 1 阶段 | PASS | phase=2 room=1 act=1 stage=1 |
+| 278 | I2 开局后玩家带 ab_owner（局内） | PASS |  |
+| 279 | I3 选卷菜单头「◆ 悬赏深渊 ◆」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ \| ◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上 \| ◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影  |
+| 280 | I4 选卷标题「悬赏深渊 / 选择一张起始秘卷」 | PASS | ['悬赏深渊', '选择一张起始秘卷'] |
+| 281 | I5 起始三选一固定为 1/5/2（狂怒/余震铭文/坚壁） | PASS | offers=[1, 5, 2] |
+| 282 | I6 起始 dmode=0、newact=1 | PASS | dmode=0 newact=1 |
+| 283 | I7 Run2 起始选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=2 | PASS | phase=6 next=2 offers=[1, 5, 2] |
+| 284 | I8 Run2 起始选卷 选中第 1 张（#card=1） | PASS | #card=1 |
+| 285 | I9 Run2 起始选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 286 | I10 Run2 起始选卷 秘卷 1 生效（lv1 0→1） | PASS | lv1=1 |
+| 287 | I11 Run2 起始选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房'] |
+| 288 | I12 Run2 跳幕到第二幕：room 2 触发裂缝 → phase 7 / gate=1 | PASS | phase=7 gate=1 |
+| 289 | I13 Run2 跳幕状态：act 2 / newact 1 / rift1=1（战斗）/ rift2=3（休整） | PASS | act=2 newact=1 r1=1 r2=3 |
+| 290 | I14 Run2 裂缝(战斗/休整) 菜单头「◆ 裂缝回廊 ◆ · 第 2 幕」 | PASS |   [ 3 ] 【绕开】不入裂缝，继续前行   [ 绕开 ] \| 点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 291 | I15 Run2 裂缝(战斗/休整) 菜单说明文案 | PASS |  |
+| 292 | I16 Run2 裂缝(战斗/休整) 标题「裂缝回廊 / 未选择的路在低语」 | PASS | ['裂缝回廊', '未选择的路在低语'] |
+| 293 | I17 Run2 裂缝(战斗/休整) 第 1 行 = 【战斗】死战岔路 + [ 选择 ] | PASS |  |
+| 294 | I18 Run2 裂缝(战斗/休整) 死战岔路 奖励行「金币 +12 · 印记 +1」 | PASS |  |
+| 295 | I19 Run2 裂缝(战斗/休整) 死战岔路 描述行 | PASS |  |
+| 296 | I20 Run2 裂缝(战斗/休整) 未出现 【精英】精英伏击 行 | PASS |  |
+| 297 | I21 Run2 裂缝(战斗/休整) 第 2 行 = 【休整】余烬营地 + [ 选择 ] | PASS |  |
+| 298 | I22 Run2 裂缝(战斗/休整) 余烬营地 奖励行「回复 8 生命」 | PASS |  |
+| 299 | I23 Run2 裂缝(战斗/休整) 余烬营地 描述行 | PASS |  |
+| 300 | I24 Run2 裂缝(战斗/休整) 未出现 【事件】命运岔口 行 | PASS |  |
+| 301 | I25 Run2 裂缝(战斗/休整) 未出现 【商店】流浪商人 行 | PASS |  |
+| 302 | I26 Run2 裂缝(战斗/休整) 第 3 行【绕开】不入裂缝，继续前行 + [ 绕开 ] | PASS |  |
+| 303 | I27 Run2 裂缝(战斗/休整) 操作提示行 | PASS |  |
+| 304 | I28 Run2 裂缝(战斗/休整) 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 305 | I29 Run2 选裂缝第 1 行（战斗）：start_fight → phase 1 | PASS | phase=1 enemies=4 |
+| 306 | I30 ab_rift_fight=1（战斗） | PASS | rift_fight=1 |
+| 307 | I31 裂缝战斗敌潮 = 4 敌 / 0 精英（rift/wave/1） | PASS | enemies=4 elites=0 |
+| 308 | I32 裂缝战提示出现 | PASS | Triggered [ab_pick1] (set value to 1) \| [裂缝] 未选择的路在此回响——清空敌人！ |
+| 309 | I33 标题「裂隙中的敌潮」+ 幕首「第二幕」 | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '裂缝回廊', '裂隙中的敌潮'] |
+| 310 | I34 幕首 intro 消费 newact→0 | PASS | newact=0 |
+| 311 | I35 Run2 裂缝战斗无拾荒随机项（lv25=0 / #scav=0） | PASS | lv25=0 scav=0 |
+| 312 | I36 Run2 裂缝战斗清场 → phase 2（stage 2 开卷） | PASS | phase=2 |
+| 313 | I37 裂隙战斗结算 金币 +12 · 印记 +1（公式核对） | PASS | 实测=(12, 1, '[裂缝] 裂隙肃清！  金币 +12  印记 +1'); base=12 lv7=0 syn4=0 relic2=0 |
+| 314 | I38 本波结算 金币 +12 · 印记 +2（公式核对） | PASS | 实测=(12, 2, '[深渊] 本波肃清！  金币 +12  印记 +2'); base=12 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 315 | I39 结算顺序：裂隙 → 本波 | PASS | idx_r=0 idx_w=1 |
+| 316 | I40 gold_total 增量 = 12+12 = 24 | PASS | 0→24 |
+| 317 | I41 run_marks 增量 = 1+2 = 3 | PASS | 0→3 |
+| 318 | I42 击杀累计 +4 | PASS | 0→4 |
+| 319 | I43 裂缝战斗（非精英）不掉遗物 | PASS | relic_cnt=0 |
+| 320 | I44 清场后 rift_fight=0 / stage 2 | PASS | rift_fight=0 stage=2 |
+| 321 | I45 休整前掉血：damage 8 → Health≈12（实测 12.0） | PASS | health=12.0 |
+| 322 | I46 Run2 休整分支：room 2 再次触发裂缝 → phase 7 / gate=1 | PASS | phase=7 gate=1 |
+| 323 | I47 裂缝两路 = 3（休整）/ 4（事件） | PASS | r1=3 r2=4 |
+| 324 | I48 Run2 裂缝(休整/事件) 菜单头「◆ 裂缝回廊 ◆ · 第 2 幕」 | PASS |   [ 3 ] 【绕开】不入裂缝，继续前行   [ 绕开 ] \| 点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 325 | I49 Run2 裂缝(休整/事件) 菜单说明文案 | PASS |  |
+| 326 | I50 Run2 裂缝(休整/事件) 标题「裂缝回廊 / 未选择的路在低语」 | PASS | ['裂缝回廊', '未选择的路在低语'] |
+| 327 | I51 Run2 裂缝(休整/事件) 未出现 【战斗】死战岔路 行 | PASS |  |
+| 328 | I52 Run2 裂缝(休整/事件) 未出现 【精英】精英伏击 行 | PASS |  |
+| 329 | I53 Run2 裂缝(休整/事件) 第 1 行 = 【休整】余烬营地 + [ 选择 ] | PASS |  |
+| 330 | I54 Run2 裂缝(休整/事件) 余烬营地 奖励行「回复 8 生命」 | PASS |  |
+| 331 | I55 Run2 裂缝(休整/事件) 余烬营地 描述行 | PASS |  |
+| 332 | I56 Run2 裂缝(休整/事件) 第 2 行 = 【事件】命运岔口 + [ 选择 ] | PASS |  |
+| 333 | I57 Run2 裂缝(休整/事件) 命运岔口 奖励行「无额外奖励」 | PASS |  |
+| 334 | I58 Run2 裂缝(休整/事件) 命运岔口 描述行 | PASS |  |
+| 335 | I59 Run2 裂缝(休整/事件) 未出现 【商店】流浪商人 行 | PASS |  |
+| 336 | I60 Run2 裂缝(休整/事件) 第 3 行【绕开】不入裂缝，继续前行 + [ 绕开 ] | PASS |  |
+| 337 | I61 Run2 裂缝(休整/事件) 操作提示行 | PASS |  |
+| 338 | I62 Run2 裂缝(休整/事件) 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 339 | I63 Run2 选裂缝第 1 行（休整）：start_rest → 回复后 resume_fight 直接开打（phase 1） | PASS | phase=1 enemies=4 |
+| 340 | I64 裂缝休整提示「你在裂缝中的余烬营地休整，回复 8 点生命。」 | PASS | Triggered [ab_pick1] (set value to 1) \| [裂缝] 你在裂缝中的余烬营地休整，回复 8 点生命。 \| ▸ 第 二幕 · 余烬长廊  敌潮来袭 |
+| 341 | I65 休整实回 8 血：Health 12 → 20（实测） | PASS | h0=12.0 h1=20.0 diff=8.0 |
+| 342 | I66 休整分支：rift_fight=0 / rift1/2/gate/on 清 0（未走裂隙敌潮） | PASS | fight=0 r1=0 r2=0 gate=0 on=0 |
+| 343 | I67 休整后回战斗走普通敌潮 a2s1（4 敌 0 精英） | PASS | enemies=4 elites=0 |
+| 344 | I68 休整分支未进入裂缝战（无「裂隙中的敌潮」） | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 345 | I69 休整分支幕首标题「第二幕」 | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 346 | I70 幕首 intro 消费 newact→0 | PASS | newact=0 |
+| 347 | I71 Run2 休整后首战清场 → phase 2（stage 2 开卷） | PASS | phase=2 |
+| 348 | I72 Run2 休整后战斗 本波清场结算 金币 +12 · 印记 +2（公式核对） | PASS | 实测=(12, 2, '[深渊] 本波肃清！  金币 +12  印记 +2'); base=12 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 349 | I73 Run2 休整后战斗 gold_total 增量 = 12 | PASS | 24→36 |
+| 350 | I74 Run2 休整后战斗 run_marks 增量 = 2 | PASS | 3→5 |
+| 351 | I75 Run2 休整后战斗 击杀累计 +4 | PASS | 4→8 |
+| 352 | I76 Run2 休整后战斗 未出现裂缝清场结算 | PASS |  |
+| 353 | I77 休整后战斗仅本波结算（金币 +12 · 印记 +2；无裂隙奖励） | PASS | 实测=(12, 2, '[深渊] 本波肃清！  金币 +12  印记 +2'); base=12 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 354 | I78 休整分支本次清场 run_marks 仅 +2 | PASS | 3→5 |
+| 355 | I79 休整分支后 stage 2 | PASS | stage=2 |
+| 356 | I80 Run2 abandon  /trigger ab_abandon → finish/abandon（phase 0、刻碑 head 1→2） | PASS | phase=0 head=2 last=2 |
+| 357 | I81 Run2 abandon  结算行出现 | PASS | summary='深渊印记 +5   金币 +36   击杀 8' |
+| 358 | I82 Run2 abandon  结算印记 m = run_marks-4*lv10 = 5 | PASS | 实测 m=5 run_marks=5 lv10=0 |
+| 359 | I83 Run2 abandon  结算金币 g = gold_total = 36 | PASS | 实测 g=36 |
+| 360 | I84 Run2 abandon  结算击杀 k = 8 | PASS | 实测 k=8 |
+| 361 | I85 Run2 abandon  #m/#g/#k 与期望一致 | PASS | #m=5 #g=36 #k=8 exp=(5,36,8) |
+| 362 | I86 Run2 abandon  档案 ab_marks +5 | PASS | 121→126 |
+| 363 | I87 Run2 abandon  刻碑：ab_head 1→2 | PASS | head=2 last=2 |
+| 364 | I88 Run2 abandon  刻碑类型 st_mode=3（放弃→abandon 碑） | PASS | st_mode=3 |
+| 365 | I89 Run2 abandon  放弃标题「已离开深渊 / 已获得的印记会保留。」 | PASS | ['已离开深渊', '已获得的印记会保留。'] |
+| 366 | I90 Run2 abandon  刻碑通知 | PASS | Triggered [ab_abandon] (set value to 1) \| ──────── 悬赏结算 ──────── \| 深渊印记 +5   金币 +36   击杀 8 \| 当前总印记：126 \| ◆ 碑林记下了这一局。 [ 读最近的碑 ] |
+| 367 | I91 Run2 abandon  收尾：phase 0 / run_marks 0 / 无 ab_owner | PASS | phase=0 rm=0 |
+| 368 | I92 Run2 abandon  收尾清场无敌人 | PASS | enemies=0 |
+| 369 | I93 Run2 abandon  玩家回营地 (1869.5, 252, 2093.5) | PASS | pos=(1869.5, 252.0, 2093.5) |
+| 370 | I94 Run2 abandon  ab_gold 清零 | PASS | ab_gold=0 |
+| 371 | I95 开局 /trigger ab_start → phase 2、入口房、第一幕第 1 阶段 | PASS | phase=2 room=1 act=1 stage=1 |
+| 372 | I96 开局后玩家带 ab_owner（局内） | PASS |  |
+| 373 | I97 选卷菜单头「◆ 悬赏深渊 ◆」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ \| ◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上 \| ◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影  |
+| 374 | I98 选卷标题「悬赏深渊 / 选择一张起始秘卷」 | PASS | ['悬赏深渊', '选择一张起始秘卷'] |
+| 375 | I99 起始三选一固定为 1/5/2（狂怒/余震铭文/坚壁） | PASS | offers=[1, 5, 2] |
+| 376 | I100 起始 dmode=0、newact=1 | PASS | dmode=0 newact=1 |
+| 377 | I101 Run3 起始选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=2 | PASS | phase=6 next=2 offers=[1, 5, 2] |
+| 378 | I102 Run3 起始选卷 选中第 1 张（#card=1） | PASS | #card=1 |
+| 379 | I103 Run3 起始选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 380 | I104 Run3 起始选卷 秘卷 1 生效（lv1 0→1） | PASS | lv1=1 |
+| 381 | I105 Run3 起始选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房'] |
+| 382 | I106 Run3 跳幕到第二幕：room 2 触发裂缝 → phase 7 / gate=1 | PASS | phase=7 gate=1 |
+| 383 | I107 Run3 跳幕状态：act 2 / newact 1 / rift1=4（事件）/ rift2=5（商店） | PASS | act=2 r1=4 r2=5 |
+| 384 | I108 Run3 裂缝(事件/商店) 菜单头「◆ 裂缝回廊 ◆ · 第 2 幕」 | PASS |   [ 3 ] 【绕开】不入裂缝，继续前行   [ 绕开 ] \| 点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 385 | I109 Run3 裂缝(事件/商店) 菜单说明文案 | PASS |  |
+| 386 | I110 Run3 裂缝(事件/商店) 标题「裂缝回廊 / 未选择的路在低语」 | PASS | ['裂缝回廊', '未选择的路在低语'] |
+| 387 | I111 Run3 裂缝(事件/商店) 未出现 【战斗】死战岔路 行 | PASS |  |
+| 388 | I112 Run3 裂缝(事件/商店) 未出现 【精英】精英伏击 行 | PASS |  |
+| 389 | I113 Run3 裂缝(事件/商店) 未出现 【休整】余烬营地 行 | PASS |  |
+| 390 | I114 Run3 裂缝(事件/商店) 第 1 行 = 【事件】命运岔口 + [ 选择 ] | PASS |  |
+| 391 | I115 Run3 裂缝(事件/商店) 命运岔口 奖励行「无额外奖励」 | PASS |  |
+| 392 | I116 Run3 裂缝(事件/商店) 命运岔口 描述行 | PASS |  |
+| 393 | I117 Run3 裂缝(事件/商店) 第 2 行 = 【商店】流浪商人 + [ 选择 ] | PASS |  |
+| 394 | I118 Run3 裂缝(事件/商店) 流浪商人 奖励行「无额外奖励」 | PASS |  |
+| 395 | I119 Run3 裂缝(事件/商店) 流浪商人 描述行 | PASS |  |
+| 396 | I120 Run3 裂缝(事件/商店) 第 3 行【绕开】不入裂缝，继续前行 + [ 绕开 ] | PASS |  |
+| 397 | I121 Run3 裂缝(事件/商店) 操作提示行 | PASS |  |
+| 398 | I122 Run3 裂缝(事件/商店) 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 399 | I123 Run3 选裂缝第 1 行（事件）：start_event → phase 4 / ab_event=9 | PASS | phase=4 event=9 |
+| 400 | I124 裂缝事件：ab_rift_on=1 / rift1/2/gate 清 0 | PASS | on=1 r1=0 r2=0 gate=0 |
+| 401 | I125 裂缝事件未刷敌（enemies=0） | PASS | enemies=0 |
+| 402 | I126 裂缝事件复用奇遇菜单（◆ 奇遇 ◆） | PASS |         不拿老兵的东西 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 403 | I127 裂缝事件标题「裂缝回廊 / 另一条路上的奇遇」 | PASS | ['裂缝回廊', '另一条路上的奇遇'] |
+| 404 | I128 裂缝事件未进战斗（无「裂隙中的敌潮」） | PASS | ['裂缝回廊', '另一条路上的奇遇'] |
+| 405 | I129 Run3 裂缝事件选 opt1（/trigger ab_pick1）→ rift/event_done → 回战斗（phase 1） | PASS | phase=1 enemies=4 |
+| 406 | I130 事件后：rift_on=0 / event=0 / rift_fight=0（走普通敌潮） | PASS | on=0 event=0 fight=0 |
+| 407 | I131 裂缝事件后回战斗走普通敌潮 a2s1（4 敌 0 精英） | PASS | enemies=4 elites=0 |
+| 408 | I132 幕首标题「第二幕」出现（newact 消费） | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 409 | I133 事件后战斗无「裂隙中的敌潮」 | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 410 | I134 裂缝事件不改 gold_total | PASS | 0→0 |
+| 411 | I135 事件分支无裂隙清场结算 | PASS |  |
+| 412 | I136 Run3 事件后首战清场 → phase 2（stage 2 开卷） | PASS | phase=2 |
+| 413 | I137 Run3 事件后战斗 本波清场结算 金币 +12 · 印记 +2（公式核对） | PASS | 实测=(12, 2, '[深渊] 本波肃清！  金币 +12  印记 +2'); base=12 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 414 | I138 Run3 事件后战斗 gold_total 增量 = 12 | PASS | 0→12 |
+| 415 | I139 Run3 事件后战斗 run_marks 增量 = 2 | PASS | 0→2 |
+| 416 | I140 Run3 事件后战斗 击杀累计 +4 | PASS | 0→4 |
+| 417 | I141 Run3 事件后战斗 未出现裂缝清场结算 | PASS |  |
+| 418 | I142 事件分支后 stage 2 | PASS | stage=2 |
+| 419 | I143 Run3 商店分支：room 2 再触发裂缝 → phase 7 / gate=1 | PASS | phase=7 gate=1 |
+| 420 | I144 裂缝两路 = 5（商店）/ 1（战斗） | PASS | r1=5 r2=1 |
+| 421 | I145 Run3 裂缝(商店/战斗) 菜单头「◆ 裂缝回廊 ◆ · 第 2 幕」 | PASS |   [ 3 ] 【绕开】不入裂缝，继续前行   [ 绕开 ] \| 点击 [ 选择 ] / [ 绕开 ] 或输入 /trigger ab_pick1/2/3 set \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 422 | I146 Run3 裂缝(商店/战斗) 菜单说明文案 | PASS |  |
+| 423 | I147 Run3 裂缝(商店/战斗) 标题「裂缝回廊 / 未选择的路在低语」 | PASS | ['裂缝回廊', '未选择的路在低语'] |
+| 424 | I148 Run3 裂缝(商店/战斗) 第 2 行 = 【战斗】死战岔路 + [ 选择 ] | PASS |  |
+| 425 | I149 Run3 裂缝(商店/战斗) 死战岔路 奖励行「金币 +12 · 印记 +1」 | PASS |  |
+| 426 | I150 Run3 裂缝(商店/战斗) 死战岔路 描述行 | PASS |  |
+| 427 | I151 Run3 裂缝(商店/战斗) 未出现 【精英】精英伏击 行 | PASS |  |
+| 428 | I152 Run3 裂缝(商店/战斗) 未出现 【休整】余烬营地 行 | PASS |  |
+| 429 | I153 Run3 裂缝(商店/战斗) 未出现 【事件】命运岔口 行 | PASS |  |
+| 430 | I154 Run3 裂缝(商店/战斗) 第 1 行 = 【商店】流浪商人 + [ 选择 ] | PASS |  |
+| 431 | I155 Run3 裂缝(商店/战斗) 流浪商人 奖励行「无额外奖励」 | PASS |  |
+| 432 | I156 Run3 裂缝(商店/战斗) 流浪商人 描述行 | PASS |  |
+| 433 | I157 Run3 裂缝(商店/战斗) 第 3 行【绕开】不入裂缝，继续前行 + [ 绕开 ] | PASS |  |
+| 434 | I158 Run3 裂缝(商店/战斗) 操作提示行 | PASS |  |
+| 435 | I159 Run3 裂缝(商店/战斗) 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 436 | I160 Run3 选裂缝第 1 行（商店）：start_shop → phase 5 / rift_on=1 | PASS | phase=5 on=1 |
+| 437 | I161 裂缝商店三项均未购买（bought1..3=0） | PASS | b=0,0,0 |
+| 438 | I162 裂缝商店未刷敌（enemies=0） | PASS | enemies=0 |
+| 439 | I163 裂缝商店面板（◆ 流浪商人 ◆ / 每项限购一次） | PASS |   [ 3 ] 疗伤药膏  回复 8 点生命（10 金）   [ 购买 · 10 金 ] \| 已拥有遗物（1/8）： \|    战旗残片 — 战斗中获得力量 I \| 可选：[ 离开商店 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 440 | I164 裂缝商店标题「裂缝回廊 / 流浪商人停在另一条路上」 | PASS | ['裂缝回廊', '流浪商人停在另一条路上'] |
+| 441 | I165 裂缝商店未进战斗（无「裂隙中的敌潮」） | PASS | ['裂缝回廊', '流浪商人停在另一条路上'] |
+| 442 | I166 Run3 裂缝商店 /trigger ab_leave → rift/shop_done → 回战斗（phase 1） | PASS | phase=1 enemies=4 |
+| 443 | I167 离店后：rift_on=0 / rift_fight=0 / rift1/2/gate=0 | PASS | on=0 fight=0 r1=0 r2=0 |
+| 444 | I168 离店提示「[商店] 你带着货物离开了流浪商人。」 | PASS | Triggered [ab_leave] (set value to 1) \| ▸ 第 二幕 · 余烬长廊  敌潮来袭 \| [商店] 你带着货物离开了流浪商人。 |
+| 445 | I169 离店后回战斗走普通敌潮 a2s1（4 敌 0 精英） | PASS | enemies=4 elites=0 |
+| 446 | I170 未购物离店不改玩家 ab_gold | PASS | 12→12 |
+| 447 | I171 裂缝商店不改 gold_total | PASS | 12→12 |
+| 448 | I172 幕首标题「第二幕」出现（newact 消费） | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 449 | I173 商店后战斗无「裂隙中的敌潮」 | PASS | ['第二幕 · 余烬回廊', '火会熄灭，灰烬记得每一次灼烧。', '第 '] |
+| 450 | I174 商店分支无裂隙清场结算 | PASS |  |
+| 451 | I175 Run3 商店后首战清场 → phase 2（stage 2 开卷） | PASS | phase=2 |
+| 452 | I176 Run3 商店后战斗 本波清场结算 金币 +12 · 印记 +2（公式核对） | PASS | 实测=(12, 2, '[深渊] 本波肃清！  金币 +12  印记 +2'); base=12 lv7=0 syn4=0 relic2=0 scav=0 lv17=0 lv24=0 lv14=0 hp=20.0 maxhp=20 lv25=0 |
+| 453 | I177 Run3 商店后战斗 gold_total 增量 = 12 | PASS | 12→24 |
+| 454 | I178 Run3 商店后战斗 run_marks 增量 = 2 | PASS | 2→4 |
+| 455 | I179 Run3 商店后战斗 击杀累计 +4 | PASS | 4→8 |
+| 456 | I180 Run3 商店后战斗 未出现裂缝清场结算 | PASS |  |
+| 457 | I181 商店分支后 stage 2 | PASS | stage=2 |
+| 458 | I182 Run3 abandon  /trigger ab_abandon → finish/abandon（phase 0、刻碑 head 2→3） | PASS | phase=0 head=3 last=3 |
+| 459 | I183 Run3 abandon  结算行出现 | PASS | summary='深渊印记 +4   金币 +24   击杀 8' |
+| 460 | I184 Run3 abandon  结算印记 m = run_marks-4*lv10 = 4 | PASS | 实测 m=4 run_marks=4 lv10=0 |
+| 461 | I185 Run3 abandon  结算金币 g = gold_total = 24 | PASS | 实测 g=24 |
+| 462 | I186 Run3 abandon  结算击杀 k = 8 | PASS | 实测 k=8 |
+| 463 | I187 Run3 abandon  #m/#g/#k 与期望一致 | PASS | #m=4 #g=24 #k=8 exp=(4,24,8) |
+| 464 | I188 Run3 abandon  档案 ab_marks +4 | PASS | 126→130 |
+| 465 | I189 Run3 abandon  刻碑：ab_head 2→3 | PASS | head=3 last=3 |
+| 466 | I190 Run3 abandon  刻碑类型 st_mode=3（放弃→abandon 碑） | PASS | st_mode=3 |
+| 467 | I191 Run3 abandon  放弃标题「已离开深渊 / 已获得的印记会保留。」 | PASS | ['已离开深渊', '已获得的印记会保留。'] |
+| 468 | I192 Run3 abandon  刻碑通知 | PASS | Triggered [ab_abandon] (set value to 1) \| ──────── 悬赏结算 ──────── \| 深渊印记 +4   金币 +24   击杀 8 \| 当前总印记：130 \| ◆ 碑林记下了这一局。 [ 读最近的碑 ] |
+| 469 | I193 Run3 abandon  收尾：phase 0 / run_marks 0 / 无 ab_owner | PASS | phase=0 rm=0 |
+| 470 | I194 Run3 abandon  收尾清场无敌人 | PASS | enemies=0 |
+| 471 | I195 Run3 abandon  玩家回营地 (1869.5, 252, 2093.5) | PASS | pos=(1869.5, 252.0, 2093.5) |
+| 472 | I196 Run3 abandon  ab_gold 清零 | PASS | ab_gold=0 |
+| 473 | I197 开局 /trigger ab_start → phase 2、入口房、第一幕第 1 阶段 | PASS | phase=2 room=1 act=1 stage=1 |
+| 474 | I198 开局后玩家带 ab_owner（局内） | PASS |  |
+| 475 | I199 选卷菜单头「◆ 悬赏深渊 ◆」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ \| ◆ 每间房有五处可触：纹石（摸）、回音石（听）、刻字石（读）、低语石（说），还有一块滑石——站上 \| ◆ 在房里说一个词（/trigger ab_word set 1..9：1灯 2门 3影  |
+| 476 | I200 选卷标题「悬赏深渊 / 选择一张起始秘卷」 | PASS | ['悬赏深渊', '选择一张起始秘卷'] |
+| 477 | I201 起始三选一固定为 1/5/2（狂怒/余震铭文/坚壁） | PASS | offers=[1, 5, 2] |
+| 478 | I202 起始 dmode=0、newact=1 | PASS | dmode=0 newact=1 |
+| 479 | I203 Run4 起始选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=2 | PASS | phase=6 next=2 offers=[1, 5, 2] |
+| 480 | I204 Run4 起始选卷 选中第 1 张（#card=1） | PASS | #card=1 |
+| 481 | I205 Run4 起始选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：狂怒 [普通] — 力量 +1/级（力量 I-III）：每级近战伤害 +3。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 482 | I206 Run4 起始选卷 秘卷 1 生效（lv1 0→1） | PASS | lv1=1 |
+| 483 | I207 Run4 起始选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 战斗房'] |
+| 484 | I208 Run4 节点2 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 485 | I209 Run4 节点2 岔路三选一互不重复且 ∈1..5：[3, 4, 1] | PASS | offers=[3, 4, 1] |
+| 486 | I210 Run4 节点2 岔路菜单头「◆ 岔路 ◆」 | PASS |         又一批敌人拦路，清空后继续前行。  奖励：金币 +12 · 印记 +1 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 487 | I211 Run4 节点2 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 488 | I212 Run4 节点2 菜单头显示「第 2 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 489 | I213 Run4 节点2 岔路说明文案 | PASS |  |
+| 490 | I214 Run4 节点2 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 491 | I215 Run4 节点2 编排 offers=[2, 1, 3]（RCON set；菜单文本展示的是重掷值 [3, 4, 1]） | PASS |  |
+| 492 | I216 Run4 节点2 选第 1 条路 → ab_node=2（精英·精英伏击）/ ab_next=4 | PASS | phase=6 node=2 next=4 |
+| 493 | I217 Run4 节点2 未选两路记入裂缝槽 ab_rift1=1 / ab_rift2=3 | PASS | rift1=1 rift2=3 |
+| 494 | I218 Run4 节点2 选路后「前路已开」 | PASS | ['前路已开', '→ 精英伏击'] |
+| 495 | I219 Run4 节点2 走门副标题「→ 精英伏击」 | PASS | ['前路已开', '→ 精英伏击'] |
+| 496 | I220 Run4 节点2 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 497 | I221 Run4 节点2 选第 1 条路落到目标节点 2 | PASS | node=2 |
+| 498 | I222 Run4 节点2 节点2（精英·精英伏击） 进房 room 4 → phase 1 且敌潮出现 | PASS | room=4 phase=1 enemies=3 |
+| 499 | I223 Run4 节点2 节点2（精英·精英伏击） 敌潮 (3,) 敌 / 1 精英 | PASS | enemies=3 elites=1 |
+| 500 | I224 Run4 节点2 节点2 标题「岔路 · 精英伏击」+ 副标题 | PASS | ['岔路 · 精英伏击', '精英现身——击败它以获得遗物。', '未完成的婚礼', '【未完成的婚礼】在精英房中央铺开。它在等一个姿态。'] |
+| 501 | I225 Run4 节点2 节点2 清场 → phase 2（route/complete 自动开卷） | PASS | phase=2 |
+| 502 | I226 Run4 节点2 节点2 岔路清场结算 金币 +8 · 印记 +2（公式核对） | PASS | 实测=(8, 2, '[岔路] 岔路肃清！  金币 +8  印记 +2'); base=8 lv7=0 syn4=0 relic2=0 |
+| 503 | I227 Run4 节点2 节点2 gold_total 增量 = 8 | PASS | 0→8 |
+| 504 | I228 Run4 节点2 节点2 run_marks 增量 = 2 | PASS | 0→2 |
+| 505 | I229 Run4 节点2 节点2 击杀累计 +3 | PASS | 0→3 |
+| 506 | I230 Run4 节点2 精英节点遗物：实得 1 件遗物（#ok=1） | PASS | relic_cnt 0→1 #ok=1 |
+| 507 | I231 Run4 节点2 「遗物已集齐」提示与遗物数一致 | PASS | full=False |
+| 508 | I232 Run4 节点2 出现「获得遗物：…」提示 | PASS |   [ 2 ] 背水一战  ·  稀有  狂怒   [ 选择 ] \|         生命不高于一半时不断获得生命恢复 I（4 秒）；2 级改为生命恢复 II。 \|   [ 3 ] 赤契  ·  稀有  狂怒   [ 选择 ] \|         每级：力量 +1；代价是每波清空时金币 -2 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set  |
+| 509 | I233 Run4 节点2 节点2 完成态：phase 2 / stage 3 / dmode 1 / node 0（自动开卷） | PASS | phase=2 stage=3 dmode=1 node=0 |
+| 510 | I234 Run4 节点2 节点2 后自动开卷（◆ 悬赏深渊 ◆） | PASS |         生命不高于一半时不断获得生命恢复 I（4 秒）；2 级改为生命恢复 II。 \|   [ 3 ] 赤契  ·  稀有  狂怒   [ 选择 ] \|         每级：力量 +1；代价是每波清空时金币 -2 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 ·  |
+| 511 | I235 Run4 节点2 节点完成 → act 2 / stage 3 | PASS | act=2 stage=3 |
+| 512 | I236 Run4 节点2 后选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[6, 18, 17] |
+| 513 | I237 Run4 节点2 后选卷 选中第 1 张（#card=6） | PASS | #card=6 |
+| 514 | I238 Run4 节点2 后选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：圣泉 [普通] — 每波清空后回复 4 点生命 / 级。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 515 | I239 Run4 节点2 后选卷 秘卷 6 生效（lv6 0→1） | PASS | lv6=1 |
+| 516 | I240 Run4 节点2 后选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 517 | I241 Run4 节点4 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 518 | I242 Run4 节点4 岔路三选一互不重复且 ∈1..5：[2, 3, 4] | PASS | offers=[2, 3, 4] |
+| 519 | I243 Run4 节点4 岔路菜单头「◆ 岔路 ◆」 | PASS |         一段未知的遭遇在等着你。  奖励：无额外奖励 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 520 | I244 Run4 节点4 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 521 | I245 Run4 节点4 菜单头显示「第 2 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 522 | I246 Run4 节点4 岔路说明文案 | PASS |  |
+| 523 | I247 Run4 节点4 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 524 | I248 Run4 节点4 编排 offers=[4, 1, 2]（RCON set；菜单文本展示的是重掷值 [2, 3, 4]） | PASS |  |
+| 525 | I249 Run4 节点4 选第 1 条路 → ab_node=4（事件·命运岔口）/ ab_next=6 | PASS | phase=6 node=4 next=6 |
+| 526 | I250 Run4 节点4 未选两路记入裂缝槽 ab_rift1=1 / ab_rift2=2 | PASS | rift1=1 rift2=2 |
+| 527 | I251 Run4 节点4 选路后「前路已开」 | PASS | ['前路已开', '→ 奇遇'] |
+| 528 | I252 Run4 节点4 走门副标题「→ 奇遇」 | PASS | ['前路已开', '→ 奇遇'] |
+| 529 | I253 Run4 节点4 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 530 | I254 Run4 节点4 选第 1 条路落到目标节点 4 | PASS | node=4 |
+| 531 | I255 Run4 节点4 节点4（事件·命运岔口）→ phase 4 / ab_event=8 | PASS | phase=4 event=8 |
+| 532 | I256 Run4 节点4 奇遇菜单头（◆ 奇遇 ◆） | PASS |         不理会这张告示 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 做出选择： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 533 | I257 Run4 节点4 奇遇标题「奇遇 / 命运的分岔」 | PASS | ['奇遇', '命运的分岔'] |
+| 534 | I258 Run4 节点4 奇遇选项提示行 | PASS |  |
+| 535 | I259 Run4 节点4 奇遇选 1（/trigger ab_pick1 → opt1）→ 回选卷（phase 2 / event 0） | PASS | phase=2 event=0 stage=3 |
+| 536 | I260 Run4 节点4 事件节点完成态：stage 3 / node 0 / dmode 1 | PASS | stage=3 node=0 dmode=1 |
+| 537 | I261 Run4 节点4 事件后自动开卷 | PASS |         立刻获得 12 支箭；此后每波清空额外获得 4 支箭 / 级。 \|   [ 3 ] 圣泉  ·  普通  壁垒   [ 选择 ] \|         每波清空后回复 4 点生命 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬 |
+| 538 | I262 Run4 节点4 事件不改 gold_total | PASS | 8→8 |
+| 539 | I263 Run4 节点4 事件节点未出现裂缝结算 | PASS |  |
+| 540 | I264 Run4 节点4 节点完成 → act 2 / stage 3 | PASS | act=2 stage=3 |
+| 541 | I265 Run4 节点4 后选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[19, 15, 6] |
+| 542 | I266 Run4 节点4 后选卷 选中第 1 张（#card=19） | PASS | #card=19 |
+| 543 | I267 Run4 节点4 后选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：战意沸腾 [普通] — 每次击杀后获得速度 I 3 秒；2 级为速度 II 4 秒 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 544 | I268 Run4 节点4 后选卷 秘卷 19 生效（lv19 0→1） | PASS | lv19=1 |
+| 545 | I269 Run4 节点4 后选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 546 | I270 Run4 节点5 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 547 | I271 Run4 节点5 岔路三选一互不重复且 ∈1..5：[5, 2, 4] | PASS | offers=[5, 2, 4] |
+| 548 | I272 Run4 节点5 岔路菜单头「◆ 岔路 ◆」 | PASS |         一段未知的遭遇在等着你。  奖励：无额外奖励 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 549 | I273 Run4 节点5 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 550 | I274 Run4 节点5 菜单头显示「第 2 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 551 | I275 Run4 节点5 岔路说明文案 | PASS |  |
+| 552 | I276 Run4 节点5 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 553 | I277 Run4 节点5 编排 offers=[5, 1, 2]（RCON set；菜单文本展示的是重掷值 [5, 2, 4]） | PASS |  |
+| 554 | I278 Run4 节点5 选第 1 条路 → ab_node=5（商店·流浪商人）/ ab_next=7 | PASS | phase=6 node=5 next=7 |
+| 555 | I279 Run4 节点5 未选两路记入裂缝槽 ab_rift1=1 / ab_rift2=2 | PASS | rift1=1 rift2=2 |
+| 556 | I280 Run4 节点5 选路后「前路已开」 | PASS | ['前路已开', '→ 流浪商人'] |
+| 557 | I281 Run4 节点5 走门副标题「→ 流浪商人」 | PASS | ['前路已开', '→ 流浪商人'] |
+| 558 | I282 Run4 节点5 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 559 | I283 Run4 节点5 选第 1 条路落到目标节点 5 | PASS | node=5 |
+| 560 | I284 Run4 节点5 节点5（商店·流浪商人）→ phase 5 | PASS | phase=5 room=7 |
+| 561 | I285 Run4 节点5 商店菜单头（◆ 流浪商人 ◆） | PASS | 已拥有遗物（1/8）： \|    战旗残片 — 战斗中获得力量 I \| 可选：[ 离开商店 ]   [ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 562 | I286 Run4 节点5 商店说明「每项限购一次」 | PASS |  |
+| 563 | I287 Run4 节点5 商店标题「流浪商人 / 用金币换取力量」 | PASS | ['流浪商人', '用金币换取力量'] |
+| 564 | I288 Run4 节点5 商店 /trigger ab_leave → 回选卷（phase 2 / stage 3） | PASS | phase=2 stage=3 |
+| 565 | I289 Run4 节点5 离店提示「[商店] 你带着货物离开了流浪商人。」 | PASS |   [ 3 ] 拾荒者  ·  普通  猎手   [ 选择 ] \|         每波清空时 25% / 级概率额外获得 4 金币与 4 支箭。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ \| [商店] 你带着货物离开了流浪商人。 |
+| 566 | I290 Run4 节点5 商店节点完成态：stage 3 / node 0 / dmode 1 | PASS | stage=3 node=0 dmode=1 |
+| 567 | I291 Run4 节点5 未购物离店不改金币/印记 | PASS | ab_gold 20→20 gt 8→8 rm 2→2 |
+| 568 | I292 Run4 节点5 商店节点未出现裂缝结算 | PASS |  |
+| 569 | I293 Run4 节点5 节点完成 → act 2 / stage 3 | PASS | act=2 stage=3 |
+| 570 | I294 Run4 节点5 后选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[27, 9, 25] |
+| 571 | I295 Run4 节点5 后选卷 选中第 1 张（#card=27） | PASS | #card=27 |
+| 572 | I296 Run4 节点5 后选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：屠兽者 [史诗] — 余震对精英与首领额外造成 2 点伤害。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 573 | I297 Run4 节点5 后选卷 秘卷 27 生效（lv27 0→1） | PASS | lv27=1 |
+| 574 | I298 Run4 节点5 后选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 575 | I299 Run4 节点1 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 576 | I300 Run4 节点1 岔路三选一互不重复且 ∈1..5：[1, 2, 3] | PASS | offers=[1, 2, 3] |
+| 577 | I301 Run4 节点1 岔路菜单头「◆ 岔路 ◆」 | PASS |         在篝火旁喘息片刻，回复 8 点生命。  奖励：回复 8 生命 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 578 | I302 Run4 节点1 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 579 | I303 Run4 节点1 菜单头显示「第 2 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 580 | I304 Run4 节点1 岔路说明文案 | PASS |  |
+| 581 | I305 Run4 节点1 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 582 | I306 Run4 节点1 编排 offers=[1, 2, 3]（RCON set；菜单文本展示的是重掷值 [1, 2, 3]） | PASS |  |
+| 583 | I307 Run4 节点1 选第 1 条路 → ab_node=1（战斗·死战岔路）/ ab_next=2 | PASS | phase=6 node=1 next=2 |
+| 584 | I308 Run4 节点1 未选两路记入裂缝槽 ab_rift1=2 / ab_rift2=3 | PASS | rift1=2 rift2=3 |
+| 585 | I309 Run4 节点1 选路后「前路已开」 | PASS | ['前路已开', '→ 战斗房'] |
+| 586 | I310 Run4 节点1 走门副标题「→ 战斗房」 | PASS | ['前路已开', '→ 战斗房'] |
+| 587 | I311 Run4 节点1 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 588 | I312 Run4 节点1 选第 1 条路落到目标节点 1 | PASS | node=1 |
+| 589 | I313 Run4 节点1 节点1（战斗·死战岔路） 进房 room 2 → phase 1 且敌潮出现 | PASS | room=2 phase=1 enemies=4 |
+| 590 | I314 Run4 节点1 节点1（战斗·死战岔路） 敌潮 (4,) 敌 / 0 精英 | PASS | enemies=4 elites=0 |
+| 591 | I315 Run4 节点1 节点1 标题「岔路 · 死战」+ 副标题 | PASS | ['岔路 · 死战', '死战开始——清空敌人后继续前行。'] |
+| 592 | I316 Run4 节点1 节点1 清场 → phase 2（route/complete 自动开卷） | PASS | phase=2 |
+| 593 | I317 Run4 节点1 节点1 岔路清场结算 金币 +12 · 印记 +1（公式核对） | PASS | 实测=(12, 1, '[岔路] 岔路肃清！  金币 +12  印记 +1'); base=12 lv7=0 syn4=0 relic2=0 |
+| 594 | I318 Run4 节点1 节点1 gold_total 增量 = 12 | PASS | 8→20 |
+| 595 | I319 Run4 节点1 节点1 run_marks 增量 = 1 | PASS | 2→3 |
+| 596 | I320 Run4 节点1 节点1 击杀累计 +4 | PASS | 3→7 |
+| 597 | I321 Run4 节点1 普通节点不掉遗物（遗物数不变 = 1） | PASS | relic_cnt 1→1 |
+| 598 | I322 Run4 节点1 节点1 完成态：phase 2 / stage 3 / dmode 1 / node 0（自动开卷） | PASS | phase=2 stage=3 dmode=1 node=0 |
+| 599 | I323 Run4 节点1 节点1 后自动开卷（◆ 悬赏深渊 ◆） | PASS |         每波清空后回复 4 点生命 / 级。 \|   [ 3 ] 聚宝  ·  稀有  猎手   [ 选择 ] \|         每波清空时额外获得 2 金币 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏 ]   [ |
+| 600 | I324 Run4 节点1 节点完成 → act 2 / stage 3 | PASS | act=2 stage=3 |
+| 601 | I325 Run4 节点1 后选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[13, 6, 7] |
+| 602 | I326 Run4 节点1 后选卷 选中第 1 张（#card=13） | PASS | #card=13 |
+| 603 | I327 Run4 节点1 后选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：连杀 [稀有] — 每累计击杀 5 个敌人，余震冷却减少 20 tick / 级（ \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 604 | I328 Run4 节点1 后选卷 秘卷 13 生效（lv13 0→1） | PASS | lv13=1 |
+| 605 | I329 Run4 节点1 后选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 606 | I330 Run4 节点3 进岔路房 room 8 → phase 3 / hit_fork=1 / 清空旧 offers 后重掷 | PASS | phase=3 hit_fork=1 |
+| 607 | I331 Run4 节点3 岔路三选一互不重复且 ∈1..5：[1, 2, 4] | PASS | offers=[1, 2, 4] |
+| 608 | I332 Run4 节点3 岔路菜单头「◆ 岔路 ◆」 | PASS |         一段未知的遭遇在等着你。  奖励：无额外奖励 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 609 | I333 Run4 节点3 标题「岔路 / 三条道路在雾中浮现」 | PASS | ['岔路', '三条道路在雾中浮现'] |
+| 610 | I334 Run4 节点3 菜单头显示「第 2 幕 · 第 2 阶段」 | PASS | 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择道路： \| 可选：[ 放弃本次悬赏 ]   [ 查看构筑 ] |
+| 611 | I335 Run4 节点3 岔路说明文案 | PASS |  |
+| 612 | I336 Run4 节点3 底栏 [ 放弃本次悬赏 ] [ 查看构筑 ] | PASS |  |
+| 613 | I337 Run4 节点3 编排 offers=[3, 1, 2]（RCON set；菜单文本展示的是重掷值 [1, 2, 4]） | PASS |  |
+| 614 | I338 Run4 节点3 选第 1 条路 → ab_node=3（休整·余烬营地）/ ab_next=5 | PASS | phase=6 node=3 next=5 |
+| 615 | I339 Run4 节点3 未选两路记入裂缝槽 ab_rift1=1 / ab_rift2=2 | PASS | rift1=1 rift2=2 |
+| 616 | I340 Run4 节点3 选路后「前路已开」 | PASS | ['前路已开', '→ 余烬营地'] |
+| 617 | I341 Run4 节点3 走门副标题「→ 余烬营地」 | PASS | ['前路已开', '→ 余烬营地'] |
+| 618 | I342 Run4 节点3 走门提示 | PASS | Triggered [ab_pick1] (set value to 1) \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 619 | I343 Run4 节点3 选第 1 条路落到目标节点 3 | PASS | node=3 |
+| 620 | I344 Run4 节点3 节点3（休整·余烬营地）→ 直接回选卷（phase 2） | PASS | phase=2 room=5 |
+| 621 | I345 Run4 节点3 休整提示「你在余烬营地休整，回复 8 点生命。」 | PASS |         力量 +1/级（力量 I-III）：每级近战伤害 +3。 \|   [ 3 ] 聚宝  ·  稀有  猎手   [ 选择 ] \|         每波清空时额外获得 2 金币 / 级。 \| 点击 [ 选择 ] 或输入 /trigger ab_pick1/2/3 set 1 选择秘卷： \| 可选：[ 休整：首领战后开放 ]   [ 重抽 · 5 金 ]   [ 放弃本次悬赏  |
+| 622 | I346 Run4 节点3 休整节点完成态：stage 3 / node 0 / dmode 1 | PASS | stage=3 node=0 dmode=1 |
+| 623 | I347 Run4 节点3 休整节点不改金币/印记 | PASS | gt 20→20 rm 3→3 |
+| 624 | I348 Run4 节点3 节点完成 → act 2 / stage 3 | PASS | act=2 stage=3 |
+| 625 | I349 Run4 节点3 后选卷 选卷：/trigger ab_pick1 → phase 6、ab_next=9 | PASS | phase=6 next=9 offers=[15, 1, 7] |
+| 626 | I350 Run4 节点3 后选卷 选中第 1 张（#card=15） | PASS | #card=15 |
+| 627 | I351 Run4 节点3 后选卷 获得秘卷提示「✦ 获得秘卷：…」 | PASS | Triggered [ab_pick1] (set value to 1) \| ✦ 获得秘卷：箭袋 [普通] — 立刻获得 12 支箭；此后每波清空额外获得 4 支箭 / 级。 \| [深渊] 走向任意一道铁栅门，前往下一间房。 |
+| 628 | I352 Run4 节点3 后选卷 秘卷 15 生效（lv15 0→1） | PASS | lv15=1 |
+| 629 | I353 Run4 节点3 后选卷 「前路已开」+ 走门提示 | PASS | ['前路已开', '→ 首领王座'] |
+| 630 | I354 Run4 abandon  /trigger ab_abandon → finish/abandon（phase 0、刻碑 head 3→4） | PASS | phase=0 head=4 last=4 |
+| 631 | I355 Run4 abandon  结算行出现 | PASS | summary='深渊印记 +3   金币 +20   击杀 7' |
+| 632 | I356 Run4 abandon  结算印记 m = run_marks-4*lv10 = 3 | PASS | 实测 m=3 run_marks=3 lv10=0 |
+| 633 | I357 Run4 abandon  结算金币 g = gold_total = 20 | PASS | 实测 g=20 |
+| 634 | I358 Run4 abandon  结算击杀 k = 7 | PASS | 实测 k=7 |
+| 635 | I359 Run4 abandon  #m/#g/#k 与期望一致 | PASS | #m=3 #g=20 #k=7 exp=(3,20,7) |
+| 636 | I360 Run4 abandon  档案 ab_marks +3 | PASS | 130→133 |
+| 637 | I361 Run4 abandon  刻碑：ab_head 3→4 | PASS | head=4 last=4 |
+| 638 | I362 Run4 abandon  刻碑类型 st_mode=3（放弃→abandon 碑） | PASS | st_mode=3 |
+| 639 | I363 Run4 abandon  放弃标题「已离开深渊 / 已获得的印记会保留。」 | PASS | ['已离开深渊', '已获得的印记会保留。'] |
+| 640 | I364 Run4 abandon  刻碑通知 | PASS | Triggered [ab_abandon] (set value to 1) \| ──────── 悬赏结算 ──────── \| 深渊印记 +3   金币 +20   击杀 7 \| 当前总印记：133 \| ◆ 碑林记下了这一局。 [ 读最近的碑 ] |
+| 641 | I365 Run4 abandon  收尾：phase 0 / run_marks 0 / 无 ab_owner | PASS | phase=0 rm=0 |
+| 642 | I366 Run4 abandon  收尾清场无敌人 | PASS | enemies=0 |
+| 643 | I367 Run4 abandon  玩家回营地 (1869.5, 252, 2093.5) | PASS | pos=(1869.5, 252.0, 2093.5) |
+| 644 | I368 Run4 abandon  ab_gold 清零 | PASS | ab_gold=0 |
+
+### Z 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 4 | Z1 mineflayer 客户端真实登录并生成 | PASS |  |
+| 5 | Z2 清场完成：无残敌 / phase 0 / 无 ab_owner | PASS | enemies=0 phase=0 |
+| 6 | Z3 档案基线：ab_head=0 / st_mode=0 | PASS | head=0 st_mode=0 |
+| 7 | Z4 naturalRegeneration=false（精准验证休整回血） | PASS |  |
+| 645 | Z5 收尾档案：4 次刻碑（victory→1, Run2→2, Run3→3, Run4→4） | PASS | head=4 last=4 |
+| 646 | Z6 收尾：无敌人 / phase 0 | PASS | enemies=0 phase=0 |
+
+### 其他 组
+
+| # | 判据 | 结果 | 备注 |
+|---|---|---|---|
+| 1 | 部署 B2 数据包到探针服 | PASS | 1052 files -> bounty_abyss |
+| 2 | 服务端启动（b8-a） | PASS | Done +17.6s |
+| 3 | 数据包 banner 出现（b8-a） | PASS | [15:38:52] [Server thread/INFO]: [Not Secure] [Server] ������Ԩ �� Bounty Abyss V3 loaded. Use /trigger ab_help set 1 |
+| 647 | 服务端干净停止且端口释放（b8-a） | PASS | clean=True released=True rc=0 |
+
+## 分组说明
+
+- **A**：Run 1 完整自然通关——开局/起始三选一 → act1 战斗房 A（a1s1）→ 战斗房 B（a1s2 精英潮）→ 岔路（三选一互不重复、选路、未选两路入裂缝槽）→ 节点（按实际掷出：战斗/精英/休整/事件/商店）→ 首领 101 → act2（newact=1、稀有选卷）→ act2 首个战斗房 A 自然触发裂缝（两路 = act1 未选两路）→ 绕开 → 普通敌潮 → 战斗房 B → 岔路 → 节点 → 首领 201 → act3 → 首个战斗房 A 自然触发裂缝 → 选精英 → 双结算（裂隙+本波）+ 遗物 → 战斗房 B → 岔路 → 节点 → 首领 301 → victory（结算/刻碑/清场/回营地）。
+- **I**：分支覆盖——Run 2：裂缝战斗（rift_fight=1，非精英不掉遗物）+ 裂缝休整（8 点回血、回战斗）→ abandon；Run 3：裂缝事件（opt1 → rift/event_done → 回战斗）+ 裂缝商店（离店 → rift/shop_done → 回战斗）→ abandon；Run 4：岔路五类节点全分支（精英/事件/商店/战斗/休整；编排 offers 保证五类全走到，每类后选卷 `ab_next=9` 续接）→ abandon。
+- **Z**：环境/清场/收尾（4 次刻碑、无敌人、服务端干净停止）。
+
+## 回归（同一数据包上的相关套件）
+
+- e2e_b2=91 PASS / 0 FAIL；e2e_b3=106 PASS / 0 FAIL；e2e_b4=89 PASS / 0 FAIL；e2e_b5=105 PASS / 0 FAIL；gen_world --check 10/10（均主树 64d9a5c 合并包实跑）
+
+## 口径与边界
+
+- **真实客户端动作**：`/trigger ab_start set 1`、`/trigger ab_pick1|2|3 set 1`（选卷/选路/裂缝三选一/奇遇选项）、`/trigger ab_leave set 1`（商店离店）、`/trigger ab_abandon set 1`（放弃）均经 mineflayer 真实玩家聊天命令发送；菜单/标题/结算文本取证于客户端真实收到的 message/title 事件；状态（phase/rift/金币/印记/遗物/血量/坐标/实体数）用 RCON 读取服务端真实状态。
+- **RCON 用于**：`room/enter/{N}` 模拟走门（与走门同一入口函数，不动线）；`kill @e[tag=ab_enemy]` 一键清场（真实战斗中站桩 bot 会被击杀；清场走服务端 `run/tick_fighting` 的 delta→`run/cleared` 真实链路，未直接调 cleared 函数）；`effect give resistance V` 保护站桩 bot（避免被打死；lv3 低阶抗性不覆盖）；`damage 8` 制造休整前掉血；Run 2/3 跳幕（把 `ab_act/ab_stage/ab_newact/ab_phase/ab_rift1/ab_rift2` 直接设到「第二幕首个战斗房前」，`note` 记录）；Run 4 进岔路房后用 RCON 改写 `#offer1..3` 编排目标节点（菜单文本仍来自 `open_fork` 真实重掷；选路仍走真实 `/trigger ab_pick1` → `route/pick1` → `take1` → `room/enter/{N}`）；停服/存档/读状态。
+- **未验证**：① 真人肉眼观感（裂缝菜单配色/图标/按钮点击手感、遗物提示、音效可听性）；② 真实步行穿门（房间到达用 RCON `room/enter` 模拟；`room/travel` 门 marker 触发由 B2/B3 覆盖）；③ 真实打怪清场（全部用 RCON `kill` 秒清，未验证战斗中的词缀/二波/狂暴数值；伤害数值层在离线测试覆盖）；④ 商店购买/遗物盲盒/秘卷残页/疗伤药膏购买链（B8 只验证「从裂缝进商店并离店回战斗」；购买链由 B6/B8 离线+商店测试覆盖）；⑤ 多人并发（单人探针）；⑥ 遗物集齐（8/8）时精英改 +10 金币的分支：本次实跑两处精英（Run 1 裂缝精英 → 遗物 0→1、#ok=1；Run 4 精英节点 → 0→1、#ok=1）均未集齐，+10 分支仅由 `rift/cleared` 的 `#ok` 分支逻辑与离线测试覆盖；⑦ 岔路 `open_fork` 自然随机掷出全部 5 类节点的组合（Run 4 用 RCON 改写 `#offer1..3` 编排目标节点，菜单展示与选路仍走真实函数；Run 1 的自然掷出见 C/F/H 组记录）。
+- 数据包证据：`tests/evidence/b8-e2e-rcon.jsonl`、`b8-e2e-bot.jsonl`、`b8-e2e-server.log`（本次服务端日志）。
+
+## 备注 / 观察
+
+- 已把主树 main 的 pack 部署回探针服（B2 包已被替换回去）
+
+## 清理
+
+- 探针服已 `stop` 并确认端口释放；bot 进程退出；`gamerule naturalRegeneration` 已恢复 true；主树 pack 已重新部署回探针服（若可）。探针世界保留本次 4 次刻碑（victory + 3 abandon）与档案分数，供后续检查；下一轮 E2E 清场会重置。
+

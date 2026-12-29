@@ -128,16 +128,28 @@
 | B9 存在型精英（离线） | `test_presence_ingame.py` 断言：配置校验、21 个 `presence/*` 函数、精英房生成位置 (2061.5, 253.5, 2045.5)/NBT/播报、80 tick 三拍节律、命中安抚（遗物+1 或集齐 +10 金）、错拍惊动、摆脱无奖励、清场 `vanish`、`run/cleanup` 清零、每幕一次（`ab_pres_done`） | PASS |
 | 实机：存在型精英 | `tools/e2e_b9.py`：**48 PASS / 0 FAIL**（探针服 + mineflayer 玩家真实 `/trigger`，61.9 s）：第二幕未完成婚礼生成 / 三拍节律 / 命中安抚 / 错拍惊动 / 摆脱 / 无存在 none / `route/cleared`→`vanish` / `run/cleanup` / 新局重召 / 第一幕借光者完整安抚成功 | PASS |
 | 切片 8 包 | `make_slice.py` → `dist/bounty-abyss-v4.0.0-slice.8.zip`（1,055 条目，1,271,702 B，sha256 `3ab6319862b4dbcca7dda8c3dcb3b411a195f7643a8ed54a7d5119cc5deae712`）；`test_slice.py` PASS；切片 1–7 zip 未被改动 | PASS |
-| 实机：裂缝回廊 | 仍未跑（B8 仅离线；v4-slice.7.md） | **未验证** |
-| 实机：B2–B5 / 文本探针回归 | 本切片未重跑；沿用切片 6 记录（91/106/89/105/22） | **未验证（本切片）** |
+| 实机：裂缝回廊 | `tools/e2e_b8.py`：**647 PASS / 0 FAIL**（129 s；B9 合并包 `64d9a5c`；六分支 + 岔路五类节点 + 4 次刻碑；见下「B8 实机 E2E」） | **PASS（切片 9 前补验）** |
+| 实机：B2–B5 / 文本探针回归 | 本切片未重跑；B8 E2E 在 B9 合并包上补跑 B2–B5 实机回归 **91/106/89/105** 与 `gen_world` 10/10（文本探针沿用切片 6 的 22 项） | **PASS（B2–B5，B9 合并包）** |
 | 真人观感 / 真人流程 | 未做（真人点击 `[ 安抚 ]`/`[ 摆脱 ]`、自然战斗清场链、act3 折叠者实机分支、遗物集齐 10 金分支） | **未验证** |
 
-证据：`tests/evidence/b9-e2e-playthrough.txt`、`b9-e2e-rcon.jsonl`、`b9-e2e-bot.jsonl`、`b9-e2e-server.log`、`docs/versions/v4-slice.8.md`；切片 6/7 的证据见 `docs/versions/v4-slice.6.md`、`v4-slice.7.md`。
+证据：`tests/evidence/b9-e2e-playthrough.txt`、`b9-e2e-rcon.jsonl`、`b9-e2e-bot.jsonl`、`b9-e2e-server.log`、`docs/versions/v4-slice.8.md`；
+
+### B8 实机 E2E（2026-12-29 15:40，切片 9 前补验）
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| `tools/e2e_b8.py`：三次开局覆盖六分支（绕开/战斗/精英/休整/事件/商店）+ 岔路五类节点 + 4 次刻碑 | **647 PASS / 0 FAIL**（A 组 269 / I 组 368 / Z 组 6；129 s；`RiftB8Bot`；主树 `64d9a5c` B9 合并包，pack 1,052 文件） | PASS |
+| 奖励/回血/遗物/菜单/顺序/清理/持久 | 战斗 12+2×lv7 / 印 1；精英 8+2×lv7 / 印 2 + 遗物 0→1；休整 Health 12→20；本波公式（含 syn4 +3、relic2 +3 等）；先「裂隙肃清」后「本波肃清」；victory 与 3 次 abandon 共 4 次刻碑（head=4、st_mode 1/3） | PASS |
+| B9 合并包回归 | B2 91 / B3 106 / B4 89 / B5 105 / `gen_world` 10/10 / 离线全绿 | PASS |
+| `tests/test_e2e_b8.py --final` | **280 PASS / 0 FAIL** | PASS |
+
+证据：`tests/evidence/b8-e2e-{playthrough.txt,rcon.jsonl,bot.jsonl,server.log}`；报告：`docs/research/2026-12-29-b8-rift-e2e.md`。  
+未验证：真人观感/真人鼠标点击、遗物集齐 +10 金实机分支、第三幕全部 by-design 组合、多人。切片 6/7 的证据见 `docs/versions/v4-slice.6.md`、`v4-slice.7.md`。
 
 ## 已知限制（V3 / V4 切片 8）
 
 - 仅 1 个职业（剑士），无第二职业（游侠在 V4）、无局外解锁树/热度/每日契约（V5）、无第四幕/无尽回廊/觉醒终极技/全量图鉴（V6）。
-- V4 切片 8 仍只有第一幕；无 B10 投词祭坛与游侠；B8 裂缝回廊未做实机 E2E（菜单点击、双波清场、额外奖励、奇遇/商店返回战斗）；B9 存在型精英实机用 RCON 模拟进房/清场入口、真人点击 `[ 安抚 ]`/`[ 摆脱 ]` 与 act3 折叠者分支未验；存在型精英每幕仅第一次进精英房出现（之后不再出现），节律固定 80 tick、三姿态轮转，安抚奖励只随机遗物（集齐 +10 金），摆脱无奖励，`ab_presence`/`ab_pres_pose`/`ab_pres_beat`/`ab_pres_done` 为全局单份（多人未定义）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定；确认/翻面 `ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 均为全局单份（多人未定义）；说词只认 `/trigger ab_word set 1..9`（无自由文本解析，词簇 108 只是归纳词表）；满额或已翻时静默不提示；B5/B6 实机用 RCON 模拟进房与收局（说词与翻面链路真实），真人客户端观感/操作未验。
+- V4 切片 8 仍只有第一幕；无 B10 投词祭坛与游侠；B8 裂缝回廊实机 E2E 已补（647 项，切片 9 前），但真人鼠标点击菜单按钮与遗物集齐 +10 金实机分支仍未验；B9 存在型精英实机用 RCON 模拟进房/清场入口、真人点击 `[ 安抚 ]`/`[ 摆脱 ]` 与 act3 折叠者分支未验；存在型精英每幕仅第一次进精英房出现（之后不再出现），节律固定 80 tick、三姿态轮转，安抚奖励只随机遗物（集齐 +10 金），摆脱无奖励，`ab_presence`/`ab_pres_pose`/`ab_pres_beat`/`ab_pres_done` 为全局单份（多人未定义）；自动通关脚本不稳定（bot 生存依赖战斗 RNG）；静默碑是近似语义（无 owner 约 10 秒或下次 load 补刻）；概率事件同一选项的 success/fail 两短语都为结果而设；relic 24 条中 19 条由模板直出；动词层每房每动词只出一次首触文本、重复短句固定；确认/翻面 `ab_confirm`（`#cw`/`#fl`/`#c_cnt`）与 `ab_vflag` 均为全局单份（多人未定义）；说词只认 `/trigger ab_word set 1..9`（无自由文本解析，词簇 108 只是归纳词表）；满额或已翻时静默不提示；B5/B6 实机用 RCON 模拟进房与收局（说词与翻面链路真实），真人客户端观感/操作未验。
 - B7 只改文字与 lint 分档：`textlint` 是规则表 + 正则，规则外的比喻/术语可能漏检；英文、数字、符号、命令/ID 不查；`pack/` 内文案只走 4 条风格规则（界面的宽松档）；事件叙述已按叙事档清零「金币/遗物/秘卷」，机制与界面文案仍保留这些术语；旧名留在历史文档与历史证据中；新事件文案为人工重写 + 机检通过，未做读者测试与语感评测，B1 的 18 条双读法仍待人工抽样。
 - 真实客户端自动化原型仍有 2 项未过（actionbar HUD、真实战斗击杀归因），且未对 V3 复测；真人手感、平衡和时长仍需试玩校准。
 - 事件/商店/遗物数值为手调，尚未做自动平衡模拟。
@@ -171,12 +183,14 @@ projects/bounty-abyss/
   tools/e2e_b3.py      # B3 三回响实机 E2E（RCON + bot）
   tools/e2e_b4.py      # B4 动词层实机 E2E（RCON + bot）
   tools/e2e_b5.py      # B5/B6 确认与翻面实机 E2E（RCON + bot）
+  tools/e2e_b8.py      # B8 裂缝回廊实机 E2E（RCON + bot；647 项）
   tests/test_build.py  # 离线不变量测试（含 1 万局地图模拟）
   tests/test_stele*.py # B1/B2 碑文离线测试（引擎/语料/数据包接线）
   tests/test_stele_echo.py / test_echo_ingame.py  # B3 实词映射 / 三回响接线
   tests/test_verb_texts.py / test_verb_ingame.py  # B4 文本 / 动词层接线
   tests/test_confirm_ingame.py / test_flip_ingame.py / test_e2e_b5.py  # B5/B6 接线 / 翻面 / 实机证据校验
   tests/test_lint_corpus.py # B7 全量语料/分档/旧名/pack 扫描 178 PASS
+  tests/test_e2e_b8.py  # B8 实机证据/报告/回归校验（--final 280 PASS）
   tests/e2e_rcon.py    # 真服务端 RCON 整局回归（含岔路/事件/商店）
   tests/e2e_v2.py      # 真服务端 RCON V2 场景回归
   tests/e2e_v3.py      # 真服务端 RCON V3 场景测试（岔路/事件/遗物/商店）

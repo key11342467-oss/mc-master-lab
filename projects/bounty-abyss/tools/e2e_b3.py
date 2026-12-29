@@ -453,7 +453,10 @@ def run(ctx: Ctx) -> int:
                   "F：重启后浮字仍是第 6 局开局写入的实词（第 5 碑实词）", f"want={w6} raw={raw[:120]}")
         p = allay_pos(ctx)
         wp = e_score(ctx, "#echo_w_pos")
-        ctx.check(p is not None and wp is not None and near(p, WAYPOINTS[wp % 4], 0.7),
+        # 读序为 pos→wpos：echo/step 若恰落在两次 RCON 之间，刚 tp 到 wp 的灯会被记成 wp-1 位置
+        # （与 run() 主循环里的 ±1 容错同因）。灯仍在航点序列上且未重置，即满足「不重置根数」。
+        ctx.check(p is not None and wp is not None
+                  and (near(p, WAYPOINTS[wp % 4], 0.7) or near(p, WAYPOINTS[(wp - 1) % 4], 0.7)),
                   "F：重启后灯仍在原航点（不重置根数）", f"wpos={wp} pos={p}")
         check_cracks(ctx, 4, "F：重启后岔路 K1..K4 裂纹持久、K5..K6 无")
 
