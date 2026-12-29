@@ -701,12 +701,12 @@ def main() -> int:
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
     check(report["sources"]["game.json"]["unclassified"] == 0,
           "lint_corpus: game.json word_altar texts all classified")
-    check(report["sources"]["game.json"]["narrative"] == 261 and report["sources"]["game.json"]["ui"] == 134,
-          f"lint_corpus: game.json narrative=261 ui=134 "
+    check(report["sources"]["game.json"]["narrative"] == 267 and report["sources"]["game.json"]["ui"] == 134,
+          f"lint_corpus: game.json narrative=267 ui=134 "
           f"(got {report['sources']['game.json']['narrative']}/{report['sources']['game.json']['ui']})")
-    check(counts["texts"] == 1062 and counts["narrative"] == 755 and counts["ui"] == 220
+    check(counts["texts"] == 1068 and counts["narrative"] == 761 and counts["ui"] == 220
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1062 narrative=755 ui=220 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1068 narrative=761 ui=220 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
     check(counts["pack_files"] == 962, f"lint_corpus pack_files = 962 (956 + 6 C4 HUD; got {counts['pack_files']})")

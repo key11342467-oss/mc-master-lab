@@ -64,6 +64,9 @@ TRIGGERS = ["ab_start", "ab_help", "ab_abandon", "ab_pick1", "ab_pick2", "ab_pic
 STATE_OBJECTIVES = [
     "ab_phase", "ab_act", "ab_stage", "ab_newact", "ab_dmode", "ab_class",
     "ab_offer1", "ab_offer2", "ab_offer3", "ab_bossid", "ab_bphase", "ab_bmax",
+    # C3 Boss 三阶段：ab_beat = 共享战斗节拍（0..599，战斗 tick +1，600 归零）；
+    # ab_p3add = P3 增援累计计数（上限见 bosses[*].p3.add_cap，boss/spawn 归零）
+    "ab_beat", "ab_p3add",
     "ab_maxhp", "ab_time", "ab_tick", "ab_cooldown", "ab_blood", "ab_kills",
     "ab_alive_prev", "ab_enemies", "ab_run_marks", "ab_gold_total", "ab_phx",
     "ab_heal_used", "ab_tag_fury", "ab_tag_shock", "ab_tag_guard", "ab_tag_hunt",
@@ -348,6 +351,31 @@ def stage_variants(stage: dict) -> list[dict]:
     return [{"name": stage.get("name", ""), "chance": 1.0, "spawns": stage.get("spawns", [])}]
 
 
+def boss_thresholds(boss: dict) -> tuple[int, int]:
+    """(P2 threshold, P3 threshold) as floored HP values used by boss/check_{id}.
+
+    round(..., 9) keeps decimal JSON thresholds exact before floor (180 * 0.35 is
+    62.99999999999999 in binary floating point but must floor to 63).
+    """
+    return (int(math.floor(round(boss["hp"] * boss["enrage"]["threshold"], 9))),
+            int(math.floor(round(boss["hp"] * boss["p3"]["threshold"], 9))))
+
+
+def boss_phase_at(boss: dict, hp: float) -> int:
+    """Effective boss phase for an HP value: 0=P1, 1=P2, 2=P3.
+
+    Mirrors the generated two-step dispatch: a hit that crosses both thresholds
+    fires P2 then P3 in the same boss/check_{id} evaluation, so the settled phase
+    is 2. HP strictly between the two thresholds (e.g. 45%) settles in P2 only.
+    """
+    p2, p3 = boss_thresholds(boss)
+    if hp <= p3:
+        return 2
+    if hp <= p2:
+        return 1
+    return 0
+
+
 def objective_specs(game: dict) -> list[tuple[str, str]]:
     cards = game["cards"]
     specs: list[tuple[str, str]] = []
@@ -521,7 +549,7 @@ def validate_config(game: dict) -> None:
     acts_with_boss = set()
     for boss in game["bosses"]:
         for key in ("id", "key", "act", "mob", "name", "title", "hp", "atk", "speed", "effects",
-                    "chance", "bar_color", "enrage"):
+                    "chance", "bar_color", "enrage", "p3"):
             _require(key in boss, f"boss {boss.get('id')} missing {key}")
         _require(boss["act"] in range(1, game["max_acts"] + 1), f"boss {boss['id']} bad act")
         _require(boss["mob"] in MOB_IDS, f"boss {boss['id']} unknown mob")
@@ -532,6 +560,36 @@ def validate_config(game: dict) -> None:
             _require(eff["id"] in EFFECT_IDS, f"boss {boss['id']} bad effect {eff.get('id')}")
         for add in boss["enrage"].get("adds", []):
             _require(add["enemy"] in game["bestiary"], f"boss {boss['id']} unknown add {add.get('enemy')}")
+        p3 = boss["p3"]
+        _require(0 < p3.get("threshold", 0) < boss["enrage"]["threshold"],
+                 f"boss {boss['id']} bad p3 threshold")
+        _require(isinstance(p3.get("title"), str) and p3["title"].strip() != "",
+                 f"boss {boss['id']} p3 title required")
+        _require(isinstance(p3.get("announce"), str) and p3["announce"].strip() != "",
+                 f"boss {boss['id']} p3 announce required")
+        for eff in p3.get("effects", []):
+            _require(eff.get("id") in EFFECT_IDS, f"boss {boss['id']} bad p3 effect {eff.get('id')}")
+            _require(int(eff.get("amp", 0)) >= 0, f"boss {boss['id']} bad p3 effect amp")
+            _require(float(eff.get("duration", 4)) > 0, f"boss {boss['id']} bad p3 effect duration")
+        for add in list(p3.get("adds", [])) + list(p3.get("initial_adds", [])):
+            _require(add.get("enemy") in game["bestiary"],
+                     f"boss {boss['id']} unknown p3 add {add.get('enemy')}")
+            _require(isinstance(add.get("count", 1), int) and add.get("count", 1) >= 1,
+                     f"boss {boss['id']} bad p3 add count")
+        _require(isinstance(p3.get("add_interval", 200), int) and p3.get("add_interval", 200) > 0,
+                 f"boss {boss['id']} bad p3 add_interval")
+        _require(isinstance(p3.get("add_cap", 0), int) and p3.get("add_cap", 0) >= 1,
+                 f"boss {boss['id']} bad p3 add_cap")
+        for mech, fields in (("rock", ("interval", "warn", "radius", "damage")),
+                             ("pillars", ("interval", "warn", "radius", "damage", "offset")),
+                             ("steles", ("interval", "warn", "spacing", "radius", "damage", "offset"))):
+            if mech in p3:
+                _require(isinstance(p3[mech], dict), f"boss {boss['id']} bad p3 {mech}")
+                for field in fields:
+                    _require(isinstance(p3[mech].get(field), (int, float)) and p3[mech][field] > 0,
+                             f"boss {boss['id']} bad p3 {mech}.{field}")
+        _require(any(k in p3 for k in ("rock", "pillars", "steles")),
+                 f"boss {boss['id']} p3 needs a periodic mechanic")
         acts_with_boss.add(boss["act"])
     _require(acts_with_boss == set(range(1, game["max_acts"] + 1)), "every act needs at least one boss")
 
@@ -1453,13 +1511,17 @@ class Builder:
             "execute if score #run ab_cooldown matches 0 run function abyss:skill/cast",
         )
         fight = [
+            # C3 shared combat beat: +1 per fighting tick, wraps to 0 at 600 (values 1..599, 0 on wrap)
+            "scoreboard players add #run ab_beat 1",
+            "execute if score #run ab_beat matches 600.. run scoreboard players set #run ab_beat 0",
             "scoreboard players set #alive ab_tmp 0",
             "execute in minecraft:overworld as @e[tag=ab_enemy] run scoreboard players add #alive ab_tmp 1",
             "scoreboard players operation #delta ab_tmp = #run ab_alive_prev",
             "scoreboard players operation #delta ab_tmp -= #alive ab_tmp",
             "execute if score #delta ab_tmp matches 1.. run function abyss:run/on_kills",
             "scoreboard players operation #run ab_alive_prev = #alive ab_tmp",
-            "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0 run function abyss:boss/check",
+            "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0..1 run function abyss:boss/check",
+            "execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 2 run function abyss:boss/p3/tick",
             "execute if score #run ab_lv11 matches 1.. if score #run ab_phx matches 0 run function abyss:run/phoenix_check",
         ]
         if 18 in self.card_by_id:
@@ -3466,7 +3528,7 @@ class Builder:
             for lvl in range(1, self.card_by_id[26]["max_level"] + 1):
                 wave_start.append(
                     f"execute if score #run ab_lv26 matches {lvl} run give @s {arrow_item} {4 * lvl}")
-        p.fn("run/wave_start", *wave_start)
+        p.fn("run/wave_start", "scoreboard players set #run ab_beat 0", *wave_start)
 
         disp = []
         for act in sorted(self.game["acts"], key=lambda a: a["id"]):
@@ -3554,6 +3616,9 @@ class Builder:
                 f"# boss {bid}: {boss['name']}",
                 f"scoreboard players set #run ab_bmax {boss['hp']}",
                 "scoreboard players set #run ab_bphase 0",
+                "scoreboard players set #run ab_beat 0",
+                "scoreboard players set #run ab_p3add 0",
+                "execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=ab_p3warn]",
                 f"scoreboard players set #run ab_bossid {bid}",
                 self.summon_line(enemy, self.room_point("boss", self.world["boss_spawn"]), boss=True),
             ]
@@ -3587,12 +3652,15 @@ class Builder:
         p.fn("boss/check", *checks)
         for boss in self.bosses:
             bid = boss["id"]
-            threshold = int(math.floor(boss["hp"] * boss["enrage"]["threshold"]))
+            p2_threshold, p3_threshold = boss_thresholds(boss)
             p.fn(
                 f"boss/check_{bid}",
                 "scoreboard players set #bhp ab_tmp 0",
                 "execute in minecraft:overworld store result score #bhp ab_tmp run data get entity @e[tag=ab_boss,limit=1] Health 1",
-                f"execute in minecraft:overworld if entity @e[tag=ab_boss] if score #bhp ab_tmp matches ..{threshold} run function abyss:boss/enrage/{bid}",
+                f"execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 0 "
+                f"if score #bhp ab_tmp matches ..{p2_threshold} run function abyss:boss/enrage/{bid}",
+                f"execute in minecraft:overworld if entity @e[tag=ab_boss] if score #run ab_bphase matches 1 "
+                f"if score #bhp ab_tmp matches ..{p3_threshold} run function abyss:boss/p3/{bid}",
             )
             enrage = boss["enrage"]
             en = ["scoreboard players set #run ab_bphase 1"]
@@ -3610,6 +3678,148 @@ class Builder:
                 "playsound minecraft:entity.wither.spawn master @s ~ ~ ~ 0.8 1.0",
             ]
             p.fn(f"boss/enrage/{bid}", *en)
+
+        # C3 §8: Boss P3 (threshold 35%). boss/p3/{id} = entry; boss/p3/tick = periodic
+        # mechanics driven by shared combat beat #run ab_beat (values 1..599, 0 on wrap at 600).
+        def num(v) -> str:
+            return f"{v:g}"
+
+        def rel(d: int) -> str:
+            return "~" if d == 0 else f"~{d}"
+
+        def beat_slots(interval: int) -> list[int]:
+            """Beat values at each interval within 1..599, plus 0 (wrap tick at 600)."""
+            return list(range(interval, 600, interval)) + [0]
+
+        def p3_add_fn(bid: int, p3: dict) -> None:
+            cap = int(p3["add_cap"])
+            lines = []
+            for add in p3.get("adds", []):
+                cnt = int(add.get("count", 1))
+                limit = cap - cnt
+                spawn_lines, _pi = self.spawn_group_lines(add, 0, room="boss")
+                cond = f"if score #run ab_p3add matches ..{limit} run "
+                for ln in spawn_lines:
+                    lines.append(ln.replace("execute in minecraft:overworld run ",
+                                            "execute in minecraft:overworld " + cond, 1))
+                lines.append(f"execute if score #run ab_p3add matches ..{limit} run scoreboard players add #run ab_p3add {cnt}")
+            if not lines:
+                lines.append("# no periodic P3 adds configured")
+            p.fn(f"boss/p3/{bid}/add", *lines)
+
+        p3_sounds = {
+            101: "minecraft:entity.ravager.roar",   # C3 §8.1 指定
+            201: "minecraft:entity.blaze.ambient",   # §8.2 未指定，取烈焰系音效
+            301: "minecraft:entity.wither.spawn",    # §8.3 未指定，取凋零系音效
+        }
+        # 场地落点贴地：Boss 水平相对坐标仍以 Boss 为原点，竖直落在地板站立层
+        # （world.floor_y + 1 = 252），避免浮空 Boss（烈焰君王）把火柱带到半空打不到玩家。
+        stand_y = int(self.world["floor_y"]) + 1
+        tick_dispatch = []
+        for boss in self.bosses:
+            bid = boss["id"]
+            p3 = boss["p3"]
+            # entry: bphase=2, subtitle p3.title, [首领三阶段] tellraw, sound, one-shot initial adds
+            entry = [
+                "scoreboard players set #run ab_bphase 2",
+                "title @s times 5 40 10",
+                "title @s subtitle " + J([text(p3["title"], "gold")]),
+                tellraw("@s", text("[首领三阶段] ", "red", bold=True), text(p3["announce"], "gold")),
+                f"playsound {p3_sounds.get(bid, 'minecraft:entity.ravager.roar')} master @s ~ ~ ~ 0.8 0.9",
+            ]
+            pi = 0
+            for add in p3.get("initial_adds", []):
+                add_lines, pi = self.spawn_group_lines(add, pi, room="boss")
+                entry += add_lines
+                entry.append(f"scoreboard players add #run ab_p3add {int(add.get('count', 1))}")
+            p.fn(f"boss/p3/{bid}", *entry)
+            p3_add_fn(bid, p3)
+            add_beats = beat_slots(int(p3.get("add_interval", 200)))
+            tick = []
+            if "rock" in p3:
+                rock = p3["rock"]
+                radius, damage = num(rock["radius"]), num(rock["damage"])
+                tick.append("execute as @e[type=minecraft:marker,tag=ab_p3_rock] at @s run particle minecraft:smoke ~ ~0.2 ~ 0.9 0.1 0.9 0.01 3 normal")
+                for b in beat_slots(int(rock["interval"])):
+                    tick.append(f"execute if score #run ab_beat matches {b} run function abyss:boss/p3/{bid}/rock_warn")
+                p.fn(
+                    f"boss/p3/{bid}/rock_warn",
+                    "kill @e[type=minecraft:marker,tag=ab_p3_rock]",
+                    'execute at @a[tag=ab_owner,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["ab_p3warn","ab_p3_rock"]}',
+                    "execute at @e[type=minecraft:marker,tag=ab_p3_rock,limit=1] run particle minecraft:smoke ~ ~0.2 ~ 1.0 0.1 1.0 0.01 20 normal",
+                    "execute at @e[type=minecraft:marker,tag=ab_p3_rock,limit=1] run playsound minecraft:block.stone.break master @a ~ ~ ~ 0.7 0.7",
+                    f"schedule function abyss:boss/p3/{bid}/rock_hit {int(rock['warn'])}t",
+                )
+                p.fn(
+                    f"boss/p3/{bid}/rock_hit",
+                    "execute at @e[type=minecraft:marker,tag=ab_p3_rock,limit=1] run particle minecraft:smoke ~ ~0.3 ~ 1.2 0.2 1.2 0.02 30 normal",
+                    "execute at @e[type=minecraft:marker,tag=ab_p3_rock,limit=1] run playsound minecraft:block.stone.break master @a ~ ~ ~ 0.9 0.5",
+                    f"execute at @e[type=minecraft:marker,tag=ab_p3_rock,limit=1] run damage @a[tag=ab_owner,distance=..{radius}] {damage} minecraft:generic",
+                    "kill @e[type=minecraft:marker,tag=ab_p3_rock]",
+                )
+            if "pillars" in p3:
+                pil = p3["pillars"]
+                off = int(pil["offset"])
+                radius, damage = num(pil["radius"]), num(pil["damage"])
+                tick.append("execute as @e[type=minecraft:marker,tag=ab_p3_pillar] at @s run particle minecraft:flame ~ ~0.2 ~ 1.6 0.1 1.6 0.01 3 normal")
+                for b in beat_slots(int(pil["interval"])):
+                    tick.append(f"execute if score #run ab_beat matches {b} run function abyss:boss/p3/{bid}/pillar_warn")
+                    for eff in p3.get("effects", []):
+                        dur, amp = int(eff.get("duration", 4)), int(eff.get("amp", 0))
+                        tick.append(
+                            f"execute if score #run ab_beat matches {b} in minecraft:overworld run "
+                            f"effect give @e[tag=ab_boss,limit=1] minecraft:{eff['id']} {dur} {amp} true")
+                warn_lines = ["kill @e[type=minecraft:marker,tag=ab_p3_pillar]"] + [
+                    f'execute at @e[tag=ab_boss,limit=1] run summon minecraft:marker ~{dx} {stand_y} ~{dz} '
+                    '{Tags:["ab_p3warn","ab_p3_pillar"]}'
+                    for dx, dz in ((off, off), (off, -off), (-off, off), (-off, -off))
+                ]
+                warn_lines += [
+                    "execute as @e[type=minecraft:marker,tag=ab_p3_pillar] at @s run particle minecraft:flame ~ ~0.2 ~ 1.6 0.1 1.6 0.01 20 normal",
+                    "execute as @e[type=minecraft:marker,tag=ab_p3_pillar] at @s run playsound minecraft:block.fire.ambient master @a ~ ~ ~ 0.8 0.8",
+                    f"schedule function abyss:boss/p3/{bid}/pillar_hit {int(pil['warn'])}t",
+                ]
+                p.fn(f"boss/p3/{bid}/pillar_warn", *warn_lines)
+                p.fn(
+                    f"boss/p3/{bid}/pillar_hit",
+                    "execute as @e[type=minecraft:marker,tag=ab_p3_pillar] at @s run particle minecraft:flame ~ ~0.3 ~ 1.4 0.2 1.4 0.02 30 normal",
+                    "execute as @e[type=minecraft:marker,tag=ab_p3_pillar] at @s run playsound minecraft:entity.generic.explode master @a ~ ~ ~ 0.8 1.1",
+                    f"execute as @e[type=minecraft:marker,tag=ab_p3_pillar] at @s run damage @a[tag=ab_owner,distance=..{radius}] {damage} minecraft:generic",
+                    "kill @e[type=minecraft:marker,tag=ab_p3_pillar]",
+                )
+            if "steles" in p3:
+                st = p3["steles"]
+                off = int(st["offset"])
+                radius, damage = num(st["radius"]), num(st["damage"])
+                spacing = int(st["spacing"])
+                tick.append("execute as @e[type=minecraft:marker,tag=ab_p3_stele] at @s run particle minecraft:large_smoke ~ ~0.2 ~ 1.5 0.1 1.5 0.01 3 normal")
+                for b in beat_slots(int(st["interval"])):
+                    tick.append(f"execute if score #run ab_beat matches {b} run function abyss:boss/p3/{bid}/stele_cast")
+                cast = [f"schedule function abyss:boss/p3/{bid}/stele_warn_{k} {spacing * (k - 1)}t" for k in range(1, 5)]
+                p.fn(f"boss/p3/{bid}/stele_cast", *cast)
+                dirs = [(off, 0), (-off, 0), (0, off), (0, -off)]
+                for k, (dx, dz) in enumerate(dirs, start=1):
+                    p.fn(
+                        f"boss/p3/{bid}/stele_warn_{k}",
+                        f"kill @e[type=minecraft:marker,tag=ab_p3_stele{k}]",
+                        f'execute at @e[tag=ab_boss,limit=1] run summon minecraft:marker {rel(dx)} {stand_y} {rel(dz)} '
+                        f'{{Tags:["ab_p3warn","ab_p3_stele","ab_p3_stele{k}"]}}',
+                        f"execute at @e[type=minecraft:marker,tag=ab_p3_stele{k},limit=1] run particle minecraft:large_smoke ~ ~0.2 ~ 1.5 0.1 1.5 0.01 25 normal",
+                        f"execute at @e[type=minecraft:marker,tag=ab_p3_stele{k},limit=1] run playsound minecraft:block.stone.break master @a ~ ~ ~ 0.6 0.6",
+                        f"schedule function abyss:boss/p3/{bid}/stele_hit_{k} {int(st['warn'])}t",
+                    )
+                    p.fn(
+                        f"boss/p3/{bid}/stele_hit_{k}",
+                        f"execute at @e[type=minecraft:marker,tag=ab_p3_stele{k},limit=1] run particle minecraft:large_smoke ~ ~0.3 ~ 1.4 0.2 1.4 0.02 30 normal",
+                        f"execute at @e[type=minecraft:marker,tag=ab_p3_stele{k},limit=1] run playsound minecraft:block.anvil.land master @a ~ ~ ~ 0.8 0.7",
+                        f"execute at @e[type=minecraft:marker,tag=ab_p3_stele{k},limit=1] run damage @a[tag=ab_owner,distance=..{radius}] {damage} minecraft:generic",
+                        f"kill @e[type=minecraft:marker,tag=ab_p3_stele{k}]",
+                    )
+            for b in add_beats:
+                tick.append(f"execute if score #run ab_beat matches {b} run function abyss:boss/p3/{bid}/add")
+            p.fn(f"boss/p3/tick_{bid}", *tick)
+            tick_dispatch.append(f"execute if score #run ab_bossid matches {bid} run function abyss:boss/p3/tick_{bid}")
+        p.fn("boss/p3/tick", *tick_dispatch)
         # admin reset
         p.fn(
             "admin/reset",

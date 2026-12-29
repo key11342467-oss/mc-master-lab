@@ -5882,7 +5882,7 @@
       ],
       "bar_color": "red",
       "enrage": {
-        "threshold": 0.5,
+        "threshold": 0.65,
         "announce": "劫掠督军被激怒了！它召来了行刑队！",
         "effects": [
           {
@@ -5895,6 +5895,31 @@
           }
         ],
         "adds": [
+          {
+            "enemy": "h_rust",
+            "count": 2
+          }
+        ]
+      },
+      "p3": {
+        "threshold": 0.35,
+        "title": "第三阶段 · 塌墙",
+        "announce": "墙根裂了，井口开始落土。",
+        "rock": {
+          "interval": 100,
+          "warn": 20,
+          "radius": 2.5,
+          "damage": 4
+        },
+        "adds": [
+          {
+            "enemy": "h_rust",
+            "count": 2
+          }
+        ],
+        "add_interval": 200,
+        "add_cap": 4,
+        "initial_adds": [
           {
             "enemy": "h_rust",
             "count": 2
@@ -5927,7 +5952,7 @@
       ],
       "bar_color": "red",
       "enrage": {
-        "threshold": 0.5,
+        "threshold": 0.65,
         "announce": "烈焰君王引爆了余烬，王座开始燃烧！",
         "effects": [
           {
@@ -5947,6 +5972,34 @@
           {
             "enemy": "mag_ember",
             "count": 1
+          }
+        ]
+      },
+      "p3": {
+        "threshold": 0.35,
+        "title": "第三阶段 · 圣咏",
+        "announce": "厅中的铜环一齐发亮，四面的烛火矮了半截。",
+        "pillars": {
+          "interval": 100,
+          "warn": 24,
+          "radius": 3,
+          "damage": 5,
+          "offset": 5
+        },
+        "adds": [
+          {
+            "enemy": "mag_ember",
+            "count": 1
+          }
+        ],
+        "add_interval": 200,
+        "add_cap": 2,
+        "initial_adds": [],
+        "effects": [
+          {
+            "id": "speed",
+            "amp": 0,
+            "duration": 4
           }
         ]
       }
@@ -5977,7 +6030,7 @@
       ],
       "bar_color": "red",
       "enrage": {
-        "threshold": 0.5,
+        "threshold": 0.65,
         "announce": "深渊领主撕开了王座！永夜骑士团听令！",
         "effects": [
           {
@@ -5993,6 +6046,33 @@
           {
             "enemy": "pb_abyss",
             "count": 2
+          }
+        ]
+      },
+      "p3": {
+        "threshold": 0.35,
+        "title": "第三阶段 · 碑影",
+        "announce": "四池静水同时起纹，碑面转向了你。",
+        "steles": {
+          "interval": 120,
+          "warn": 30,
+          "spacing": 8,
+          "radius": 3,
+          "damage": 6,
+          "offset": 7
+        },
+        "adds": [
+          {
+            "enemy": "ws_abyss",
+            "count": 1
+          }
+        ],
+        "add_interval": 200,
+        "add_cap": 2,
+        "initial_adds": [
+          {
+            "enemy": "ws_abyss",
+            "count": 1
           }
         ]
       }

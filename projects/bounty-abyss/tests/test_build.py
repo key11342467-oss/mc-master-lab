@@ -96,12 +96,31 @@ def main() -> int:
                 refs += [s["enemy"] for s in variant["spawns"]]
     for boss in game["bosses"]:
         refs += [a["enemy"] for a in boss.get("enrage", {}).get("adds", [])]
+        refs += [a["enemy"] for a in boss.get("p3", {}).get("adds", [])]
+        refs += [a["enemy"] for a in boss.get("p3", {}).get("initial_adds", [])]
     check(all(r in bestiary for r in refs), f"all {len(refs)} enemy references resolve in bestiary")
     check({b["act"] for b in game["bosses"]} == {1, 2, 3}, "one boss for each of the 3 acts")
     check(len(game["acts"]) == 3 and all(len(a["stages"]) == 2 for a in game["acts"]),
           "3 acts x 2 normal stages + boss stage")
     check(all(b["hp"] > 0 and 0 <= (b.get("enrage", {}).get("threshold", 0)) < 1 for b in game["bosses"]),
           "boss HP and enrage thresholds are sane")
+    # C3 §8: P2 threshold 0.65 (enrage unchanged otherwise), P3 threshold 0.35 + title/announce/adds/effects
+    check(all(b["enrage"]["threshold"] == 0.65 for b in game["bosses"]),
+          "all 3 bosses enrage (P2) threshold = 0.65")
+    check(all(b["p3"]["threshold"] == 0.35 and 0 < b["p3"]["threshold"] < b["enrage"]["threshold"]
+              for b in game["bosses"]),
+          "all 3 bosses p3.threshold = 0.35 and 0 < p3.threshold < enrage.threshold")
+    check(all(isinstance(b["p3"].get("title"), str) and b["p3"]["title"].strip()
+              and isinstance(b["p3"].get("announce"), str) and b["p3"]["announce"].strip()
+              for b in game["bosses"]),
+          "all 3 bosses have non-empty p3 title + announce")
+    p3_eff_ok = True
+    for b in game["bosses"]:
+        for eff in b["p3"].get("effects", []):
+            p3_eff_ok &= eff["id"] in mod.EFFECT_IDS
+    check(p3_eff_ok, "boss p3.effects use valid effect ids")
+    check([b["p3"]["title"] for b in game["bosses"]] == ["第三阶段 · 塌墙", "第三阶段 · 圣咏", "第三阶段 · 碑影"],
+          "boss P3 titles match C3 §8.1-8.3")
     check(game["player"]["heal_cost"] == 20 and game["player"]["reroll_cost"] == 5,
           "heal 20 / reroll 5 economy constants")
 
@@ -346,6 +365,110 @@ def main() -> int:
     check("2109.0 252.0 1908.0" in boss1, "act 1 boss spawns in the boss throne room (2109.0, 252.0, 1908.0)")
     check("ab_room" in fn("room/enter/0") and "ab_room" in fn("load"),
           "ab_room objective is created and set on room entry")
+
+    # ---- C3 §8: Boss P3 (enrage 0.65, p3 0.35, shared beat ab_beat, add counter ab_p3add) ----
+    check("ab_beat" in mod.STATE_OBJECTIVES and "ab_p3add" in mod.STATE_OBJECTIVES,
+          "ab_beat / ab_p3add are run-state objectives (cleared by run/reset_scores)")
+    check("scoreboard objectives add ab_beat dummy" in fn("load")
+          and "scoreboard objectives add ab_p3add dummy" in fn("load"),
+          "load creates ab_beat / ab_p3add objectives")
+    reset_scores = fn("run/reset_scores")
+    check("scoreboard players set #run ab_beat 0" in reset_scores
+          and "scoreboard players set #run ab_p3add 0" in reset_scores,
+          "run/reset_scores zeroes ab_beat / ab_p3add")
+    tick_f = fn("run/tick_fighting")
+    check("scoreboard players add #run ab_beat 1" in tick_f
+          and "execute if score #run ab_beat matches 600.. run scoreboard players set #run ab_beat 0" in tick_f,
+          "ab_beat: +1 per fighting tick, wraps to 0 at 600")
+    check("if score #run ab_bphase matches 0..1 run function abyss:boss/check" in tick_f,
+          "run/tick_fighting runs boss/check while ab_bphase is 0..1")
+    check("if entity @e[tag=ab_boss] if score #run ab_bphase matches 2 run function abyss:boss/p3/tick" in tick_f,
+          "run/tick_fighting drives boss/p3/tick only with a live boss at ab_bphase 2")
+    check("scoreboard players set #run ab_beat 0" in fn("run/wave_start")
+          and all("scoreboard players set #run ab_beat 0" in fn(f"boss/spawn/{bid}") for bid in (101, 201, 301)),
+          "ab_beat resets at wave start and boss spawn")
+    check(all("scoreboard players set #run ab_p3add 0" in fn(f"boss/spawn/{bid}") for bid in (101, 201, 301)),
+          "ab_p3add resets at boss spawn")
+    for boss in game["bosses"]:
+        bid = boss["id"]
+        p2, p3t = mod.boss_thresholds(boss)
+        chk = fn(f"boss/check_{bid}")
+        check(f"data/abyss/functions/boss/p3/{bid}.mcfunction" in files, f"boss/p3/{bid} entry function exists")
+        check("scoreboard players set #run ab_bphase 2" in fn(f"boss/p3/{bid}")
+              and "title @s subtitle" in fn(f"boss/p3/{bid}")
+              and "[首领三阶段]" in fn(f"boss/p3/{bid}")
+              and "playsound" in fn(f"boss/p3/{bid}"),
+              f"boss/p3/{bid} entry: bphase 2 + subtitle + [首领三阶段] + sound")
+        check(f"if score #run ab_bphase matches 0 if score #bhp ab_tmp matches ..{p2} run function abyss:boss/enrage/{bid}" in chk
+              and f"if score #run ab_bphase matches 1 if score #bhp ab_tmp matches ..{p3t} run function abyss:boss/p3/{bid}" in chk,
+              f"boss/check_{bid} dispatches P2 (..{p2}) and P3 (..{p3t}) as two independent checks")
+    check("data/abyss/functions/boss/p3/tick.mcfunction" in files, "boss/p3/tick dispatcher exists")
+    check(all(f"execute if score #run ab_bossid matches {bid} run function abyss:boss/p3/tick_{bid}" in fn("boss/p3/tick")
+              for bid in (101, 201, 301)), "boss/p3/tick dispatches each boss P3 tick")
+    check(mod.boss_thresholds(game["bosses"][0]) == (52, 28)
+          and mod.boss_thresholds(game["bosses"][1]) == (78, 42)
+          and mod.boss_thresholds(game["bosses"][2]) == (117, 63),
+          "boss thresholds: 101=(52,28) 201=(78,42) 301=(117,63)")
+    b101 = game["bosses"][0]  # hp 80
+    check(mod.boss_phase_at(b101, 52) == 1 and mod.boss_phase_at(b101, 53) == 0
+          and mod.boss_phase_at(b101, 28) == 2 and mod.boss_phase_at(b101, 29) == 1
+          and mod.boss_phase_at(b101, 36) == 1,
+          "boundary: 65%->P2, 35%->P3, 45%->P2 only (no P3)")
+    # 101 塌墙: rock every 100t (warn 20, r2.5, 4); h_rust x2 entry + every 200t cap 4
+    t101 = fn("boss/p3/tick_101")
+    check(all(f"ab_beat matches {b} run function abyss:boss/p3/101/rock_warn" in t101
+              for b in (100, 200, 300, 400, 500, 0)),
+          "101 P3 rock fires every 100 ticks on ab_beat")
+    check("schedule function abyss:boss/p3/101/rock_hit 20t" in fn("boss/p3/101/rock_warn")
+          and "execute at @a[tag=ab_owner,limit=1] run summon minecraft:marker ~ ~ ~" in fn("boss/p3/101/rock_warn")
+          and "damage @a[tag=ab_owner,distance=..2.5] 4 minecraft:generic" in fn("boss/p3/101/rock_hit"),
+          "101 P3 rock: player-position marker, 20t warning, radius 2.5, 4 generic damage")
+    add101 = fn("boss/p3/101/add")
+    check(add101.count("if score #run ab_p3add matches ..2 run summon minecraft:husk") == 2
+          and "ab_p3add 2" in add101
+          and fn("boss/p3/101").count("run summon minecraft:husk") == 2
+          and "scoreboard players add #run ab_p3add 2" in fn("boss/p3/101"),
+          "101 P3 adds: h_rust x2 on entry + every 200 ticks, cumulative cap 4")
+    # 201 圣咏: 4 corners ±5 same tick (warn 24, r3, 5); speed I 4s every 100t; mag_ember x1 cap 2
+    warn201 = fn("boss/p3/201/pillar_warn")
+    check(warn201.count('{Tags:["ab_p3warn","ab_p3_pillar"]}') == 4
+          and all(f"summon minecraft:marker {pos} 252 {pos2}" in warn201
+                  for pos, pos2 in (("~5", "~5"), ("~5", "~-5"), ("~-5", "~5"), ("~-5", "~-5")))
+          and "schedule function abyss:boss/p3/201/pillar_hit 24t" in warn201
+          and "damage @a[tag=ab_owner,distance=..3] 5 minecraft:generic" in fn("boss/p3/201/pillar_hit")
+          and "kill @e[type=minecraft:marker,tag=ab_p3_pillar]" in fn("boss/p3/201/pillar_hit"),
+          "201 P3 pillars: four ±5 corners warned same tick, 24t warning, radius 3, 5 generic damage")
+    t201 = fn("boss/p3/tick_201")
+    check(all(f"ab_beat matches {b} run function abyss:boss/p3/201/pillar_warn" in t201
+              and f"ab_beat matches {b} in minecraft:overworld run effect give @e[tag=ab_boss,limit=1] minecraft:speed 4 0 true" in t201
+              for b in (100, 200, 300, 400, 500, 0)),
+          "201 P3 pillars + speed I 4s both fire every 100 ticks")
+    add201 = fn("boss/p3/201/add")
+    check(add201.count("if score #run ab_p3add matches ..1 run summon minecraft:magma_cube") == 1
+          and "scoreboard players add #run ab_p3add 1" in add201
+          and "scoreboard players set #run ab_bphase 2" in fn("boss/p3/201"),
+          "201 P3 adds: mag_ember x1 every 200 ticks, cumulative cap 2")
+    # 301 碑影: cast every 120t -> 4 warnings 8t apart, each warn 30t (r3, 6); ws_abyss x1 entry + every 200t cap 2
+    cast301 = fn("boss/p3/301/stele_cast")
+    check(all(f"schedule function abyss:boss/p3/301/stele_warn_{k} {8 * (k - 1)}t" in cast301
+              for k in range(1, 5)),
+          "301 P3 stele cast schedules 4 warnings spaced 8 ticks apart")
+    t301 = fn("boss/p3/tick_301")
+    check(all(f"ab_beat matches {b} run function abyss:boss/p3/301/stele_cast" in t301
+              for b in (120, 240, 360, 480, 0)),
+          "301 P3 stele cast fires every 120 ticks on ab_beat")
+    dirs301 = (("~7", "~"), ("~-7", "~"), ("~", "~7"), ("~", "~-7"))
+    check(all(f"summon minecraft:marker {pos} 252 {pos2}" in fn(f"boss/p3/301/stele_warn_{k}")
+              and f"schedule function abyss:boss/p3/301/stele_hit_{k} 30t" in fn(f"boss/p3/301/stele_warn_{k}")
+              and "damage @a[tag=ab_owner,distance=..3] 6 minecraft:generic" in fn(f"boss/p3/301/stele_hit_{k}")
+              for k, (pos, pos2) in enumerate(dirs301, start=1)),
+          "301 P3 steles: ±7 four directions, 30t warning, radius 3, 6 generic damage")
+    add301 = fn("boss/p3/301/add")
+    check(fn("boss/p3/301").count("run summon minecraft:wither_skeleton") == 1
+          and "scoreboard players add #run ab_p3add 1" in fn("boss/p3/301")
+          and add301.count("if score #run ab_p3add matches ..1 run summon minecraft:wither_skeleton") == 1
+          and "scoreboard players add #run ab_p3add 1" in add301,
+          "301 P3 adds: ws_abyss x1 on entry (counted to cap 2) + every 200 ticks")
 
     # ---- PR-0: 卡池 class 过滤（C3 D12；class 0/缺省=通用、1=剑士专属、2=游侠专属） ----
     import copy as _copy

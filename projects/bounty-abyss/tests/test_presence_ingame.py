@@ -626,9 +626,9 @@ def main() -> int:
     report = lint_corpus.lint_corpus()
     counts = report["counts"]
     check(report["ok"], f"lint_corpus full report ok (problems={counts['problems']})")
-    check(counts["texts"] == 1062 and counts["narrative"] == 755 and counts["ui"] == 220
+    check(counts["texts"] == 1068 and counts["narrative"] == 761 and counts["ui"] == 220
           and counts["stele"] == 87 and counts["unclassified"] == 0,
-          f"lint_corpus counts: texts=1062 narrative=755 ui=220 stele=87 unclassified=0 "
+          f"lint_corpus counts: texts=1068 narrative=761 ui=220 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
     check(counts["pack_files"] == 962, f"lint_corpus pack_files = 962 (956 + 6 C4 HUD; got {counts['pack_files']})")
