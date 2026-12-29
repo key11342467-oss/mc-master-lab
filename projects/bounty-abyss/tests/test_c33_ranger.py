@@ -665,8 +665,8 @@ def main() -> int:
     check("execute if score #run ab_class matches 1 run function abyss:kit/blade" in start
           and "execute if score #run ab_class matches 2 run function abyss:kit/ranger" in start,
           "选职：run/start 按职业发 kit（1 剑士 / 2 游侠）")
-    check(start.index("run/reset_scores") < start.index("#run ab_class = @s ab_class")
-          < start.index("kit/ranger") < start.index("run/open_draft"),
+    check(start.index("function abyss:run/reset_scores") < start.index("#run ab_class = @s ab_class")
+          < start.index("function abyss:kit/ranger") < start.index("function abyss:run/open_draft"),
           "选职：run/start 时序 reset_scores -> 复制职业 -> kit -> open_draft")
     check("[职业] " in start and "剑士" in start and "游侠" in start,
           "选职：run/start 聊天提示当前职业")
@@ -710,15 +710,15 @@ def main() -> int:
     check(rep["ok"], f"lint：lint_corpus 全绿（problems={rep['counts']['problems']}）")
     check(rep["counts"]["violations"] == 0 and rep["counts"]["unclassified"] == 0,
           "lint：0 违规 / 0 未分类")
-    check(rep["counts"]["pack_files"] == 1422, f"lint：pack 函数 1422（实际 {rep['counts']['pack_files']}）")
-    check(rep["counts"]["pack_components"] == 2113,
-          f"lint：pack 文本组件 2113（实际 {rep['counts']['pack_components']}）")
-    check(rep["counts"]["texts"] == 1442, f"lint：语料 1442 条（实际 {rep['counts']['texts']}）")
-    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1422,
-          "计数：1422 函数")
+    check(rep["counts"]["pack_files"] == 1433, f"lint：pack 函数 1433（实际 {rep['counts']['pack_files']}）")
+    check(rep["counts"]["pack_components"] == 2183,
+          f"lint：pack 文本组件 2183（实际 {rep['counts']['pack_components']}）")
+    check(rep["counts"]["texts"] == 1458, f"lint：语料 1458 条（实际 {rep['counts']['texts']}）")
+    check(len([k for k in FILES if k.endswith(".mcfunction")]) == 1433,
+          "计数：1433 函数")
     check(len([k for k in FILES if k.endswith(".json") and "/predicates/" in k]) == 172,
           "计数：172 谓词")
-    check(len(FILES) == 1649, "计数：1649 文件（1422 函数 + 172 谓词 + 52 结构 + 3 进度）")
+    check(len(FILES) == 1661, "计数：1661 文件（1433 函数 + 172 谓词 + 52 结构 + 4 进度）")
     check("data/abyss/functions/skill/use/2.mcfunction" in FILES
           and "data/abyss/functions/skill/use/5.mcfunction" in FILES,
           "文件：skill/use/2..5 在包内")

@@ -283,9 +283,9 @@ def main() -> int:
     variant2 = files.get("data/abyss/functions/spawn/a3s2/v2.mcfunction", "")
     check("minecraft:phantom" in variant2 and "spawn/elite/rav_elite3b" in variant2,
           "act 3 stage 2 variant 2 is wired (phantom summon + rav_elite3b elite spawner)")
-    check(len(funcs) == 1422 and len(preds) == 172 and len(files) == 1649,
-          f"pack size: 1422 funcs / 172 preds / 1649 files "
-          f"(956+140 C3-1+6 HUD+23 P3+64 C3-3+82 W1+151 C3-2; got {len(funcs)}/{len(preds)}/{len(files)})")
+    check(len(funcs) == 1433 and len(preds) == 172 and len(files) == 1661,
+          f"pack size: 1433 funcs / 172 preds / 1661 files "
+          f"(956+140 C3-1+6 HUD+23 P3+64 C3-3+82 W1+151 C3-2+11 C4 W3; got {len(funcs)}/{len(preds)}/{len(files)})")
 
     # V2 content wiring: every card id appears as an upgrade objective check somewhere
     skill_text = "\n".join(v for k, v in files.items() if k.endswith(".mcfunction"))

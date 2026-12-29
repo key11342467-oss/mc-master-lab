@@ -333,7 +333,7 @@ def main() -> int:
     flip_files = sorted(k for k in files if "/functions/flip/" in k)
     check(len(flip_files) == 90 and sum(1 for k in flip_files if "/flip/text/" in k) == 81,
           f"abyss:flip/* = 90 functions (9 flip + 81 flip/text), got {len(flip_files)}")
-    check(len(files) == 1649, f"pack has 1649 files (1422 funcs + 172 preds + 52 structures + 3 adv; got {len(files)})")
+    check(len(files) == 1661, f"pack has 1661 files (1433 funcs + 172 preds + 52 structures + 4 adv; got {len(files)})")
 
     total_displays = 0
     fn_ok = True

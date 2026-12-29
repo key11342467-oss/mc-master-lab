@@ -52,6 +52,7 @@ execute if score #run ab_contract matches 6 run scoreboard players set #t2 ab_tm
 execute if score #run ab_contract matches 6 run scoreboard players operation #gold ab_tmp *= #t1 ab_tmp
 execute if score #run ab_contract matches 6 run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp
 execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4
+function abyss:daily/gold_mod
 scoreboard players operation @s ab_gold += #gold ab_tmp
 scoreboard players operation #run ab_gold_total += #gold ab_tmp
 scoreboard players set #marks ab_tmp 0
@@ -66,6 +67,8 @@ execute if score #run ab_act matches 3 if score #run ab_stage matches 1 run scor
 execute if score #run ab_act matches 3 if score #run ab_stage matches 2 run scoreboard players set #marks ab_tmp 3
 execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run scoreboard players set #marks ab_tmp 6
 execute if score #run ab_relic19 matches 1 if score #run ab_stage matches 3 run scoreboard players add #bonus ab_tmp 2
+execute if score #run ab_daily_on matches 1 if score #run ab_daily_p matches 2 run scoreboard players add #bonus ab_tmp 1
+execute if score #run ab_daily_on matches 1 if score #run ab_daily_n matches 2 run scoreboard players remove #bonus ab_tmp 1
 function abyss:marks_award
 execute if score #run ab_lv15 matches 1 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 4
 execute if score #run ab_lv15 matches 2 run give @s minecraft:arrow{abyss_kit:1b,display:{Name:'{"text":"悬赏箭矢","color":"gray","italic":false}'}} 8

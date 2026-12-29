@@ -501,10 +501,11 @@ def section_entry_and_interaction() -> None:
           "书架 (1862,2103) 与 12 碑环位置不重叠")
     check((1862, 2103) not in {(1869, 2103), (1876, 2103), (1869, 2097)},
           "书架不与 W2/W3 三件套/契约祭坛坐标冲突")
-    # 不越权：不放其他三件套
-    check("ab_unlock_int" not in "\n".join(setup) and "ab_daily_int" not in "\n".join(setup)
-          and "ab_contract_int" not in "\n".join(setup),
-          "world/setup 未放其他三件套（归 W2/W3）")
+    # W3 日晷已并入；W2 两件套（觉醒祭坛/契约祭坛）待 W2 分支合并
+    check("ab_daily_int" in "\n".join(setup),
+          "world/setup 含 W3 日晷 ab_daily_int（1876,252,2103）")
+    check("ab_unlock_int" not in "\n".join(setup) and "ab_contract_int" not in "\n".join(setup),
+          "world/setup 未放 W2 两件套（归 W2）")
     adv_files = sorted(k.split("/")[-1] for k in FILES if "/advancements/" in k)
     check("codex_open.json" in adv_files and "altar_offer.json" in adv_files
           and sum(1 for a in adv_files if a.startswith("stele_read_")) == 12
@@ -582,8 +583,9 @@ def section_hooks() -> None:
     check(all(idx_of(vic, f"execute unless entity @s[tag=ab_cx_b_{b['key']}]")
               < idx_of(vic, "abyss:finish/summary") for b in GAME["bosses"]),
           "finish/victory 3 条兜底在 finish/summary 之前")
-    check(vic[0] == "scoreboard players add #run ab_run_marks 5",
-          "finish/victory 首行未动（留给 W3 每日胜利标记）")
+    check(vic[0] == "scoreboard players set #run ab_daily_win 1"
+          and vic[1] == "scoreboard players add #run ab_run_marks 5",
+          "finish/victory：W3 每日胜利标记在首行，B10 +5 印记保留为第二行")
 
     # relic/obtain
     for r in GAME["relics"]:

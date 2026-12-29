@@ -95,14 +95,15 @@ def main() -> int:
     start = fn("run/start")
     i_reset = start.index("function abyss:run/reset_scores")
     i_copy = start.index("scoreboard players operation #run ab_contract = @s ab_contract")
+    i_clear = start.index("function abyss:run/clear_run_effects")
+    i_daily = start.index("function abyss:daily/apply")
     i_apply = start.index("function abyss:contract/apply")
     i_draft = start.index("function abyss:run/open_draft")
-    check(i_reset < i_copy < i_apply < i_draft,
-          "run/start order: reset_scores -> copy @s ab_contract -> contract/apply -> open_draft")
-    check("daily/apply" not in start,
-          "run/start does not call daily/apply (W3 inserts before contract/apply)")
-    check("function abyss:daily/apply" not in fn("contract/apply"),
-          "contract/apply does not call daily/apply")
+    check(i_reset < i_copy < i_clear < i_daily < i_apply < i_draft,
+          "run/start order: reset_scores -> copy @s ab_contract -> clear_run_effects -> daily/apply -> contract/apply -> open_draft")
+    check("function abyss:daily/apply" not in fn("contract/apply")
+          and "function abyss:contract/apply" not in fn("daily/apply"),
+          "daily/apply 与 contract/apply 互不调用（run/start 在 daily 之后统一调用 contract/apply 一次）")
     for cid in (1, 2, 3, 4, 6, 8, 9, 10):
         body = fn(f"contract/apply/{cid}")
         check(not any(ln.startswith(("scoreboard players set #run", "effect ", "attribute ", "function "))
@@ -466,6 +467,8 @@ def main() -> int:
     allowed_unguarded = ("scoreboard objectives add", "scoreboard players add #run ab_contract 0",
                          "scoreboard players set #run ab_contract 0",
                          "scoreboard players operation #run ab_contract = @s ab_contract",
+                         # W3 daily/apply：pending 守护下的每日契约写入（合法例外）
+                         "scoreboard players operation #run ab_contract = #d1 ab_tmp",
                          "scoreboard objectives add ab_contract")
     for k, ln in all_contract_lines:
         s = ln.strip()

@@ -478,6 +478,7 @@ def validate_config(game: dict) -> None:
                 "relics", "routes", "events", "shop", "stele", "echo", "verb", "confirm", "flip",
                 "presence", "word_altar", "codex"):
         _require(key in game, f"game.json missing key: {key}")
+    # C4 W3：daily 块由 validate_v3 → validate_daily 单独校验（保持既有 required keys 源码行不变）
     _require(game["namespace"] == NS, "namespace must stay 'abyss'")
     _require(game["stages_per_act"] == 3, "V1 layout requires stages_per_act == 3")
     _require(game["max_acts"] == len(game["acts"]), "max_acts must equal number of acts")
@@ -845,6 +846,7 @@ def validate_v3(game: dict) -> None:
         _require(False, f"world: {problem}")
     validate_c3_data(game)
     validate_codex(game)
+    validate_daily(game)
 
 
 # --------------------------------------------------------------------------- C3-1 data layer
@@ -1394,6 +1396,142 @@ def validate_codex(game: dict) -> None:
     rosters = codex_room_rosters(game)
     covered = {k for rkeys in rosters.values() for k in rkeys}
     _require(set(game["bestiary"]) <= covered, "every bestiary enemy must appear in a codex room roster")
+
+# --------------------------------------------------------------------------- C4 W3 每日深渊
+
+DAILY_FALLBACK_DAY = 20261229
+DAILY_E2E_DAY = 20270107
+DAILY_E2E_ALT_DAY = 20270109
+DAILY_SAMPLE_DAYS = (
+    (20261229, 10, 1, 4),
+    (20261230, 2, 1, 1),
+    (20261231, 5, 1, 3),
+    (20270101, 8, 4, 2),
+    (20270104, 9, 2, 1),
+    (20270107, 10, 3, 4),
+    (20270109, 1, 3, 2),
+)
+DAILY_BOON_KINDS = ("gold_mul", "stage_marks", "stage_effect", "stage_card")
+DAILY_BURDEN_KINDS = ("gold_mul", "stage_marks", "reroll_cost", "stage_effect")
+
+
+def daily_block(game: dict) -> dict:
+    daily = game.get("daily")
+    _require(isinstance(daily, dict), "game.json missing daily block")
+    return daily
+
+
+def daily_hash(day: int, daily: dict) -> tuple[int, int, int, int]:
+    """§4.2 日期哈希：返回 (h, h2, contract 1..10, boon 1..4, burden 1..4)。"""
+    h = int(day) % int(daily["hash"]["day_mod"])
+    h2 = h * h
+    c = (h + h2 // int(daily["hash"]["contract_div"])) % 10 + 1
+    p = (h2 // int(daily["hash"]["boon_div"])) % 4 + 1
+    n = (h2 // int(daily["hash"]["burden_div"])) % 4 + 1
+    return h, h2, c, p, n
+
+
+def daily_contract_view(game: dict) -> dict[int, tuple[str, str]]:
+    """C3 契约 1..10 的 (2 字名, 规则)；缺失时名字回退 契约{cid}、规则回退 契约 {cid}。"""
+    daily = game.get("daily") if isinstance(game.get("daily"), dict) else {}
+    ref = daily.get("contracts_ref", "contracts")
+    rows = game.get(ref) if isinstance(game.get(ref), list) else []
+    by_id = {c.get("id"): c for c in rows if isinstance(c, dict)}
+    names = hud_contract_names(game)
+    out: dict[int, tuple[str, str]] = {}
+    for cid in range(1, 11):
+        row = by_id.get(cid) or {}
+        name = row.get("name").strip() if isinstance(row.get("name"), str) else ""
+        rule = row.get("rule").strip() if isinstance(row.get("rule"), str) else ""
+        out[cid] = (name or names.get(cid) or f"契约{cid}", rule or f"契约 {cid}")
+    return out
+
+
+def daily_world_setup_lines(game: dict) -> list[str]:
+    """C4 W3 日晷 interaction（旧 camp 南墙 (1876,252,2103)）：先 kill 同 tag 再 summon。"""
+    return [
+        "# C4 W3 日晷：旧 camp 南墙 (1876,252,2103) 的 interaction 命中箱（先 kill 同 tag 再 summon；"
+        "右键 → 进度 abyss:daily_open → daily/show）",
+        "execute in minecraft:overworld run kill @e[type=minecraft:interaction,tag=ab_daily_int]",
+        'execute in minecraft:overworld run summon minecraft:interaction 1876.5 252.0 2103.5 '
+        '{Tags:["ab_daily_int"],width:1.6f,height:2.4f,response:1b}',
+    ]
+
+
+def validate_daily(game: dict) -> None:
+    """C4 W3 daily 数据校验（§4.3 / §6.2）：4 利 4 弊、字段白名单、首胜/分数系数、契约引用。"""
+    daily = game.get("daily")
+    _require(isinstance(daily, dict), "game.json missing daily block")
+    for key in ("version", "fallback_day", "hash", "boons", "burdens", "first_win", "score", "contracts_ref"):
+        _require(key in daily, f"daily missing {key}")
+    _require(daily["version"] == 1, "daily.version must be 1")
+    _require(_is_int(daily["fallback_day"]) and daily["fallback_day"] == DAILY_FALLBACK_DAY,
+             f"daily.fallback_day must be {DAILY_FALLBACK_DAY}")
+    h = daily["hash"]
+    _require(isinstance(h, dict) and h.get("day_mod") == 9973 and h.get("contract_div") == 100
+             and h.get("boon_div") == 1000 and h.get("burden_div") == 10000,
+             "daily.hash must be day_mod=9973 / contract_div=100 / boon_div=1000 / burden_div=10000")
+
+    def _rows(key: str, kinds: tuple[str, ...]) -> list[dict]:
+        rows = daily[key]
+        _require(isinstance(rows, list) and len(rows) == 4, f"daily.{key} must have exactly 4 entries")
+        _require([r.get("id") for r in rows] == [1, 2, 3, 4], f"daily.{key} ids must be 1..4 in order")
+        _require(len({r.get("name") for r in rows}) == 4, f"daily.{key} names must be unique")
+        _require([r.get("kind") for r in rows] == list(kinds),
+                 f"daily.{key} kinds must be {list(kinds)} in order")
+        for r in rows:
+            _require(isinstance(r.get("name"), str) and len(r["name"]) == 2,
+                     f"daily.{key}[{r.get('id')}] name must be 2 chars")
+            _require(isinstance(r.get("rule"), str) and r["rule"].strip(),
+                     f"daily.{key}[{r.get('id')}] needs rule text")
+            kind = r["kind"]
+            if kind == "gold_mul":
+                _require(_is_int(r.get("num")) and r["num"] >= 1 and _is_int(r.get("den")) and r["den"] >= 1,
+                         f"daily.{key}[{r['id']}] gold_mul needs positive int num/den")
+            elif kind == "stage_marks":
+                _require(_is_int(r.get("value")) and r["value"] != 0,
+                         f"daily.{key}[{r['id']}] stage_marks needs non-zero int value")
+            elif kind == "stage_effect":
+                _require(r.get("effect") in EFFECT_IDS, f"daily.{key}[{r['id']}] bad effect")
+                _require(_is_int(r.get("seconds")) and r["seconds"] >= 1,
+                         f"daily.{key}[{r['id']}] seconds must be >= 1")
+                _require(_is_int(r.get("amp")) and r["amp"] >= 0,
+                         f"daily.{key}[{r['id']}] amp must be >= 0")
+            elif kind == "stage_card":
+                _require(_is_int(r.get("count")) and r["count"] >= 1,
+                         f"daily.{key}[{r['id']}] count must be >= 1")
+            elif kind == "reroll_cost":
+                _require(_is_int(r.get("value")) and r["value"] >= 1,
+                         f"daily.{key}[{r['id']}] reroll_cost value must be >= 1")
+            else:
+                _require(False, f"daily.{key}[{r['id']}] bad kind {kind!r}")
+        return rows
+
+    _rows("boons", DAILY_BOON_KINDS)
+    _rows("burdens", DAILY_BURDEN_KINDS)
+    fw = daily["first_win"]
+    _require(isinstance(fw, dict) and _is_int(fw.get("marks")) and _is_int(fw.get("marks_n7"))
+             and fw["marks"] > 0 and fw["marks_n7"] > fw["marks"],
+             "daily.first_win needs marks > 0 and marks_n7 > marks")
+    score = daily["score"]
+    _require(isinstance(score, dict), "daily.score must be an object")
+    for key in ("act", "stage", "kill", "gold_div", "mark", "win"):
+        _require(_is_int(score.get(key)) and score[key] >= 1, f"daily.score.{key} must be a positive int")
+    ref = daily["contracts_ref"]
+    _require(ref == "contracts", "daily.contracts_ref must be 'contracts'")
+    contracts = game.get(ref)
+    _require(isinstance(contracts, list) and len(contracts) == 10
+             and [c.get("id") for c in contracts] == list(range(1, 11)),
+             "daily.contracts_ref must point to C3 contracts 1..10")
+    for c in contracts:
+        if c["id"] >= 6:
+            _require(c.get("requires_tag") == "ab_unlock_7" and c.get("unlock_marks") == 0,
+                     f"daily: contracts[{c['id']}] must be gated by ab_unlock_7 (unlock_marks 0)")
+    # 冻结哈希样例（§4.2）：公式自检，防契约/利/弊取模写错
+    for day, want_c, want_p, want_n in DAILY_SAMPLE_DAYS:
+        _, _, c, p, n = daily_hash(day, daily)
+        _require((c, p, n) == (want_c, want_p, want_n),
+                 f"daily hash self-check failed for {day}: got {(c, p, n)} want {(want_c, want_p, want_n)}")
 
 
 def card_class(card: dict) -> int:
@@ -2413,6 +2551,10 @@ class Builder:
                 # C4 W1 图鉴：1..9 = 页码；0/其余忽略（任意位置可看，无阶段门）
                 for page_no in range(1, 10):
                     trig_lines.append(f"execute if score @s ab_codex matches {page_no} run function abyss:codex/page/{page_no}")
+            elif t == "ab_daily":
+                # C4 W3 每日深渊：1=看签（日晷页）/ 2=开始每日（四门守卫 + pending → run/start）；其余忽略
+                trig_lines.append("execute if score @s ab_daily matches 1 run function abyss:daily/show")
+                trig_lines.append("execute if score @s ab_daily matches 2 run function abyss:daily/start")
         for t in TRIGGERS:
             trig_lines.append(f"scoreboard players set @s {t} 0")
         for t in TRIGGERS:
@@ -2603,10 +2745,9 @@ class Builder:
             "# M1-2: place the 10 world rooms, then spawn the player in the entrance hall",
             "execute in minecraft:overworld run function abyss:world/setup",
             "function abyss:run/reset_scores",
-            # C3-2 契约：reset_scores 之后复制 @s ab_contract → #run ab_contract，再应用本局契约效果
-            # （W3 的 daily/apply 将插在 copy 与 contract/apply 之间；W2 的 contract/show|pick 另归下轮）
+            # C3-2 契约：reset_scores 之后复制 @s ab_contract → #run ab_contract；
+            # 本局契约效果（contract/apply）在 daily/apply 之后统一应用一次（W3 每日会改写 #run ab_contract）
             "scoreboard players operation #run ab_contract = @s ab_contract",
-            "function abyss:contract/apply",
             # B9 存在型精英：清状态与实体（在 reset_scores 之后）
             "function abyss:presence/cleanup",
             # B4 动词层 reset 在 world/setup（重建触石/浮字）与 reset_scores 之后：清旗标/计数/首触文本
@@ -2625,6 +2766,14 @@ class Builder:
             "scoreboard players operation #run ab_class = @s ab_class",
             "function abyss:run/clear_kit",
             "function abyss:run/clear_run_effects",
+            # C4 W3 每日深渊：合并顺序 = 复制 @s ab_contract -> #run ab_contract（C3-2）→ daily/apply
+            # → contract/apply（C3-2；恰好一次）→ unlock/apply（W2）→ run/open_draft。
+            # daily/apply 必须在 clear_run_effects 之后（否则开局轻盈/迟滞会被清），且不自行调用 contract/apply。
+            "# C4 W3 每日深渊：合并顺序 = 复制 @s ab_contract -> #run ab_contract（C3-2）→ daily/apply"
+            " → contract/apply（C3-2；恰好一次）→ unlock/apply（W2）→ run/open_draft。",
+            "# daily/apply 必须在 clear_run_effects 之后（否则开局轻盈/迟滞被清），且不自行调用 contract/apply。",
+            "function abyss:daily/apply",
+            "function abyss:contract/apply",
             "execute if score #run ab_class matches 1 run function abyss:kit/blade",
             # C3-1：游侠起手套件（kit/ranger 由 classes[2].kit 数据生成；技能入口/冷却槽留给 C3-3）
             "execute if score #run ab_class matches 2 run function abyss:kit/ranger",
@@ -2993,6 +3142,12 @@ class Builder:
 
         rcost = int(self.player.get("reroll_cost", 5))
         reroll_setup = [f"scoreboard players set #t1 ab_tmp {rcost}"]
+        # C4 W3 每日「孤勇」：重抽价格 +2（#t1 初始化后、遗物折扣前；N4 免费分支由 W2 另接）
+        for burden in daily_block(self.game)["burdens"]:
+            if burden.get("kind") == "reroll_cost":
+                reroll_setup.append(
+                    f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_n matches {burden['id']} "
+                    f"run scoreboard players add #t1 ab_tmp {int(burden['value'])}")
         for _, cond, val in self.relics_with("reroll_discount"):
             reroll_setup.append(f"execute {cond} run scoreboard players remove #t1 ab_tmp {int(val)}")
         reroll_setup.append("execute if score #t1 ab_tmp matches ..0 run scoreboard players set #t1 ab_tmp 0")
@@ -3758,6 +3913,8 @@ class Builder:
                 f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp",
             ]
         lines.append("execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4")
+        # C4 W3 每日金币倍率（金穗/枯水）：期望位于 W2 N2 +2 之后、入账之前
+        lines.append("function abyss:daily/gold_mod")
         lines += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
@@ -3778,6 +3935,20 @@ class Builder:
         # C3 悬赏令残页（boss_marks）：击败首领（第 3 阶段清场）时额外印记（固定加值，在契约倍率之后加入）
         for _, cond, val in self.relics_with("boss_marks"):
             lines.append(f"execute {cond} if score #run ab_stage matches 3 run scoreboard players add #bonus ab_tmp {int(val)}")
+        # C4 W3 每日印记：丰碑 +1 → 荒芜 -1（下限 0）→ 入账（主阶段 #marks；岔路印记不变）
+        _daily = daily_block(self.game)
+        for boon in _daily["boons"]:
+            if boon.get("kind") == "stage_marks":
+                lines.append(
+                    f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_p matches {boon['id']} "
+                    f"run scoreboard players add #bonus ab_tmp {int(boon['value'])}")
+        for burden in _daily["burdens"]:
+            if burden.get("kind") == "stage_marks":
+                val = int(burden["value"])
+                op = "add" if val > 0 else "remove"
+                lines.append(
+                    f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_n matches {burden['id']} "
+                    f"run scoreboard players {op} #bonus ab_tmp {abs(val)}")
         lines.append("function abyss:marks_award")
         # quiver (card 15): 4 arrows per level after each cleared wave
         arrow_item = self.arrow_item()
@@ -3851,6 +4022,8 @@ class Builder:
         p.fn("run/next_stage",
              "scoreboard players add #run ab_stage 1",
              "scoreboard players set #run ab_dmode 1",
+             # C4 W3：新阶段开始词缀（先手发牌会清 offer，须在 open_draft 之前）
+             "function abyss:daily/on_stage",
              "function abyss:run/open_draft")
         p.fn("run/next_act",
              "scoreboard players add #run ab_act 1",
@@ -3859,6 +4032,8 @@ class Builder:
              "scoreboard players set #run ab_dmode 2",
              "scoreboard players set #run ab_heal_used 0",
              f"give @s {self.arrow_item()} 16",
+             # C4 W3：新阶段开始词缀（先手发牌会清 offer，须在 open_draft 之前）
+             "function abyss:daily/on_stage",
              "function abyss:run/open_draft")
 
         # finish bank / summary / cleanup
@@ -3890,6 +4065,8 @@ class Builder:
             "scoreboard players operation #m ab_tmp = #run ab_run_marks",
             "scoreboard players operation #g ab_tmp = #run ab_gold_total",
             "scoreboard players operation #k ab_tmp = #run ab_kills",
+            # C4 W3 每日记分：在 #k 复制之后、@s ab_marks += run_marks 之前（不碰 #m/#g/#k）
+            "function abyss:daily/record",
             "execute if score #run ab_run_marks matches 1.. run scoreboard players operation @s ab_marks += #run ab_run_marks",
             "scoreboard players set #run ab_run_marks 0",
         )
@@ -3900,9 +4077,12 @@ class Builder:
                     text("   金币 +", "yellow"), sc("#g", "ab_tmp"),
                     text("   击杀 ", "gray"), sc("#k", "ab_tmp")),
             tellraw("@s", text("当前总印记：", "gray"), sc("@s", "ab_marks")),
+            # C4 W3 每日结算行：末尾 if #run ab_daily_on == 1
+            "execute if score #run ab_daily_on matches 1 run function abyss:daily/summary",
         )
         p.fn(
             "finish/victory",
+            "scoreboard players set #run ab_daily_win 1",
             f"scoreboard players add #run ab_run_marks {self.player['victory_bonus_marks']}",
             "function abyss:finish/bank",
             "title @s times 10 70 20",
@@ -3968,6 +4148,8 @@ class Builder:
             "execute if score #run ab_contract matches 7 run attribute @s minecraft:generic.max_health base set 20",
             "function abyss:run/reset_scores",
             "execute store result score @s ab_vita run data get entity @s Health 1",
+            # C4 W3：run/cleanup 只清一次性 pending；不碰任何持久字段（ab_daily_* 等）
+            "scoreboard players set #daily ab_daily_pending 0",
         )
 
     # ----- V3: relics / forks / events / shop
@@ -4336,6 +4518,8 @@ class Builder:
             "scoreboard players set #run ab_node 0",
             "scoreboard players set #run ab_event 0",
             "scoreboard players set #run ab_dmode 1",
+            # C4 W3：第 3 阶段（首领阶段）开始词缀（须在 open_draft 之前）
+            "function abyss:daily/on_stage",
             "function abyss:run/open_draft",
         )
         for nid in (1, 2):
@@ -4382,6 +4566,8 @@ class Builder:
                 f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp",
             ]
         cl.append("execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4")
+        # C4 W3 每日金币倍率（岔路/裂缝入账前）
+        cl.append("function abyss:daily/gold_mod")
         cl += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
@@ -4713,6 +4899,8 @@ class Builder:
                 f"execute if score #run ab_contract matches {cid} run scoreboard players operation #gold ab_tmp /= #t2 ab_tmp",
             ]
         cl.append("execute if score #run ab_contract matches 8 run scoreboard players add #gold ab_tmp 4")
+        # C4 W3 每日金币倍率（岔路/裂缝入账前）
+        cl.append("function abyss:daily/gold_mod")
         cl += [
             "scoreboard players operation @s ab_gold += #gold ab_tmp",
             "scoreboard players operation #run ab_gold_total += #gold ab_tmp",
@@ -5040,6 +5228,8 @@ class Builder:
         lines += word_altar_ingame.world_setup_lines(self.word_altar_ctx)
         # C4 W1 图鉴书架（仅此一件套；其余三件套归 W2/W3）
         lines += self.codex_world_setup_lines()
+        # C4 W3 日晷 interaction（旧 camp 南墙 (1876,252,2103)；先 kill 同 tag 再 summon）
+        lines += daily_world_setup_lines(self.game)
         p.fn("world/setup", *lines)
 
     # ----- C2: 31 zone templates / three-act staging layout / forceload inventory
@@ -5699,6 +5889,248 @@ class Builder:
                       for v in range(0, 100)]
         kill_lines.append(f"execute if score #run ab_kills matches 100.. run scoreboard players set {holder('§a连杀§f100+')} ab_hud 4")
         p.fn("hud/kills", *kill_lines)
+
+    # ----- C4 W3: 每日深渊
+
+    def build_daily(self) -> None:
+        p = self.pack
+        game = self.game
+        daily = daily_block(game)
+        fallback = int(daily["fallback_day"])
+        hcfg = daily["hash"]
+        boons = sorted(daily["boons"], key=lambda r: r["id"])
+        burdens = sorted(daily["burdens"], key=lambda r: r["id"])
+        contracts = daily_contract_view(game)
+        n_contracts, n_boons, n_burdens = 10, len(boons), len(burdens)
+        score = daily["score"]
+        first_win = daily["first_win"]
+
+        # daily/ensure：回退日（未注入 #daily ab_day 时）+ 跨日懒重置（@s ab_daily_day != 今日）
+        p.fn(
+            "daily/ensure",
+            "# C4 W3 日期回退与懒重置：@s ab_daily_day 与 #daily ab_day 不同 → ab_daily_today=0、ab_daily_day=今天",
+            f"execute unless score #daily ab_day matches 20000101.. run scoreboard players set #daily ab_day {fallback}",
+            "execute unless score @s ab_daily_day = #daily ab_day run scoreboard players set @s ab_daily_today 0",
+            "execute unless score @s ab_daily_day = #daily ab_day run scoreboard players operation @s ab_daily_day = #daily ab_day",
+        )
+
+        # 共享哈希生成代码（daily/apply 与 daily/show 各自内联同一段：ensure + 哈希 → #d1/#d2/#d3）
+        hash_lines = [
+            "scoreboard players operation #t1 ab_tmp = #daily ab_day",
+            f"scoreboard players set #t2 ab_tmp {int(hcfg['day_mod'])}",
+            "scoreboard players operation #t1 ab_tmp %= #t2 ab_tmp",
+            "scoreboard players operation #t2 ab_tmp = #t1 ab_tmp",
+            "scoreboard players operation #t2 ab_tmp *= #t1 ab_tmp",
+            f"scoreboard players set #t3 ab_tmp {int(hcfg['contract_div'])}",
+            "scoreboard players operation #d1 ab_tmp = #t2 ab_tmp",
+            "scoreboard players operation #d1 ab_tmp /= #t3 ab_tmp",
+            "scoreboard players operation #d1 ab_tmp += #t1 ab_tmp",
+            f"scoreboard players set #t3 ab_tmp {n_contracts}",
+            "scoreboard players operation #d1 ab_tmp %= #t3 ab_tmp",
+            "scoreboard players add #d1 ab_tmp 1",
+            f"scoreboard players set #t3 ab_tmp {int(hcfg['boon_div'])}",
+            "scoreboard players operation #d2 ab_tmp = #t2 ab_tmp",
+            "scoreboard players operation #d2 ab_tmp /= #t3 ab_tmp",
+            f"scoreboard players set #t3 ab_tmp {n_boons}",
+            "scoreboard players operation #d2 ab_tmp %= #t3 ab_tmp",
+            "scoreboard players add #d2 ab_tmp 1",
+            f"scoreboard players set #t3 ab_tmp {int(hcfg['burden_div'])}",
+            "scoreboard players operation #d3 ab_tmp = #t2 ab_tmp",
+            "scoreboard players operation #d3 ab_tmp /= #t3 ab_tmp",
+            f"scoreboard players set #t3 ab_tmp {n_burdens}",
+            "scoreboard players operation #d3 ab_tmp %= #t3 ab_tmp",
+            "scoreboard players add #d3 ab_tmp 1",
+        ]
+
+        # daily/apply：仅当 #daily ab_daily_pending==1 生效；不自行调 contract/apply（由 run/start 在之后调一次）
+        pending = "execute if score #daily ab_daily_pending matches 1"
+        apply = [
+            "# C4 W3 每日开局（run/start；仅 pending==1 生效）：ensure + 哈希（输出 #d1/#d2/#d3）→ 写 #run ab_daily_*",
+            "function abyss:daily/ensure",
+            *hash_lines,
+            f"{pending} run scoreboard players set #run ab_daily_on 1",
+            f"{pending} run scoreboard players set #run ab_daily_win 0",
+            f"{pending} run scoreboard players operation #run ab_contract = #d1 ab_tmp",
+            f"{pending} run scoreboard players operation #run ab_daily_c = #d1 ab_tmp",
+            f"{pending} run scoreboard players operation #run ab_daily_p = #d2 ab_tmp",
+            f"{pending} run scoreboard players operation #run ab_daily_n = #d3 ab_tmp",
+            f"{pending} run " + tellraw(
+                "@s",
+                text("[每日] ", "aqua", bold=True), text("今日签 · 契约 ", "gray"), sc("#d1", "ab_tmp"),
+                text(" · 利 ", "gray"), sc("#d2", "ab_tmp"), text(" · 弊 ", "gray"), sc("#d3", "ab_tmp"),
+                text("  "), click("[查看今日签]", "aqua", "/trigger ab_daily set 1", "查看今日契约、利与弊"),
+            ),
+            f"{pending} run function abyss:daily/on_stage",
+            f"{pending} run scoreboard players set #daily ab_daily_pending 0",
+            "# 不调用 contract/apply：由 run/start 在 daily/apply 之后统一调用一次（C3-2；PR-0 冻结）",
+        ]
+        p.fn("daily/apply", *apply)
+
+        # daily/on_stage：阶段开始词缀（开局 + next_stage + next_act + route/complete）
+        on_stage = ["# C4 W3 阶段开始词缀（仅每日局）：轻盈/迟滞速度效果 + 先手随机秘卷"]
+        for boon in boons:
+            if boon["kind"] == "stage_effect":
+                on_stage.append(
+                    f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_p matches {boon['id']} "
+                    f"run effect give @s minecraft:{boon['effect']} {int(boon['seconds'])} {int(boon['amp'])} true")
+            elif boon["kind"] == "stage_card":
+                for _ in range(int(boon["count"])):
+                    on_stage.append(
+                        f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_p matches {boon['id']} "
+                        f"run function abyss:reward/card_random")
+        for burden in burdens:
+            if burden["kind"] == "stage_effect":
+                on_stage.append(
+                    f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_n matches {burden['id']} "
+                    f"run effect give @s minecraft:{burden['effect']} {int(burden['seconds'])} {int(burden['amp'])} true")
+        p.fn("daily/on_stage", *on_stage)
+
+        # daily/show：日晷页（≤11 行；首行 revoke 进度以便重复右键）
+        m5, m8 = int(first_win["marks"]), int(first_win["marks_n7"])
+        show = [
+            "# C4 W3 日晷页（≤11 行）：右键进度 abyss:daily_open 的奖励函数；首行 revoke 以便重复触发",
+            "advancement revoke @s only abyss:daily_open",
+            "# 与 daily/apply 共用同一段生成代码：ensure + 日期哈希（#d1/#d2/#d3）",
+            "function abyss:daily/ensure",
+            *hash_lines,
+            tellraw("@s", text("◆ ", "aqua"), text("日晷 · 每日深渊 ", "aqua", bold=True),
+                    text("日期 ", "gray"), sc("#daily", "ab_day")),
+        ]
+        for cid in range(1, 11):
+            cname, crule = contracts[cid]
+            show.append(f"execute if score #d1 ab_tmp matches {cid} run " + tellraw(
+                "@s", text("契约 ", "gold"), text(cname, "white", bold=True),
+                text(f"（契约 {cid}） ", "dark_gray"), text(crule, "gray")))
+        for boon in boons:
+            show.append(f"execute if score #d2 ab_tmp matches {boon['id']} run " + tellraw(
+                "@s", text("利 ", "green"), text(boon["name"], "green", bold=True),
+                text(" · ", "dark_gray"), text(boon["rule"], "gray")))
+        for burden in burdens:
+            show.append(f"execute if score #d3 ab_tmp matches {burden['id']} run " + tellraw(
+                "@s", text("弊 ", "red"), text(burden["name"], "red", bold=True),
+                text(" · ", "dark_gray"), text(burden["rule"], "gray")))
+        show.append(tellraw(
+            "@s", text("今日最佳 ", "gray"), sc("@s", "ab_daily_today"),
+            text(" · 历史最佳 ", "gray"), sc("@s", "ab_daily_best"),
+            text("（", "dark_gray"), sc("@s", "ab_daily_bestd"), text("）", "dark_gray")))
+        for tag_cond, amount in (
+            ("unless entity @s[tag=ab_unlock_7] ", m5),
+            ("if entity @s[tag=ab_unlock_7] ", m8),
+        ):
+            show.append(f"execute {tag_cond}if score @s ab_daily_clear = #daily ab_day run " + tellraw(
+                "@s", text("首胜 ", "gray"), text("已领", "green"), text(f"（+{amount} 印记）", "gray")))
+            show.append(f"execute {tag_cond}unless score @s ab_daily_clear = #daily ab_day run " + tellraw(
+                "@s", text("首胜 ", "gray"), text("未领", "yellow"), text(f"（+{amount} 印记）", "gray")))
+        show.append(tellraw(
+            "@s", text("规则：每日一签，契约、利与弊当天固定；可挑战多局，首胜额外得印记，败局与弃局也记录得分。", "gray")))
+        show.append(tellraw(
+            "@s", click("[开始每日]", "green", "/trigger ab_daily set 2", "开始今日的每日深渊")))
+        p.fn("daily/show", *show)
+
+        # daily/start：四门（owner / phase 0 / 无他人 owner / overworld）→ pending=1 → run/start
+        p.fn(
+            "daily/start",
+            "# C4 W3 每日开局门（与 lobby/start_request 同款四门）：通过后置 pending=1 再调 run/start（由 daily/apply 消费）",
+            "execute if entity @s[tag=ab_owner] run " + tellraw(
+                "@s", text("你已在悬赏深渊中。完成或放弃当前悬赏后才能再次开始。", "yellow")),
+            "execute if entity @s[tag=!ab_owner] if score #run ab_phase matches 1.. run " + tellraw(
+                "@s", text("已有玩家正在挑战深渊，同一时间只允许一人。", "yellow")),
+            "execute if entity @s[tag=!ab_owner] if score #run ab_phase matches 0 if entity @a[tag=ab_owner] run "
+            + tellraw("@s", text("已有玩家正在挑战深渊，同一时间只允许一人。", "yellow")),
+            "execute if entity @s[tag=!ab_owner] if score #run ab_phase matches 0 unless entity @a[tag=ab_owner] "
+            "unless dimension minecraft:overworld run " + tellraw(
+                "@s", text("请先回到主世界，再开始每日深渊。", "red")),
+            "execute if entity @s[tag=!ab_owner] if score #run ab_phase matches 0 unless entity @a[tag=ab_owner] "
+            "if dimension minecraft:overworld run scoreboard players set #daily ab_daily_pending 1",
+            "execute if entity @s[tag=!ab_owner] if score #run ab_phase matches 0 unless entity @a[tag=ab_owner] "
+            "if dimension minecraft:overworld run function abyss:run/start",
+        )
+
+        # daily/record：finish/bank（卡 10 惩罚与 #m/#g/#k 复制之后、@s ab_marks += run_marks 之前）
+        g = "execute if score #run ab_daily_on matches 1"
+        record = [
+            "# C4 W3 每日记分（finish/bank）：不改 #m/#g/#k；#daily ab_tmp=本局得分、#t3 ab_tmp=首胜印记数(0=未发)",
+            "function abyss:daily/ensure",
+            f"{g} run scoreboard players set #t3 ab_tmp 0",
+            f"{g} run scoreboard players set #daily ab_tmp 0",
+            f"{g} run scoreboard players set #t1 ab_tmp {int(score['act'])}",
+            f"{g} run scoreboard players operation #t1 ab_tmp *= #run ab_act",
+            f"{g} run scoreboard players operation #daily ab_tmp += #t1 ab_tmp",
+            f"{g} run scoreboard players set #t1 ab_tmp {int(score['stage'])}",
+            f"{g} run scoreboard players operation #t1 ab_tmp *= #run ab_stage",
+            f"{g} run scoreboard players operation #daily ab_tmp += #t1 ab_tmp",
+            f"{g} run scoreboard players set #t1 ab_tmp {int(score['kill'])}",
+            f"{g} run scoreboard players operation #t1 ab_tmp *= #run ab_kills",
+            f"{g} run scoreboard players operation #daily ab_tmp += #t1 ab_tmp",
+            f"{g} run scoreboard players operation #t1 ab_tmp = #run ab_gold_total",
+            f"{g} run scoreboard players set #t2 ab_tmp {int(score['gold_div'])}",
+            f"{g} run scoreboard players operation #t1 ab_tmp /= #t2 ab_tmp",
+            f"{g} run scoreboard players operation #daily ab_tmp += #t1 ab_tmp",
+            f"{g} run scoreboard players set #t1 ab_tmp {int(score['mark'])}",
+            f"{g} run scoreboard players operation #t1 ab_tmp *= #run ab_run_marks",
+            f"{g} run scoreboard players operation #daily ab_tmp += #t1 ab_tmp",
+            f"{g} run scoreboard players set #t1 ab_tmp {int(score['win'])}",
+            f"{g} run scoreboard players operation #t1 ab_tmp *= #run ab_daily_win",
+            f"{g} run scoreboard players operation #daily ab_tmp += #t1 ab_tmp",
+            "# 今日/历史最佳：严格 >（同分不覆盖）；bestd 记录达成历史最佳的日期",
+            f"{g} if score #daily ab_tmp > @s ab_daily_today run scoreboard players operation @s ab_daily_today = #daily ab_tmp",
+            f"{g} if score #daily ab_tmp > @s ab_daily_best run scoreboard players operation @s ab_daily_bestd = #daily ab_day",
+            f"{g} if score #daily ab_tmp > @s ab_daily_best run scoreboard players operation @s ab_daily_best = #daily ab_tmp",
+            "# 首胜：胜局且 ab_daily_clear != 今日 → +5（tag ab_unlock_7 时 +8）直接进 @s ab_marks，并写 ab_daily_clear",
+            f"{g} if score #run ab_daily_win matches 1 unless score @s ab_daily_clear = #daily ab_day "
+            f"run scoreboard players set #t3 ab_tmp {m5}",
+            f"{g} if score #t3 ab_tmp matches 1.. if entity @s[tag=ab_unlock_7] run scoreboard players set #t3 ab_tmp {m8}",
+            f"{g} if score #t3 ab_tmp matches 1.. run scoreboard players operation @s ab_marks += #t3 ab_tmp",
+            f"{g} if score #t3 ab_tmp matches 1.. run scoreboard players operation @s ab_daily_clear = #daily ab_day",
+        ]
+        p.fn("daily/record", *record)
+
+        # daily/summary：finish/summary 末尾由 run/start 已守护的 if #run ab_daily_on==1 调用
+        p.fn(
+            "daily/summary",
+            "# C4 W3 每日结算行（finish/summary 末尾 if #run ab_daily_on==1 调用）：读 #daily ab_tmp / @s ab_daily_today|best",
+            tellraw("@s", text("每日得分 ", "aqua", bold=True), sc("#daily", "ab_tmp"),
+                    text(" · 今日最佳 ", "gray"), sc("@s", "ab_daily_today"),
+                    text(" · 历史最佳 ", "gray"), sc("@s", "ab_daily_best")),
+            "execute if score #t3 ab_tmp matches 1.. run " + tellraw(
+                "@s", text("每日首胜 ", "gold"), text("印记 +", "light_purple"), sc("#t3", "ab_tmp")),
+        )
+
+        # daily/gold_mod：金穗 ×13/10 → 枯水 ×7/10（先利后弊，入账前；仅每日局）
+        gm = ["# C4 W3 每日金币倍率（金穗/枯水）：作用于 #gold ab_tmp 入账前；先利后弊（同日 13/10 → 7/10）"]
+        for kind, rows, key in (("p", boons, "ab_daily_p"), ("n", burdens, "ab_daily_n")):
+            for row in rows:
+                if row["kind"] != "gold_mul":
+                    continue
+                cond = f"execute if score #run ab_daily_on matches 1 if score #run {key} matches {row['id']}"
+                gm += [
+                    f"{cond} run scoreboard players set #t1 ab_tmp {int(row['num'])}",
+                    f"{cond} run scoreboard players operation #gold ab_tmp *= #t1 ab_tmp",
+                    f"{cond} run scoreboard players set #t1 ab_tmp {int(row['den'])}",
+                    f"{cond} run scoreboard players operation #gold ab_tmp /= #t1 ab_tmp",
+                ]
+        p.fn("daily/gold_mod", *gm)
+
+        # admin：e2e 固定日注入（冻结 §8）与 pending 测试入口
+        p.fn("admin/set_day", f"scoreboard players set #daily ab_day {DAILY_E2E_DAY}")
+        p.fn("admin/set_day_alt", f"scoreboard players set #daily ab_day {DAILY_E2E_ALT_DAY}")
+        p.fn("admin/daily_pending", "scoreboard players set #daily ab_daily_pending 1")
+
+        # 右键日晷 interaction 的进度：rewards → daily/show（可重复；daily/show 首行 revoke）
+        p.data_file("advancements/daily_open.json", {
+            "criteria": {
+                "c": {
+                    "trigger": "minecraft:player_interacted_with_entity",
+                    "conditions": {
+                        "entity": {
+                            "type": "minecraft:interaction",
+                            "nbt": '{Tags:["ab_daily_int"]}',
+                        },
+                    },
+                },
+            },
+            "rewards": {"function": f"{NS}:daily/show"},
+        })
 
     def build_stele(self) -> None:
         """B2 营地碑林：生成 abyss:stele/* 函数与读碑进度；world/setup 追加行由 build_world 取。"""
@@ -6548,6 +6980,7 @@ class Builder:
         self.build_rift()
         self.build_shop()
         self.build_presentation()
+        self.build_daily()
         self.build_stele()
         self.build_echo()
         self.build_verb()

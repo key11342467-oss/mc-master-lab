@@ -326,10 +326,10 @@ def main() -> int:
         rep_pack = lint_corpus.lint_corpus(pack_root=tmp_pack)
         cp = rep_pack["counts"]
         check(rep_pack["ok"], f"临时重建包全绿（problems={cp['problems']}）")
-        check(cp["pack_files"] == 1422,
-              f"生成包函数文件 1422（956 + 140 C3-1 + 6 HUD + 23 P3 + 64 C3-3 + 82 C4 W1 + 151 C3-2，实际 {cp['pack_files']}）")
-        check(cp["pack_components"] == 2113 and cp["pack_occurrences"] == 7703,
-              f"生成包组件 2113 / 出现 7703（C4 W1 + C3-2 累积；实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
+        check(cp["pack_files"] == 1433,
+              f"生成包函数文件 1433（956 + 140 C3-1 + 6 HUD + 23 P3 + 64 C3-3 + 82 C4 W1 + 151 C3-2 + 11 C4 W3，实际 {cp['pack_files']}）")
+        check(cp["pack_components"] == 2183 and cp["pack_occurrences"] == 7799,
+              f"生成包组件 2183 / 出现 7799（C4 W1/W3 + C3-2 累积；实际 {cp['pack_components']}/{cp['pack_occurrences']}）")
         check(cp["pack_components"] >= 1300, f"包文本组件 ≥1300（实际 {cp['pack_components']}）")
         check(cp["pack_occurrences"] >= 5000, f"包文本出现 ≥5000（实际 {cp['pack_occurrences']}）")
         pack_text = "\n".join(

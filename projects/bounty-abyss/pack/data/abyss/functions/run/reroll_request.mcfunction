@@ -1,4 +1,5 @@
 scoreboard players set #t1 ab_tmp 5
+execute if score #run ab_daily_on matches 1 if score #run ab_daily_n matches 3 run scoreboard players add #t1 ab_tmp 2
 execute if score #run ab_relic7 matches 1 run scoreboard players remove #t1 ab_tmp 2
 execute if score #t1 ab_tmp matches ..0 run scoreboard players set #t1 ab_tmp 0
 execute unless entity @s[tag=ab_owner] run tellraw @s [{"text":"你不在悬赏中。","color":"gray"}]

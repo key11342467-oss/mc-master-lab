@@ -380,6 +380,14 @@ _ALLOWED_PREFIXES = (
     "execute in minecraft:overworld run kill @e[type=item,",
 )
 _ALLOWED = "function abyss:admin/reset"
+# C4 W3 每日 e2e 通路（冻结 §8）：固定日注入（20270107 / 跨日 20270109）与 pending 置位；
+# 其余任何 function 命令仍拒绝（bot 不改；驱动用真实玩家 /trigger ab_daily set 1/2）。
+_ALLOWED_FUNCTIONS = {
+    "function abyss:admin/reset": "reset",
+    "function abyss:admin/set_day": "daily",
+    "function abyss:admin/set_day_alt": "daily",
+    "function abyss:admin/daily_pending": "daily",
+}
 
 
 def rcon_command_allowed(cmd: str):
@@ -387,8 +395,10 @@ def rcon_command_allowed(cmd: str):
 
     Writes permitted: `stop`, `reload`, `function abyss:admin/reset` (official abandon + kill
     enemies/anchors + reset scores + bossbar reset; does NOT tp or advance the flow),
-    ground-item cleanup, and `tellraw` chat hints. Everything that could move the player or
-    advance the game (tp/trigger/start/give/scoreboard set/...) is rejected.
+    `function abyss:admin/set_day` / `set_day_alt` / `daily_pending` (C4 W3 daily date/pending
+    injection only — they do not tp, start a run or grant rewards), ground-item cleanup, and
+    `tellraw` chat hints. Everything that could move the player or advance the game
+    (tp/trigger/start/give/scoreboard set/...) is rejected.
     """
     c = " ".join(str(cmd or "").strip().split())
     if not c:
@@ -398,14 +408,14 @@ def rcon_command_allowed(cmd: str):
             return False, f"forbidden fragment {bad!r}"
     if c in _ALLOWED_EXACT:
         return True, "control"
-    if c == _ALLOWED:
-        return True, "reset"
+    if c in _ALLOWED_FUNCTIONS:
+        return True, _ALLOWED_FUNCTIONS[c]
     if c.startswith(_ALLOWED_PREFIXES):
         if c.startswith("tellraw "):
             return True, "assist"
         return True, "read"
     if "function " in c:
-        return False, "only abyss:admin/reset is allowed as an RCON function command"
+        return False, "only allow-listed abyss:admin/* functions are allowed as an RCON function command"
     return False, "not in RCON allow-list"
 
 

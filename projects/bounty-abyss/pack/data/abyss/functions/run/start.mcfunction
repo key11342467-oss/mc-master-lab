@@ -2,7 +2,6 @@
 execute in minecraft:overworld run function abyss:world/setup
 function abyss:run/reset_scores
 scoreboard players operation #run ab_contract = @s ab_contract
-function abyss:contract/apply
 function abyss:presence/cleanup
 function abyss:verb/reset
 function abyss:confirm/reset
@@ -16,6 +15,10 @@ scoreboard players set #run ab_newact 1
 scoreboard players operation #run ab_class = @s ab_class
 function abyss:run/clear_kit
 function abyss:run/clear_run_effects
+# C4 W3 每日深渊：合并顺序 = 复制 @s ab_contract -> #run ab_contract（C3-2）→ daily/apply → contract/apply（C3-2；恰好一次）→ unlock/apply（W2）→ run/open_draft。
+# daily/apply 必须在 clear_run_effects 之后（否则开局轻盈/迟滞被清），且不自行调用 contract/apply。
+function abyss:daily/apply
+function abyss:contract/apply
 execute if score #run ab_class matches 1 run function abyss:kit/blade
 execute if score #run ab_class matches 2 run function abyss:kit/ranger
 execute if score #run ab_class matches 2 run scoreboard players operation #shot_prev ab_shot = @s ab_shot

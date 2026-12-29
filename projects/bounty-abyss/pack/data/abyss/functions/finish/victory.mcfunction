@@ -1,3 +1,4 @@
+scoreboard players set #run ab_daily_win 1
 scoreboard players add #run ab_run_marks 5
 function abyss:finish/bank
 title @s times 10 70 20

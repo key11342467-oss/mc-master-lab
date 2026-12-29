@@ -27,6 +27,8 @@ execute if score @s ab_codex matches 6 run function abyss:codex/page/6
 execute if score @s ab_codex matches 7 run function abyss:codex/page/7
 execute if score @s ab_codex matches 8 run function abyss:codex/page/8
 execute if score @s ab_codex matches 9 run function abyss:codex/page/9
+execute if score @s ab_daily matches 1 run function abyss:daily/show
+execute if score @s ab_daily matches 2 run function abyss:daily/start
 execute if score @s ab_skill matches 1 if score #run ab_class matches 2 if score #run ab_phase matches 1 run function abyss:skill/use/5
 scoreboard players set @s ab_start 0
 scoreboard players set @s ab_help 0
