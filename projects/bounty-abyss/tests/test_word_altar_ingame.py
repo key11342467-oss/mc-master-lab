@@ -219,8 +219,8 @@ def main() -> int:
     wa_files = sorted(k for k in files if f"data/{ns}/functions/word_altar/" in k)
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(wa_files == expected_files, f"abyss:word_altar/* = 33 functions exactly (got {len(wa_files)})")
-    check(len(fn_files) == 949, f"pack has 949 abyss functions (got {len(fn_files)})")
-    check(len(files) == 1076, f"pack has 1076 files (got {len(files)})")
+    check(len(fn_files) == 956, f"pack has 956 abyss functions (949 + 7 C2; got {len(fn_files)})")
+    check(len(files) == 1083, f"pack has 1083 files (1076 + 7 C2; got {len(files)})")
 
     # --- 进度：altar_offer
     adv = json.loads(files[f"data/{ns}/advancements/altar_offer.json"])
@@ -705,7 +705,7 @@ def main() -> int:
           f"lint_corpus counts: texts=1062 narrative=755 ui=220 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 949, f"lint_corpus pack_files = 949 (got {counts['pack_files']})")
+    check(counts["pack_files"] == 956, f"lint_corpus pack_files = 956 (949 + 7 C2; got {counts['pack_files']})")
     check(counts["pack_components"] == 1405, f"lint_corpus pack_components = 1405 (got {counts['pack_components']})")
 
     # ===================================================================== 结果

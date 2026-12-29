@@ -220,8 +220,8 @@ def main() -> int:
     expected_files = [f"data/{ns}/functions/{name}.mcfunction" for name in EXPECTED_FUNCTIONS]
     check(presence_files == expected_files,
           f"abyss:presence/* = 21 functions exactly (got {len(presence_files)})")
-    check(len(fn_files) == 949, f"pack has 949 abyss functions (got {len(fn_files)})")
-    check(len(files) == 1076, f"pack has 1076 files (got {len(files)})")
+    check(len(fn_files) == 956, f"pack has 956 abyss functions (949 + 7 C2; got {len(fn_files)})")
+    check(len(files) == 1083, f"pack has 1083 files (1076 + 7 C2; got {len(files)})")
 
     # --- cleanup / spawn
     cleanup = fl("presence/cleanup")
@@ -631,7 +631,7 @@ def main() -> int:
           f"lint_corpus counts: texts=1062 narrative=755 ui=220 stele=87 unclassified=0 "
           f"(got {counts['texts']}/{counts['narrative']}/{counts['ui']}/{counts['stele']}/"
           f"{counts['unclassified']})")
-    check(counts["pack_files"] == 949, f"lint_corpus pack_files = 949 (got {counts['pack_files']})")
+    check(counts["pack_files"] == 956, f"lint_corpus pack_files = 956 (949 + 7 C2; got {counts['pack_files']})")
     check(counts["pack_components"] == 1405, f"lint_corpus pack_components = 1405 (got {counts['pack_components']})")
 
     # ===================================================================== 结果
