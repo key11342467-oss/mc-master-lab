@@ -68,8 +68,8 @@ STATE_OBJECTIVES = [
     "ab_alive_prev", "ab_enemies", "ab_run_marks", "ab_gold_total", "ab_phx",
     "ab_heal_used", "ab_tag_fury", "ab_tag_shock", "ab_tag_guard", "ab_tag_hunt",
     "ab_syn1", "ab_syn2", "ab_syn3", "ab_syn4",
-    "ab_node", "ab_event", "ab_relic1", "ab_relic2", "ab_relic3", "ab_relic4",
-    "ab_relic5", "ab_relic6", "ab_relic7", "ab_relic8",
+    "ab_node", "ab_event",
+    *[f"ab_relic{i}" for i in range(1, 21)],
     "ab_bought1", "ab_bought2", "ab_bought3", "ab_room", "ab_next", "ab_bgm", "ab_guide",
     # B8 裂缝回廊：未选的两条岔路（ab_rift1/2）、当前选择、正在打的裂缝战斗、裂缝奇遇/商店标记、菜单闸门
     "ab_rift1", "ab_rift2", "ab_rift_sel", "ab_rift_fight", "ab_rift_on", "ab_rift_gate",
@@ -98,6 +98,40 @@ CONFIRM_ARCHIVE_OBJECTIVES = ["ab_confirm"]
 WORD_ALTAR_ARCHIVE_OBJECTIVES = ["ab_waltar"]
 STATE_OBJECTIVES = (STATE_OBJECTIVES + STELE_STATE_OBJECTIVES + ECHO_STATE_OBJECTIVES
                     + PRESENCE_STATE_OBJECTIVES)
+# C4 W4：侧栏 HUD 14 行 + C4 公共注册（§6.1 / §6.3；PR-0 冻结名）。
+# 7 个 run 状态：入 STATE_OBJECTIVES，load add 0、run/reset_scores 清零。
+C4_RUN_OBJECTIVES = [
+    "ab_daily_on", "ab_daily_win", "ab_daily_c", "ab_daily_p", "ab_daily_n",
+    "ab_free_reroll", "ab_revive_used",
+]
+# 13 个 @s 持久字段（6 图鉴〔含 ab_codex_z〕+ 已读碑 + 解锁掩码 + 5 每日）：
+# 不进 STATE_OBJECTIVES；objective_specs 注册 dummy，player/tick 缺省补 0；
+# run/reset_scores / run/cleanup / finish/* 不触碰。
+C4_PERSISTENT_OBJECTIVES = [
+    "ab_codex_count", "ab_codex_e", "ab_codex_z", "ab_codex_b", "ab_codex_r", "ab_codex_v",
+    "ab_stele_read", "ab_unlock_mask",
+    "ab_daily_best", "ab_daily_bestd", "ab_daily_today", "ab_daily_day", "ab_daily_clear",
+]
+# 2 个 #daily 全局 objective（dummy；load 只 add 0，#daily ab_day 不写默认日期，由 daily/ensure 回退）。
+C4_DAILY_GLOBAL_OBJECTIVES = ["ab_day", "ab_daily_pending"]
+# C3-1 同轮并行未合入：#run ab_contract 是 C3 的 run 状态（PR-0 §4.2），HUD 契约行要读；
+# 本块先按冻结名注册并随 reset_scores 清零（C3-1 合入后归 C3，勿重复添加）。
+C3_INTERFACE_RUN_OBJECTIVES = ["ab_contract"]
+STATE_OBJECTIVES = STATE_OBJECTIVES + C4_RUN_OBJECTIVES + C3_INTERFACE_RUN_OBJECTIVES
+# C4 触发层：4 个 trigger（18→22；C3 的 ab_skill 由 C3-3 再加到 23）。
+# 只注册 / 清零 / enable；dispatch 分支由 W1/W2/W3 各自在 player/triggers 补。
+C4_TRIGGERS = ["ab_codex", "ab_unlock", "ab_daily", "ab_contract_pick"]
+TRIGGERS = TRIGGERS + C4_TRIGGERS
+# C4 HUD：遗物槽扩到 20（#run ab_relic1..20；C3-1 的遗物 9..20 合入前 9..20 恒 0）。
+HUD_RELIC_SLOTS = 20
+# C3 契约 1..10 冻结 2 字名（PR-0 §4.1）；C3-1 的 contracts[*].name 存在时优先用数据，空则回退 契约{c}。
+CONTRACT_NAMES = {
+    1: "薄暮", 2: "丰饶", 3: "贫困", 4: "猎杀", 5: "复苏",
+    6: "重赏", 7: "轻装", 8: "增援", 9: "偷闲", 10: "贪利",
+}
+# C4 每日 4 利 / 4 弊冻结 2 字名（§4.3）；W3 的 daily.boons/burdens 存在时优先用数据。
+DAILY_BOON_NAMES = {1: "金穗", 2: "丰碑", 3: "轻盈", 4: "先手"}
+DAILY_BURDEN_NAMES = {1: "枯水", 2: "荒芜", 3: "孤勇", 4: "迟滞"}
 PLAYER_DUMMIES = ["ab_marks", "ab_class", "ab_gold", "ab_vita", "ab_death_seen"]
 PLAYER_CRITERIA = {
     "ab_deaths": "deathCount",
@@ -227,6 +261,39 @@ def fmt_ticks(minutes_seconds: int) -> str:
     return f"{minutes_seconds}"
 
 
+def hud_contract_names(game: dict) -> dict[int, str]:
+    """C4 HUD 契约 2 字名：C3 contracts[*].name 优先 → 冻结表 → 契约{c}。"""
+    data: dict[int, str] = {}
+    for c in game.get("contracts") or []:
+        if isinstance(c, dict) and isinstance(c.get("name"), str) and c["name"].strip():
+            data[c.get("id")] = c["name"].strip()
+    out: dict[int, str] = {}
+    for cid in range(1, 11):
+        name = data.get(cid) or CONTRACT_NAMES.get(cid, "")
+        name = name.strip() if isinstance(name, str) else ""
+        out[cid] = name or f"契约{cid}"
+    return out
+
+
+def hud_daily_names(game: dict) -> tuple[dict[int, str], dict[int, str]]:
+    """C4 HUD 每日 2 字名：daily.boons/burdens 优先 → 冻结表 → 利{c}/弊{c}。"""
+    daily = game.get("daily") if isinstance(game.get("daily"), dict) else {}
+
+    def pick(key: str, frozen: dict[int, str], prefix: str) -> dict[int, str]:
+        data: dict[int, str] = {}
+        for row in daily.get(key) or []:
+            if isinstance(row, dict) and isinstance(row.get("name"), str) and row["name"].strip():
+                data[row.get("id")] = row["name"].strip()
+        out: dict[int, str] = {}
+        for idx in range(1, 5):
+            name = data.get(idx) or frozen.get(idx, "")
+            name = name.strip() if isinstance(name, str) else ""
+            out[idx] = name or f"{prefix}{idx}"
+        return out
+
+    return pick("boons", DAILY_BOON_NAMES, "利"), pick("burdens", DAILY_BURDEN_NAMES, "弊")
+
+
 class Pack:
     def __init__(self) -> None:
         self.functions: dict[str, list[str]] = {}
@@ -294,6 +361,9 @@ def objective_specs(game: dict) -> list[tuple[str, str]]:
     for obj in (STATE_OBJECTIVES + PLAYER_DUMMIES + TEMP_OBJECTIVES
                 + STELE_ARCHIVE_OBJECTIVES + ECHO_ARCHIVE_OBJECTIVES + VERB_ARCHIVE_OBJECTIVES
                 + CONFIRM_ARCHIVE_OBJECTIVES + WORD_ALTAR_ARCHIVE_OBJECTIVES):
+        add(obj, "dummy")
+    # C4 W4：13 个玩家持久字段 + 2 个 #daily 全局 objective 注册为 dummy（不入 STATE_OBJECTIVES）
+    for obj in C4_PERSISTENT_OBJECTIVES + C4_DAILY_GLOBAL_OBJECTIVES:
         add(obj, "dummy")
     for obj, criteria in PLAYER_CRITERIA.items():
         add(obj, criteria)
@@ -909,6 +979,9 @@ class Builder:
         # zero-init #run state without clobbering a run that is active across /reload
         for obj in STATE_OBJECTIVES:
             p.fn("load", f"scoreboard players add #run {obj} 0")
+        # C4 W4：#daily 全局 objective 缺省 0（只 add 0，不写默认日期；daily/ensure 回退 20261229）
+        p.fn("load", "scoreboard players add #daily ab_day 0",
+                     "scoreboard players add #daily ab_daily_pending 0")
         for card in self.cards:
             p.fn("load", f"scoreboard players add #run ab_lv{card['id']} 0")
         # B2 碑林：档案分数用 add 0 零初始化（/reload 不覆盖已有碑林）；静默刻碑检查；重绘碑文
@@ -1281,6 +1354,11 @@ class Builder:
             "execute unless score @s ab_marks matches 0.. run scoreboard players add @s ab_marks 0",
             "execute unless score @s ab_vita matches 0.. run scoreboard players add @s ab_vita 0",
             "execute unless score @s ab_death_seen matches 0.. run scoreboard players operation @s ab_death_seen = @s ab_deaths",
+        ]
+        # C4 W4：13 个持久字段缺省补 0（§6.1 含 ab_codex_z；§6.3 的“12 行”为补列前旧数）
+        for obj in C4_PERSISTENT_OBJECTIVES:
+            lines.append(f"execute unless score @s {obj} matches 0.. run scoreboard players add @s {obj} 0")
+        lines += [
             "execute unless entity @s[tag=ab_init] run function abyss:player/init",
             "execute if score #run ab_quiet matches 1 if entity @s[tag=ab_owner] run function abyss:stele/quiet_greet",
             "function abyss:player/triggers",
@@ -3574,14 +3652,25 @@ class Builder:
             "scoreboard players reset * ab_hud",
             "scoreboard players set #hud ab_tmp 0",
         ]
-        for relic in relics:
-            upd.append(f"execute if score #run ab_relic{relic['id']} matches 1 run scoreboard players add #hud ab_tmp 1")
+        # C4：遗物槽按 20 固定计数（#run ab_relic1..20；当前数据 8 件时 9..20 恒 0）
+        for rid in range(1, HUD_RELIC_SLOTS + 1):
+            upd.append(f"execute if score #run ab_relic{rid} matches 1 run scoreboard players add #hud ab_tmp 1")
+        # C4：秘卷张数 = Σ #run ab_lv{id}（按 cards 生成，C3-1 加到 44 张自动覆盖；不碰 #hud）
+        upd.append("scoreboard players set #hud2 ab_tmp 0")
+        for card in self.cards:
+            upd.append(f"scoreboard players operation #hud2 ab_tmp += #run ab_lv{card['id']}")
         upd += [
             "function abyss:hud/stage",
             "function abyss:hud/hp",
             "function abyss:hud/gold",
             "function abyss:hud/marks",
+            "function abyss:hud/runmarks",
+            "function abyss:hud/deck",
             "function abyss:hud/relics",
+            "function abyss:hud/stele",
+            "function abyss:hud/contract",
+            "function abyss:hud/daily",
+            "function abyss:hud/codex",
             "function abyss:hud/kills",
             "function abyss:hud/verb",
             "function abyss:hud/confirm",
@@ -3593,27 +3682,71 @@ class Builder:
             for s in range(1, self.stages + 1):
                 stage_lines.append(
                     f"execute if score #run ab_act matches {a} if score #run ab_stage matches {s} run "
-                    f"scoreboard players set {holder(f'§7第§f{a}§7幕·§f{s}§7阶段')} ab_hud 9")
+                    f"scoreboard players set {holder(f'§7第§f{a}§7幕·§f{s}§7阶段')} ab_hud 15")
         p.fn("hud/stage", *stage_lines)
 
-        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命§f{v}')} ab_hud 8"
+        hp_lines = [f"execute if score @s ab_vita matches {v} run scoreboard players set {holder(f'§c生命§f{v}')} ab_hud 14"
                     for v in range(0, 80)]
-        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命§f80+')} ab_hud 8")
+        hp_lines.append(f"execute if score @s ab_vita matches 80.. run scoreboard players set {holder('§c生命§f80+')} ab_hud 14")
         p.fn("hud/hp", *hp_lines)
 
-        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币§f{v}')} ab_hud 7"
+        gold_lines = [f"execute if score @s ab_gold matches {v} run scoreboard players set {holder(f'§6金币§f{v}')} ab_hud 13"
                       for v in range(0, 200)]
-        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币§f200+')} ab_hud 7")
+        gold_lines.append(f"execute if score @s ab_gold matches 200.. run scoreboard players set {holder('§6金币§f200+')} ab_hud 13")
         p.fn("hud/gold", *gold_lines)
 
-        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记§f{v}')} ab_hud 6"
+        mark_lines = [f"execute if score @s ab_marks matches {v} run scoreboard players set {holder(f'§d印记§f{v}')} ab_hud 12"
                       for v in range(0, 100)]
-        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记§f100+')} ab_hud 6")
+        mark_lines.append(f"execute if score @s ab_marks matches 100.. run scoreboard players set {holder('§d印记§f100+')} ab_hud 12")
         p.fn("hud/marks", *mark_lines)
 
-        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物§f{c}/{len(relics)}')} ab_hud 5"
-                       for c in range(0, len(relics) + 1)]
+        # C4 第 5 行：本局印记（不出现「印记」二字，避免 bot 的 印记 正则二次匹配）
+        runmark_lines = [f"execute if score #run ab_run_marks matches {v} run scoreboard players set {holder(f'§d本局§f+{v}')} ab_hud 11"
+                         for v in range(0, 100)]
+        runmark_lines.append(f"execute if score #run ab_run_marks matches 100.. run scoreboard players set {holder('§d本局§f+100+')} ab_hud 11")
+        p.fn("hud/runmarks", *runmark_lines)
+
+        # C4 第 6 行：秘卷张数（#hud2 ab_tmp 由 sidebar_update 按 cards 累加）
+        deck_lines = [f"execute if score #hud2 ab_tmp matches {v} run scoreboard players set {holder(f'§e秘卷§f{v}')} ab_hud 10"
+                      for v in range(0, 25)]
+        deck_lines.append(f"execute if score #hud2 ab_tmp matches 25.. run scoreboard players set {holder('§e秘卷§f25+')} ab_hud 10")
+        p.fn("hud/deck", *deck_lines)
+
+        relic_lines = [f"execute if score #hud ab_tmp matches {c} run scoreboard players set {holder(f'§9遗物§f{c}/{HUD_RELIC_SLOTS}')} ab_hud 9"
+                       for c in range(0, HUD_RELIC_SLOTS + 1)]
         p.fn("hud/relics", *relic_lines)
+
+        # C4 第 8 行：碑词（已读碑数 @s ab_stele_read，0..12）
+        stele_lines = [f"execute if score @s ab_stele_read matches {c} run scoreboard players set {holder(f'§5碑词§f{c}§7/12')} ab_hud 8"
+                       for c in range(0, 12)]
+        stele_lines.append(f"execute if score @s ab_stele_read matches 12.. run scoreboard players set {holder('§5碑词§f12§7/12')} ab_hud 8")
+        p.fn("hud/stele", *stele_lines)
+
+        # C4 第 9 行：契约（#run ab_contract 0→无，1..10→C3 2 字名；缺失回退 契约{c}）
+        contract_names = hud_contract_names(self.game)
+        contract_lines = [f"execute if score #run ab_contract matches 0 run scoreboard players set {holder('§6契约§f无')} ab_hud 7"]
+        for cid in range(1, 11):
+            contract_lines.append(
+                f"execute if score #run ab_contract matches {cid} run "
+                f"scoreboard players set {holder(f'§6契约§f{contract_names[cid]}')} ab_hud 7")
+        p.fn("hud/contract", *contract_lines)
+
+        # C4 第 10 行：每日（未开启 / 4 利 × 4 弊 = 16 组合 2 字名）
+        boon_names, burden_names = hud_daily_names(self.game)
+        daily_lines = [f"execute unless score #run ab_daily_on matches 1 run scoreboard players set {holder('§b每日§f未开启')} ab_hud 6"]
+        for p_id in range(1, 5):
+            for n_id in range(1, 5):
+                daily_lines.append(
+                    f"execute if score #run ab_daily_on matches 1 if score #run ab_daily_p matches {p_id} "
+                    f"if score #run ab_daily_n matches {n_id} run "
+                    f"scoreboard players set {holder(f'§b每日§f{boon_names[p_id]}·{burden_names[n_id]}')} ab_hud 6")
+        p.fn("hud/daily", *daily_lines)
+
+        # C4 第 11 行：图鉴（@s ab_codex_count，0..60；满值封顶 60/60）
+        codex_lines = [f"execute if score @s ab_codex_count matches {c} run scoreboard players set {holder(f'§8图鉴§f{c}/60')} ab_hud 5"
+                       for c in range(0, 60)]
+        codex_lines.append(f"execute if score @s ab_codex_count matches 60.. run scoreboard players set {holder('§8图鉴§f60/60')} ab_hud 5")
+        p.fn("hud/codex", *codex_lines)
 
         kill_lines = [f"execute if score #run ab_kills matches {v} run scoreboard players set {holder(f'§a连杀§f{v}')} ab_hud 4"
                       for v in range(0, 100)]

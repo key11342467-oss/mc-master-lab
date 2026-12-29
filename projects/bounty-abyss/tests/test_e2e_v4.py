@@ -229,22 +229,44 @@ def main() -> int:
     hud_dir = PACK / "data" / "abyss" / "functions" / "hud"
     hud_files = sorted(hud_dir.glob("*.mcfunction"))
     hud_names = {f.name for f in hud_files}
-    check(len(hud_files) == 9 and {"hp.mcfunction", "gold.mcfunction", "stage.mcfunction", "marks.mcfunction",
-                                   "relics.mcfunction", "kills.mcfunction", "verb.mcfunction", "confirm.mcfunction",
-                                   "sidebar_update.mcfunction"} <= hud_names,
-          f"pack hud 函数 9 个（8 行 + sidebar_update；B4 增 verb 行，B5 增 confirm 行）(实际 {len(hud_files)}: {sorted(hud_names)})")
+    expected_hud = {"hp.mcfunction", "gold.mcfunction", "stage.mcfunction", "marks.mcfunction",
+                    "runmarks.mcfunction", "deck.mcfunction", "relics.mcfunction", "stele.mcfunction",
+                    "contract.mcfunction", "daily.mcfunction", "codex.mcfunction",
+                    "kills.mcfunction", "verb.mcfunction", "confirm.mcfunction",
+                    "sidebar_update.mcfunction"}
+    check(len(hud_files) == 15 and hud_names == expected_hud,
+          f"pack hud 函数 15 个（14 行 + sidebar_update；C4 W4 增 runmarks/deck/stele/contract/daily/codex）"
+          f"(实际 {len(hud_files)}: {sorted(hud_names)})")
     check(bool(hud_files) and all('"' not in f.read_text(encoding="utf-8") for f in hud_files),
           "pack hud/*.mcfunction 不含引号假名（1.20.1 引号会原样存储；带空格则整文件加载失败）")
     hp_txt = (hud_dir / "hp.mcfunction").read_text(encoding="utf-8") if (hud_dir / "hp.mcfunction").is_file() else ""
-    check("scoreboard players set §c生命§f0 ab_hud 8" in hp_txt and "scoreboard players set §c生命§f80+ ab_hud 8" in hp_txt,
-          "pack hud/hp 裸名 §c生命§f0 / §c生命§f80+")
+    check("scoreboard players set §c生命§f0 ab_hud 14" in hp_txt and "scoreboard players set §c生命§f80+ ab_hud 14" in hp_txt,
+          "pack hud/hp 裸名 §c生命§f0 / §c生命§f80+ (score 14)")
     hp_names = re.findall(r"scoreboard players set (\S+) ab_hud", hp_txt)
     check(len(hp_names) == 81 and all(" " not in n and '"' not in n for n in hp_names),
           f"pack hud/hp 81 个假名均无空格/引号 (实际 {len(hp_names)})")
     stage_txt = (hud_dir / "stage.mcfunction").read_text(encoding="utf-8") if (hud_dir / "stage.mcfunction").is_file() else ""
-    check("§7第§f1§7幕·§f1§7阶段" in stage_txt, "pack hud/stage 裸名 §7第§f1§7幕·§f1§7阶段")
+    check("§7第§f1§7幕·§f1§7阶段" in stage_txt and "ab_hud 15" in stage_txt,
+          "pack hud/stage 裸名 §7第§f1§7幕·§f1§7阶段 (score 15)")
     relics_txt = (hud_dir / "relics.mcfunction").read_text(encoding="utf-8") if (hud_dir / "relics.mcfunction").is_file() else ""
-    check("§9遗物§f0/8" in relics_txt and "§9遗物§f8/8" in relics_txt, "pack hud/relics 裸名 §9遗物§f0/8..§9遗物§f8/8")
+    check("§9遗物§f0/20" in relics_txt and "§9遗物§f20/20" in relics_txt,
+          "pack hud/relics 裸名 §9遗物§f0/20..§9遗物§f20/20")
+    new_samples = {
+        "runmarks.mcfunction": ["§d本局§f+0", "§d本局§f+100+"],
+        "deck.mcfunction": ["§e秘卷§f0", "§e秘卷§f25+"],
+        "stele.mcfunction": ["§5碑词§f0§7/12", "§5碑词§f12§7/12"],
+        "contract.mcfunction": ["§6契约§f无", "§6契约§f贪利"],
+        "daily.mcfunction": ["§b每日§f未开启", "§b每日§f轻盈·迟滞"],
+        "codex.mcfunction": ["§8图鉴§f0/60", "§8图鉴§f60/60"],
+    }
+    missing_new = []
+    for fname, wants in new_samples.items():
+        body = (hud_dir / fname).read_text(encoding="utf-8") if (hud_dir / fname).is_file() else ""
+        missing_new += [f"{fname}:{w}" for w in wants if f"scoreboard players set {w} ab_hud " not in body]
+    check(not missing_new, f"pack hud 新行 0/满值样例齐全 ({missing_new[:3]})")
+    hud_name_total = sum(len(re.findall(r"scoreboard players set \S+ ab_hud ", (hud_dir / f.name).read_text(encoding="utf-8")))
+                         for f in hud_files)
+    check(hud_name_total == 752, f"pack hud/* 假名总数 752 (实际 {hud_name_total})")
 
     # =========================================================================================
     section("2. Layout consistency: bot rooms/gates vs game.json vs pack markers vs gen_world vs room/enter")

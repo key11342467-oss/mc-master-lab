@@ -1,0 +1,11 @@
+execute if score #run ab_contract matches 0 run scoreboard players set §6契约§f无 ab_hud 7
+execute if score #run ab_contract matches 1 run scoreboard players set §6契约§f薄暮 ab_hud 7
+execute if score #run ab_contract matches 2 run scoreboard players set §6契约§f丰饶 ab_hud 7
+execute if score #run ab_contract matches 3 run scoreboard players set §6契约§f贫困 ab_hud 7
+execute if score #run ab_contract matches 4 run scoreboard players set §6契约§f猎杀 ab_hud 7
+execute if score #run ab_contract matches 5 run scoreboard players set §6契约§f复苏 ab_hud 7
+execute if score #run ab_contract matches 6 run scoreboard players set §6契约§f重赏 ab_hud 7
+execute if score #run ab_contract matches 7 run scoreboard players set §6契约§f轻装 ab_hud 7
+execute if score #run ab_contract matches 8 run scoreboard players set §6契约§f增援 ab_hud 7
+execute if score #run ab_contract matches 9 run scoreboard players set §6契约§f偷闲 ab_hud 7
+execute if score #run ab_contract matches 10 run scoreboard players set §6契约§f贪利 ab_hud 7

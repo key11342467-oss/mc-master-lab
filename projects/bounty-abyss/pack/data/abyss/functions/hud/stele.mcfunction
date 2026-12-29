@@ -1,0 +1,13 @@
+execute if score @s ab_stele_read matches 0 run scoreboard players set §5碑词§f0§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 1 run scoreboard players set §5碑词§f1§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 2 run scoreboard players set §5碑词§f2§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 3 run scoreboard players set §5碑词§f3§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 4 run scoreboard players set §5碑词§f4§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 5 run scoreboard players set §5碑词§f5§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 6 run scoreboard players set §5碑词§f6§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 7 run scoreboard players set §5碑词§f7§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 8 run scoreboard players set §5碑词§f8§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 9 run scoreboard players set §5碑词§f9§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 10 run scoreboard players set §5碑词§f10§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 11 run scoreboard players set §5碑词§f11§7/12 ab_hud 8
+execute if score @s ab_stele_read matches 12.. run scoreboard players set §5碑词§f12§7/12 ab_hud 8
