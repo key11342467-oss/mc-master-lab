@@ -53,7 +53,16 @@ jobs:
           print(f"{path}: {len(names)} entries")
           PY
 
-      - name: V4 world templates + nine-zone templates + resource pack + stele + echoes + verb layer + confirm/flip + C3-1/C3-2/C3-3 data + C4 systems/codex + P0-1 static gate + text lint + deterministic slice + e2e_v4 offline
+      - name: Set up Node (e2e_v4 offline bot checks need node + bot-e2e deps)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install bot-e2e dependencies (mineflayer etc., for e2e_v4 offline)
+        run: npm ci --no-audit --no-fund
+        working-directory: tools/bot-e2e
+
+      - name: V4 world templates + resource pack + stele + echoes + verb + confirm/flip + presence + word altar
         run: |
           python projects/bounty-abyss/tools/gen_world.py --check
           python projects/bounty-abyss/tests/test_gen_world.py
@@ -69,6 +78,9 @@ jobs:
           python projects/bounty-abyss/tests/test_flip_ingame.py
           python projects/bounty-abyss/tests/test_presence_ingame.py
           python projects/bounty-abyss/tests/test_word_altar_ingame.py
+
+      - name: C3/C4 data + P0-1 static gate + text lint
+        run: |
           python projects/bounty-abyss/tests/test_c3_data.py
           python projects/bounty-abyss/tests/test_c4_systems.py
           python projects/bounty-abyss/tests/test_pack_static.py
@@ -76,8 +88,14 @@ jobs:
           python projects/bounty-abyss/tests/test_c33_ranger.py
           python projects/bounty-abyss/tests/test_w1_codex.py
           python projects/bounty-abyss/tests/test_lint_corpus.py
+
+      - name: Deterministic slice build + test_slice
+        run: |
           python projects/bounty-abyss/tools/make_slice.py --out dist-check/bounty-abyss-v4.0.0-slice.12.zip
           python projects/bounty-abyss/tests/test_slice.py
+
+      - name: E2E offline evidence + driver tests (b8 final, e2e_v4 offline)
+        run: |
           python projects/bounty-abyss/tests/test_e2e_b8.py --final
           python projects/bounty-abyss/tests/test_e2e_v4.py
 
