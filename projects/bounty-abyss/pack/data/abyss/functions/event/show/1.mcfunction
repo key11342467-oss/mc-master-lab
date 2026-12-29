@@ -1,3 +1,4 @@
+execute unless entity @s[tag=ab_cx_v_blood_spring] run function abyss:codex/entry/v_blood_spring
 tellraw @s [{"text":"【","color":"gold"},{"text":"赤泉","color":"gold","bold":true},{"text":"】","color":"gold"}]
 tellraw @s [{"text":"林间渗出一眼猩红泉水，雾气里带着铁锈味。","color":"white"}]
 tellraw @s [{"text":"  [ ","color":"dark_gray"},{"text":"1","color":"yellow","bold":true},{"text":" ] ","color":"dark_gray"},{"text":"饮下泉水","color":"aqua","bold":true},{"text":"   "},{"text":"[ 选择 ]","color":"green","bold":true,"clickEvent":{"action":"run_command","value":"/trigger ab_pick1 set 1"},"hoverEvent":{"action":"show_text","contents":"回复 8 点生命，失去 5 金币（金币不足时不扣）"}}]

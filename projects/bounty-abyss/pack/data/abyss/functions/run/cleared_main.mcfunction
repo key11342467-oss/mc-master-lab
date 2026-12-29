@@ -1,3 +1,12 @@
+execute if score #run ab_act matches 1 if score #run ab_stage matches 1 run function abyss:codex/room/a1s1
+execute if score #run ab_act matches 1 if score #run ab_stage matches 2 run function abyss:codex/room/a1s2
+execute if score #run ab_act matches 1 if score #run ab_stage matches 3 run function abyss:codex/room/a1s3
+execute if score #run ab_act matches 2 if score #run ab_stage matches 1 run function abyss:codex/room/a2s1
+execute if score #run ab_act matches 2 if score #run ab_stage matches 2 run function abyss:codex/room/a2s2
+execute if score #run ab_act matches 2 if score #run ab_stage matches 3 run function abyss:codex/room/a2s3
+execute if score #run ab_act matches 3 if score #run ab_stage matches 1 run function abyss:codex/room/a3s1
+execute if score #run ab_act matches 3 if score #run ab_stage matches 2 run function abyss:codex/room/a3s2
+execute if score #run ab_act matches 3 if score #run ab_stage matches 3 run function abyss:codex/room/a3s3
 # run/cleared: phase 1 and zero living enemies
 scoreboard players set #gold ab_tmp 0
 execute if score #run ab_act matches 1 if score #run ab_stage matches 1 run scoreboard players set #gold ab_tmp 8

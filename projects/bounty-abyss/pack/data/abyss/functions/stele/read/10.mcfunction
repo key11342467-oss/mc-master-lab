@@ -1,4 +1,6 @@
 # 读第 10 碑（/trigger ab_read set 10 或右键第 10 座碑身）
+execute unless entity @s[tag=ab_sread_10] run scoreboard players add @s ab_stele_read 1
+execute unless entity @s[tag=ab_sread_10] run tag @s add ab_sread_10
 scoreboard players set #st_read ab_stele 0
 execute if score #st10 ab_stele matches 1.. run scoreboard players operation #st_read ab_stele = #st10 ab_stele
 execute if score #st_read ab_stele matches 0 run tellraw @s [{"text":"（第 10 块碑还空着。）","color":"gray"}]
