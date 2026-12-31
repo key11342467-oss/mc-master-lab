@@ -1,0 +1,338 @@
+{
+  "timestamp": "2026-12-31 21:53:50",
+  "server": {
+    "game_port": 25568,
+    "rcon_port": 25578,
+    "browser": "forge 1.20.1-47.3.1"
+  },
+  "passed": 38,
+  "total": 38,
+  "checks": [
+    {
+      "id": "S0",
+      "desc": "mineflayer 登录 Forge 服并 spawn",
+      "pass": true,
+      "detail": "{'x': -878.5, 'y': 308.4436044796414, 'z': 696.5}"
+    },
+    {
+      "id": "A1",
+      "desc": "on_join 进度奖励触发 wf:join（欢迎语到达）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "A2",
+      "desc": "抽到命格 1..8 且 [命格] 播报",
+      "pass": true,
+      "detail": "fate=3"
+    },
+    {
+      "id": "A3",
+      "desc": "初始 wf_song=0 wf_lives=0",
+      "pass": true,
+      "detail": "song=0 lives=0"
+    },
+    {
+      "id": "A4",
+      "desc": "报到礼：written_book + bread",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "A5",
+      "desc": "规则提示含“换一条命”",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "A6",
+      "desc": "命格 3《盐骨》效果已挂上（infinite）",
+      "pass": true,
+      "detail": "effects=['minecraft:resistance', 'minecraft:slowness'] missing=[]"
+    },
+    {
+      "id": "B0",
+      "desc": "测试装备已就位（含副手金苹果 2）",
+      "pass": true,
+      "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\","
+    },
+    {
+      "id": "B1",
+      "desc": "落潮标题到达",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B2",
+      "desc": "玩家死亡并自动重生",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B3",
+      "desc": "重生后到达新岸提示",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B4",
+      "desc": "位置已刷新",
+      "pass": true,
+      "detail": "(32.5, 71.0, -191.5) -> (37.5, 67.0, -1077.5)"
+    },
+    {
+      "id": "B5",
+      "desc": "wf_lives=1",
+      "pass": true,
+      "detail": "lives=1"
+    },
+    {
+      "id": "B6",
+      "desc": "鲸歌结算 = 2 + min(6,floor(等级/5)) + 1天 = 5",
+      "pass": true,
+      "detail": "gain=5 song=5 lvl=12"
+    },
+    {
+      "id": "B7",
+      "desc": "wf_pend 归零",
+      "pass": true,
+      "detail": "pend=0"
+    },
+    {
+      "id": "B8",
+      "desc": "新命格 1..8",
+      "pass": true,
+      "detail": "fate=4"
+    },
+    {
+      "id": "B9",
+      "desc": "新岸水平距离在 [870, 930]（四向偏移 900 + 贴地纠偏 ≤16）",
+      "pass": true,
+      "detail": "horiz=886.0 dist3=886.0"
+    },
+    {
+      "id": "B10",
+      "desc": "脚下木桶 + 头顶箱子已生成",
+      "pass": true,
+      "detail": "(32,71,-192)"
+    },
+    {
+      "id": "B11",
+      "desc": "木桶含快捷栏(9)与护甲(4)物品",
+      "pass": true,
+      "detail": "missing=[]"
+    },
+    {
+      "id": "B12",
+      "desc": "箱子含主背包物品",
+      "pass": true,
+      "detail": "missing=[]"
+    },
+    {
+      "id": "B13",
+      "desc": "两类容器物品分离（木桶无主背包物，箱子无快捷栏物）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B14",
+      "desc": "左手金苹果 2 保留",
+      "pass": true,
+      "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"
+    },
+    {
+      "id": "B15",
+      "desc": "旧背包已清空（钻石/铁锭不在身上）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B16",
+      "desc": "发放恢复罗盘",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B17",
+      "desc": "新命格 4《轻身》效果已挂上",
+      "pass": true,
+      "detail": "missing=[]"
+    },
+    {
+      "id": "B18",
+      "desc": "鲸歌≥3 永久生命提升 I",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "B19",
+      "desc": "聊天播报鲸歌结算",
+      "pass": true,
+      "detail": "[鲸歌] 本次 +5　累计 5　轮回 1"
+    },
+    {
+      "id": "B20",
+      "desc": "聊天播报新命格",
+      "pass": true,
+      "detail": "[命格] 轻身 — 祝福：速度 I + 跳跃提升 I；代价：虚弱 I"
+    },
+    {
+      "id": "B21",
+      "desc": "解锁播报（鲸歌≥3）",
+      "pass": true,
+      "detail": "[鲸歌] 解锁 记忆的潮汐 I（永久生命提升 I）"
+    },
+    {
+      "id": "B22",
+      "desc": "出生点已设到新岸（SpawnX/Z 接近落点）",
+      "pass": true,
+      "detail": "spawn=(37,-1078) pos=(37.5,-1077.5)"
+    },
+    {
+      "id": "B23",
+      "desc": "临时标记盔甲架已清理",
+      "pass": true,
+      "detail": "anchor_gone=True dest_gone=True"
+    },
+    {
+      "id": "C1",
+      "desc": "/trigger wf_help 触发并重发提示+手记",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "D1",
+      "desc": "第二次落潮完整走通（死亡→重生→新岸）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "D2",
+      "desc": "wf_lives=2",
+      "pass": true,
+      "detail": "lives=2"
+    },
+    {
+      "id": "D3",
+      "desc": "第二次鲸歌仅基础 2（等级归零、未满一天）",
+      "pass": true,
+      "detail": "gain=2 lvl=0"
+    },
+    {
+      "id": "D4",
+      "desc": "第二次新岸水平距离在 [870, 930]",
+      "pass": true,
+      "detail": "horiz=911.0 dist3=911.0"
+    },
+    {
+      "id": "D5",
+      "desc": "wf_pend 归零",
+      "pass": true,
+      "detail": "pend=0"
+    },
+    {
+      "id": "D6",
+      "desc": "无残留标记盔甲架",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "notes": {
+    "revoke_out": "Couldn't revoke advancement wf:on_join from WhaleBot as they don't have it",
+    "join": {
+      "fate": 3,
+      "song": 0,
+      "lives": 0,
+      "effects": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:resistance\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 11, Amplifier: 0b}, {\"forge:id\": \"minecraft:slowness\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 2, Amplifier: 0b}]"
+    },
+    "fate_effects_missing": [],
+    "pre_tide_lvl": 12,
+    "tide1": {
+      "pos_before": [
+        32.5,
+        71.0,
+        -191.5
+      ],
+      "pos_after": [
+        37.5,
+        67.0,
+        -1077.5
+      ],
+      "expected_gain": 5,
+      "lvl_before": 12,
+      "title_ev": {
+        "t": "2026-12-31T13:53:43.510Z",
+        "name": "set_title_text",
+        "data": {
+          "text": "{\"bold\":true,\"color\":\"aqua\",\"text\":\"落潮\"}"
+        },
+        "type": "raw_packet"
+      },
+      "death_ev": {
+        "t": "2026-12-31T13:53:43.522Z",
+        "position": {
+          "x": 32.5,
+          "y": 71,
+          "z": -191.5
+        },
+        "type": "death"
+      },
+      "respawn_ev": {
+        "t": "2026-12-31T13:53:43.783Z",
+        "position": {
+          "x": 32.5,
+          "y": 71,
+          "z": -191.5
+        },
+        "type": "respawn"
+      },
+      "scores": {
+        "lives": 1,
+        "gain": 5,
+        "song": 5,
+        "fate": 4,
+        "pend": 0,
+        "lvl_after": 0
+      },
+      "dist_from_old": 886.014108239818,
+      "dist3_from_old": 886.0231373954068,
+      "grave": [
+        32,
+        71,
+        -192
+      ],
+      "barrel": "32, 71, -192 has the following block data: {x: 32, y: 71, Items: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 3b, id: \"minecraft:bread\", Count: 4b}, {Slot: 8b, id: \"minecraft:torch\", Count: 16b}, {Slot: 9b, id: \"minecraft:leather_helmet\", Count: 1b, tag: {Damage: 0}}, {Slot: 10b, id: \"minecraft:iron_chestplate\", Count: 1b, tag: {Damage: 0}}, {Slot: 11b, id: \"minecraft:leather_leggings\", Count: 1b, tag: {Damage: 0}}, {Slot: 12b, id: \"minecraft:leather_boots\", Count: 1b, tag: {Damage: 0}}], z: -192, id: \"minecraft:barrel\"}",
+      "chest": "32, 72, -192 has the following block data: {x: 32, y: 72, Items: [{Slot: 0b, id: \"minecraft:iron_ingot\", Count: 10b}, {Slot: 26b, id: \"minecraft:cobblestone\", Count: 32b}], z: -192, id: \"minecraft:chest\"}",
+      "inventory_after": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]",
+      "effects_after": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:health_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 21, Amplifier: 0b}, {\"forge:id\": \"minecraft:jump_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 8, Amplifier: 0b}, {\"forge:id\": \"minecraft:speed\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 1, Amplifier: 0b}, {\"forge:id\": \"minecraft:weakness\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 18, Amplifier: 0b}]",
+      "spawnpoint_raw": [
+        "WhaleBot has the following entity data: 37",
+        "WhaleBot has the following entity data: 67",
+        "WhaleBot has the following entity data: -1078"
+      ]
+    },
+    "help": {
+      "hint": true,
+      "inv": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: 1b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"
+    },
+    "tide2": {
+      "pos_before": [
+        37.5,
+        67.0,
+        -1077.5
+      ],
+      "pos_after": [
+        948.5,
+        69.66317980646889,
+        -1078.5
+      ],
+      "lives": 2,
+      "gain": 2,
+      "song": 7,
+      "pend": 0,
+      "lvl": 0,
+      "dist3": 911.0044415515665,
+      "dist_horiz": 911.0005488472551
+    }
+  }
+}

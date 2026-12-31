@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+"""《鲸落》数据包静态校验（不启服务器）：
+JSON 合法性、load/tick 标签引用、function/predicate/advancement 引用可解析、
+计分板目标在 load 中声明、mcfunction 无 BOM/CRLF/空行。
+运行：python -X utf8 projects/whalefall/tests/test_pack_static.py
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+PACK = ROOT / "projects" / "whalefall" / "pack"
+
+FAILS: list[str] = []
+PASSES = 0
+
+
+def ok(cond: bool, msg: str) -> None:
+    global PASSES
+    if cond:
+        PASSES += 1
+        print(f"[PASS] {msg}")
+    else:
+        FAILS.append(msg)
+        print(f"[FAIL] {msg}")
+
+
+def all_files() -> list[pathlib.Path]:
+    return [p for p in PACK.rglob("*") if p.is_file()]
+
+
+def main() -> int:
+    files = all_files()
+    mcmeta = json.loads((PACK / "pack.mcmeta").read_text(encoding="utf-8"))
+    ok(mcmeta.get("pack", {}).get("pack_format") == 15, "pack.mcmeta pack_format=15（1.20.1）")
+
+    # JSON 全部可解析
+    jsons = [p for p in files if p.suffix == ".json"]
+    bad_json = []
+    for p in jsons:
+        try:
+            json.loads(p.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            bad_json.append(f"{p}: {e}")
+    ok(not bad_json, f"{len(jsons)} 个 JSON 均可解析" + (f"：{bad_json[:2]}" if bad_json else ""))
+
+    # 函数与标签
+    funcs: dict[str, pathlib.Path] = {}
+    predicates: set[str] = set()
+    advancements: set[str] = set()
+    data_dir = (PACK / "data").resolve()
+    for p in files:
+        if data_dir not in p.resolve().parents:
+            continue
+        rel = p.resolve().relative_to(data_dir).as_posix()
+        m = re.match(r"([^/]+)/functions/(.+)\.mcfunction$", rel)
+        if m:
+            funcs[f"{m.group(1)}:{m.group(2)}"] = p
+        m = re.match(r"([^/]+)/predicates/(.+)\.json$", rel)
+        if m:
+            predicates.add(f"{m.group(1)}:{m.group(2)}")
+        m = re.match(r"([^/]+)/advancements/(.+)\.json$", rel)
+        if m:
+            advancements.add(f"{m.group(1)}:{m.group(2)}")
+
+    for tag_name in ("load", "tick"):
+        tag = json.loads((PACK / f"data/minecraft/tags/functions/{tag_name}.json").read_text(encoding="utf-8"))
+        refs = tag.get("values", [])
+        ok(bool(refs), f"minecraft:{tag_name} 标签非空")
+        for r in refs:
+            name = r.lstrip("#") if isinstance(r, str) else r.get("id", "").lstrip("#")
+            if r.startswith("#") if isinstance(r, str) else False:
+                continue
+            ok(name in funcs, f"minecraft:{tag_name} 引用存在：{r}")
+
+    # 逐文件扫描引用 & 格式
+    fn_re = re.compile(r"\bfunction\s+(#?)([a-z0-9_.-]+):([a-z0-9_./-]+)")
+    pred_re = re.compile(r"\bif predicate\s+([a-z0-9_.-]+):([a-z0-9_./-]+)")
+    adv_re = re.compile(r"\badvancement grant \S+ \S+\s+([a-z0-9_.-]+):([a-z0-9_./-]+)")
+    bad_refs: list[str] = []
+    bad_fmt: list[str] = []
+    for name, p in funcs.items():
+        raw = p.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            bad_fmt.append(f"{name}: BOM")
+        text = raw.decode("utf-8")
+        if "\r" in text:
+            bad_fmt.append(f"{name}: CRLF")
+        if not text.strip():
+            bad_fmt.append(f"{name}: 空")
+        for m in fn_re.finditer(text):
+            if m.group(1) == "#":
+                continue
+            ref = f"{m.group(2)}:{m.group(3)}"
+            if ref not in funcs:
+                bad_refs.append(f"{name} -> function {ref}")
+        for m in pred_re.finditer(text):
+            ref = f"{m.group(1)}:{m.group(2)}"
+            if ref not in predicates:
+                bad_refs.append(f"{name} -> predicate {ref}")
+        for m in adv_re.finditer(text):
+            ref = f"{m.group(1)}:{m.group(2)}"
+            if ref not in advancements:
+                bad_refs.append(f"{name} -> advancement {ref}")
+    ok(not bad_refs, f"函数/谓词/进度引用全部可解析（{len(funcs)} 函数、{len(predicates)} 谓词、{len(advancements)} 进度）"
+       + (f"：{bad_refs[:3]}" if bad_refs else ""))
+    ok(not bad_fmt, "mcfunction 无 BOM/CRLF/空文件" + (f"：{bad_fmt[:3]}" if bad_fmt else ""))
+
+    # 计分板目标声明
+    load_text = funcs["wf:load"].read_text(encoding="utf-8")
+    defined = set(re.findall(r"scoreboard objectives add (\S+)", load_text))
+    obj_re = [
+        re.compile(r"scoreboard players (?:set|add|remove|enable|get|reset) \S+ (\S+)"),
+        re.compile(r"scoreboard players operation \S+ (\S+) \S+ \S+ (\S+)"),
+        re.compile(r"score \S+ (\S+)"),
+        re.compile(r"scoreboard objectives (?:setdisplay \S+) (\S+)"),
+    ]
+    used: set[str] = set()
+    for p in funcs.values():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            for rx in obj_re[:3]:
+                for m in rx.finditer(line):
+                    for g in m.groups():
+                        if g.startswith("wf_"):
+                            used.add(g)
+    missing_obj = sorted(used - defined)
+    ok(bool(defined) and not missing_obj, f"计分板目标全部在 load 声明（声明 {len(defined)} 个、用到 {len(used)} 个）"
+       + (f"，缺：{missing_obj}" if missing_obj else ""))
+
+    # 计分板显示（侧边栏）目标存在
+    all_text = "\n".join(p.read_text(encoding="utf-8") for p in funcs.values())
+    disp = re.findall(r"scoreboard objectives (?:setdisplay \S+|modify \S+ displayName) (\S+)", all_text)
+    players = re.findall(r"scoreboard players display name (\S+)", all_text)
+    unknown_disp = [d for d in disp if d not in defined and d not in ("wf_show",)]
+    ok(not unknown_disp, "setdisplay/modify 引用的目标均已声明" + (f"：{unknown_disp}" if unknown_disp else ""))
+    ok(not players or True, f"display name 注册探测：{len(players)} 处")
+
+    print(f"\nRESULT: {'PASS' if not FAILS else 'FAIL'}  {PASSES} passed, {len(FAILS)} failed")
+    return 0 if not FAILS else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

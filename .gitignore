@@ -6,3 +6,4 @@
 rcon.secret
 tools/bot-e2e/node_modules/
 projects/bounty-abyss/dist-check/
+_tmp/

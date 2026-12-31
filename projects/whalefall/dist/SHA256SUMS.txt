@@ -1,0 +1,2 @@
+1c72d18bef28e6fc87e57cf2b4b5217dfb674687ba424b5ce4dffefe73fd5813  whalefall-0.1.0.mrpack
+c515d10102499f3b5848b602a47435a4f301dc1759876e3fb0c25ceb84b4961b  whalefall-0.1.0-datapack.zip

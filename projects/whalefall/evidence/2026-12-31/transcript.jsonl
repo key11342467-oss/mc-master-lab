@@ -1,0 +1,120 @@
+{"t": 1798725219.019, "cat": "harness", "name": "started", "cmd": ["node", "D:\\Workspace\\Mcproj\\tools\\bot-e2e\\bot-e2e.mjs", "--host", "127.0.0.1", "--port", "25568", "--username", "WhaleBot", "--version", "1.20.1", "--timeout", "420", "--log", "D:\\Workspace\\Mcproj\\projects\\whalefall\\evidence\\2026-12-31\\events.jsonl"], "rcon_port": 25578}
+{"t": 1798725220.466, "cat": "check", "name": "S0", "ok": true, "desc": "mineflayer 登录 Forge 服并 spawn", "detail": "{'x': -878.5, 'y': 308.4436044796414, 'z': 696.5}"}
+{"t": 1798725220.471, "cat": "rcon", "name": "setblock 32 71 -192 air", "out": "Changed the block at 32, 71, -192"}
+{"t": 1798725220.475, "cat": "rcon", "name": "setblock 32 72 -192 air", "out": "Changed the block at 32, 72, -192"}
+{"t": 1798725220.479, "cat": "rcon", "name": "spawnpoint WhaleBot 32 72 -192 0", "out": "Set spawn point to 32, 72, -192 [0.0] in minecraft:overworld for WhaleBot"}
+{"t": 1798725220.482, "cat": "rcon", "name": "tp WhaleBot 32.5 72 -191.5", "out": "Teleported WhaleBot to 32.500000, 72.000000, -191.500000"}
+{"t": 1798725220.49, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_probe]", "out": "No entity was found"}
+{"t": 1798725220.492, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798725220.494, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798725220.496, "cat": "rcon", "name": "gamerule keepInventory false", "out": "Gamerule keepInventory is now set to: false"}
+{"t": 1798725222.008, "cat": "rcon", "name": "op WhaleBot", "out": "Nothing changed. The player already is an operator"}
+{"t": 1798725222.011, "cat": "rcon", "name": "scoreboard players reset WhaleBot", "out": "Reset all scores for WhaleBot"}
+{"t": 1798725222.014, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 32 item(s) from player WhaleBot"}
+{"t": 1798725222.017, "cat": "rcon", "name": "effect clear WhaleBot", "out": "Removed every effect from WhaleBot"}
+{"t": 1798725222.018, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798725222.02, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798725222.022, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Revoked the advancement wf:on_join from WhaleBot"}
+{"t": 1798725222.024, "cat": "rcon", "name": "tag WhaleBot remove wf_pending", "out": "Target does not have this tag"}
+{"t": 1798725222.025, "cat": "rcon", "name": "tag WhaleBot remove wf_restore", "out": "Target does not have this tag"}
+{"t": 1798725222.027, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Couldn't revoke advancement wf:on_join from WhaleBot as they don't have it"}
+{"t": 1798725222.879, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_fate", "out": "WhaleBot has 3 [wf_fate]"}
+{"t": 1798725222.881, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 0 [wf_song]"}
+{"t": 1798725222.882, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798725222.884, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 1b, id: \"minecraft:bread\", Count: 4b}]"}
+{"t": 1798725222.886, "cat": "rcon", "name": "data get entity WhaleBot ActiveEffects", "out": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:resistance\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 11, Amplifier: 0b}, {\"forge:id\": \"minecraft:slowness\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 2, Amplifier: 0b}]"}
+{"t": 1798725222.886, "cat": "check", "name": "A1", "ok": true, "desc": "on_join 进度奖励触发 wf:join（欢迎语到达）", "detail": ""}
+{"t": 1798725222.887, "cat": "check", "name": "A2", "ok": true, "desc": "抽到命格 1..8 且 [命格] 播报", "detail": "fate=3"}
+{"t": 1798725222.888, "cat": "check", "name": "A3", "ok": true, "desc": "初始 wf_song=0 wf_lives=0", "detail": "song=0 lives=0"}
+{"t": 1798725222.889, "cat": "check", "name": "A4", "ok": true, "desc": "报到礼：written_book + bread", "detail": ""}
+{"t": 1798725222.89, "cat": "check", "name": "A5", "ok": true, "desc": "规则提示含“换一条命”", "detail": ""}
+{"t": 1798725222.891, "cat": "check", "name": "A6", "ok": true, "desc": "命格 3《盐骨》效果已挂上（infinite）", "detail": "effects=['minecraft:resistance', 'minecraft:slowness'] missing=[]"}
+{"t": 1798725222.893, "cat": "rcon", "name": "scoreboard players reset WhaleBot", "out": "Reset all scores for WhaleBot"}
+{"t": 1798725222.896, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 5 item(s) from player WhaleBot"}
+{"t": 1798725222.897, "cat": "rcon", "name": "effect clear WhaleBot", "out": "Removed every effect from WhaleBot"}
+{"t": 1798725222.907, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798725222.908, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798725222.91, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Revoked the advancement wf:on_join from WhaleBot"}
+{"t": 1798725222.912, "cat": "rcon", "name": "tag WhaleBot remove wf_pending", "out": "Target does not have this tag"}
+{"t": 1798725222.914, "cat": "rcon", "name": "tag WhaleBot remove wf_restore", "out": "Target does not have this tag"}
+{"t": 1798725222.917, "cat": "rcon", "name": "item replace entity WhaleBot hotbar.0 with minecraft:diamond 5", "out": "Replaced a slot on WhaleBot with [Diamond]"}
+{"t": 1798725222.919, "cat": "rcon", "name": "item replace entity WhaleBot hotbar.1 with minecraft:iron_pickaxe", "out": "Replaced a slot on WhaleBot with [Iron Pickaxe]"}
+{"t": 1798725222.922, "cat": "rcon", "name": "item replace entity WhaleBot hotbar.8 with minecraft:torch 16", "out": "Replaced a slot on WhaleBot with [Torch]"}
+{"t": 1798725222.924, "cat": "rcon", "name": "item replace entity WhaleBot armor.head with minecraft:leather_helmet", "out": "Replaced a slot on WhaleBot with [Leather Cap]"}
+{"t": 1798725222.927, "cat": "rcon", "name": "item replace entity WhaleBot armor.chest with minecraft:iron_chestplate", "out": "Replaced a slot on WhaleBot with [Iron Chestplate]"}
+{"t": 1798725222.93, "cat": "rcon", "name": "item replace entity WhaleBot armor.legs with minecraft:leather_leggings", "out": "Replaced a slot on WhaleBot with [Leather Pants]"}
+{"t": 1798725222.932, "cat": "rcon", "name": "item replace entity WhaleBot armor.feet with minecraft:leather_boots", "out": "Replaced a slot on WhaleBot with [Leather Boots]"}
+{"t": 1798725222.935, "cat": "rcon", "name": "item replace entity WhaleBot inventory.0 with minecraft:iron_ingot 10", "out": "Replaced a slot on WhaleBot with [Iron Ingot]"}
+{"t": 1798725222.937, "cat": "rcon", "name": "item replace entity WhaleBot inventory.26 with minecraft:cobblestone 32", "out": "Replaced a slot on WhaleBot with [Cobblestone]"}
+{"t": 1798725222.94, "cat": "rcon", "name": "item replace entity WhaleBot weapon.offhand with minecraft:golden_apple 2", "out": "Replaced a slot on WhaleBot with [Golden Apple]"}
+{"t": 1798725222.942, "cat": "rcon", "name": "experience add WhaleBot 12 levels", "out": "Gave 12 experience levels to WhaleBot"}
+{"t": 1798725222.944, "cat": "rcon", "name": "scoreboard players set WhaleBot wf_life_ticks 24000", "out": "Set [wf_life_ticks] for WhaleBot to 24000"}
+{"t": 1798725223.446, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lvl", "out": "WhaleBot has 12 [wf_lvl]"}
+{"t": 1798725223.448, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 3b, id: \"minecraft:bread\", Count: 4b}, {Slot: 8b, id: \"minecraft:torch\", Count: 16b}, {Slot: 9b, id: \"minecraft:iron_ingot\", Count: 10b}, {Slot: 35b, id: \"minecraft:cobblestone\", Count: 32b}, {Slot: 100b, id: \"minecraft:leather_boots\", Count: 1b, tag: {Damage: 0}}, {Slot: 101b, id: \"minecraft:leather_leggings\", Count: 1b, tag: {Damage: 0}}, {Slot: 102b, id: \"minecraft:iron_chestplate\", Count: 1b, tag: {Damage: 0}}, {Slot: 103b, id: \"minecraft:leather_helmet\", Count: 1b, tag: {Damage: 0}}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798725223.449, "cat": "check", "name": "B0", "ok": true, "desc": "测试装备已就位（含副手金苹果 2）", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\","}
+{"t": 1798725223.459, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [32.5d, 71.0d, -191.5d]"}
+{"t": 1798725223.461, "cat": "chat", "name": "/trigger wf_tide"}
+{"t": 1798725223.462, "cat": "stdin", "name": "chat /trigger wf_tide"}
+{"t": 1798725225.756, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [37.5d, 67.0d, -1077.5d]"}
+{"t": 1798725225.758, "cat": "check", "name": "B1", "ok": true, "desc": "落潮标题到达", "detail": ""}
+{"t": 1798725225.759, "cat": "check", "name": "B2", "ok": true, "desc": "玩家死亡并自动重生", "detail": ""}
+{"t": 1798725225.76, "cat": "check", "name": "B3", "ok": true, "desc": "重生后到达新岸提示", "detail": ""}
+{"t": 1798725225.761, "cat": "check", "name": "B4", "ok": true, "desc": "位置已刷新", "detail": "(32.5, 71.0, -191.5) -> (37.5, 67.0, -1077.5)"}
+{"t": 1798725225.762, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 1 [wf_lives]"}
+{"t": 1798725225.764, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_gain", "out": "WhaleBot has 5 [wf_gain]"}
+{"t": 1798725225.765, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 5 [wf_song]"}
+{"t": 1798725225.766, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_fate", "out": "WhaleBot has 4 [wf_fate]"}
+{"t": 1798725225.769, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_pend", "out": "WhaleBot has 0 [wf_pend]"}
+{"t": 1798725225.771, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lvl", "out": "WhaleBot has 0 [wf_lvl]"}
+{"t": 1798725225.772, "cat": "check", "name": "B5", "ok": true, "desc": "wf_lives=1", "detail": "lives=1"}
+{"t": 1798725225.773, "cat": "check", "name": "B6", "ok": true, "desc": "鲸歌结算 = 2 + min(6,floor(等级/5)) + 1天 = 5", "detail": "gain=5 song=5 lvl=12"}
+{"t": 1798725225.774, "cat": "check", "name": "B7", "ok": true, "desc": "wf_pend 归零", "detail": "pend=0"}
+{"t": 1798725225.775, "cat": "check", "name": "B8", "ok": true, "desc": "新命格 1..8", "detail": "fate=4"}
+{"t": 1798725225.777, "cat": "check", "name": "B9", "ok": true, "desc": "新岸水平距离在 [870, 930]（四向偏移 900 + 贴地纠偏 ≤16）", "detail": "horiz=886.0 dist3=886.0"}
+{"t": 1798725225.778, "cat": "rcon", "name": "execute if block 32 71 -192 minecraft:barrel", "out": "Test passed"}
+{"t": 1798725225.779, "cat": "rcon", "name": "execute if block 32 72 -192 minecraft:chest", "out": "Test passed"}
+{"t": 1798725225.78, "cat": "check", "name": "B10", "ok": true, "desc": "脚下木桶 + 头顶箱子已生成", "detail": "(32,71,-192)"}
+{"t": 1798725225.782, "cat": "rcon", "name": "data get block 32 71 -192", "out": "32, 71, -192 has the following block data: {x: 32, y: 71, Items: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 3b, id: \"minecraft:bread\", Count: 4b}, {Slot: 8b, id: \"minecraft:torch\", Count: 16b}, {Slot: 9b, id: \"minecraft:leather_helmet\", Count: 1b, tag: {Damage: 0}}, {Slot: 10b, id: \"minecraft:iron_chestplate\", Count: 1b, tag: {Damage: 0}}, {Slot: 11b, id: \"minecraft:leather_leggings\", Count: 1b, tag: {Damage: 0}}, {Slot: 12b, id: \"minecraft:leather_boots\", Count: 1b, tag: {Damage: 0}}], z: -192, id: \"minecraft:barrel\"}"}
+{"t": 1798725225.784, "cat": "rcon", "name": "data get block 32 72 -192", "out": "32, 72, -192 has the following block data: {x: 32, y: 72, Items: [{Slot: 0b, id: \"minecraft:iron_ingot\", Count: 10b}, {Slot: 26b, id: \"minecraft:cobblestone\", Count: 32b}], z: -192, id: \"minecraft:chest\"}"}
+{"t": 1798725225.785, "cat": "check", "name": "B11", "ok": true, "desc": "木桶含快捷栏(9)与护甲(4)物品", "detail": "missing=[]"}
+{"t": 1798725225.786, "cat": "check", "name": "B12", "ok": true, "desc": "箱子含主背包物品", "detail": "missing=[]"}
+{"t": 1798725225.787, "cat": "check", "name": "B13", "ok": true, "desc": "两类容器物品分离（木桶无主背包物，箱子无快捷栏物）", "detail": ""}
+{"t": 1798725225.79, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798725225.791, "cat": "check", "name": "B14", "ok": true, "desc": "左手金苹果 2 保留", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798725225.792, "cat": "check", "name": "B15", "ok": true, "desc": "旧背包已清空（钻石/铁锭不在身上）", "detail": ""}
+{"t": 1798725225.793, "cat": "check", "name": "B16", "ok": true, "desc": "发放恢复罗盘", "detail": ""}
+{"t": 1798725225.795, "cat": "rcon", "name": "data get entity WhaleBot ActiveEffects", "out": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:health_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 21, Amplifier: 0b}, {\"forge:id\": \"minecraft:jump_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 8, Amplifier: 0b}, {\"forge:id\": \"minecraft:speed\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 1, Amplifier: 0b}, {\"forge:id\": \"minecraft:weakness\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 18, Amplifier: 0b}]"}
+{"t": 1798725225.797, "cat": "check", "name": "B17", "ok": true, "desc": "新命格 4《轻身》效果已挂上", "detail": "missing=[]"}
+{"t": 1798725225.802, "cat": "check", "name": "B18", "ok": true, "desc": "鲸歌≥3 永久生命提升 I", "detail": ""}
+{"t": 1798725225.807, "cat": "check", "name": "B19", "ok": true, "desc": "聊天播报鲸歌结算", "detail": "[鲸歌] 本次 +5　累计 5　轮回 1"}
+{"t": 1798725225.808, "cat": "check", "name": "B20", "ok": true, "desc": "聊天播报新命格", "detail": "[命格] 轻身 — 祝福：速度 I + 跳跃提升 I；代价：虚弱 I"}
+{"t": 1798725225.81, "cat": "check", "name": "B21", "ok": true, "desc": "解锁播报（鲸歌≥3）", "detail": "[鲸歌] 解锁 记忆的潮汐 I（永久生命提升 I）"}
+{"t": 1798725225.812, "cat": "rcon", "name": "data get entity WhaleBot SpawnX", "out": "WhaleBot has the following entity data: 37"}
+{"t": 1798725225.816, "cat": "rcon", "name": "data get entity WhaleBot SpawnY", "out": "WhaleBot has the following entity data: 67"}
+{"t": 1798725225.818, "cat": "rcon", "name": "data get entity WhaleBot SpawnZ", "out": "WhaleBot has the following entity data: -1078"}
+{"t": 1798725225.819, "cat": "check", "name": "B22", "ok": true, "desc": "出生点已设到新岸（SpawnX/Z 接近落点）", "detail": "spawn=(37,-1078) pos=(37.5,-1077.5)"}
+{"t": 1798725225.828, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_anchor]", "out": "Test passed"}
+{"t": 1798725225.83, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_dest]", "out": "Test passed"}
+{"t": 1798725225.831, "cat": "check", "name": "B23", "ok": true, "desc": "临时标记盔甲架已清理", "detail": "anchor_gone=True dest_gone=True"}
+{"t": 1798725225.832, "cat": "chat", "name": "/trigger wf_help"}
+{"t": 1798725225.847, "cat": "stdin", "name": "chat /trigger wf_help"}
+{"t": 1798725226.456, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: 1b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798725226.457, "cat": "check", "name": "C1", "ok": true, "desc": "/trigger wf_help 触发并重发提示+手记", "detail": ""}
+{"t": 1798725226.459, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [37.5d, 67.0d, -1077.5d]"}
+{"t": 1798725226.461, "cat": "chat", "name": "/trigger wf_tide"}
+{"t": 1798725226.462, "cat": "stdin", "name": "chat /trigger wf_tide"}
+{"t": 1798725229.776, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [948.5d, 69.66317980646889d, -1078.5d]"}
+{"t": 1798725229.778, "cat": "check", "name": "D1", "ok": true, "desc": "第二次落潮完整走通（死亡→重生→新岸）", "detail": ""}
+{"t": 1798725229.779, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 2 [wf_lives]"}
+{"t": 1798725229.781, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_gain", "out": "WhaleBot has 2 [wf_gain]"}
+{"t": 1798725229.784, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 7 [wf_song]"}
+{"t": 1798725229.786, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_pend", "out": "WhaleBot has 0 [wf_pend]"}
+{"t": 1798725229.787, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lvl", "out": "WhaleBot has 0 [wf_lvl]"}
+{"t": 1798725229.788, "cat": "check", "name": "D2", "ok": true, "desc": "wf_lives=2", "detail": "lives=2"}
+{"t": 1798725229.789, "cat": "check", "name": "D3", "ok": true, "desc": "第二次鲸歌仅基础 2（等级归零、未满一天）", "detail": "gain=2 lvl=0"}
+{"t": 1798725229.799, "cat": "check", "name": "D4", "ok": true, "desc": "第二次新岸水平距离在 [870, 930]", "detail": "horiz=911.0 dist3=911.0"}
+{"t": 1798725229.812, "cat": "check", "name": "D5", "ok": true, "desc": "wf_pend 归零", "detail": "pend=0"}
+{"t": 1798725229.826, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_anchor]", "out": "Test passed"}
+{"t": 1798725229.827, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_dest]", "out": "Test passed"}
+{"t": 1798725229.829, "cat": "check", "name": "D6", "ok": true, "desc": "无残留标记盔甲架", "detail": ""}
+{"t": 1798725229.83, "cat": "stdin", "name": "quit"}
