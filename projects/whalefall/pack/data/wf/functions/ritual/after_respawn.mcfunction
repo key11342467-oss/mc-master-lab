@@ -18,6 +18,7 @@ execute if score @s wf_fate matches 8 run function wf:fate/apply_8
 execute if score @s wf_song matches 3.. run effect give @s minecraft:health_boost infinite 0 true
 execute if score @s wf_song matches 8.. run effect give @s minecraft:water_breathing infinite 0 true
 execute if score @s wf_song matches 15.. run effect give @s minecraft:speed infinite 0 true
+execute if score @s wf_bless matches 1 run effect give @s minecraft:conduit_power infinite 0 true
 function wf:unlock/announce
 give @s minecraft:recovery_compass 1
 tellraw @s [{"text":"[鲸落] ","color":"aqua","bold":true},{"text":"你被冲上了新的海岸。左手之物仍在；家当留在回潮匣，恢复罗盘指向它。","color":"white"}]

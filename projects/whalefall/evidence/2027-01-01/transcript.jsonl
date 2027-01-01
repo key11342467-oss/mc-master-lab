@@ -1,0 +1,368 @@
+{"t": 1798808322.004, "cat": "harness", "name": "started", "cmd": ["node", "D:\\Workspace\\Mcproj\\tools\\bot-e2e\\bot-e2e.mjs", "--host", "127.0.0.1", "--port", "25568", "--username", "WhaleBot", "--version", "1.20.1", "--timeout", "420", "--log", "D:\\Workspace\\Mcproj\\projects\\whalefall\\evidence\\2027-01-01\\events.jsonl"], "rcon_port": 25578}
+{"t": 1798808323.517, "cat": "check", "name": "S0", "ok": true, "desc": "mineflayer 登录 Forge 服并 spawn", "detail": "{'x': -159.5, 'y': 48, 'z': 32.5}"}
+{"t": 1798808323.521, "cat": "rcon", "name": "setblock 32 71 -192 air", "out": "Changed the block at 32, 71, -192"}
+{"t": 1798808323.524, "cat": "rcon", "name": "setblock 32 72 -192 air", "out": "Changed the block at 32, 72, -192"}
+{"t": 1798808323.526, "cat": "rcon", "name": "spawnpoint WhaleBot 32 72 -192 0", "out": "Set spawn point to 32, 72, -192 [0.0] in minecraft:overworld for WhaleBot"}
+{"t": 1798808323.529, "cat": "rcon", "name": "tp WhaleBot 32.5 72 -191.5", "out": "Teleported WhaleBot to 32.500000, 72.000000, -191.500000"}
+{"t": 1798808323.531, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_probe]", "out": "No entity was found"}
+{"t": 1798808323.533, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798808323.534, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798808323.536, "cat": "rcon", "name": "execute at @e[type=minecraft:marker,tag=wf_force] run forceload remove ~-32 ~-32 ~32 ~32", "out": ""}
+{"t": 1798808323.547, "cat": "rcon", "name": "kill @e[type=minecraft:marker,tag=wf_force]", "out": "No entity was found"}
+{"t": 1798808323.55, "cat": "rcon", "name": "scoreboard players set #boss wf_state 0", "out": "Set [wf_state] for #boss to 0"}
+{"t": 1798808323.551, "cat": "rcon", "name": "tag @a remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808323.553, "cat": "rcon", "name": "kill @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "No entity was found"}
+{"t": 1798808323.554, "cat": "rcon", "name": "bossbar set wf:whale visible false", "out": "Nothing changed. The bossbar is already hidden"}
+{"t": 1798808323.557, "cat": "rcon", "name": "gamerule keepInventory false", "out": "Gamerule keepInventory is now set to: false"}
+{"t": 1798808325.059, "cat": "rcon", "name": "op WhaleBot", "out": "Nothing changed. The player already is an operator"}
+{"t": 1798808325.061, "cat": "rcon", "name": "scoreboard players reset WhaleBot", "out": "Reset all scores for WhaleBot"}
+{"t": 1798808325.064, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 1 item(s) from player WhaleBot"}
+{"t": 1798808325.065, "cat": "rcon", "name": "effect clear WhaleBot", "out": "Removed every effect from WhaleBot"}
+{"t": 1798808325.068, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798808325.07, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798808325.072, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Revoked the advancement wf:on_join from WhaleBot"}
+{"t": 1798808325.073, "cat": "rcon", "name": "tag WhaleBot remove wf_pending", "out": "Target does not have this tag"}
+{"t": 1798808325.076, "cat": "rcon", "name": "tag WhaleBot remove wf_restore", "out": "Target does not have this tag"}
+{"t": 1798808325.078, "cat": "rcon", "name": "tag WhaleBot remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808325.079, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Couldn't revoke advancement wf:on_join from WhaleBot as they don't have it"}
+{"t": 1798808325.915, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_fate", "out": "WhaleBot has 2 [wf_fate]"}
+{"t": 1798808325.917, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 0 [wf_song]"}
+{"t": 1798808325.918, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798808325.92, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸歌残片】\\\\n沉船宝藏、海底废墟、埋藏宝藏的箱子里，偶尔夹着一枚发光的蓝晶体——鲸歌残片。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"集齐 4 枚，在背包里输入 /trigger wf_forge，铸成【鲸歌号角】。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸灵】\\\\n握住号角，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\\\\n输入 /trigger wf_blow，吹响它。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"鲸灵自海沟升起。击败它，海会给你两个回答：留下，或再落潮一次。\",\"color\":\"gold\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 1b, id: \"minecraft:bread\", Count: 4b}]"}
+{"t": 1798808325.922, "cat": "rcon", "name": "data get entity WhaleBot ActiveEffects", "out": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:night_vision\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 16, Amplifier: 0b}, {\"forge:id\": \"minecraft:hunger\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 17, Amplifier: 0b}]"}
+{"t": 1798808325.923, "cat": "check", "name": "A1", "ok": true, "desc": "on_join 进度奖励触发 wf:join（欢迎语到达）", "detail": ""}
+{"t": 1798808325.924, "cat": "check", "name": "A2", "ok": true, "desc": "抽到命格 1..8 且 [命格] 播报", "detail": "fate=2"}
+{"t": 1798808325.925, "cat": "check", "name": "A3", "ok": true, "desc": "初始 wf_song=0 wf_lives=0", "detail": "song=0 lives=0"}
+{"t": 1798808325.925, "cat": "check", "name": "A4", "ok": true, "desc": "报到礼：written_book + bread", "detail": ""}
+{"t": 1798808325.926, "cat": "check", "name": "A5", "ok": true, "desc": "规则提示含“换一条命”", "detail": ""}
+{"t": 1798808325.927, "cat": "check", "name": "A6", "ok": true, "desc": "命格 2《夜潮》效果已挂上（infinite）", "detail": "effects=['minecraft:night_vision', 'minecraft:hunger'] missing=[]"}
+{"t": 1798808325.934, "cat": "rcon", "name": "scoreboard players reset WhaleBot", "out": "Reset all scores for WhaleBot"}
+{"t": 1798808325.937, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 5 item(s) from player WhaleBot"}
+{"t": 1798808325.946, "cat": "rcon", "name": "effect clear WhaleBot", "out": "Removed every effect from WhaleBot"}
+{"t": 1798808325.948, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798808325.95, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798808325.952, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Revoked the advancement wf:on_join from WhaleBot"}
+{"t": 1798808325.954, "cat": "rcon", "name": "tag WhaleBot remove wf_pending", "out": "Target does not have this tag"}
+{"t": 1798808325.955, "cat": "rcon", "name": "tag WhaleBot remove wf_restore", "out": "Target does not have this tag"}
+{"t": 1798808325.957, "cat": "rcon", "name": "tag WhaleBot remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808325.959, "cat": "rcon", "name": "item replace entity WhaleBot hotbar.0 with minecraft:diamond 5", "out": "Replaced a slot on WhaleBot with [Diamond]"}
+{"t": 1798808325.961, "cat": "rcon", "name": "item replace entity WhaleBot hotbar.1 with minecraft:iron_pickaxe", "out": "Replaced a slot on WhaleBot with [Iron Pickaxe]"}
+{"t": 1798808325.963, "cat": "rcon", "name": "item replace entity WhaleBot hotbar.8 with minecraft:torch 16", "out": "Replaced a slot on WhaleBot with [Torch]"}
+{"t": 1798808325.967, "cat": "rcon", "name": "item replace entity WhaleBot armor.head with minecraft:leather_helmet", "out": "Replaced a slot on WhaleBot with [Leather Cap]"}
+{"t": 1798808325.969, "cat": "rcon", "name": "item replace entity WhaleBot armor.chest with minecraft:iron_chestplate", "out": "Replaced a slot on WhaleBot with [Iron Chestplate]"}
+{"t": 1798808325.972, "cat": "rcon", "name": "item replace entity WhaleBot armor.legs with minecraft:leather_leggings", "out": "Replaced a slot on WhaleBot with [Leather Pants]"}
+{"t": 1798808325.974, "cat": "rcon", "name": "item replace entity WhaleBot armor.feet with minecraft:leather_boots", "out": "Replaced a slot on WhaleBot with [Leather Boots]"}
+{"t": 1798808325.977, "cat": "rcon", "name": "item replace entity WhaleBot inventory.0 with minecraft:iron_ingot 10", "out": "Replaced a slot on WhaleBot with [Iron Ingot]"}
+{"t": 1798808325.98, "cat": "rcon", "name": "item replace entity WhaleBot inventory.26 with minecraft:cobblestone 32", "out": "Replaced a slot on WhaleBot with [Cobblestone]"}
+{"t": 1798808325.982, "cat": "rcon", "name": "item replace entity WhaleBot weapon.offhand with minecraft:golden_apple 2", "out": "Replaced a slot on WhaleBot with [Golden Apple]"}
+{"t": 1798808325.984, "cat": "rcon", "name": "experience add WhaleBot 12 levels", "out": "Gave 12 experience levels to WhaleBot"}
+{"t": 1798808325.986, "cat": "rcon", "name": "scoreboard players set WhaleBot wf_life_ticks 24000", "out": "Set [wf_life_ticks] for WhaleBot to 24000"}
+{"t": 1798808326.493, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lvl", "out": "WhaleBot has 12 [wf_lvl]"}
+{"t": 1798808326.496, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸歌残片】\\\\n沉船宝藏、海底废墟、埋藏宝藏的箱子里，偶尔夹着一枚发光的蓝晶体——鲸歌残片。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"集齐 4 枚，在背包里输入 /trigger wf_forge，铸成【鲸歌号角】。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸灵】\\\\n握住号角，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\\\\n输入 /trigger wf_blow，吹响它。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"鲸灵自海沟升起。击败它，海会给你两个回答：留下，或再落潮一次。\",\"color\":\"gold\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 3b, id: \"minecraft:bread\", Count: 4b}, {Slot: 8b, id: \"minecraft:torch\", Count: 16b}, {Slot: 9b, id: \"minecraft:iron_ingot\", Count: 10b}, {Slot: 35b, id: \"minecraft:cobblestone\", Count: 32b}, {Slot: 100b, id: \"minecraft:leather_boots\", Count: 1b, tag: {Damage: 0}}, {Slot: 101b, id: \"minecraft:leather_leggings\", Count: 1b, tag: {Damage: 0}}, {Slot: 102b, id: \"minecraft:iron_chestplate\", Count: 1b, tag: {Damage: 0}}, {Slot: 103b, id: \"minecraft:leather_helmet\", Count: 1b, tag: {Damage: 0}}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798808326.497, "cat": "check", "name": "B0", "ok": true, "desc": "测试装备已就位（含副手金苹果 2）", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\","}
+{"t": 1798808326.5, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [32.5d, 71.0d, -191.5d]"}
+{"t": 1798808326.501, "cat": "chat", "name": "/trigger wf_tide"}
+{"t": 1798808326.502, "cat": "stdin", "name": "chat /trigger wf_tide"}
+{"t": 1798808329.296, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [-854.5d, 78.0d, -179.5d]"}
+{"t": 1798808329.298, "cat": "check", "name": "B1", "ok": true, "desc": "落潮标题到达", "detail": ""}
+{"t": 1798808329.299, "cat": "check", "name": "B2", "ok": true, "desc": "玩家死亡并自动重生", "detail": ""}
+{"t": 1798808329.3, "cat": "check", "name": "B3", "ok": true, "desc": "重生后到达新岸提示", "detail": ""}
+{"t": 1798808329.301, "cat": "check", "name": "B4", "ok": true, "desc": "位置已刷新", "detail": "(32.5, 71.0, -191.5) -> (-854.5, 78.0, -179.5)"}
+{"t": 1798808329.302, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 1 [wf_lives]"}
+{"t": 1798808329.304, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_gain", "out": "WhaleBot has 5 [wf_gain]"}
+{"t": 1798808329.306, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 5 [wf_song]"}
+{"t": 1798808329.307, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_fate", "out": "WhaleBot has 3 [wf_fate]"}
+{"t": 1798808329.308, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_pend", "out": "WhaleBot has 0 [wf_pend]"}
+{"t": 1798808329.309, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lvl", "out": "WhaleBot has 0 [wf_lvl]"}
+{"t": 1798808329.311, "cat": "check", "name": "B5", "ok": true, "desc": "wf_lives=1", "detail": "lives=1"}
+{"t": 1798808329.312, "cat": "check", "name": "B6", "ok": true, "desc": "鲸歌结算 = 2 + min(6,floor(等级/5)) + 1天 = 5", "detail": "gain=5 song=5 lvl=12"}
+{"t": 1798808329.313, "cat": "check", "name": "B7", "ok": true, "desc": "wf_pend 归零", "detail": "pend=0"}
+{"t": 1798808329.314, "cat": "check", "name": "B8", "ok": true, "desc": "新命格 1..8", "detail": "fate=3"}
+{"t": 1798808329.315, "cat": "check", "name": "B9", "ok": true, "desc": "新岸水平距离在 [870, 930]（四向偏移 900 + 贴地纠偏 ≤16）", "detail": "horiz=887.1 dist3=887.1"}
+{"t": 1798808329.318, "cat": "rcon", "name": "execute if block 32 71 -192 minecraft:barrel", "out": "Test passed"}
+{"t": 1798808329.32, "cat": "rcon", "name": "execute if block 32 72 -192 minecraft:chest", "out": "Test passed"}
+{"t": 1798808329.321, "cat": "check", "name": "B10", "ok": true, "desc": "脚下木桶 + 头顶箱子已生成", "detail": "(32,71,-192)"}
+{"t": 1798808329.323, "cat": "rcon", "name": "data get block 32 71 -192", "out": "32, 71, -192 has the following block data: {x: 32, y: 71, Items: [{Slot: 0b, id: \"minecraft:diamond\", Count: 5b}, {Slot: 1b, id: \"minecraft:iron_pickaxe\", Count: 1b, tag: {Damage: 0}}, {Slot: 2b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸歌残片】\\\\n沉船宝藏、海底废墟、埋藏宝藏的箱子里，偶尔夹着一枚发光的蓝晶体——鲸歌残片。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"集齐 4 枚，在背包里输入 /trigger wf_forge，铸成【鲸歌号角】。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸灵】\\\\n握住号角，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\\\\n输入 /trigger wf_blow，吹响它。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"鲸灵自海沟升起。击败它，海会给你两个回答：留下，或再落潮一次。\",\"color\":\"gold\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: 3b, id: \"minecraft:bread\", Count: 4b}, {Slot: 8b, id: \"minecraft:torch\", Count: 16b}, {Slot: 9b, id: \"minecraft:leather_helmet\", Count: 1b, tag: {Damage: 0}}, {Slot: 10b, id: \"minecraft:iron_chestplate\", Count: 1b, tag: {Damage: 0}}, {Slot: 11b, id: \"minecraft:leather_leggings\", Count: 1b, tag: {Damage: 0}}, {Slot: 12b, id: \"minecraft:leather_boots\", Count: 1b, tag: {Damage: 0}}], z: -192, id: \"minecraft:barrel\"}"}
+{"t": 1798808329.324, "cat": "rcon", "name": "data get block 32 72 -192", "out": "32, 72, -192 has the following block data: {x: 32, y: 72, Items: [{Slot: 0b, id: \"minecraft:iron_ingot\", Count: 10b}, {Slot: 26b, id: \"minecraft:cobblestone\", Count: 32b}], z: -192, id: \"minecraft:chest\"}"}
+{"t": 1798808329.325, "cat": "check", "name": "B11", "ok": true, "desc": "木桶含快捷栏(9)与护甲(4)物品", "detail": "missing=[]"}
+{"t": 1798808329.326, "cat": "check", "name": "B12", "ok": true, "desc": "箱子含主背包物品", "detail": "missing=[]"}
+{"t": 1798808329.327, "cat": "check", "name": "B13", "ok": true, "desc": "两类容器物品分离（木桶无主背包物，箱子无快捷栏物）", "detail": ""}
+{"t": 1798808329.329, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798808329.33, "cat": "check", "name": "B14", "ok": true, "desc": "左手金苹果 2 保留", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798808329.332, "cat": "check", "name": "B15", "ok": true, "desc": "旧背包已清空（钻石/铁锭不在身上）", "detail": ""}
+{"t": 1798808329.333, "cat": "check", "name": "B16", "ok": true, "desc": "发放恢复罗盘", "detail": ""}
+{"t": 1798808329.335, "cat": "rcon", "name": "data get entity WhaleBot ActiveEffects", "out": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:resistance\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 11, Amplifier: 0b}, {\"forge:id\": \"minecraft:health_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 21, Amplifier: 0b}, {\"forge:id\": \"minecraft:slowness\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 2, Amplifier: 0b}]"}
+{"t": 1798808329.336, "cat": "check", "name": "B17", "ok": true, "desc": "新命格 3《盐骨》效果已挂上", "detail": "missing=[]"}
+{"t": 1798808329.337, "cat": "check", "name": "B18", "ok": true, "desc": "鲸歌≥3 永久生命提升 I", "detail": ""}
+{"t": 1798808329.339, "cat": "check", "name": "B19", "ok": true, "desc": "聊天播报鲸歌结算", "detail": "[鲸歌] 本次 +5　累计 5　轮回 1"}
+{"t": 1798808329.34, "cat": "check", "name": "B20", "ok": true, "desc": "聊天播报新命格", "detail": "[命格] 盐骨 — 祝福：抗性提升 I；代价：缓慢 I"}
+{"t": 1798808329.341, "cat": "check", "name": "B21", "ok": true, "desc": "解锁播报（鲸歌≥3）", "detail": "[鲸歌] 解锁 记忆的潮汐 I（永久生命提升 I）"}
+{"t": 1798808329.343, "cat": "rcon", "name": "data get entity WhaleBot SpawnX", "out": "WhaleBot has the following entity data: -855"}
+{"t": 1798808329.346, "cat": "rcon", "name": "data get entity WhaleBot SpawnY", "out": "WhaleBot has the following entity data: 78"}
+{"t": 1798808329.348, "cat": "rcon", "name": "data get entity WhaleBot SpawnZ", "out": "WhaleBot has the following entity data: -180"}
+{"t": 1798808329.349, "cat": "check", "name": "B22", "ok": true, "desc": "出生点已设到新岸（SpawnX/Z 接近落点）", "detail": "spawn=(-855,-180) pos=(-854.5,-179.5)"}
+{"t": 1798808329.351, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_anchor]", "out": "Test passed"}
+{"t": 1798808329.352, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_dest]", "out": "Test passed"}
+{"t": 1798808329.353, "cat": "check", "name": "B23", "ok": true, "desc": "临时标记盔甲架已清理", "detail": "anchor_gone=True dest_gone=True"}
+{"t": 1798808329.354, "cat": "chat", "name": "/trigger wf_help"}
+{"t": 1798808329.355, "cat": "stdin", "name": "chat /trigger wf_help"}
+{"t": 1798808329.894, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:recovery_compass\", Count: 1b}, {Slot: 1b, id: \"minecraft:written_book\", Count: 1b, tag: {generation: 0, pages: ['{\"text\":\"海会记住每一世。\\\\n\\\\n你被冲上这条岸，是上一世落潮的终点，也是这一世的起点。\\\\n\\\\n身上的东西，生不带来，死不带去——除了你左手握紧的那一件。\"}', '[{\"text\":\"【落潮】\\\\n输入 /trigger wf_tide，或点击“落潮”。\\\\n\\\\n你会：\\\\n\"},{\"text\":\"· 把家当留在原地（回潮匣）\\\\n· 只带走左手物品\\\\n· 被冲上远处的新海岸\\\\n· 抽到新的命格\\\\n· 得到鲸歌\",\"color\":\"gray\"}]', '[{\"text\":\"【命格】\\\\n每世随机一个：祝福与代价同在。\\\\n\\\\n【鲸歌】\\\\n落潮时结算：基础 2 + 经验等级每 5 级 +1（至多 +6）+ 活满 1 天 +1。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"累计 3 / 8 / 15 点亮永久祝福。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸歌残片】\\\\n沉船宝藏、海底废墟、埋藏宝藏的箱子里，偶尔夹着一枚发光的蓝晶体——鲸歌残片。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"集齐 4 枚，在背包里输入 /trigger wf_forge，铸成【鲸歌号角】。\",\"color\":\"aqua\"}]', '[{\"text\":\"【鲸灵】\\\\n握住号角，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\\\\n输入 /trigger wf_blow，吹响它。\\\\n\\\\n\",\"color\":\"gray\"},{\"text\":\"鲸灵自海沟升起。击败它，海会给你两个回答：留下，或再落潮一次。\",\"color\":\"gold\"}]', '[{\"text\":\"【给你的话】\\\\n第一次，建议先活过一晚，攒点经验，再找片开阔的岸落潮。\\\\n\\\\n\"},{\"text\":\"别担心丢东西：回潮匣就在你落潮的地方，恢复罗盘会指向你最后倒下之处。\",\"color\":\"gold\"},{\"text\":\"\\\\n\\\\n——去吧，看看这一世你会是谁。\"}]'], title: \"潮汐手记\", author: \"鲸落\", resolved: 1b}}, {Slot: -106b, id: \"minecraft:golden_apple\", Count: 2b}]"}
+{"t": 1798808329.895, "cat": "check", "name": "C1", "ok": true, "desc": "/trigger wf_help 触发并重发提示+手记", "detail": ""}
+{"t": 1798808329.897, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [-854.5d, 78.0d, -179.5d]"}
+{"t": 1798808329.898, "cat": "chat", "name": "/trigger wf_tide"}
+{"t": 1798808329.899, "cat": "stdin", "name": "chat /trigger wf_tide"}
+{"t": 1798808333.323, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [-838.5d, 92.90394047469837d, -1069.5d]"}
+{"t": 1798808333.325, "cat": "check", "name": "D1", "ok": true, "desc": "第二次落潮完整走通（死亡→重生→新岸）", "detail": ""}
+{"t": 1798808333.327, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 2 [wf_lives]"}
+{"t": 1798808333.358, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_gain", "out": "WhaleBot has 2 [wf_gain]"}
+{"t": 1798808333.36, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 7 [wf_song]"}
+{"t": 1798808333.362, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_pend", "out": "WhaleBot has 0 [wf_pend]"}
+{"t": 1798808333.363, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lvl", "out": "WhaleBot has 0 [wf_lvl]"}
+{"t": 1798808333.365, "cat": "check", "name": "D2", "ok": true, "desc": "wf_lives=2", "detail": "lives=2"}
+{"t": 1798808333.367, "cat": "check", "name": "D3", "ok": true, "desc": "第二次鲸歌仅基础 2（等级归零、未满一天）", "detail": "gain=2 lvl=0"}
+{"t": 1798808333.368, "cat": "check", "name": "D4", "ok": true, "desc": "第二次新岸水平距离在 [870, 930]", "detail": "horiz=890.1 dist3=890.3"}
+{"t": 1798808333.37, "cat": "check", "name": "D5", "ok": true, "desc": "wf_pend 归零", "detail": "pend=0"}
+{"t": 1798808333.372, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_anchor]", "out": "Test passed"}
+{"t": 1798808333.374, "cat": "rcon", "name": "execute unless entity @e[type=armor_stand,tag=wf_dest]", "out": "Test passed"}
+{"t": 1798808333.375, "cat": "check", "name": "D6", "ok": true, "desc": "无残留标记盔甲架", "detail": ""}
+{"t": 1798808333.383, "cat": "rcon", "name": "scoreboard players reset WhaleBot", "out": "Reset all scores for WhaleBot"}
+{"t": 1798808333.388, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 3 item(s) from player WhaleBot"}
+{"t": 1798808333.396, "cat": "rcon", "name": "effect clear WhaleBot", "out": "Removed every effect from WhaleBot"}
+{"t": 1798808333.398, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_dest]", "out": "No entity was found"}
+{"t": 1798808333.4, "cat": "rcon", "name": "kill @e[type=minecraft:armor_stand,tag=wf_anchor]", "out": "No entity was found"}
+{"t": 1798808333.403, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Revoked the advancement wf:on_join from WhaleBot"}
+{"t": 1798808333.407, "cat": "rcon", "name": "tag WhaleBot remove wf_pending", "out": "Target does not have this tag"}
+{"t": 1798808333.41, "cat": "rcon", "name": "tag WhaleBot remove wf_restore", "out": "Target does not have this tag"}
+{"t": 1798808333.413, "cat": "rcon", "name": "tag WhaleBot remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808333.415, "cat": "rcon", "name": "execute at @e[type=minecraft:marker,tag=wf_force] run forceload remove ~-32 ~-32 ~32 ~32", "out": ""}
+{"t": 1798808333.417, "cat": "rcon", "name": "kill @e[type=minecraft:marker,tag=wf_force]", "out": "No entity was found"}
+{"t": 1798808333.419, "cat": "rcon", "name": "scoreboard players set #boss wf_state 0", "out": "Set [wf_state] for #boss to 0"}
+{"t": 1798808333.422, "cat": "rcon", "name": "tag @a remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808333.426, "cat": "rcon", "name": "kill @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "No entity was found"}
+{"t": 1798808333.428, "cat": "rcon", "name": "bossbar set wf:whale visible false", "out": "Nothing changed. The bossbar is already hidden"}
+{"t": 1798808333.431, "cat": "rcon", "name": "tp WhaleBot 32.5 72 -191.5", "out": "Teleported WhaleBot to 32.500000, 72.000000, -191.500000"}
+{"t": 1798808333.434, "cat": "rcon", "name": "gamerule keepInventory false", "out": "Gamerule keepInventory is now set to: false"}
+{"t": 1798808333.436, "cat": "rcon", "name": "advancement revoke WhaleBot only wf:on_join", "out": "Couldn't revoke advancement wf:on_join from WhaleBot as they don't have it"}
+{"t": 1798808333.999, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 5 item(s) from player WhaleBot"}
+{"t": 1798808334.001, "cat": "rcon", "name": "loot give WhaleBot loot minecraft:chests/shipwreck_treasure", "out": "Dropped 7 items"}
+{"t": 1798808334.003, "cat": "rcon", "name": "scoreboard players set #e2e wf_tmp -1", "out": "Set [wf_tmp] for #e2e to -1"}
+{"t": 1798808334.007, "cat": "rcon", "name": "execute store result score #e2e wf_tmp run clear WhaleBot minecraft:prismarine_crystals{whalefall:\"shard\"} 0", "out": "Found 1 matching item(s) on player WhaleBot"}
+{"t": 1798808334.009, "cat": "rcon", "name": "scoreboard players get #e2e wf_tmp", "out": "#e2e has 1 [wf_tmp]"}
+{"t": 1798808334.011, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:iron_ingot\", Count: 8b}, {Slot: 1b, id: \"minecraft:iron_nugget\", Count: 14b}, {Slot: 2b, id: \"minecraft:lapis_lazuli\", Count: 8b}, {Slot: 3b, id: \"minecraft:prismarine_crystals\", Count: 1b, tag: {whalefall: \"shard\", display: {Lore: ['{\"italic\":false,\"color\":\"gray\",\"text\":\"沉船、废墟与宝藏里，海留下的半句歌。\"}', '{\"italic\":false,\"color\":\"dark_aqua\",\"text\":\"集齐 4 枚，在背包中执行 /trigger wf_forge。\"}'], Name: '{\"italic\":false,\"color\":\"aqua\",\"text\":\"鲸歌残片\"}'}}}]"}
+{"t": 1798808334.013, "cat": "check", "name": "E1", "ok": true, "desc": "shipwreck_treasure 实机抽到鲸歌残片（≤30 箱）", "detail": "draws=1"}
+{"t": 1798808334.014, "cat": "check", "name": "E2", "ok": true, "desc": "残片带 whalefall:\"shard\" 标记与“鲸歌残片”名字", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:iron_ingot\", Count: 8b}, {Slot: 1b, id: \"minecraft:iron_nugget\", Count: 14b}, {Slot: 2b, id: \"minecraft:lapis_lazuli\", Count: 8b}, {Slot: 3b, id: \"minecr"}
+{"t": 1798808334.017, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 31 item(s) from player WhaleBot"}
+{"t": 1798808334.019, "cat": "rcon", "name": "loot give WhaleBot loot minecraft:chests/buried_treasure", "out": "Dropped 11 items"}
+{"t": 1798808334.023, "cat": "rcon", "name": "scoreboard players set #e2e wf_tmp -1", "out": "Set [wf_tmp] for #e2e to -1"}
+{"t": 1798808334.027, "cat": "rcon", "name": "execute store result score #e2e wf_tmp run clear WhaleBot minecraft:prismarine_crystals{whalefall:\"shard\"} 0", "out": "Found 1 matching item(s) on player WhaleBot"}
+{"t": 1798808334.029, "cat": "rcon", "name": "scoreboard players get #e2e wf_tmp", "out": "#e2e has 1 [wf_tmp]"}
+{"t": 1798808334.031, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:heart_of_the_sea\", Count: 1b}, {Slot: 1b, id: \"minecraft:gold_ingot\", Count: 3b}, {Slot: 2b, id: \"minecraft:tnt\", Count: 2b}, {Slot: 3b, id: \"minecraft:iron_ingot\", Count: 4b}, {Slot: 4b, id: \"minecraft:prismarine_crystals\", Count: 5b}, {Slot: 5b, id: \"minecraft:iron_sword\", Count: 1b, tag: {Damage: 0}}, {Slot: 6b, id: \"minecraft:cooked_salmon\", Count: 4b}, {Slot: 7b, id: \"minecraft:cooked_cod\", Count: 2b}, {Slot: 8b, id: \"minecraft:prismarine_crystals\", Count: 1b, tag: {whalefall: \"shard\", display: {Lore: ['{\"italic\":false,\"color\":\"gray\",\"text\":\"沉船、废墟与宝藏里，海留下的半句歌。\"}', '{\"italic\":false,\"color\":\"dark_aqua\",\"text\":\"集齐 4 枚，在背包中执行 /trigger wf_forge。\"}'], Name: '{\"italic\":false,\"color\":\"aqua\",\"text\":\"鲸歌残片\"}'}}}]"}
+{"t": 1798808334.032, "cat": "check", "name": "E3", "ok": true, "desc": "buried_treasure 实机抽到鲸歌残片（≤30 箱）", "detail": "draws=1"}
+{"t": 1798808334.036, "cat": "rcon", "name": "clear WhaleBot", "out": "Removed 23 item(s) from player WhaleBot"}
+{"t": 1798808334.052, "cat": "rcon", "name": "give WhaleBot minecraft:prismarine_crystals{whalefall:\"shard\"} 2", "out": "Gave 2 [Prismarine Crystals] to WhaleBot"}
+{"t": 1798808334.453, "cat": "chat", "name": "/trigger wf_forge"}
+{"t": 1798808334.455, "cat": "stdin", "name": "chat /trigger wf_forge"}
+{"t": 1798808334.998, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_forge", "out": "WhaleBot has 0 [wf_forge]"}
+{"t": 1798808335.002, "cat": "rcon", "name": "scoreboard players set #e2e wf_tmp -1", "out": "Set [wf_tmp] for #e2e to -1"}
+{"t": 1798808335.004, "cat": "rcon", "name": "execute store result score #e2e wf_tmp run clear WhaleBot minecraft:prismarine_crystals{whalefall:\"shard\"} 0", "out": "Found 2 matching item(s) on player WhaleBot"}
+{"t": 1798808335.006, "cat": "rcon", "name": "scoreboard players get #e2e wf_tmp", "out": "#e2e has 2 [wf_tmp]"}
+{"t": 1798808335.008, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:prismarine_crystals\", Count: 2b, tag: {whalefall: \"shard\"}}]"}
+{"t": 1798808335.009, "cat": "check", "name": "E4", "ok": true, "desc": "2 枚残片 → 提示还差一些（2 / 4），不铸号角且 2 枚残片仍在背包", "detail": "shards_left=2 [鲸落] 还差一些：你背包里有 2 / 4 枚鲸歌残片。去沉船、海底废墟、埋藏宝藏的箱子里找找。"}
+{"t": 1798808335.012, "cat": "rcon", "name": "give WhaleBot minecraft:prismarine_crystals{whalefall:\"shard\"} 2", "out": "Gave 2 [Prismarine Crystals] to WhaleBot"}
+{"t": 1798808335.414, "cat": "chat", "name": "/trigger wf_forge"}
+{"t": 1798808335.415, "cat": "stdin", "name": "chat /trigger wf_forge"}
+{"t": 1798808336.05, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_forge", "out": "WhaleBot has 0 [wf_forge]"}
+{"t": 1798808336.052, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:goat_horn\", Count: 1b, tag: {instrument: \"minecraft:dream_goat_horn\", whalefall: \"horn\", display: {Lore: ['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\"color\":\"gray\",\"italic\":false}', '{\"text\":\"输入 /trigger wf_blow，吹响它。\",\"color\":\"gray\",\"italic\":false}'], Name: '{\"text\":\"鲸歌号角\",\"color\":\"aqua\",\"bold\":true,\"italic\":false}'}}}]"}
+{"t": 1798808336.053, "cat": "check", "name": "E5", "ok": true, "desc": "4 枚残片 → 铸成鲸歌号角（标题+聊天）", "detail": "title=True msg=True"}
+{"t": 1798808336.055, "cat": "check", "name": "E6", "ok": true, "desc": "号角 NBT：whalefall:horn + dream_goat_horn + 名字“鲸歌号角”，残片已消耗", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:goat_horn\", Count: 1b, tag: {instrument: \"minecraft:dream_goat_horn\", whalefall: \"horn\", display: {Lore: ['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\"color\":\"gray\",\"italic\":false}', '{\"text\""}
+{"t": 1798808336.058, "cat": "rcon", "name": "item replace entity WhaleBot weapon.mainhand with minecraft:bread 1", "out": "Replaced a slot on WhaleBot with [Bread]"}
+{"t": 1798808336.36, "cat": "chat", "name": "/trigger wf_blow"}
+{"t": 1798808336.361, "cat": "stdin", "name": "chat /trigger wf_blow"}
+{"t": 1798808336.799, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test failed"}
+{"t": 1798808336.8, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_blow", "out": "WhaleBot has 0 [wf_blow]"}
+{"t": 1798808336.801, "cat": "check", "name": "F1", "ok": true, "desc": "主手不是号角 → 拒绝并提示", "detail": ""}
+{"t": 1798808336.805, "cat": "rcon", "name": "item replace entity WhaleBot weapon.mainhand with minecraft:goat_horn{whalefall:\"horn\",instrument:\"minecraft:dream_goat_horn\",display:{Name:'{\"text\":\"鲸歌号角\",\"color\":\"aqua\",\"bold\":true,\"italic\":false}',Lore:['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\"color\":\"gray\",\"italic\":false}','{\"text\":\"输入 /trigger wf_blow，吹响它。\",\"color\":\"gray\",\"italic\":false}']}}", "out": "Replaced a slot on WhaleBot with [鲸歌号角]"}
+{"t": 1798808337.107, "cat": "rcon", "name": "execute as WhaleBot if predicate wf:holding_horn", "out": "Test passed"}
+{"t": 1798808337.109, "cat": "chat", "name": "/trigger wf_blow"}
+{"t": 1798808337.11, "cat": "stdin", "name": "chat /trigger wf_blow"}
+{"t": 1798808337.546, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test failed"}
+{"t": 1798808337.547, "cat": "check", "name": "F2", "ok": true, "desc": "主手号角但不在深海 → 拒绝并提示“水太浅”", "detail": "held=True"}
+{"t": 1798808337.571, "cat": "rcon", "name": "locate biome minecraft:deep_ocean", "out": "The nearest minecraft:deep_ocean is at [-160, 71, 32] (295 blocks away)"}
+{"t": 1798808337.574, "cat": "rcon", "name": "forceload add -160 32", "out": "Marked chunk [-10, 2] in minecraft:overworld to be force loaded"}
+{"t": 1798808337.977, "cat": "rcon", "name": "execute positioned -160 63 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.979, "cat": "rcon", "name": "execute positioned -160 62 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.981, "cat": "rcon", "name": "execute positioned -160 61 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.982, "cat": "rcon", "name": "execute positioned -160 60 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.984, "cat": "rcon", "name": "execute positioned -160 59 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.985, "cat": "rcon", "name": "execute positioned -160 58 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.996, "cat": "rcon", "name": "execute positioned -160 57 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808337.998, "cat": "rcon", "name": "execute positioned -160 56 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.0, "cat": "rcon", "name": "execute positioned -160 55 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.001, "cat": "rcon", "name": "execute positioned -160 54 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.002, "cat": "rcon", "name": "execute positioned -160 53 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.004, "cat": "rcon", "name": "execute positioned -160 52 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.005, "cat": "rcon", "name": "execute positioned -160 51 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.007, "cat": "rcon", "name": "execute positioned -160 50 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.008, "cat": "rcon", "name": "execute positioned -160 49 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.01, "cat": "rcon", "name": "execute positioned -160 48 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.011, "cat": "rcon", "name": "execute positioned -160 47 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.013, "cat": "rcon", "name": "execute positioned -160 46 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.014, "cat": "rcon", "name": "execute positioned -160 45 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.016, "cat": "rcon", "name": "execute positioned -160 44 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.017, "cat": "rcon", "name": "execute positioned -160 43 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.018, "cat": "rcon", "name": "execute positioned -160 42 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.02, "cat": "rcon", "name": "execute positioned -160 41 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.021, "cat": "rcon", "name": "execute positioned -160 40 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.024, "cat": "rcon", "name": "forceload remove -160 32", "out": "Unmarked chunk [-10, 2] in minecraft:overworld for force loading"}
+{"t": 1798808338.027, "cat": "rcon", "name": "forceload add -144 32", "out": "Marked chunk [-9, 2] in minecraft:overworld to be force loaded"}
+{"t": 1798808338.43, "cat": "rcon", "name": "execute positioned -144 63 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.431, "cat": "rcon", "name": "execute positioned -144 62 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.433, "cat": "rcon", "name": "execute positioned -144 61 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.434, "cat": "rcon", "name": "execute positioned -144 60 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": ""}
+{"t": 1798808338.436, "cat": "rcon", "name": "execute positioned -144 59 32 if biome ~ ~ ~ #minecraft:is_deep_ocean if block ~ ~ ~ minecraft:water if block ~ ~1 ~ minecraft:water", "out": "Test passed"}
+{"t": 1798808338.437, "cat": "check", "name": "F3", "ok": true, "desc": "定位可站立的深海群系水层（locate + forceload + 逐层检测）", "detail": "spot=(-144, 59, 32) locate=The nearest minecraft:deep_ocean is at [-160, 71, 32] (295 blocks away)"}
+{"t": 1798808338.446, "cat": "rcon", "name": "fill -145 58 31 -143 58 33 minecraft:stone replace minecraft:water", "out": "Successfully filled 9 block(s)"}
+{"t": 1798808338.449, "cat": "rcon", "name": "effect give WhaleBot minecraft:water_breathing 900 0 true", "out": "Applied effect Water Breathing to WhaleBot"}
+{"t": 1798808338.451, "cat": "rcon", "name": "effect give WhaleBot minecraft:resistance 900 4 true", "out": "Applied effect Resistance to WhaleBot"}
+{"t": 1798808338.454, "cat": "rcon", "name": "tp WhaleBot -143.5 59 32.5", "out": "Teleported WhaleBot to -143.500000, 59.000000, 32.500000"}
+{"t": 1798808339.656, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [-143.5d, 59.0d, 32.5d]"}
+{"t": 1798808339.658, "cat": "rcon", "name": "execute at WhaleBot if biome ~ ~ ~ #minecraft:is_deep_ocean", "out": "Test passed"}
+{"t": 1798808339.659, "cat": "rcon", "name": "execute as WhaleBot if predicate wf:holding_horn", "out": "Test passed"}
+{"t": 1798808339.66, "cat": "check", "name": "F4", "ok": true, "desc": "已传送到深海站立点（群系=#is_deep_ocean，水中平台承托，主手号角）", "detail": "pos=(-143.5, 59.0, 32.5) biome=Test passed"}
+{"t": 1798808339.661, "cat": "chat", "name": "/trigger wf_blow"}
+{"t": 1798808339.662, "cat": "stdin", "name": "chat /trigger wf_blow"}
+{"t": 1798808340.498, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test passed, count: 1"}
+{"t": 1798808340.5, "cat": "rcon", "name": "data get entity @e[type=minecraft:elder_guardian,tag=wf_whale,limit=1] Health", "out": "鲸灵 has the following entity data: 300.0f"}
+{"t": 1798808340.502, "cat": "rcon", "name": "data get entity @e[type=minecraft:elder_guardian,tag=wf_whale,limit=1] CustomName", "out": "鲸灵 has the following entity data: '{\"bold\":true,\"color\":\"aqua\",\"text\":\"鲸灵\"}'"}
+{"t": 1798808340.504, "cat": "rcon", "name": "scoreboard players get #boss wf_state", "out": "#boss has 1 [wf_state]"}
+{"t": 1798808340.505, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_blow", "out": "WhaleBot has 0 [wf_blow]"}
+{"t": 1798808340.507, "cat": "rcon", "name": "execute if entity @a[tag=wf_fighter]", "out": "Test passed, count: 1"}
+{"t": 1798808340.51, "cat": "rcon", "name": "bossbar get wf:whale value", "out": "Custom bossbar [鲸灵] has a value of 100"}
+{"t": 1798808340.514, "cat": "rcon", "name": "bossbar get wf:whale visible", "out": "Custom bossbar [鲸灵] is currently shown"}
+{"t": 1798808340.516, "cat": "rcon", "name": "bossbar get wf:whale value", "out": "Custom bossbar [鲸灵] has a value of 100"}
+{"t": 1798808340.518, "cat": "rcon", "name": "bossbar get wf:whale players", "out": "Custom bossbar [鲸灵] has 1 player(s) currently online: WhaleBot"}
+{"t": 1798808340.521, "cat": "rcon", "name": "bossbar get wf:whale visible", "out": "Custom bossbar [鲸灵] is currently shown"}
+{"t": 1798808340.523, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [-143.5d, 59.0d, 32.5d]"}
+{"t": 1798808340.524, "cat": "check", "name": "F5", "ok": true, "desc": "深海吹号 → 鲸灵（远古守卫者）现身：标题+广播，#boss=1，wf_blow 归零", "detail": "state=1 blow=0 fighter=True"}
+{"t": 1798808340.525, "cat": "check", "name": "F6", "ok": true, "desc": "鲸灵 300 血、名字“鲸灵”，Boss 条可见且 100", "detail": "health=鲸灵 has the following entity data: 300.0f cname=鲸灵 has the following entity data: '{\"bold\":true,\"color\":\"aqua\",\"text\":\"鲸灵\"}' bar=100/True"}
+{"t": 1798808340.527, "cat": "chat", "name": "/trigger wf_blow"}
+{"t": 1798808340.528, "cat": "stdin", "name": "chat /trigger wf_blow"}
+{"t": 1798808341.047, "cat": "rcon", "name": "scoreboard players set #e2e wf_tmp -1", "out": "Set [wf_tmp] for #e2e to -1"}
+{"t": 1798808341.049, "cat": "rcon", "name": "execute store result score #e2e wf_tmp if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test passed, count: 1"}
+{"t": 1798808341.05, "cat": "rcon", "name": "scoreboard players get #e2e wf_tmp", "out": "#e2e has 1 [wf_tmp]"}
+{"t": 1798808341.051, "cat": "check", "name": "F7", "ok": true, "desc": "Boss 在场时二次吹号 → 拒绝（鲸灵已经在现世了），不重复召唤", "detail": "cnt=1"}
+{"t": 1798808341.054, "cat": "rcon", "name": "data merge entity @e[type=minecraft:elder_guardian,tag=wf_whale,limit=1] {Health:150.0f}", "out": "Modified entity data of 鲸灵"}
+{"t": 1798808342.055, "cat": "rcon", "name": "scoreboard players get #hp wf_boss_hp", "out": "#hp has 15000 [wf_boss_hp]"}
+{"t": 1798808342.057, "cat": "rcon", "name": "scoreboard players get #pct wf_boss_hp", "out": "#pct has 50 [wf_boss_hp]"}
+{"t": 1798808342.059, "cat": "rcon", "name": "bossbar get wf:whale value", "out": "Custom bossbar [鲸灵] has a value of 50"}
+{"t": 1798808342.062, "cat": "rcon", "name": "bossbar get wf:whale value", "out": "Custom bossbar [鲸灵] has a value of 50"}
+{"t": 1798808342.064, "cat": "check", "name": "F8", "ok": true, "desc": "鲸灵血量 150 → #hp=15000/#pct=50 → Boss 条 50", "detail": "hp=15000 pct=50 bar=50"}
+{"t": 1798808342.065, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 0 [wf_kills]"}
+{"t": 1798808342.068, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 0 [wf_ending]"}
+{"t": 1798808342.071, "cat": "rcon", "name": "tp WhaleBot 32.5 72 -191.5", "out": "Teleported WhaleBot to 32.500000, 72.000000, -191.500000"}
+{"t": 1798808344.073, "cat": "rcon", "name": "scoreboard players get #boss wf_state", "out": "#boss has 1 [wf_state]"}
+{"t": 1798808344.075, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 0 [wf_kills]"}
+{"t": 1798808344.076, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 0 [wf_ending]"}
+{"t": 1798808344.077, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test passed, count: 1"}
+{"t": 1798808344.078, "cat": "rcon", "name": "execute if entity @e[type=minecraft:marker,tag=wf_force]", "out": "Test passed, count: 1"}
+{"t": 1798808344.083, "cat": "rcon", "name": "tp WhaleBot -143.5 59 32.5", "out": "Teleported WhaleBot to -143.500000, 59.000000, 32.500000"}
+{"t": 1798808345.286, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test passed, count: 1"}
+{"t": 1798808345.299, "cat": "rcon", "name": "scoreboard players get #hp wf_boss_hp", "out": "#hp has 15000 [wf_boss_hp]"}
+{"t": 1798808345.3, "cat": "check", "name": "F8b", "ok": true, "desc": "吹号后远离战场到区块卸载距离外：forceload 保活 Boss，不误判胜利、不重复发奖", "detail": "far_state=1 far_kills=0 far_ending=0 far_alive=True back_alive=True back_hp=15000"}
+{"t": 1798808345.301, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 0 [wf_song]"}
+{"t": 1798808345.303, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 0 [wf_kills]"}
+{"t": 1798808345.307, "cat": "rcon", "name": "kill @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Killed 鲸灵"}
+{"t": 1798808346.355, "cat": "rcon", "name": "scoreboard players get #boss wf_state", "out": "#boss has 0 [wf_state]"}
+{"t": 1798808346.356, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 1 [wf_kills]"}
+{"t": 1798808346.358, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 3 [wf_song]"}
+{"t": 1798808346.359, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_gain", "out": "WhaleBot has 3 [wf_gain]"}
+{"t": 1798808346.36, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 0 [wf_ending]"}
+{"t": 1798808346.362, "cat": "rcon", "name": "data get entity WhaleBot Inventory", "out": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:goat_horn\", Count: 1b, tag: {instrument: \"minecraft:dream_goat_horn\", whalefall: \"horn\", display: {Lore: ['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\"color\":\"gray\",\"italic\":false}', '{\"text\":\"输入 /trigger wf_blow，吹响它。\",\"color\":\"gray\",\"italic\":false}'], Name: '{\"text\":\"鲸歌号角\",\"color\":\"aqua\",\"bold\":true,\"italic\":false}'}}}, {Slot: 1b, id: \"minecraft:heart_of_the_sea\", Count: 1b, tag: {whalefall: \"heart\", display: {Lore: ['{\"text\":\"鲸灵沉回海沟前，留在你掌心的那一小片海。\",\"color\":\"gray\",\"italic\":false}'], Name: '{\"text\":\"鲸灵之心\",\"color\":\"gold\",\"bold\":true,\"italic\":false}'}}}, {Slot: 2b, id: \"minecraft:prismarine_crystals\", Count: 1b}, {Slot: 3b, id: \"minecraft:prismarine_shard\", Count: 1b}]"}
+{"t": 1798808346.365, "cat": "rcon", "name": "bossbar get wf:whale visible", "out": "Custom bossbar [鲸灵] is currently hidden"}
+{"t": 1798808346.366, "cat": "rcon", "name": "execute if entity @a[tag=wf_fighter]", "out": "Test failed"}
+{"t": 1798808346.368, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test failed"}
+{"t": 1798808346.369, "cat": "check", "name": "F9", "ok": true, "desc": "击杀鲸灵 → 结算：标题/广播/结局二选一提示", "detail": "title=True win=True choice=True"}
+{"t": 1798808346.37, "cat": "check", "name": "F10", "ok": true, "desc": "鲸灵消失，#boss=0，Boss 条隐藏，wf_fighter 移除", "detail": "state=0 vis=False fighter=False"}
+{"t": 1798808346.37, "cat": "check", "name": "F11", "ok": true, "desc": "奖励：wf_kills+1、+3 鲸歌、wf_gain=3、wf_ending=0", "detail": "kills=1 song=3 gain=3 ending=0"}
+{"t": 1798808346.371, "cat": "check", "name": "F12", "ok": true, "desc": "获得【鲸灵之心】（heart_of_the_sea + whalefall:heart NBT）", "detail": "WhaleBot has the following entity data: [{Slot: 0b, id: \"minecraft:goat_horn\", Count: 1b, tag: {instrument: \"minecraft:dream_goat_horn\", whalefall: \"horn\", display: {Lore: ['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\""}
+{"t": 1798808346.372, "cat": "chat", "name": "/trigger wf_stay"}
+{"t": 1798808346.373, "cat": "stdin", "name": "chat /trigger wf_stay"}
+{"t": 1798808346.996, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 1 [wf_ending]"}
+{"t": 1798808346.998, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_bless", "out": "WhaleBot has 1 [wf_bless]"}
+{"t": 1798808346.999, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_stay", "out": "WhaleBot has 0 [wf_stay]"}
+{"t": 1798808347.001, "cat": "rcon", "name": "data get entity WhaleBot ActiveEffects", "out": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:resistance\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: 17829, Id: 11, Amplifier: 4b}, {\"forge:id\": \"minecraft:luck\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 26, Amplifier: 0b}, {\"forge:id\": \"minecraft:water_breathing\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: 17829, Id: 13, Amplifier: 0b}, {\"forge:id\": \"minecraft:conduit_power\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 29, Amplifier: 0b}, {\"forge:id\": \"minecraft:fire_resistance\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 12, Amplifier: 0b}, {\"forge:id\": \"minecraft:glowing\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 24, Amplifier: 0b}]"}
+{"t": 1798808347.002, "cat": "check", "name": "G1", "ok": true, "desc": "/trigger wf_stay → 结局「留下」：ending=1/bless=1/stay=0，标题+提示", "detail": "ending=1 bless=1 stay=0"}
+{"t": 1798808347.002, "cat": "check", "name": "G2", "ok": true, "desc": "留下后获得永久潮涌能量（conduit_power）", "detail": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:resistance\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: 17829, "}
+{"t": 1798808347.004, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798808347.005, "cat": "chat", "name": "/trigger wf_again"}
+{"t": 1798808347.005, "cat": "stdin", "name": "chat /trigger wf_again"}
+{"t": 1798808349.048, "cat": "timeout", "name": "g8-death"}
+{"t": 1798808349.05, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 1 [wf_ending]"}
+{"t": 1798808349.051, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_bless", "out": "WhaleBot has 1 [wf_bless]"}
+{"t": 1798808349.053, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798808349.054, "cat": "check", "name": "G8", "ok": true, "desc": "双结局互斥：选过「留下」后再 /trigger wf_again 被拒（无死亡、ending 仍 1）", "detail": "ending=1 bless=1 lives=0"}
+{"t": 1798808349.058, "cat": "rcon", "name": "effect give WhaleBot minecraft:water_breathing 900 0 true", "out": "Applied effect Water Breathing to WhaleBot"}
+{"t": 1798808349.06, "cat": "rcon", "name": "effect give WhaleBot minecraft:resistance 900 4 true", "out": "Applied effect Resistance to WhaleBot"}
+{"t": 1798808349.063, "cat": "rcon", "name": "item replace entity WhaleBot weapon.mainhand with minecraft:goat_horn{whalefall:\"horn\",instrument:\"minecraft:dream_goat_horn\",display:{Name:'{\"text\":\"鲸歌号角\",\"color\":\"aqua\",\"bold\":true,\"italic\":false}',Lore:['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\"color\":\"gray\",\"italic\":false}','{\"text\":\"输入 /trigger wf_blow，吹响它。\",\"color\":\"gray\",\"italic\":false}']}}", "out": "Replaced a slot on WhaleBot with [鲸歌号角]"}
+{"t": 1798808349.066, "cat": "rcon", "name": "tp WhaleBot -143.5 59 32.5", "out": "Teleported WhaleBot to -143.500000, 59.000000, 32.500000"}
+{"t": 1798808350.069, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 3 [wf_song]"}
+{"t": 1798808350.07, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 1 [wf_kills]"}
+{"t": 1798808350.071, "cat": "chat", "name": "/trigger wf_blow"}
+{"t": 1798808350.072, "cat": "stdin", "name": "chat /trigger wf_blow"}
+{"t": 1798808350.895, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test passed, count: 1"}
+{"t": 1798808350.9, "cat": "rcon", "name": "kill @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Killed 鲸灵"}
+{"t": 1798808351.946, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 2 [wf_kills]"}
+{"t": 1798808351.948, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 6 [wf_song]"}
+{"t": 1798808351.949, "cat": "check", "name": "G3", "ok": true, "desc": "第二次深海吹号 → 鲸灵再临并击杀（wf_kills=2）", "detail": "kills=2 song=6"}
+{"t": 1798808351.952, "cat": "rcon", "name": "scoreboard players set #lock wf_state 1", "out": "Set [wf_state] for #lock to 1"}
+{"t": 1798808351.954, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 6 [wf_song]"}
+{"t": 1798808351.955, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798808351.957, "cat": "chat", "name": "/trigger wf_again"}
+{"t": 1798808351.958, "cat": "stdin", "name": "chat /trigger wf_again"}
+{"t": 1798808352.994, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 0 [wf_ending]"}
+{"t": 1798808352.995, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 6 [wf_song]"}
+{"t": 1798808352.996, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798808352.999, "cat": "rcon", "name": "scoreboard players set #lock wf_state 0", "out": "Set [wf_state] for #lock to 0"}
+{"t": 1798808353.001, "cat": "check", "name": "G9", "ok": true, "desc": "#lock 占用时 /trigger wf_again 被拒：不改 ending、不加鲸歌、不落潮", "detail": "ending=0 song 6->6"}
+{"t": 1798808353.002, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [-143.5d, 59.0d, 32.5d]"}
+{"t": 1798808353.004, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 0 [wf_lives]"}
+{"t": 1798808353.005, "cat": "chat", "name": "/trigger wf_again"}
+{"t": 1798808353.006, "cat": "stdin", "name": "chat /trigger wf_again"}
+{"t": 1798808355.681, "cat": "rcon", "name": "data get entity WhaleBot Pos", "out": "WhaleBot has the following entity data: [760.5d, 107.0d, 31.5d]"}
+{"t": 1798808355.683, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 2 [wf_ending]"}
+{"t": 1798808355.684, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_lives", "out": "WhaleBot has 1 [wf_lives]"}
+{"t": 1798808355.686, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_again", "out": "WhaleBot has 0 [wf_again]"}
+{"t": 1798808355.69, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 13 [wf_song]"}
+{"t": 1798808355.692, "cat": "rcon", "name": "data get entity WhaleBot ActiveEffects", "out": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:health_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 21, Amplifier: 0b}, {\"forge:id\": \"minecraft:haste\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 3, Amplifier: 0b}, {\"forge:id\": \"minecraft:water_breathing\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 13, Amplifier: 0b}, {\"forge:id\": \"minecraft:conduit_power\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 29, Amplifier: 0b}, {\"forge:id\": \"minecraft:slow_falling\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 28, Amplifier: 0b}, {\"forge:id\": \"minecraft:hunger\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, Id: 17, Amplifier: 0b}]"}
+{"t": 1798808355.693, "cat": "check", "name": "G4", "ok": true, "desc": "/trigger wf_again → +5 鲸歌并立即落潮（死亡→重生→新岸）", "detail": "ending=2 again=0"}
+{"t": 1798808355.694, "cat": "check", "name": "G5", "ok": true, "desc": "再落潮新岸水平距离在 [870, 930]", "detail": "horiz=904.000553097176"}
+{"t": 1798808355.696, "cat": "check", "name": "G6", "ok": true, "desc": "wf_lives+1，鲸歌 = 再战结算 +5 + 本次落潮结算 2（等级 0、存活 < 1 天：精确值）", "detail": "lives 0->1 song 6->13"}
+{"t": 1798808355.697, "cat": "check", "name": "G7", "ok": true, "desc": "“留下”的潮涌能量跨世保留（落潮重生后仍在）", "detail": "WhaleBot has the following entity data: [{\"forge:id\": \"minecraft:health_boost\", Ambient: 0b, CurativeItems: [{id: \"minecraft:milk_bucket\", Count: 1b}], ShowIcon: 0b, ShowParticles: 0b, Duration: -1, I"}
+{"t": 1798808355.699, "cat": "rcon", "name": "effect give WhaleBot minecraft:water_breathing 900 0 true", "out": "Unable to apply this effect (target is either immune to effects, or has something stronger)"}
+{"t": 1798808355.702, "cat": "rcon", "name": "effect give WhaleBot minecraft:resistance 900 4 true", "out": "Applied effect Resistance to WhaleBot"}
+{"t": 1798808355.705, "cat": "rcon", "name": "item replace entity WhaleBot weapon.mainhand with minecraft:goat_horn{whalefall:\"horn\",instrument:\"minecraft:dream_goat_horn\",display:{Name:'{\"text\":\"鲸歌号角\",\"color\":\"aqua\",\"bold\":true,\"italic\":false}',Lore:['{\"text\":\"握住它，潜入深海（深海 / 冷水深海 / 冻洋深海 / 暖水深海）。\",\"color\":\"gray\",\"italic\":false}','{\"text\":\"输入 /trigger wf_blow，吹响它。\",\"color\":\"gray\",\"italic\":false}']}}", "out": "Replaced a slot on WhaleBot with [鲸歌号角]"}
+{"t": 1798808355.709, "cat": "rcon", "name": "tp WhaleBot -143.5 59 32.5", "out": "Teleported WhaleBot to -143.500000, 59.000000, 32.500000"}
+{"t": 1798808356.743, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 13 [wf_song]"}
+{"t": 1798808356.793, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 2 [wf_kills]"}
+{"t": 1798808356.843, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 2 [wf_ending]"}
+{"t": 1798808356.844, "cat": "chat", "name": "/trigger wf_blow"}
+{"t": 1798808356.845, "cat": "stdin", "name": "chat /trigger wf_blow"}
+{"t": 1798808357.704, "cat": "rcon", "name": "execute if entity @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Test passed, count: 1"}
+{"t": 1798808357.706, "cat": "rcon", "name": "tag WhaleBot remove wf_fighter", "out": "Removed tag 'wf_fighter' from WhaleBot"}
+{"t": 1798808357.708, "cat": "rcon", "name": "tag @a remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808357.711, "cat": "rcon", "name": "kill @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "Killed 鲸灵"}
+{"t": 1798808358.945, "cat": "rcon", "name": "scoreboard players get #boss wf_state", "out": "#boss has 0 [wf_state]"}
+{"t": 1798808358.947, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_kills", "out": "WhaleBot has 2 [wf_kills]"}
+{"t": 1798808358.949, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_song", "out": "WhaleBot has 13 [wf_song]"}
+{"t": 1798808358.95, "cat": "rcon", "name": "scoreboard players get WhaleBot wf_ending", "out": "WhaleBot has 2 [wf_ending]"}
+{"t": 1798808358.952, "cat": "rcon", "name": "execute if entity @e[type=minecraft:marker,tag=wf_force]", "out": "Test failed"}
+{"t": 1798808358.955, "cat": "rcon", "name": "bossbar get wf:whale visible", "out": "Custom bossbar [鲸灵] is currently hidden"}
+{"t": 1798808358.957, "cat": "check", "name": "G10", "ok": true, "desc": "无人领战时击杀鲸灵 → win_nobody 播报、#boss=0、Boss 条隐藏、不发奖、清掉战场标记", "detail": "state=0 kills=2 song=13 ending=2 marker_gone=True"}
+{"t": 1798808358.958, "cat": "rcon", "name": "forceload remove -144 32", "out": "No chunks were removed from force loading"}
+{"t": 1798808358.96, "cat": "rcon", "name": "execute at @e[type=minecraft:marker,tag=wf_force] run forceload remove ~-32 ~-32 ~32 ~32", "out": ""}
+{"t": 1798808358.961, "cat": "rcon", "name": "kill @e[type=minecraft:marker,tag=wf_force]", "out": "No entity was found"}
+{"t": 1798808358.963, "cat": "rcon", "name": "scoreboard players set #boss wf_state 0", "out": "Set [wf_state] for #boss to 0"}
+{"t": 1798808358.964, "cat": "rcon", "name": "tag @a remove wf_fighter", "out": "Target does not have this tag"}
+{"t": 1798808358.966, "cat": "rcon", "name": "kill @e[type=minecraft:elder_guardian,tag=wf_whale]", "out": "No entity was found"}
+{"t": 1798808358.967, "cat": "rcon", "name": "bossbar set wf:whale visible false", "out": "Nothing changed. The bossbar is already hidden"}
+{"t": 1798808358.968, "cat": "stdin", "name": "quit"}

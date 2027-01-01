@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""打包《鲸落》0.1.0 交付物：.mrpack（Modrinth 整合包）+ 纯数据包 zip + 校验和。
+"""打包《鲸落》交付物：.mrpack（Modrinth 整合包）+ 纯数据包 zip + 校验和（版本号取 modrinth.index.json 的 versionId）。
 
 不联网：只读本地 modpack/modrinth.index.json 与 .tools/mods-stage 的已下载 jar（若存在）做哈希核对。
 运行：python -X utf8 projects/whalefall/tools/package.py
@@ -70,16 +70,20 @@ def main() -> int:
     # ---- 3) .mrpack ----
     readme = MODPACK / "README.md"
     guide = (
-        "《鲸落 Whale Fall》0.1.0 导入与启用\n"
+        f"《鲸落 Whale Fall》{ver} 导入与启用\n"
         "====================================\n"
-        "1) 用 PCL / Prism / Modrinth App 导入 whalefall-0.1.0.mrpack（Minecraft 1.20.1 + Forge 47.3.1）。\n"
+        f"1) 用 PCL / Prism / Modrinth App 导入 whalefall-{ver}.mrpack（Minecraft 1.20.1 + Forge 47.3.1）。\n"
         "2) 整合包已带好 27 个模组（由模组仓库下载）与 overrides/datapacks/whalefall 数据包。\n"
         "3) 进游戏后新建一个【创造/生存都可】新世界：数据包在存档目录 datapacks/ 里；\n"
         "   若整合包导入器没把它放进世界，请手动把 overrides/datapacks/whalefall 复制到\n"
         "   .minecraft/saves/<世界名>/datapacks/whalefall，再进游戏执行 /reload。\n"
         "4) 进服后：/trigger wf_tide 落潮（主世界、脚下与头顶是空气/水、同服无进行中的落潮）；\n"
         "   /trigger wf_help 重发规则与《潮汐手记》。\n"
-        "5) 注意：落潮用 keepInventory 窗口 + /kill，重生到 900 格外的方向新岸；家当留在原地回潮匣；\n"
+        "5) 0.2 终局线索：沉船宝藏/海底废墟/埋藏宝藏的箱子会掉【鲸歌残片】，集齐 4 枚执行 /trigger wf_forge\n"
+        "   铸成【鲸歌号角】；主手握住号角，站在深海群系（深海/冷水深海/冻洋深海/暖水深海）输入\n"
+        "   /trigger wf_blow 唤出【鲸灵】（远古守卫者，300 血 Boss）。击败后二选一：\n"
+        "   /trigger wf_stay 留下（永久潮涌能量）或 /trigger wf_again 再落潮一次（+5 鲸歌并立刻落潮）。\n"
+        "6) 注意：落潮用 keepInventory 窗口 + /kill，重生到 900 格外的方向新岸；家当留在原地回潮匣；\n"
         "   恢复罗盘指向回潮匣。已故意排除墓碑类模组以免冲突。\n"
     )
     with zipfile.ZipFile(mrpack, "w", zipfile.ZIP_DEFLATED) as zf:

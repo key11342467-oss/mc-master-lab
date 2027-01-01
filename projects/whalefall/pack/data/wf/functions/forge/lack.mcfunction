@@ -1,0 +1,1 @@
+tellraw @s [{"text":"[鲸落] ","color":"aqua","bold":true},{"text":"还差一些：你背包里有 ","color":"white"},{"score":{"name":"@s","objective":"wf_tmp"},"color":"yellow"},{"text":" / 4 枚鲸歌残片。去沉船、海底废墟、埋藏宝藏的箱子里找找。","color":"white"}]

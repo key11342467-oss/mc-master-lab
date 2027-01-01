@@ -1,6 +1,6 @@
 # 《鲸落 / Whale Fall》整合包设计稿（第 1 版 · 2026-12-31）
 
-> 状态：**切片 0.1 已落地**（2026-12-31：数据包 e2e 38/38、模组 27 个、`.mrpack` 打包校验 PASS；方向仍待用户确认）
+> 状态：**切片 0.1 已落地**（2026-12-31：数据包 e2e 38/38、模组 27 个、`.mrpack` 打包校验 PASS；方向仍待用户确认）· **切片 0.2 已落地**（2027-01-01：终局闭环，子代理复核后修正，数据包 e2e **67/67 PASS**、静态校验 12/12 PASS、`whalefall-0.2.0.mrpack` 打包校验 PASS）
 > 依据：`research/整合包深度调研-2026-12.md`（10 个头部包样本）、`daily/2026-12-30.md` 教训、`docs/design/2026-12-28-vnext-concept.md` 的"不做"清单
 > 成功判据（本次）：见 `daily/2026-12-31.md` 表；真人试玩与 PCL 真机导入列为**未验证**，不在本次声称完成。
 
@@ -68,11 +68,21 @@
   - 3 → **记忆的潮汐 I**：永久生命提升 I（+2 心）
   - 8 → **肺的记忆**：永久水下呼吸
   - 15 → **归潮者之足**：永久速度 I
-  - 25 → 终局"鲸歌号角"（后续切片，本次只留阈值文本）
+  - 25 → **鲸歌的呼唤**：终局线索（提示去铸鲸歌号角、吹响鲸歌号角）
 - 侧边栏显示：鲸歌总数、轮回次数。
 
-### 4. 终局（本次不实现，写清去向）
-收集 4 枚"鲸歌残片"（散在沉船/海底废墟/埋藏宝藏的日志中）→ 合成"鲸歌号角"→ 在深海吹响 → 鲸灵现世（Boss）→ 结局：选择"留下"或"再落潮一次"。切片 0.2+ 做。
+### 4. 终局（切片 0.2，2027-01-01 已实现）
+- **鲸歌残片**：以追加池形式并入 4 张原版箱子战利品表（不改原版条目）：
+  - `minecraft:chests/shipwreck_treasure` 50% / `buried_treasure` 60% / `underwater_ruin_big` 50% / `underwater_ruin_small` 25%；
+  - 物品为海晶砂粒（`prismarine_crystals`），NBT `{whalefall:"shard"}`，显示名「鲸歌残片」，Lore 指明去向。
+- **铸号角**：`/trigger wf_forge`，背包里 ≥4 枚残片 → 消耗 4 枚，得到山羊角（`instrument: dream_goat_horn`，`whalefall:"horn"`，名「鲸歌号角」）；不足 4 枚提示「还差一些：你背包里有 N / 4 枚」；计数前先把 `#wf_tmp` 归零，再 `execute store result ... clear … 0`（找不到时命令失败也不会写入旧值）。
+- **唤鲸灵**：`/trigger wf_blow`，需主世界 + 主手握着鲸歌号角（非主手提示错误）+ 自己所在群系 `#minecraft:is_deep_ocean`（深海/冷水深海/冻洋深海/暖水深海），且没有另一只鲸灵在世（`#boss wf_state=1` 时拒绝并提示「鲸灵已经在现世了」）。成功时在玩家位置召唤远古守卫者「鲸灵」：300 血、标签 `wf_whale`；为本次战斗把 `#boss wf_fid` 加 1 并写入吹号者 `wf_fid`，吹号者挂 `wf_fighter`；`forceload add ~-32 ~-32 ~32 ~32` 保住 5×5 区块并生成 `wf_force` 标记；Boss 条 `wf:whale` 对**全服在线玩家**可见（每 tick 对 `@a` 重申）。号角召唤不消耗。
+- **鲸灵战**：每 tick 取鲸灵 `Health×100÷300` 写入 Boss 条 value（满血 100、半血 50）。结算判定：`#boss wf_state=1` 且没有 `wf_whale` 时——给「仍带 `wf_fighter` 且 `wf_fid` 等于 `#boss wf_fid`」的玩家走 `boss/win`（`#boss=0`、Boss 条隐藏、`wf_fighter` 移除、`wf_kills+1`、+3 鲸歌、给「鲸灵之心」`heart_of_the_sea` + `whalefall:"heart"`、`wf_ending=0`、启用 `wf_stay`/`wf_again`）；若当次吹号者已离线（没有匹配的 `wf_fighter`），走 `boss/win_nobody` 只播报「深海恢复了平静」并收尾，不发奖。`#boss=0` 时在 `wf_force` 标记处撤销 forceload 并清除标记；过期 `wf_fighter` 也会被摘掉。可再次吹号再战，重复获得 +3 鲸歌与心。
+- **结局二选一**（`wf_ending` 记录：0=未选，1=留下，2=再落潮）：
+  - `/trigger wf_stay`：留下 → 永久潮涌能量（`wf_ending=1`、`wf_bless=1`，`after_respawn` 按 `wf_bless` 跨世重挂，落潮重生也不丢）；
+  - `/trigger wf_again`：再落潮一次 → `wf_ending=2`、+5 鲸歌并立刻走一次「落潮」（`wf:ritual/begin`：回潮匣 + 900 格外新岸）；若当前不可落潮（非主世界 / `#lock` 占用 / 脚或头不是空气或水）只提示原因、不消耗本次选择（`ending/again` 会重新 `enable @s wf_again`，可稍后再试）。
+  - 两个 trigger 只在**该次击杀结算**时被启用，执行后各自置 0（自动禁用）；未击败鲸灵前无法触发。每次胜利结算都会把 `wf_ending` 归 0 并重新启用两者：选过「留下」后同一场胜利内再点 `wf_again` 会被拒（「这一次的结局已经选过了」）；落潮（`wf_again` 的第 2 结局）会清掉上一场胜利留下的选择，之后打赢下一只鲸灵可再选。
+- **命令**：`/trigger wf_forge`、`/trigger wf_blow`（进服或 `wf_help` 时自动启用）；`/trigger wf_stay`、`/trigger wf_again` 只在击杀鲸灵结算时启用（并出现在结算提示里）；`/trigger wf_tide`、`/trigger wf_help` 随时可用。
 
 ## 内容清单
 
@@ -81,9 +91,13 @@
 - 整合包 `projects/whalefall/dist/whalefall-0.1.0.mrpack`：Forge 1.20.1-47.3.1 + 27 个模组（19 显式 + 8 依赖，SHA1/SHA512 逐一核对；Corail Tombstone 因与落潮冲突被有意排除）+ 数据包（overrides）+ 中文 PCL 导入说明；校验脚本 PASS（3 warning 已记录）。
 - 文档：本设计稿、每日记录、README 运行说明、e2e 结果。
 
+**本次交付（切片 0.2，2027-01-01）**
+- 数据包 `whalefall` v0.2.0：64 个文件；新增终局闭环（4 张战利品表追加池、`wf_forge`、`wf_blow`、`wf_stay`、`wf_again`、鲸灵 Boss、Boss 条同步、结局状态机与永久潮涌祝福；子代理复核后加 `wf_fid`、`forceload` 保活、`win_nobody` 收尾与结局互斥）；Forge 47.3.1 + mineflayer E2E **67/67 PASS**（`projects/whalefall/evidence/2027-01-01/e2e-whalefall-67of67.txt`），静态校验 12/12 PASS。
+- 整合包 `projects/whalefall/dist/whalefall-0.2.0.mrpack`（45,937 B）+ `whalefall-0.2.0-datapack.zip`（29,495 B，64 文件）+ `SHA256SUMS.txt`：27/27 个 jar 本地 SHA1/SHA512/大小逐一核对一致，打包校验 PASS。
+- 文档：本设计稿 0.2 节、`daily/2027-01-01.md`、根 README 状态更新。
+
 **后续切片（计划，不声称已做）**
-- 0.2：鲸歌残片掉落（替换/追加战利品表）、鲸歌号角与 Boss、结局。
-- 0.3：内容模组体验调优（遗迹/地牢/首领密度、任务薄页 FTB Quests）。
+- 0.3：内容模组体验调优（遗迹/地牢/首领密度、任务薄页 FTB Quests）、鲸灵战手感与数值平衡。
 - 1.0：美术资源包（命格图标/音效）、性能与配置、真人试玩迭代。
 
 ## 明确不做（沿用 vnext 结论 + 本次补充）

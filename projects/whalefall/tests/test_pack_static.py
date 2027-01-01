@@ -6,6 +6,7 @@ JSON 合法性、load/tick 标签引用、function/predicate/advancement 引用�
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
 import re
@@ -13,6 +14,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 PACK = ROOT / "projects" / "whalefall" / "pack"
+_spec = importlib.util.spec_from_file_location("wf_build", ROOT / "projects" / "whalefall" / "tools" / "build.py")
+wfbuild = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(wfbuild)
 
 FAILS: list[str] = []
 PASSES = 0
@@ -78,7 +82,7 @@ def main() -> int:
 
     # 逐文件扫描引用 & 格式
     fn_re = re.compile(r"\bfunction\s+(#?)([a-z0-9_.-]+):([a-z0-9_./-]+)")
-    pred_re = re.compile(r"\bif predicate\s+([a-z0-9_.-]+):([a-z0-9_./-]+)")
+    pred_re = re.compile(r"\b(?:if|unless) predicate\s+([a-z0-9_.-]+):([a-z0-9_./-]+)")
     adv_re = re.compile(r"\badvancement grant \S+ \S+\s+([a-z0-9_.-]+):([a-z0-9_./-]+)")
     bad_refs: list[str] = []
     bad_fmt: list[str] = []
@@ -133,10 +137,58 @@ def main() -> int:
     # 计分板显示（侧边栏）目标存在
     all_text = "\n".join(p.read_text(encoding="utf-8") for p in funcs.values())
     disp = re.findall(r"scoreboard objectives (?:setdisplay \S+|modify \S+ displayName) (\S+)", all_text)
-    players = re.findall(r"scoreboard players display name (\S+)", all_text)
-    unknown_disp = [d for d in disp if d not in defined and d not in ("wf_show",)]
+    unknown_disp = [d for d in disp if d not in defined]
     ok(not unknown_disp, "setdisplay/modify 引用的目标均已声明" + (f"：{unknown_disp}" if unknown_disp else ""))
-    ok(not players or True, f"display name 注册探测：{len(players)} 处")
+
+    # tellraw 分数组件 / clickEvent /trigger 引用的目标必须声明
+    score_objs = set(re.findall(r'"objective"\s*:\s*"([^"]+)"', all_text))
+    trigger_objs = set(re.findall(r"/trigger\s+([a-z0-9_]+)", all_text))
+    unknown_refs = sorted((score_objs | trigger_objs) - defined)
+    ok(
+        not unknown_refs and bool(score_objs) and bool(trigger_objs),
+        f"tellraw score / clickEvent /trigger 引用目标均已声明（{len(score_objs)} 个 score 目标、{len(trigger_objs)} 个 trigger）"
+        + (f"，未声明：{unknown_refs}" if unknown_refs else ""),
+    )
+
+    # 原版箱子表覆盖：原池保留 + 末尾追加一张残片池（概率/rolls/NBT 与 build.SHARD_TABLES 一致）
+    loot_dir = PACK / "data" / "minecraft" / "loot_tables" / "chests"
+    vanilla_dir = ROOT / "projects" / "whalefall" / "vanilla" / "loot_tables" / "chests"
+    loot_problems: list[str] = []
+    for table_name, chance in wfbuild.SHARD_TABLES.items():
+        lp, vp = loot_dir / f"{table_name}.json", vanilla_dir / f"{table_name}.json"
+        if not lp.exists() or not vp.exists():
+            loot_problems.append(f"{table_name}: 缺文件")
+            continue
+        cur = json.loads(lp.read_text(encoding="utf-8"))
+        van = json.loads(vp.read_text(encoding="utf-8"))
+        cur_pools, van_pools = cur.get("pools", []), van.get("pools", [])
+        if cur_pools[: len(van_pools)] != van_pools:
+            loot_problems.append(f"{table_name}: 原版 pools 未原样保留")
+        extra = cur_pools[len(van_pools):]
+        if len(extra) != 1:
+            loot_problems.append(f"{table_name}: 追加池数量={len(extra)}")
+            continue
+        pool = extra[0]
+        entries = [
+            e for e in pool.get("entries", [])
+            if e.get("name") == "minecraft:prismarine_crystals"
+            and any(
+                fn.get("function") == "minecraft:set_nbt" and fn.get("tag") == wfbuild.SHARD_TAG
+                for fn in e.get("functions", [])
+            )
+        ]
+        if len(entries) != 1:
+            loot_problems.append(f"{table_name}: 残片条目={len(entries)}")
+        conds = [c for c in pool.get("conditions", []) if c.get("condition") == "minecraft:random_chance"]
+        if not conds or abs(float(conds[0].get("chance", -1)) - chance) > 1e-9:
+            loot_problems.append(f"{table_name}: chance={conds[0].get('chance') if conds else None} 期望 {chance}")
+        if pool.get("rolls") != 1:
+            loot_problems.append(f"{table_name}: rolls={pool.get('rolls')}")
+    ok(
+        not loot_problems and len(wfbuild.SHARD_TABLES) == 4,
+        f"{len(wfbuild.SHARD_TABLES)} 张原版箱子表：原版池保留 + 追加残片池（概率/rolls/NBT 与 build.SHARD_TABLES 一致）"
+        + (f"：{loot_problems[:3]}" if loot_problems else ""),
+    )
 
     print(f"\nRESULT: {'PASS' if not FAILS else 'FAIL'}  {PASSES} passed, {len(FAILS)} failed")
     return 0 if not FAILS else 1
