@@ -3,7 +3,7 @@
 > 每天交一个能跑/能验的作品；每 7 天合并一次；研究、实作、证据都留在仓库里。  
 > 起始日：2026-12-27 · 远程仓库：`key11342467-oss/mc-master-lab`（公开） · 第 1 周合并：2027-01-02（[weekly/2027-01-02.md](weekly/2027-01-02.md)）
 
-## 当前主线：《鲸落 Whale Fall》0.3「潮痕」（2027-01-02 · 第 1 周合并中）
+## 当前主线：《鲸落 Whale Fall》0.3「潮痕」（2027-01-02 · 第 1 周已合并）
 
 新独立端：**Forge 1.20.1** 模组整合包 + 自研数据包《鲸落》。一句话钩子：**每次死亡不是结束，而是一次换命——旧身家当留在原地，左手带一件东西去 900 格外的远岸重生**，每世抽一个「命格」（8 种），带不走的东西留在「回潮匣」等你来取。
 
@@ -263,7 +263,7 @@ Mcproj/
 ## 每日 / 每周怎么运转
 
 - **每日（Day N）**：至少交一个 artifact（代码/数据包/地图/模组/插件/研究笔记，要求可运行或可复核）；写入 `daily/YYYY-MM-DD.md`，附"依据来源 + 成功判据 + 实测 + 结论"；更新根 README 的作品表；路线写在根 README 与 `docs/ROADMAP.md`，后续用 GitHub Issues 分派与记录。
-- **每 7 天**：在 `weekly/` 写合并报告——作品归并、调研结论合入 `docs/`、未完成项与死胡同、下一周期的 3 个优先问题；把可复用资产整理进项目结构。首个周期 2026-12-27 → 2027-01-02 的合并报告：[weekly/2027-01-02.md](weekly/2027-01-02.md)（审计底稿 [docs/reports/2027-01-02-week1-audit.md](docs/reports/2027-01-02-week1-audit.md)）。
+- **每 7 天**：在 `weekly/` 写合并报告——作品归并、调研结论合入 `docs/`、未完成项与死胡同、下一周期的 3 个优先问题；把可复用资产整理进项目结构。首个周期 2026-12-27 → 2027-01-02 已合并：[weekly/2027-01-02.md](weekly/2027-01-02.md)（PR #1，合并提交 `7f87ecb`；审计底稿 [docs/reports/2027-01-02-week1-audit.md](docs/reports/2027-01-02-week1-audit.md)）。
 - **子代理**：调研/核验用并行子代理；主代理只做整合、实测与验收。研究结果必须落到文件并标来源，未核验的写成"待验证"。
 - **自动化**：`.github/workflows/ci.yml` 在 push/PR 时跑离线单测；实机 E2E 需本机 1.20.1 服务端（不放进 CI，避免把"需要服务器的测试"伪装成已跑）。第 1 周起 CI 除 Bounty Board / Abyss 外，也检查 Whale Fall 的静态不变量、资源包（10 项）、打包产物与生成确定性；最近一次远端结果记在周报中。
 - **SuperAgent（2026-12-27）**：已切到 `key11342467-oss/mc-master-lab` 并验证 API state：source:github rev4、policy rev2、executor rev3，accounts.repository 为新仓库、runtime/github `ready`；`executor.prepare` 暂存路径改为 `D:/Workspace/Mcproj`。仅配置与状态已验证，Issue→worker→PR 自动流程尚未实测；详见 [daily/2026-12-27.md](daily/2026-12-27.md) §8。
