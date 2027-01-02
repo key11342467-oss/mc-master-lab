@@ -67,11 +67,17 @@ def tell(raw: str) -> str:
 # 自定义物品（NBT 以物品 tag 为准；1.20.1 无组件语法）
 # ---------------------------------------------------------------------------
 
-SHARD_TAG = '{whalefall:"shard"}'
+# 潮痕材质包（0.3）：三件自定义物品用 CustomModelData 101/102/103 换图标。
+# SHARD_MATCH 不带 CustomModelData：锻造/计数时兼容 0.2 旧世界里已经掉落的残片。
+SHARD_CMD = 101
+SHARD_TAG = f'{{whalefall:"shard",CustomModelData:{SHARD_CMD}}}'
 SHARD_ITEM = f"minecraft:prismarine_crystals{SHARD_TAG}"
+SHARD_MATCH = 'minecraft:prismarine_crystals{whalefall:"shard"}'
+HORN_CMD = 102
 HORN_TAG = '{whalefall:"horn"}'
 HORN_ITEM = (
-    'minecraft:goat_horn{whalefall:"horn",instrument:"minecraft:dream_goat_horn",display:{'
+    f'minecraft:goat_horn{{whalefall:"horn",CustomModelData:{HORN_CMD},'
+    'instrument:"minecraft:dream_goat_horn",display:{'
     f"Name:{snbt_str(j({'text': '鲸歌号角', 'color': 'aqua', 'bold': True, 'italic': False}))},"
     "Lore:["
     + ",".join(
@@ -83,9 +89,10 @@ HORN_ITEM = (
     )
     + "]}}"
 )
+HEART_CMD = 103
 HEART_TAG = '{whalefall:"heart"}'
 HEART_ITEM = (
-    'minecraft:heart_of_the_sea{whalefall:"heart",display:{'
+    f'minecraft:heart_of_the_sea{{whalefall:"heart",CustomModelData:{HEART_CMD},display:{{'
     f"Name:{snbt_str(j({'text': '鲸灵之心', 'color': 'gold', 'bold': True, 'italic': False}))},"
     "Lore:["
     + ",".join(
@@ -571,7 +578,7 @@ def build() -> None:
         "item replace entity @s armor.feet with air",
         # 确定性新岸：四方向循环偏移 900 格，只改出生点不改玩家位置
         # y 固定 310（主世界地表之上必为空气，否则 /spawnpoint 落在实心方块里会失效并回退到世界出生点）
-        # 重生后 after_respawn 用小半径 spreadplayers 贴地纠偏，再重设出生点到安全落点
+        # 重生后 after_respawn 用小半径 spreadplayers 贴地纠偏，清掉落点头/脚植被，再重设出生点到安全落点
         # 玩家原地死在旧岸：死亡地点=回潮匣位置（恢复罗盘指向它），重生地点=新岸
         "scoreboard players add #dir wf_state 1",
         "execute if score #dir wf_state matches 4.. run scoreboard players set #dir wf_state 0",
@@ -601,6 +608,9 @@ def build() -> None:
         "scoreboard players set @s wf_life_ticks 0",
         # 重生后小半径贴地纠偏（≤2×2 区块，不会像大范围 spreadplayers 那样卡服），并把出生点收敛到安全落点
         "execute at @s run spreadplayers ~ ~ 0 16 false @s",
+        # spreadplayers 贴地时可能把玩家放进草丛/花/雪层（脚头非空气），会让下一次 /trigger wf_tide 被“请站在开阔处”拒绝
+        # 落点两格清成空气，保证新岸起点总是可再次落潮；仅改新落点，不碰回潮匣与旧岸
+        "execute at @s run fill ~ ~ ~ ~ ~1 ~ air",
         "execute at @s run spawnpoint @s ~ ~ ~ 0",
         # 清掉上一世命格效果，再挂新命格
         "effect clear @s",
@@ -691,7 +701,7 @@ def build() -> None:
             "scoreboard players enable @s wf_forge",
             # clear 计数在 0 匹配时命令失败、store 不会写入，所以先把 wf_tmp 清零
             "scoreboard players set @s wf_tmp 0",
-            f"execute store result score @s wf_tmp run clear @s {SHARD_ITEM} 0",
+            f"execute store result score @s wf_tmp run clear @s {SHARD_MATCH} 0",
             "execute if score @s wf_tmp matches 4.. run function wf:forge/do",
             "execute if score @s wf_tmp matches ..3 run function wf:forge/lack",
         ],
@@ -705,7 +715,7 @@ def build() -> None:
     fn(
         "forge/do",
         [
-            f"clear @s {SHARD_ITEM} 4",
+            f"clear @s {SHARD_MATCH} 4",
             f"give @s {HORN_ITEM} 1",
             f"tellraw @s {j([{'text': '[鲸歌号角] ', 'color': 'aqua', 'bold': True}, {'text': '4 枚残片合而为一，号角在你手中发烫。握住它，潜入深海，输入 ', 'color': 'white'}, {'text': '/trigger wf_blow', 'color': 'yellow'}, {'text': ' 吹响它。', 'color': 'white'}])}",
             "title @s times 10 50 20",
@@ -868,6 +878,12 @@ def build() -> None:
 被冲上 900 格之外的新岸，抽到新的命格（8 种，祝福与代价同在），按等级/存活天数结算鲸歌。
 鲸歌累积解锁永久祝福（3 / 8 / 15 / 25）。
 
+## 0.3 潮痕：资源包与落点
+- 三件终局物品的 NBT 追加 `CustomModelData`：鲸歌残片 101、鲸歌号角 102、鲸灵之心 103；配合配套资源包（`whalefall-<版本>-tide-skins.zip`，pack_format 15）显示专属图标
+- 资源包随整理包（.mrpack）的 `overrides/resourcepacks/` 分发；只装数据包时需单独安装资源包，并在「选项 → 资源包」中启用
+- 落潮重生贴地后，清除落点脚部与头部的草、蕨等可替换植被，避免 `spreadplayers` 落在高草中导致下一次落潮被拒绝
+- 0.3 仍以数据包规则为核心；0.2 的终局流程与数值不变
+
 ## 0.2 终局：鲸落
 - 鲸歌残片：追加到 4 张原版箱子战利品表（沉船宝藏 50%、埋藏宝藏 60%、海底废墟大 50%、海底废墟小 25%）
 - `/trigger wf_forge`：背包 ≥4 枚残片 → 消耗 4 枚，铸成【鲸歌号角】（山羊角，梦之歌音色）
@@ -886,23 +902,28 @@ def build() -> None:
 ## 安装
 把 `pack/` 整体放到存档 `datapacks/whalefall/`，`/reload` 或首次加载即可。
 首次进服会收到《潮汐手记》与面包。落潮瞬间临时打开 `keepInventory`，重生后还原为 false。
+使用潮痕材质包时，另装 `whalefall-<版本>-tide-skins.zip` 到 `resourcepacks/` 或直接使用 `.mrpack`（已含于 `overrides/resourcepacks/`），并在「选项 → 资源包」启用。
 
 ## 验证
 - 0.1：E2E 38/38 PASS（forge 1.20.1-47.3.1），证据 `projects/whalefall/evidence/2026-12-31/`
-- 0.2：见 `projects/whalefall/evidence/2027-01-01/`（e2e 记录与 result.txt）
+- 0.2：E2E 67/67 PASS，证据 `projects/whalefall/evidence/2027-01-01/`
+- 0.3：E2E 67/67 PASS（含 101/102/103 三件物品的 CMD 校验）；静态 14/14、资源包 10/10；证据 `projects/whalefall/evidence/2027-01-02/`
+- 资源包图标在真实客户端中的显示效果尚未人工验证；E2E 只验证了物品 NBT 的 CMD 值
 
 ## 设计要点
-- 新岸 = 四方向轮流偏移 900 格；出生点先设在 y=310 空气处，重生后 spreadplayers 贴地纠偏
+- 新岸 = 四方向轮流偏移 900 格；出生点先设在 y=310 空气处，重生后 spreadplayers 贴地纠偏，并清掉落点脚部/头部的可替换植被（高草曾导致占位检查失败）
 - 玩家原地死在旧岸：死亡地点 = 回潮匣位置，恢复罗盘指向回潮匣
 - 只保留左手之物；回潮匣 = 脚下木桶（快捷栏 9 + 护甲 4）+ 头顶箱子（主背包 27）
 - 鲸歌号角：1.20.1 的山羊角乐器是内置注册表（不能由数据包新增），故用原版 dream_goat_horn 音色 + `whalefall:"horn"` NBT 标记；吹响用 `/trigger wf_blow`（山羊角使用不触发 using_item 进度）
 - 鲸灵 = 带 `wf_whale` 标签的远古守卫者（300 血，PersistenceRequired，Boss 条 wf:whale，战斗期间持续清除战斗者挖掘疲劳）；吹号时以 `wf_force` 标记 + `forceload` 强制加载战场 5×5 区块，走远不会因区块卸载被误判胜利，战后自动撤销
 - 鲸灵战只认同时通过标签 `wf_fighter` 与战斗编号 `wf_fid == #boss wf_fid` 校验的吹号者发奖；吹号者离线或编号过期时不发奖，由 `boss/win_nobody` 播报收尾
+- 潮痕外观：三件物品带 `CustomModelData`（101/102/103），资源包用原版物品模型 override 指向 `whalefall:item/{{shard,horn,heart}}`；模型基于项目 `vanilla/models/item/` 中的原版 JSON，不改原版贴图
 
 ## 文件
 - `data/wf/` — 全部逻辑（load/tick/join、ritual、fate、unlock、forge、blow、boss、ending、ui、引导）
 - `data/minecraft/loot_tables/chests/` — 4 张原版箱子表覆盖（原版原件见 `projects/whalefall/vanilla/`）
-- 设计见仓库 `docs/design/2026-12-31-whale-fall.md` 与 `research/整合包深度调研-2026-12.md`
+- `resourcepack/`（仓库）：潮痕资源包源文件（pack_format 15，12 个文件）
+- 设计见仓库 `docs/design/2026-12-31-whale-fall.md` 与 `docs/research/整合包深度调研-2026-12.md`
 """,
     )
 

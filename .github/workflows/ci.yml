@@ -53,6 +53,39 @@ jobs:
           print(f"{path}: {len(names)} entries")
           PY
 
+      - name: Whale Fall offline checks (build determinism + static + package)
+        run: |
+          python projects/whalefall/tools/build.py
+          git diff --exit-code -- projects/whalefall/pack
+          python projects/whalefall/tests/test_pack_static.py
+          python projects/whalefall/tests/test_resourcepack.py
+          python projects/whalefall/tools/package.py
+          python - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          proj = Path("projects/whalefall")
+          ver = json.loads((proj / "modpack/modrinth.index.json").read_text(encoding="utf-8"))["versionId"]
+          dist = proj / "dist"
+          with zipfile.ZipFile(dist / f"whalefall-{ver}.mrpack") as z:
+              names = z.namelist()
+              assert "modrinth.index.json" in names
+              assert "overrides/datapacks/whalefall/pack.mcmeta" in names
+              assert f"overrides/resourcepacks/whalefall-{ver}-tide-skins.zip" in names
+          with zipfile.ZipFile(dist / f"whalefall-{ver}-datapack.zip") as z:
+              assert "pack.mcmeta" in z.namelist()
+          with zipfile.ZipFile(dist / f"whalefall-{ver}-tide-skins.zip") as z:
+              names = z.namelist()
+              assert "pack.mcmeta" in names
+              for name in ("shard", "horn", "heart"):
+                  assert f"assets/whalefall/textures/item/{name}.png" in names
+                  assert f"assets/whalefall/models/item/{name}.json" in names
+              for name in ("prismarine_crystals", "goat_horn", "heart_of_the_sea"):
+                  assert f"assets/minecraft/models/item/{name}.json" in names
+          sums = (dist / "SHA256SUMS.txt").read_text(encoding="utf-8").strip().splitlines()
+          assert len(sums) == 3, sums
+          print(f"whalefall {ver}: mrpack + datapack + tide-skins verified")
+          PY
+
       - name: Set up Node (e2e_v4 offline bot checks need node + bot-e2e deps)
         uses: actions/setup-node@v4
         with:

@@ -5,6 +5,7 @@ experience set @s 0 levels
 experience set @s 0 points
 scoreboard players set @s wf_life_ticks 0
 execute at @s run spreadplayers ~ ~ 0 16 false @s
+execute at @s run fill ~ ~ ~ ~ ~1 ~ air
 execute at @s run spawnpoint @s ~ ~ ~ 0
 effect clear @s
 execute if score @s wf_fate matches 1 run function wf:fate/apply_1

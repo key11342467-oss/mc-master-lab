@@ -116,7 +116,7 @@
           "functions": [
             {
               "function": "minecraft:set_nbt",
-              "tag": "{whalefall:\"shard\"}"
+              "tag": "{whalefall:\"shard\",CustomModelData:101}"
             },
             {
               "function": "minecraft:set_name",

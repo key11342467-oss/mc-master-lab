@@ -2,9 +2,10 @@
 
 前提：Forge 1.20.1 测试服已启动，且 datapack `wf` 已部署到 world/datapacks/whalefall。
 运行：python -X utf8 projects/whalefall/tools/e2e.py
-输出：projects/whalefall/evidence/2027-01-01/（events.jsonl / transcript.jsonl / result.json / result.txt）
+输出：projects/whalefall/evidence/<当天日期>/（events.jsonl / transcript.jsonl / result.json / result.txt）
+      可用环境变量 WF_EVID_DATE 覆盖日期目录名。
 
-流程（0.2.0）：
+流程（0.3.0）：
   Phase A 首次进服（on_join 进度 → wf:join）：欢迎语、命格、书与面包
   Phase B 第一次落潮：/trigger wf_tide → 标题/死亡/重生 → 回潮匣/左手物/新岸/鲸歌/命格/解锁
   Phase C /trigger wf_help 重领手记
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -30,7 +32,7 @@ sys.path.insert(0, str(TOOLS))
 from harness import Harness  # noqa: E402
 import build  # noqa: E402
 
-EVID = ROOT / "projects" / "whalefall" / "evidence" / "2027-01-01"
+EVID = ROOT / "projects" / "whalefall" / "evidence" / os.environ.get("WF_EVID_DATE", time.strftime("%Y-%m-%d"))
 OUT = ROOT / ".tools" / "whalefall-test" / "e2e-run"
 GAME_PORT = 25568
 RCON_PORT = 25578
@@ -463,9 +465,9 @@ class Run:
         ship_at, ship_inv = draw_until_hit("shipwreck_treasure")
         self.check("E1", "shipwreck_treasure 实机抽到鲸歌残片（≤30 箱）", ship_at is not None, f"draws={ship_at}")
         self.check(
-            "E2", "残片带 whalefall:\"shard\" 标记与“鲸歌残片”名字",
+            "E2", "残片带 whalefall:\"shard\" 标记、CustomModelData:101 与“鲸歌残片”名字",
             'id: "minecraft:prismarine_crystals"' in ship_inv and 'whalefall: "shard"' in ship_inv
-            and "鲸歌残片" in ship_inv,
+            and "CustomModelData: 101" in ship_inv and "鲸歌残片" in ship_inv,
             ship_inv[:220],
         )
         buried_at, _ = draw_until_hit("buried_treasure")
@@ -503,10 +505,11 @@ class Run:
         self.notes["forge"] = {"inv": inv}
         horn_ok = (
             'id: "minecraft:goat_horn"' in inv and 'whalefall: "horn"' in inv
-            and 'instrument: "minecraft:dream_goat_horn"' in inv and "鲸歌号角" in inv
+            and 'instrument: "minecraft:dream_goat_horn"' in inv and "CustomModelData: 102" in inv
+            and "鲸歌号角" in inv
         )
         self.check("E5", "4 枚残片 → 铸成鲸歌号角（标题+聊天）", forge_title is not None and forge_msg is not None, f"title={bool(forge_title)} msg={bool(forge_msg)}")
-        self.check("E6", "号角 NBT：whalefall:horn + dream_goat_horn + 名字“鲸歌号角”，残片已消耗", horn_ok and "prismarine_crystals" not in inv and forge1 == 0, inv[:260])
+        self.check("E6", "号角 NBT：whalefall:horn + CustomModelData:102 + dream_goat_horn + 名字“鲸歌号角”，残片已消耗", horn_ok and "prismarine_crystals" not in inv and forge1 == 0, inv[:300])
 
     def phase_f_deep_boss(self) -> None:
         h = self.h
@@ -663,7 +666,7 @@ class Run:
         self.notes["boss_win"] = {"kills": kills, "song": song, "gain": gain, "ending": ending, "bar_visible": bar_vis, "inv": inv[:600]}
         heart_ok = (
             'id: "minecraft:heart_of_the_sea"' in inv and 'whalefall: "heart"' in inv
-            and "鲸灵之心" in inv
+            and "CustomModelData: 103" in inv and "鲸灵之心" in inv
         )
         self.check("F9", "击杀鲸灵 → 结算：标题/广播/结局二选一提示", win_title is not None and win_msg is not None and choice_msg is not None, f"title={bool(win_title)} win={bool(win_msg)} choice={bool(choice_msg)}")
         self.check("F10", "鲸灵消失，#boss=0，Boss 条隐藏，wf_fighter 移除", boss_gone and state == 0 and bar_vis is False and not fighter, f"state={state} vis={bar_vis} fighter={fighter}")
@@ -673,7 +676,7 @@ class Run:
             and song == (song_before or 0) + 3 and gain == 3 and ending == 0,
             f"kills={kills} song={song} gain={gain} ending={ending}",
         )
-        self.check("F12", "获得【鲸灵之心】（heart_of_the_sea + whalefall:heart NBT）", heart_ok, inv[:220])
+        self.check("F12", "获得【鲸灵之心】（heart_of_the_sea + whalefall:heart + CustomModelData:103）", heart_ok, inv[:260])
 
     def phase_g_endings(self) -> None:
         h = self.h
@@ -860,10 +863,13 @@ class Run:
                 return 1
             # 预清理：把测试机器人拉回世界出生地、清掉历史探针残留与旧回潮匣，避免上一轮状态污染
             for c in (
+                # 固定测试垫：地面固定 y=70，玩家站在 y=71（曾因清掉旧落潮匣把地面越清越低，导致回潮匣差一格、旧箱子残留）
+                "setblock 32 70 -192 minecraft:stone",
                 "setblock 32 71 -192 air",
                 "setblock 32 72 -192 air",
-                "spawnpoint WhaleBot 32 72 -192 0",
-                f"tp {USERNAME} 32.5 72 -191.5",
+                "setblock 32 73 -192 air",
+                "spawnpoint WhaleBot 32 71 -192 0",
+                f"tp {USERNAME} 32.5 71 -191.5",
                 "kill @e[type=minecraft:armor_stand,tag=wf_probe]",
                 "kill @e[type=minecraft:armor_stand,tag=wf_anchor]",
                 "kill @e[type=minecraft:armor_stand,tag=wf_dest]",
