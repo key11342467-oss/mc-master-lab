@@ -1,36 +1,39 @@
 # Minecraft 大师工坊 · mc-master-lab
 
 > 每天交一个能跑/能验的作品；每 7 天合并一次；研究、实作、证据都留在仓库里。  
-> 起始日：2026-12-27 · 远程仓库：`key11342467-oss/mc-master-lab`（公开）
+> 起始日：2026-12-27 · 远程仓库：`key11342467-oss/mc-master-lab`（公开） · 第 1 周合并：2027-01-02（[weekly/2027-01-02.md](weekly/2027-01-02.md)）
 
-## 当前主线：《鲸落 Whale Fall》0.2（2027-01-01，方向待用户确认）
+## 当前主线：《鲸落 Whale Fall》0.3「潮痕」（2027-01-02 · 第 1 周合并中）
 
 新独立端：**Forge 1.20.1** 模组整合包 + 自研数据包《鲸落》。一句话钩子：**每次死亡不是结束，而是一次换命——旧身家当留在原地，左手带一件东西去 900 格外的远岸重生**，每世抽一个「命格」（8 种），带不走的东西留在「回潮匣」等你来取。
 
 - 设计稿：[docs/design/2026-12-31-whale-fall.md](docs/design/2026-12-31-whale-fall.md)（含方向取舍、已落地/下一步、如实写出的已知限制）
-- **今日已交付（切片 0.2·终局）**：数据包 `projects/whalefall/pack/`（64 文件；真源 `tools/build.py`）——鲸歌残片（4 张原版箱子战利品表追加池）→ `/trigger wf_forge` 铸「鲸歌号角」→ 深海 `/trigger wf_blow` 唤 300 血 Boss「鲸灵」→ 击杀得「鲸灵之心」+3 鲸歌 → 结局二选一 `/trigger wf_stay`（永久潮涌能量）/ `/trigger wf_again`（+5 鲸歌并再落潮）；子代理复核后修正了 Boss 区块保活（forceload + `wf_fid`）、结局互斥、`win_nobody` 与断言收紧；**Forge 47.3.1 + mineflayer 端到端 67/67 PASS**；整合包 `projects/whalefall/dist/whalefall-0.2.0.mrpack`（27 模组哈希 27/27 核对，45,937 B）；静态校验 12/12；证据 `projects/whalefall/evidence/2027-01-01/e2e-whalefall-67of67.txt`
-- **前一日（切片 0.1·换命）**：35 函数数据包，E2E 38/38 PASS，`whalefall-0.1.0.mrpack`（证据 `projects/whalefall/evidence/2026-12-31/e2e-whalefall-38of38.txt`）
-- 当日记录：[daily/2027-01-01.md](daily/2027-01-01.md)、前一日 [daily/2026-12-31.md](daily/2026-12-31.md)
-- **未验证**：PCL 真机导入客户端、真人试玩（"前 30 分钟想不想来第二世"）；模组组合实际运行待实机确认；0.2 终局 Boss 战手感与数值平衡（机器人验规则层）
-- 说明：方向未获用户明确确认前，底座（Forge 实例/打包/e2e/仓库骨架）与具体玩法解耦，换方向可复用
+- **今日已交付（切片 0.3「潮痕」+ 第 1 周合并）**：三件终局物品「鲸歌残片 / 鲸歌号角 / 鲸灵之心」的 16×16 潮痕图标 + 自研模型 + 原版模型 override（CustomModelData 101/102/103，`pack_format 15`，12 文件），随 `whalefall-0.3.0.mrpack` 的 `overrides/resourcepacks/` 分发；修复新岸高草导致下一次落潮被拒；Forge 1.20.1-47.3.1 + mineflayer **E2E 67/67 PASS**；静态 **14/14**、资源包测试 **10/10**；发布 `whalefall-0.3.0.mrpack`（51,149 B，27 模组哈希 27/27）、`whalefall-0.3.0-datapack.zip`（30,367 B，64 文件）、`whalefall-0.3.0-tide-skins.zip`（5,037 B，11 文件）；CI 新增 Whale Fall 离线检查；**资源包实机画面未验证**。证据 `projects/whalefall/evidence/2027-01-02/`
+- **前日交付（切片 0.2·终局，2027-01-01）**：数据包 `projects/whalefall/pack/`（64 文件）——鲸歌残片（4 张原版箱子战利品表追加池）→ `/trigger wf_forge` 铸「鲸歌号角」→ 深海 `/trigger wf_blow` 唤 300 血 Boss「鲸灵」→ 击杀得「鲸灵之心」+3 鲸歌 → 结局二选一 `/trigger wf_stay` / `/trigger wf_again`；E2E 67/67、静态 12/12；`whalefall-0.2.0.mrpack`（45,937 B）；证据 `projects/whalefall/evidence/2027-01-01/`
+- **切片 0.1·换命（2026-12-31）**：35 函数数据包，E2E 38/38 PASS，`whalefall-0.1.0.mrpack`；证据 `projects/whalefall/evidence/2026-12-31/`
+- 当日记录：[daily/2027-01-02.md](daily/2027-01-02.md)；周合并：[weekly/2027-01-02.md](weekly/2027-01-02.md)；12-30 调研（补录）：[daily/2026-12-30.md](daily/2026-12-30.md)；前两日 [daily/2027-01-01.md](daily/2027-01-01.md)、[daily/2026-12-31.md](daily/2026-12-31.md)
+- **未验证**：PCL 真机导入 0.3.0、真实客户端内资源包/CMD 图标显示、27 模组组合实际运行、真人试玩（"前 30 分钟想不想来第二世"）、Boss 战手感与数值平衡（机器人只验规则层）
+- 说明：方向仍待用户真机试用反馈；若换题，Forge 1.20.1 底座（实例/打包/校验/e2e/CI/资源包方法）与具体玩法解耦，可复用
 
 ## 方向调研（2026-12-30）
 
-用户已叫停 Bounty Abyss（不再修 bug、不再切片）。现阶段先做同类整合包深度调研，再定新独立端的方向。
+用户已叫停 Bounty Abyss（不再修 bug、不再切片）；随后完成同类整合包深度调研并转入《鲸落》主线。完整研究索引见 [docs/research/README.md](docs/research/README.md)（45 篇）。
 
-- 深度调研：[research/整合包深度调研-2026-12.md](research/整合包深度调研-2026-12.md)（35 个来源；《愚者》《落幕曲》《涟漪之篇》+ 7 个同类头部包）
+- 深度调研：[docs/research/整合包深度调研-2026-12.md](docs/research/整合包深度调研-2026-12.md)（2026-12-30；35 个来源；《愚者》《落幕曲》《涟漪之篇》+ 7 个同类头部包）
 - 结论速览：头部包靠“一句话钩子 + 前 30 分钟爽点 + 完整成长线 + 持续更新”，不是模组堆量；10 个样本中 9 个用 Forge（1.19.2/1.20.1）。下一款默认底座改为 **Forge 1.20.1** 独立实例，不再沿用 Bounty Abyss。
 - 证据卡与复核脚本为本地临时文件（`_tmp/`，不入库）；报告内已附来源表与实测数字。
 
-## 已停止主线：悬赏深渊 · Bounty Abyss（2026-12-30 用户叫停）
+## 已停止主线：悬赏深渊 · Bounty Abyss（2026-12-30 用户叫停 · 已归档）
 
-**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、**44 张秘卷**（剑士 30 张 / 游侠 44 张，双职业可选）与 4 条流派协同、**8 种精英词缀**（含分裂/荆棘）、**33 种敌人行为**、三首领（**二阶段 65% / 三阶段 35%**）、每幕第 2 波后的三选一岔路（死战/精英/休整/事件/商店）、**20 个事件、20 件遗物、10 条契约（全部生效）、60 条图鉴、8 节点觉醒树、每日深渊**，以及每局可累积的「深渊印记」。旧版 Bounty Board 玩法太薄，2026-12-27 起按用户要求重做，并逐版迭代到 **V6**。
+> **归档状态（2027-01-02 周合并核实）**：用户于 2026-12-30 叫停，**不再修 bug、不再切片**。V4 冻结在 `4.0.0-slice.12`，V5/V6 与 `docs/plans/` 后续任务板均不再实施；历史 E2E 数字保留为归档证据，不代表当前主线。
 
-- 当前稳定版本：**V3 · 奇遇与遗物**（`3.0.0`）；当前预览：**V4 世界化切片 12 · 内容与成长**（`4.0.0-slice.12`）→ 路线与进度：[docs/versions/README.md](docs/versions/README.md)
-- 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)
-- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.12.zip`（V4 切片 12 预览；切片 1–11 zip 保留）
-- 版本记录：[docs/versions/v3.md](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 12 · 内容与成长](docs/versions/v4-slice.12.md) · [V4 切片 11 · 内容层与侧栏](docs/versions/v4-slice.11.md) · [V4 切片 10 · 九区模板](docs/versions/v4-slice.10.md) · [切片 9 · 投词祭坛](docs/versions/v4-slice.9.md) · [切片 8 · 存在型精英](docs/versions/v4-slice.8.md) · [切片 7 · 裂缝回廊](docs/versions/v4-slice.7.md) · [切片 6 · 文本整肃](docs/versions/v4-slice.6.md) · [切片 5 · 确认与翻面](docs/versions/v4-slice.5.md) · [切片 4 · 动词层](docs/versions/v4-slice.4.md) · [切片 3 · 回响](docs/versions/v4-slice.3.md) · [切片 2 · 碑林](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
-- 下一版任务板：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（V4 碑林远征 · 世界化重塑 × 碑名移植；长线施工清单与 DSH 稳定护栏）
+**Minecraft Java 1.20.1 数据包 roguelike**：固定竞技场、三幕九场战斗、44 张秘卷（剑士 30 / 游侠 44）、8 种精英词缀、33 种敌人行为、三首领（二阶段 65% / 三阶段 35%）、三选一岔路、20 个事件、20 件遗物、10 条契约、60 条图鉴、8 节点觉醒树、每日深渊。旧版 Bounty Board 玩法太薄，2026-12-27 起重做，最终做到 **V4 切片 12 预览即被叫停**。
+
+- 最终状态：**V3 · 奇遇与遗物**（`3.0.0`，最后稳定版）；**V4 世界化切片 12 · 内容与成长**（`4.0.0-slice.12`，冻结预览）→ 版本表与路线：[docs/versions/README.md](docs/versions/README.md)（已标归档）
+- 玩法说明：[projects/bounty-abyss/README.md](projects/bounty-abyss/README.md)（已标归档）
+- 发布包：`projects/bounty-abyss/dist/bounty-abyss-v3.0.0.zip`（最后稳定版）· `projects/bounty-abyss/dist/bounty-abyss-v4.0.0-slice.12.zip`（冻结预览；切片 1–11 zip 保留）
+- 版本记录：[v3](docs/versions/v3.md) · [V2](docs/versions/v2.md) · [V1](docs/versions/v1.md) · [V4 切片 12](docs/versions/v4-slice.12.md) · [切片 11](docs/versions/v4-slice.11.md) · [切片 10](docs/versions/v4-slice.10.md) · [切片 9](docs/versions/v4-slice.9.md) · [切片 8](docs/versions/v4-slice.8.md) · [切片 7](docs/versions/v4-slice.7.md) · [切片 6](docs/versions/v4-slice.6.md) · [切片 5](docs/versions/v4-slice.5.md) · [切片 4](docs/versions/v4-slice.4.md) · [切片 3](docs/versions/v4-slice.3.md) · [切片 2](docs/versions/v4-slice.2.md) · [切片 1（已被取代）](docs/versions/v4-slice.1.md)
+- 旧任务板（未实施）：[docs/plans/2026-12-28-v4-taskboard.md](docs/plans/2026-12-28-v4-taskboard.md)（随方向叫停归档）
 
 ## 历史作品（Day 1）：每日悬赏令
 
@@ -62,10 +65,10 @@
 | V2 场景回归 | `tests/e2e_v2.py` → **48 PASS / 0 FAIL** | PASS |
 | 整局流程回归（含岔路/事件/商店） | `tests/e2e_rcon.py` → **44 PASS / 25 步**，印记 363 → 392 | PASS |
 | 发布包 | `dist/bounty-abyss-v3.0.0.zip`，653 条目，249,868 字节 | PASS |
-| 真实客户端自动化原型（Mineflayer） | 离线登录/聊天/标题/音效 PASS；actionbar HUD 与真实战斗击杀归因 FAIL，未复测 V3 | **部分验证** |
+| 真实客户端自动化原型（Mineflayer） | 离线登录/聊天/标题/音效 PASS；**同文件后续 run3 对 V3 副本 5/5 PASS**，HUD 探针 9/9（首版 actionbar/战斗归因 FAIL 是旧状态） | **部分验证（原型）** |
 | 真人手感、时长与按钮/界面观感 | 未做真人试玩 | **未验证** |
 
-> 证据与复现命令见 [docs/versions/v3.md](docs/versions/v3.md) §4 与 [docs/research/2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md)。
+> 证据与复现命令见 [docs/versions/v3.md](docs/versions/v3.md) §4 与 [docs/research/2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md)（该文件后续 run3 记录同样有效）；真人试玩未做。Bounty Abyss 已归档，详见上方归档声明。
 
 ### 验收结果（2026-12-29 · V4 世界化切片 2 · 碑林）
 
@@ -228,28 +231,26 @@
 Mcproj/
 ├─ README.md                     本文件：作品入口、研究基线、工作流
 ├─ projects/
-│  ├─ bounty-abyss/              当前主线：悬赏深渊 roguelike 数据包（V1 → V6）
-│  └─ bounty-board/              Day 1 数据包完整工程（配置、生成器、包、测试、发布 zip）
+│  ├─ whalefall/                 当前主线：《鲸落》Forge 1.20.1 数据包 + .mrpack + 资源包
+│  │                              （pack/ resourcepack/ modpack/ dist/ evidence/ tests/ tools/ vanilla/）
+│  ├─ bounty-abyss/              [已归档] Bounty Abyss V1–V4 切片 12 数据包与证据
+│  └─ bounty-board/              Day 1 Bounty Board 完整工程
 ├─ docs/
-│  ├─ versions/                  悬赏深渊各版本文档、路线与验收证据
-│  ├─ design/                    设计评审（roguelike 可玩性、V1 风险与路线）
-│  ├─ plans/                     长期任务板（V4 碑林远征：世界化 + 碑名灵感）
-│  ├─ research/2026-12-27-ecosystem.md                  生态调研：版本基线/知识库/分领域项目
-│  ├─ research/2026-12-27-datapack-12201-notes.md       1.20.1 数据包机制核验与待测清单
-│  ├─ research/2026-12-27-prior-collection-inventory.md 旧合集 87 项目只读清点报告
-│  ├─ research/2026-12-28-client-e2e.md                 真实客户端 E2E 选型与 Mineflayer 1.20.1 原型
-│  ├─ architecture/2026-12-27-datapack-notes.md         数据包架构笔记（本项目为例）
-│  └─ ROADMAP.md                每日/每周节奏、研究方向与合并规则
-├─ daily/2026-12-27.md          Day 1 工作日志（依据/判据/实测/待办）
-├─ daily/2026-12-28.md          Day 2 工作日志（V3 收口 + 客户端原型）
-├─ daily/2026-12-29.md          Day 3 工作日志（M1 收口 + B1 碑文 + B2 碑林 + B3 回响 + B4 动词层 + B5/B6 确认与翻面 + B7 文本整肃 + B8 裂缝回廊 + B9 存在型精英 + B10 投词祭坛 + e2e_v4 稳定性 + 切片 2–9；切片 10 的 C2 九区模板 / B10 实机验收见版本文档；切片 11 的 C3-1 内容层 / C4 侧栏 HUD / Boss 二/三阶段 / PR-0 冻结、切片 12 的 C3-2 行为 / C3-3 游侠 / C4 W1–W3 / P0-1 修复见版本文档）
-├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer 4.39.1；node_modules 不入库）
-├─ weekly/2027-01-02.md         首个 7 天周期的合并计划
-├─ .github/workflows/ci.yml     离线单测 CI（首次远端运行通过）
+│  ├─ versions/                  Bounty Abyss 版本史（已归档）
+│  ├─ design/                    设计稿（含 2026-12-31 鲸落设计稿）
+│  ├─ plans/                     旧 V4 任务板（已归档，不再实施）
+│  ├─ reports/                   2027-01-02-week1-audit.md 第 1 周审计底稿
+│  ├─ research/                  45 篇研究 + README 索引（含迁入的整合包深度调研）
+│  ├─ architecture/              数据包架构笔记
+│  └─ ROADMAP.md                 每日/每周节奏、研究方向与合并规则
+├─ daily/                        Day 1–7 日志（含补录 2026-12-30）
+├─ weekly/2027-01-02.md          第 1 周合并报告
+├─ tools/bot-e2e/               真实客户端 E2E 原型（Mineflayer；node_modules 不入库）
+├─ .github/workflows/ci.yml     离线 CI：Bounty Board、Bounty Abyss、Whale Fall 静态/资源包/打包/确定性
 └─ .gitignore                   屏蔽 .tools（本机测试服/下载物）等
 ```
 
-本机测试服、Fabric/Carpet jar、世界存档、RCON 密码都在 `.tools/`，**不进仓库**。
+本机测试服、Fabric/Carpet/Forge jar、世界存档、RCON 密码都在 `.tools/`，**不进仓库**。
 
 ## 研究基线（2026-12-27 核验）
 
@@ -262,94 +263,54 @@ Mcproj/
 ## 每日 / 每周怎么运转
 
 - **每日（Day N）**：至少交一个 artifact（代码/数据包/地图/模组/插件/研究笔记，要求可运行或可复核）；写入 `daily/YYYY-MM-DD.md`，附"依据来源 + 成功判据 + 实测 + 结论"；更新根 README 的作品表；路线写在根 README 与 `docs/ROADMAP.md`，后续用 GitHub Issues 分派与记录。
-- **每 7 天**：在 `weekly/` 写合并报告——作品归并、调研结论合入 `docs/`、未完成项与死胡同、下一周期的 3 个优先问题；把可复用资产整理进项目结构。首个周期：2026-12-27 → 2027-01-02，计划见 [weekly/2027-01-02.md](weekly/2027-01-02.md)。
+- **每 7 天**：在 `weekly/` 写合并报告——作品归并、调研结论合入 `docs/`、未完成项与死胡同、下一周期的 3 个优先问题；把可复用资产整理进项目结构。首个周期 2026-12-27 → 2027-01-02 的合并报告：[weekly/2027-01-02.md](weekly/2027-01-02.md)（审计底稿 [docs/reports/2027-01-02-week1-audit.md](docs/reports/2027-01-02-week1-audit.md)）。
 - **子代理**：调研/核验用并行子代理；主代理只做整合、实测与验收。研究结果必须落到文件并标来源，未核验的写成"待验证"。
-- **自动化**：`.github/workflows/ci.yml` 在 push/PR 时跑离线单测；实机 E2E 需本机 1.20.1 服务端（当前不放进 CI，避免把"需要服务器的测试"伪装成已跑）。首次远端运行已通过：run [52076677604](https://github.com/key11342467-oss/mc-master-lab/actions/runs/52076677604)，`success`（2026-12-27T07:43:25Z）。
+- **自动化**：`.github/workflows/ci.yml` 在 push/PR 时跑离线单测；实机 E2E 需本机 1.20.1 服务端（不放进 CI，避免把"需要服务器的测试"伪装成已跑）。第 1 周起 CI 除 Bounty Board / Abyss 外，也检查 Whale Fall 的静态不变量、资源包（10 项）、打包产物与生成确定性；最近一次远端结果记在周报中。
 - **SuperAgent（2026-12-27）**：已切到 `key11342467-oss/mc-master-lab` 并验证 API state：source:github rev4、policy rev2、executor rev3，accounts.repository 为新仓库、runtime/github `ready`；`executor.prepare` 暂存路径改为 `D:/Workspace/Mcproj`。仅配置与状态已验证，Issue→worker→PR 自动流程尚未实测；详见 [daily/2026-12-27.md](daily/2026-12-27.md) §8。
 
-## 本地快速验证
+## 本地快速验证（《鲸落》）
 
 ```powershell
 Set-Location D:\Workspace\Mcproj
 $env:PYTHONIOENCODING='utf-8'
-python -m unittest discover -s projects\bounty-board\tests -p 'test_build.py' -v
-python projects\bounty-abyss\tools\build.py
-python projects\bounty-abyss\tests\test_build.py
+python projects\whalefall\tools\build.py              # 重新生成 pack/（改了 tools/build.py 后要先跑）
+python projects\whalefall\tests\test_pack_static.py   # 14 项静态不变量
+python projects\whalefall\tests\test_resourcepack.py  # 10 项资源包/CMD 校验
+python projects\whalefall\tools\package.py            # mrpack + datapack + 资源包 zip + SHA256SUMS
 ```
 
-实机回归自行准备 1.20.1 服务端（Fabric + Carpet 或原版；RCON 开启）并把数据包放进世界，然后：
-
-```powershell
-$env:RCON_PASSWORD='<RCON 密码>'
-python projects\bounty-board\tests\e2e_rcon.py --port 25576 --player BountyQA
-```
+实机 E2E：先启动 Forge 1.20.1-47.3.1 测试服（RCON 开启），把 `pack/` 作为数据包加载；E2E 通过 RCON 驱动 mineflayer 机器人跑 67 项检查。环境、证据与未验证项见 `projects/whalefall/evidence/2027-01-02/` 和 [daily/2027-01-02.md](daily/2027-01-02.md)。Bounty Board / Bounty Abyss 的旧验证命令随归档保留在各自项目文档中。
 
 ## 待办（滚动）
 
-- [x] Day 4：同类整合包深度调研（35 来源；《愚者》《落幕曲》《涟漪之篇》等 10 个头部包；结论 → Forge 1.20.1 独立端；见 daily/2026-12-30.md、research/整合包深度调研-2026-12.md）
-- [x] Day 5：新包《鲸落 Whale Fall》切片 0.1 · 换命（设计稿 + 数据包 v0.1 + Forge 1.20.1 独立端骨架 `.mrpack`；E2E 38/38、静态 11/11、打包校验 PASS；**PCL 真机与真人试玩未验证**；见 daily/2026-12-31.md）
-- [x] Day 6：鲸落切片 0.2 · 终局（残片 → 号角 → 鲸灵 Boss → 结局二选一；数据包 v0.2.0 + `.mrpack` 0.2.0；E2E **67/67**、静态 12/12、打包校验 PASS；子代理复核并修正；**PCL 真机与真人试玩未验证**；见 daily/2027-01-01.md）
-- [x] Day 2：Bounty Abyss V3（岔路/事件/遗物/商店）+ 真实客户端 E2E 原型（部分验证，见 daily/2026-12-28.md）
-- [x] Day 3：V4 切片 2 · 碑林（M1 收口 + B1 碑文引擎 + B2 营地碑林；B2 实机 91 项；见 daily/2026-12-29.md）
-- [x] Day 3 追加：V4 切片 3 · 回响（B3 世界三回响：实词浮字 / 游荡的灯 / 岔路裂纹；e2e_b3 106 项 + B2 回归 91 项；切片 3 已发布；见 daily/2026-12-29.md §10）
-- [x] Day 3 追加：V4 切片 4 · 动词层（B4 九室五动词：摸 / 听 / 等 / 说 / 读；45 组 90 条文本；HUD「已触 x/5」；e2e_b4 89 项 + B2/B3 回归；切片 4 已发布；见 daily/2026-12-29.md §11）
-- [x] Day 3 追加：V4 切片 5 · 确认与翻面（B5 确认协议：九词说词不确认 + B6 里侧翻面：九房三类 1,372 格 / 每局最多 2 间 / 翻字 + 保护格 / HUD「里侧 x/2」；e2e_b5 105 项 + B2/B3/B4 回归；切片 5 已发布；见 daily/2026-12-29.md §12）
-- [x] Day 3 追加：V4 切片 6 · 文本整肃（B7 全量语料三档 lint：1,016 条文案 + pack 1,318 组件零违规；12 旧名 + 34 处事件文案改写；实机文本探针 22 项 + B2/B3/B4/B5 回归 91/106/89/105；切片 6 已发布；见 daily/2026-12-29.md §13）
-- [x] Day 3 追加：V4 切片 7 · 裂缝回廊（B8：岔路未选两路在下一幕第一场战斗前重现；phase 7 菜单 / 战斗·精英追加敌潮 / 休整·奇遇·商店回战斗；离线全绿，切片 7 打包；**B8 未做实机**；见 daily/2026-12-29.md §14）
-- [x] Day 3 追加：V4 切片 8 · 存在型精英（B9：三幕三位存在 / 80 tick 节律姿态 / `ab_soothe` 安抚取遗物或摆脱 / 每幕一次；离线 239 PASS + 实机 E2E 48 项 PASS；切片 8 已发布；见 daily/2026-12-29.md §15）
-- [x] Day 3 追加：V4 切片 9 · 投词祭坛（B10：读碑掉词 + 祭坛投词改桥 / 水 / 路；33 个 `word_altar/*` 函数；离线 `test_word_altar_ingame` 452 PASS；B10 实机未验证；切片 9 已发布；见 daily/2026-12-29.md §17）
-- [x] Day 3 追加：V4 切片 10 · 九区模板（B10 实机 `e2e_b10.py` 89 PASS + 修掉成功投词后追加空手提示的顺序问题，离线 `test_word_altar_ingame` 453 PASS；卷三 C2 九区 31 模板 + 三主题 + 三幕 forceload 布局（200+44=244/256）+ `world/zones_*` 7 个入口函数，`runtime_wired=false`、实机未验证；离线 `test_gen_world` 与全量回归绿；切片 10 已发布；见 docs/versions/v4-slice.10.md）
-- [x] Day 3 追加：V4 切片 11 · 内容层与侧栏（第 9 轮 A/B/C 三线：C3-1 数据层 44 卡 / 20 遗物 / 20 事件 / 10 契约 / 8 词缀 / 游侠数据与 5 技能 + 静态生效；C4 侧栏 HUD 14 行 + C4 公共注册；C3 Boss 二阶段 65% + 三阶段机制；第 8 轮 PR-0 冻结：卡池按 class 过滤 + lint 专名白名单 74 项 / 新分类；离线 `test_c3_data` 127 PASS、`test_c4_systems` PASS、`test_lint_corpus` 267 PASS；**C3-1 动态项 / HUD / Boss P3 实机未验证**；切片 11 已发布；见 docs/versions/v4-slice.11.md）
-- [x] Day 3 追加：V4 切片 12 · 内容与成长（第 10 轮五线：C3-2 行为层 33 行为 / 8 词缀 / 10 契约全部生效；C3-3 游侠可玩闭环 + 选职入口；C4-W1 图鉴 60 条 9 页；W2 解锁树 8 节点 + 觉醒/契约祭坛；W3 每日深渊 + 日晷；P0-1 多目标 `damage`/`tp` 修复 + failed-load 门禁 + `test_pack_static` + 探针服重建脚本；C5/C6 设计稿；离线 27/27 PASS、`e2e_v4` 2/2 覆盖 PASS、b4 89/0、b5 105/0；**P3 通关 / 三幕 / C2 / 游侠·图鉴·祭坛·每日实机未验**；切片 12 已发布；见 docs/versions/v4-slice.12.md）
-- [x] Day 3 追加：`e2e_v4` 自动通关稳定性（探针服重建 + 事件名悬挂 / 苹果保底 / Boss 压上输出 + 3+3 轮实机：基线 3/3 轮 6/6 通关 → 改动后 3/3 轮 7/7 通关、事件 3/3 智能；均轮 258.9s 未提速；B10 合入后复跑 2/2 通关，覆盖事件 + 商店，144.6 s / 72.9 s；见 daily/2026-12-29.md §17）
-- [ ] 鲸落 0.1 真人验收：用户用 PCL 导入 `projects/whalefall/dist/whalefall-0.2.0.mrpack`（已含 0.1 全部内容）、进游戏跑一次 `/trigger wf_tide`，反馈"前 30 分钟想不想来第二世"；同时确认 27 模组组合与世界生成/光影是否正常（本地无客户端验证，未验证不得声称通过）
-- [ ] 鲸落 0.2 终局真人验收：实机集齐 4 残片 → `/trigger wf_forge` → 深海 `/trigger wf_blow` 打鲸灵 → 留下来/再落潮的手感、难度与数值（机器人只验规则层）
-- [ ] 真人验收：真机右键碑身/触石、踩滑石、碑文题名/正文观感与字号、入口浮字 / 游荡的灯 / 岔路裂纹 / 动词浮字观感、HUD 14 行观感（含本局/秘卷/碑词/契约/每日/图鉴/里侧）、BGM 听感、B1 18 条双读法人工抽样；真人右键祭坛 / 读碑掉词 / 桥·水·路观感；B9 点击 `[ 安抚 ]`/`[ 摆脱 ]` 与第三幕分支；C2 九区 31 模板/三主题观感与三幕实机走通；游侠 4 技能/猎印/箭矢手感、图鉴书架与页面、觉醒/契约祭坛与选职石台右键、日晷与每日局、游侠技能手感与契约体验、Boss P3 落点/增援战斗体感与通关
-- [ ] V4 后续：卷三「九室与游侠」（C0/C1 设计稿已交付并拍板，C2 九区模板离线就绪；C3-1 内容层数据与静态效果、C4 侧栏 HUD、Boss 二/三阶段已入切片 11；**C3-2/C3-3 行为/游侠、C4 W1–W3、选职入口已入切片 12；C5 美术与声场、C6 测试计划已出设计稿待实施；P3 通关 / 三幕实机 / 真人验收待续**）；B10 投词祭坛实机 E2E 已补 89 PASS（B8 实机 647 PASS）
-- [ ] 把 87 个旧合集项目按清点报告先迁入 8 个最小文本文件（~199 KiB），再评估可运行样例（注意 AGPL/许可）
-- [ ] 真实客户端/真实战斗验收：修复 Mineflayer 原型的 actionbar 解析与攻击链路、复测 V3，再做真人验收
+- [x] Day 1–3：Bounty Board → Bounty Abyss V1–V4 切片 12（已归档；见 daily/2026-12-27..29 与 docs/versions/）
+- [x] Day 4：同类整合包深度调研（35 来源 / 10 样本 / 9 用 Forge）→ [daily/2026-12-30.md](daily/2026-12-30.md)（补录）、[docs/research/整合包深度调研-2026-12.md](docs/research/整合包深度调研-2026-12.md)
+- [x] Day 5：《鲸落》0.1 换命（Forge 1.20.1 独立端；E2E 38/38；PCL 真机未验）→ [daily/2026-12-31.md](daily/2026-12-31.md)
+- [x] Day 6：《鲸落》0.2 终局（残片→号角→鲸灵→二选一；E2E 67/67、静态 12/12）→ [daily/2027-01-01.md](daily/2027-01-01.md)
+- [x] Day 7：《鲸落》0.3「潮痕」+ 第 1 周合并（3 件终局物品 CMD 101–103 + 落潮落点修复；E2E 67/67、静态 14/14、资源包 10/10；发布 3 个 0.3.0 包；研究索引/周报/归档/CI）→ [daily/2027-01-02.md](daily/2027-01-02.md)、[weekly/2027-01-02.md](weekly/2027-01-02.md)
+- [ ] 《鲸落》0.3.0 真人验收：用 PCL 导入 `projects/whalefall/dist/whalefall-0.3.0.mrpack`，在「选项 → 资源包」启用「鲸落 Whale Fall 0.3「潮痕」材质包」，再跑一次 `/trigger wf_tide`（或继续既有存档）→ `wf_forge` → 深海 `wf_blow` → 二选一；反馈：三件终局物品图标是否真的变成潮痕外观、27 模组组合/世界生成/光影是否正常、前 30 分钟想不想来第二世、Boss 是否有压力、8 命格是否记得住。**资源包画面与真人体验未验证**
+- [ ] 下周期三优先（提案，未验证；见 [2027-01-02-week2-priorities.md](docs/research/2027-01-02-week2-priorities.md)）：P0 鲸歌台小结构 NBT + Forge `/place template`；P1 真客户端冒烟（含 0.3 资源包/CMD 画面）；P2 KubeJS 单日探针
+- [ ] 把旧合集 87 项按清点报告先迁入 8 个最小文本（约 199 KiB；注意 AGPL/许可）
 - [ ] 26.x 迁移调研：`pack_format` 129.0、目录/命令变化、Java 25 基线
-- [ ] 把每日 E2E 服务端启停封装成脚本（Java 17 路径、RCON 密码走环境变量）
-- [ ] 首周合并（2027-01-02）：研究结论归并、清理 `docs/research` 中的过时链接与待核验项
+- [x] 首周合并（2027-01-02）：45 篇研究索引、AB 归档标注、过时链接/结论清理、日报补录、周报与审计底稿
 
 > 完整路线见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 研究产物索引
 
+完整 **45 篇**清单（按主题分组，逐篇标注 ✅/⚠️/🔁/⛔/📄 与已更新结论）见 **[docs/research/README.md](docs/research/README.md)**。根 README 只保留本周期最关键的几篇：
+
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [整合包深度调研-2026-12.md](research/整合包深度调研-2026-12.md) | 同类头部整合包（愚者、落幕曲、涟漪之篇 + 7 个对标）深度调研：35 个来源、4 轮检索、平台数据交叉核验、下一款整合包设计启示 | 已交付；`check-report.mjs` PASS；真人/留存数据未验证 |
-| [2026-12-29-c32-behavior.md](docs/research/2026-12-29-c32-behavior.md) | 卷三 C3-2 行为层 / 词缀 / 契约：33 行为（`beh/*` 64 函数）挂 21 种敌人、`ab_beat` 节拍、8 词缀（+分裂/荆棘）入精英池、10 条契约全部生效；未验证项 | 分线实测（`test_c32_behavior` 296 PASS、`test_c3_data` 116）；实机未逐条验 |
-| [2026-12-29-c33-ranger.md](docs/research/2026-12-29-c33-ranger.md) | 卷三 C3-3 游侠可玩闭环：4 主动技能 + 4 冷却槽、`ab_shot`/`ab_bolt`、猎印、箭矢经济、14 卡与 6 遗物动态、选职石台与 `ab_unlock_3`；未实机项 | 分线实测（`test_c33_ranger` 341 PASS）；游侠未实机验收 |
-| [2026-12-29-w1-codex.md](docs/research/2026-12-29-w1-codex.md) | C4-W1 图鉴：60 条 9 页（21/9/20/7/3）、首见即记 92 印记（N5 后 152）、6 持久字段、12 处书架入口与清场钩子 | 分线实测（`test_w1_codex` 924 PASS）；实机未验 |
-| [2026-12-29-w2-unlock.md](docs/research/2026-12-29-w2-unlock.md) | C4-W2 解锁树 / 觉醒祭坛 / 契约祭坛 / 选职入口：8 节点 500 印记、前置与门槛、`ab_contract_pick`、坐标避让、未验证项 | 分线实测（`test_c4_unlock` 260 PASS）；实机未验 |
-| [2026-12-29-w3-daily.md](docs/research/2026-12-29-w3-daily.md) | C4-W3 每日深渊 / 日晷：4 利 4 弊按日期哈希、首胜 +5/+8、评分公式、`ab_daily` 流程、`validate_daily` 与 7 组冻结样例 | 分线实测（`test_c4_daily` 209 PASS）；实机未验 |
-| [2026-12-29-e2e-v4-stability.md](docs/research/2026-12-29-e2e-v4-stability.md) | e2e_v4 稳定性与 P0-1：`Failed to load function` 12 条 → 多目标 `damage`/`tp` 修复、failed-load 门禁、`test_pack_static`、探针服重建脚本（`e2e_probe_server.py` / `rcon.py`）、实机复跑记录 | 主代理实测（`e2e_v4` 2/2 覆盖 PASS、b4 89/0、b5 105/0）；P3 通关未验 |
-| [2026-12-29-c5-art-sound.md](docs/design/2026-12-29-c5-art-sound.md) | C5 美术与声场设计稿：9 BGM / 20 SFX / 72 图标 / 40 贴图 + 44 模型、字体与资源包边界、N8 留声机与隐藏 BGM | 设计稿，未实施 |
-| [2026-12-29-c6-test-plan.md](docs/design/2026-12-29-c6-test-plan.md) | C6 测试计划设计稿：G0–G6 判据、L1–L5 证据层级、E01–E20 实机覆盖矩阵、P0-1..P0-5、`tests/evidence/c6/` 规划 | 设计稿，未开始（P0-1 已部分落地） |
-| [2026-12-29-c31-data-report.md](docs/research/2026-12-29-c31-data-report.md) | 卷三 C3-1 数据层：秘卷 44 / 遗物 20 / 奇遇 20 / 契约 10 / 词缀 8 / 游侠数据与 5 技能；`validate_c3_data`、静态生效、1.20.1 治疗归一化、事件链与 acts；未实装清单 | 分线实测（`test_c3_data` 127 PASS、`test_lint_corpus` 267 PASS）；动态项与实机未验 |
-| [2026-12-29-w4-hud-report.md](docs/research/2026-12-29-w4-hud-report.md) | C4 W4 侧栏 HUD 14 行 + C4 公共注册：14 行/15 函数/假名 752、7 本局状态 + 13 持久字段 + 2 `#daily` + 4 个待接线 trigger、数据源与未验证项 | 分线实测离线（`test_c4_systems` PASS）；实机与观感未验 |
-| [2026-12-29-boss-p3-report.md](docs/research/2026-12-29-boss-p3-report.md) | 卷三 C3 Boss 二/三阶段：196 狂暴 65% + P3 35%；101 落石 / 201 火柱 / 301 落碑；`ab_beat` + `ab_p3add`；未验证项 | 分线实测离线（`test_build` PASS）；实机未验 |
-| [2026-12-29-c2-nine-zone-templates.md](docs/research/2026-12-29-c2-nine-zone-templates.md) | 卷三 C2 九区 31 模板 + 三主题：31 个结构 NBT、三幕独立翼区与 forceload 布局（200+44=244/256）、`world/zones_*` 7 函数（`runtime_wired=false`）、兼容策略与离线验收 | 主代理实测（`gen_world --check` 31/31、`test_gen_world` PASS）；实机未验 |
-| [2026-12-29-b10-word-altar-e2e.md](docs/research/2026-12-29-b10-word-altar-e2e.md) | B10 投词祭坛实机 E2E：`e2e_b10.py` 89 项 PASS、首轮 77/12 修复过程、成功投词后空手提示顺序 bug 与 453 项离线回归、证据 `tests/evidence/b10-e2e-*`、未验证项 | 主代理实测；真人未验 |
-| [2026-12-29-b7-text-lint.md](docs/research/2026-12-29-b7-text-lint.md) | B7 文本 lint 全量接入：三档规则（碑文 / 叙事 / 界面）、1,016 条文案 + pack 1,318 组件零违规（首跑 54 → 0）、12 旧名 + 34 处事件文案（46 对替换）、实机文本探针 22 项、B2–B5 回归与切片 6 发布 | 主代理自写 + 实机探针 22 PASS；真人阅读手感未验 |
-| [2026-12-29-b5-confirm-flip-e2e.md](docs/research/2026-12-29-b5-confirm-flip-e2e.md) | B5/B6 实机：105 项 E2E（九房翻面格数/抽样块/保护格/浮字、确认协议、六局编排、`/reload` 词保留）、收敛过程、B2/B3/B4 回归、未验证项 | 主代理实测；子代理 b5-world-survey 世界勘察；真人未验 |
-| [2026-12-29-b5-world-survey.md](docs/research/2026-12-29-b5-world-survey.md) | B5/B6 世界勘察：9 房逐族方块清点、可换格数、保护格、建议断言与坐标 | 子代理 b5-world-survey 交付；主代理复核并用于 flip 配置 |
-| [2026-12-29-b4-verb-e2e.md](docs/research/2026-12-29-b4-verb-e2e.md) | B4 动词层实机：89 项 E2E、收敛过程、与 B2/B3 回归、未验证项 | 子代理 b4-e2e 实测 + 主代理复核 | 已复核（主代理重跑/独立判读）；真人未验 |
-| [2026-12-29-b4-verb.md](docs/research/2026-12-29-b4-verb.md) | B4 空白动词层：五动词 × 九室锚点、首触/重复触、等 50/80 tick、HUD、兜底、实现与验收 | 主代理自写；离线 118 + 实机 89 项 |
-| [2026-12-29-b4-verb-texts.md](docs/research/2026-12-29-b4-verb-texts.md) | B4 文本：45 组 90 条（首触 2 行 + 重复短句）、lint、撞句、首字分布 | 子代理 b4-texts 交付；主代理复核 2104/2104 断言 |
-| [2026-12-29-b3-echo-words.md](docs/research/2026-12-29-b3-echo-words.md) | B3 实词表：87 条碑文 → 83 实词 + 4 无字、2–4 字连续子串、distinct 53 | 子代理 b3-words 交付；645 断言 + 主代理独立复算 |
-| [2026-12-29-b3-echo.md](docs/research/2026-12-29-b3-echo.md) | B3 世界三回响：措辞回响 / 游荡的灯节律 / 岔路裂纹、e2e 106 项、发现与修复 | 子代理 b3-e2e 实测 + 主代理复核 |
-| [2026-12-29-b2-stele-grove.md](docs/research/2026-12-29-b2-stele-grove.md) | B2 营地碑林：材料→碑文、12 槽位与实体、重绘时序、实机 91 项、发现与修复 | 已复核（主代理实测 91 项）；真人右键/观感未验 |
-| [2026-12-29-b2-stele-pool.md](docs/research/2026-12-29-b2-stele-pool.md) | B2 语料库：60 桶 87 条、可达性（65 可达 / 22 模板直出）、字数与抽样 | 子代理 b2-pool 交付；独立复算一致 |
-| [2026-12-29-b1-stele.md](docs/research/2026-12-29-b1-stele.md) | B1 战记碑生成器（六步规则 + lint + 200 局模拟）、18 条双读法抽样 | 独立复核 282 项；双读法待人工抽样 |
-| [2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md) | 真实客户端 E2E 选型、Mineflayer 1.20.1 原型与能力实测（登录/聊天/标题/音效 PASS） | 已验证部分能力；actionbar HUD 与战斗归因未过（S4 后 5/5 已修） |
-| [2026-12-27-ecosystem.md](docs/research/2026-12-27-ecosystem.md) | 版本基线、公共知识库/工具、整合包/数据包/地图/插件/光影/材质等分领域跟踪 | 已复核（子代理 ecosystem-scout） |
-| [2026-12-27-datapack-12201-notes.md](docs/research/2026-12-27-datapack-12201-notes.md) | 1.20.1 数据包格式、命令版本、random_chance、统计、RCON 限制与待测清单 | 已复核（子代理 dp-verifier） |
-| [2026-12-27-prior-collection-inventory.md](docs/research/2026-12-27-prior-collection-inventory.md) | 旧合集 87 项目清点、Top10 知识底座、吸收/保留/不迁移建议 | 已复核（子代理 legacy-inventory） |
-| [2026-12-27-datapack-notes.md](docs/architecture/2026-12-27-datapack-notes.md) | 数据包架构笔记（加载、tick、状态、随机、测试三层） | 主代理整理 |
+| [docs/research/README.md](docs/research/README.md) | 45 篇研究总索引；3 条已更新结论（客户端 E2E 后续 5/5、e2e_v4 稳定后 7/7、AB 被叫停） | 已建（2027-01-02） |
+| [整合包深度调研-2026-12.md](docs/research/整合包深度调研-2026-12.md) | 同类头部整合包调研：35 个来源、4 轮检索、10 个样本（9/10 Forge）；下一款整合包启示 | 已交付；作为《鲸落》立项依据；外部数据未逐条二次复核 |
+| [2027-01-02-week2-priorities.md](docs/research/2027-01-02-week2-priorities.md) | 下周期 P0 鲸歌台 NBT/Forge `/place template`、P1 真客户端冒烟、P2 KubeJS 探针；1.20.1 核验与证据 | 提案；P0/P2/真客户端项未验证 |
+| [2026-12-28-client-e2e.md](docs/research/2026-12-28-client-e2e.md) | Mineflayer 1.20.1 原型；首版 4 PASS/2 FAIL | 🔁 同文件后续 run3 对 V3 副本 5/5 PASS、HUD 9/9；真人未验 |
+| [2026-12-29-e2e-v4-stability.md](docs/research/2026-12-29-e2e-v4-stability.md) | e2e_v4 稳定性修复与 P0-1 门禁；3 轮覆盖 PASS、7/7 通关 | 更新初跑「1/20」结论；AB 已归档 |
+| [2026-12-29-v4-retro.md](docs/research/2026-12-29-v4-retro.md) | V4 回顾：一天 11 切片、离线全绿但验证深度落后内容速度 | 被 2026-12-30 用户反馈证实；AB 已归档 |
+| [2026-12-27-prior-collection-inventory.md](docs/research/2026-12-27-prior-collection-inventory.md) | 旧合集 87 项清点；建议先迁 8 个最小文本（约 199 KiB） | 已复核；**截至周合并仍未迁入** |
 
 ## 许可与归属
 
-- 本仓库 Day 1 数据包与生成器为本仓库原创；Minecraft 是 Mojang/Microsoft 的商标与作品，本项目不附带任何官方资源文件。
+- 本仓库 Day 1 数据包与生成器、鲸落资源包的 4 张像素图（`shard` / `horn` / `heart` / `pack`）为本仓库原创；Minecraft 是 Mojang/Microsoft 的商标与作品。鲸落资源包中的三个原版物品模型 override 与 `projects/whalefall/vanilla/models/` 对照文件取自 Minecraft Java 1.20.1 客户端 jar（Mojang 资产），仅用于保持原版模型结构兼容；如对外再分发请自行确认 Mojang 的资产使用条款。除此之外不附带官方资源文件。
 - 引用的第三方资料只链接来源；旧合集项目许可各不相同（VibeSchem、Ouranix 为 AGPL-3.0，Sponge 规范未声明 LICENSE），迁入前必须逐个确认，见清点报告。

@@ -6,7 +6,7 @@ scoreboard players add @s wf_kills 1
 scoreboard players set @s wf_ending 0
 scoreboard players add @s wf_song 3
 scoreboard players set @s wf_gain 3
-give @s minecraft:heart_of_the_sea{whalefall:"heart",display:{Name:'{"text":"鲸灵之心","color":"gold","bold":true,"italic":false}',Lore:['{"text":"鲸灵沉回海沟前，留在你掌心的那一小片海。","color":"gray","italic":false}']}} 1
+give @s minecraft:heart_of_the_sea{whalefall:"heart",CustomModelData:103,display:{Name:'{"text":"鲸灵之心","color":"gold","bold":true,"italic":false}',Lore:['{"text":"鲸灵沉回海沟前，留在你掌心的那一小片海。","color":"gray","italic":false}']}} 1
 title @s times 10 80 30
 title @s title {"text":"鲸灵归海","color":"aqua","bold":true}
 title @s subtitle {"text":"它的歌，有一半留在了你心里。","color":"gray"}

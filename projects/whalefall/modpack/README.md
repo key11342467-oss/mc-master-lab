@@ -1,4 +1,4 @@
-# 鲸落 Whale Fall · 模组清单说明（0.1.0）
+# 鲸落 Whale Fall · 模组清单说明（0.3.0）
 
 > Minecraft Java 1.20.1 · Forge 47.3.1
 > 主题：海洋 / 探索 / 死亡转生。自研玩法由数据包承担，本阶段先搭好模组底座与依赖。
@@ -16,8 +16,9 @@
 | 文件 | 说明 |
 | --- | --- |
 | `modlist.json` | 模组明细：`generated_at`、`mc`、`forge`、`mods[]`（含 `env_client`/`env_server`、`required`、`dependency_of`、中文 `why`） |
-| `modrinth.index.json` | 合法的 Modrinth 整合包索引：`formatVersion=1`、`game=minecraft`、`versionId=0.1.0`、`name=鲸落 Whale Fall`、`dependencies={"minecraft":"1.20.1","forge":"47.3.1"}`、`files[]`（`path="mods/<filename>"`、`hashes{sha1,sha512}`、`env{client,server}`、`downloads=[url]`、`fileSize`） |
+| `modrinth.index.json` | 合法的 Modrinth 整合包索引：`formatVersion=1`、`game=minecraft`、`versionId=0.3.0`、`name=鲸落 Whale Fall`、`dependencies={"minecraft":"1.20.1","forge":"47.3.1"}`、`files[]`（`path="mods/<filename>"`、`hashes{sha1,sha512}`、`env{client,server}`、`downloads=[url]`、`fileSize`） |
 | `README.md` | 本说明 |
+| `../resourcepack/` | 潮痕材质包源文件（0.3 起）：三件自定义物品图标 + 原版物品模型 override；打包为 `whalefall-<版本>-tide-skins.zip` 并随 mrpack 的 `overrides/resourcepacks/` 分发 |
 
 字段约定：
 
@@ -112,7 +113,7 @@
 
 ## 已知风险与未验证项
 
-1. **未做客户端/服务端启动实测**：本阶段只完成 Modrinth API 与 jar 元数据的静态校验、SHA 校验；没有启动 Forge 47.3.1 实例，未验证实际启动、Mixin、注册表、世界生成与光影效果。请先在测试实例中启动并查看 `latest.log`，再进存档；本报告中的 PASS 仅代表静态一致性。
+1. **完整 27 模组客户端尚未启动实测**：2026-12-31 / 2027-01-01 / 2027-01-02 的 Forge 1.20.1-47.3.1 服务端 E2E 只加载了自研数据包（未装这 27 个模组），验证的是数据包规则，不代表模组组合可启动。模组的实际启动、Mixin、注册表、世界生成与光影效果仍未验证；请先在测试实例中启动并查看 `latest.log`，再进存档。本报告中的 PASS 仅代表静态一致性。
 2. **MezzConfig 只有 beta**：JEI 15.75.0.244 强制要求 `mezz_config`，而 Forge 1.20.1 上仅有 beta 0.7.6，属于唯一非 release 条目；若上游变动需优先复核。
 3. **ImmediatelyFast 的版本标注**：文件名为 `ImmediatelyFast-Forge-1.5.7+1.20.4.jar`、版本号带 `+1.20.4`，但单个 jar 的 `mods.toml` 声明支持 1.20–1.20.4 / Forge 46+，且已在 Forge 1.20.1 的版本列表中通过筛选；运行时仍需确认无 1.20.1 专有问题。
 4. **多版本/多加载器单 jar**：Terralith 2.5.4、When Dungeons Arise 2.1.58-1.20.x 等使用覆盖多个 MC 版本或同时含 Fabric/Forge 元数据的单 jar；静态校验通过（Forge 1.20.1 元数据存在），但未实测。尤其 **Terralith 的 Forge jar 使用 `lowcodefml`（数据包型 modLoader，`loaderVersion="[1,)"`，无 Forge 版本范围声明）**，它依赖 Forge 1.20.1 对 `lowcodefml` 的支持，需在启动时重点确认；若启动报错，优先检查这两者。
@@ -121,7 +122,7 @@
 7. **世界生成叠加**：Terralith、When Dungeons Arise、YUNG's Better Ocean Monuments 的地形/结构组合未实测，可能有结构互相穿插或地形冲突；建议用**新世界**验证，旧世界新增世界生成模组通常只影响未生成区块。
 8. **数据包与 KubeJS**：KubeJS 仅安装本体，尚未放入自研脚本，也未装 ProbeJS；依赖数据包的自研玩法（死亡转生等）不在本清单内，需要另行实现并测试；KubeJS 与本包其他模组的版本联动未实测。
 9. **数量接近上限**：上限 28 个文件，当前 27 个（含 8 个仅依赖，移除墓碑后余 1 个名额）；Aquamirae 的隐藏依赖使文件数 +1，后续再加入 Deeper and Darker 等需先移除现有条目或迁移到其他来源。
-10. **Modrinth 整合包索引的环境**：`modrinth.index.json` 仅声明 Minecraft 1.20.1 与 Forge 47.3.1，启动器需自行准备对应的 Forge 版本；索引不包含配置、资源包或存档。
+10. **Modrinth 整合包索引的环境与内容**：`modrinth.index.json` 声明 Minecraft 1.20.1 与 Forge 47.3.1，启动器需自行准备对应的 Forge 版本；索引本身不写配置或存档，但生成的 `.mrpack` 的 `overrides/` 包含 `datapacks/whalefall` 与 `resourcepacks/whalefall-<版本>-tide-skins.zip`，并附中文使用说明。资源包需在游戏内手动启用。
 
 ## 只读自查
 

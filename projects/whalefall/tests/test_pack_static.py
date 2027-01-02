@@ -190,6 +190,43 @@ def main() -> int:
         + (f"：{loot_problems[:3]}" if loot_problems else ""),
     )
 
+    # 0.3 潮痕材质包门禁：三件物品的 CustomModelData 必须一致，旧残片仍可计数（匹配串不带 CMD）
+    cmd_problems: list[str] = []
+    cmds = (wfbuild.SHARD_CMD, wfbuild.HORN_CMD, wfbuild.HEART_CMD)
+    if cmds != (101, 102, 103):
+        cmd_problems.append(f"CMD 常量={cmds}")
+    request_text = funcs["wf:forge/request"].read_text(encoding="utf-8")
+    do_text = funcs["wf:forge/do"].read_text(encoding="utf-8")
+    win_text = funcs["wf:boss/win"].read_text(encoding="utf-8")
+    if "CustomModelData" in request_text:
+        cmd_problems.append("forge/request 的计数/消耗命令带了 CMD，会漏掉 0.2 旧残片")
+    if f"run clear @s {wfbuild.SHARD_MATCH} 0" not in request_text:
+        cmd_problems.append("forge/request 未用 SHARD_MATCH 计数")
+    if f"clear @s {wfbuild.SHARD_MATCH} 4" not in do_text:
+        cmd_problems.append("forge/do 未用 SHARD_MATCH 消耗")
+    for label, text, cmd, item_key in (
+        ("forge/do", do_text, wfbuild.HORN_CMD, "minecraft:goat_horn"),
+        ("boss/win", win_text, wfbuild.HEART_CMD, "minecraft:heart_of_the_sea"),
+    ):
+        if f"give @s {item_key}" not in text or f"CustomModelData:{cmd}" not in text:
+            cmd_problems.append(f"{label}: 发放命令缺 CustomModelData:{cmd}")
+    ok(
+        not cmd_problems,
+        "潮痕 CMD：残片 101 / 号角 102 / 鲸灵之心 103 写入数据包；锻造计数兼容旧残片"
+        + (f"：{cmd_problems}" if cmd_problems else ""),
+    )
+
+    # 新岸落点清理：spreadplayers 会贴到草丛/花/雪层上，脚头两格必须是空气，否则下一次落潮会被“请站在开阔处”拒绝
+    after_lines = funcs["wf:ritual/after_respawn"].read_text(encoding="utf-8").splitlines()
+    spread_idx = next((i for i, line in enumerate(after_lines) if "spreadplayers" in line), -1)
+    clear_line = "execute at @s run fill ~ ~ ~ ~ ~1 ~ air"
+    clear_idx = after_lines.index(clear_line) if clear_line in after_lines else -1
+    spawn_idx = next((i for i, line in enumerate(after_lines) if "spawnpoint @s ~ ~ ~" in line), -1)
+    ok(
+        spread_idx >= 0 and spawn_idx >= 0 and spread_idx < clear_idx < spawn_idx,
+        "新岸落点清理：after_respawn 在 spreadplayers 之后、spawnpoint 之前把脚/头两格清成空气",
+    )
+
     print(f"\nRESULT: {'PASS' if not FAILS else 'FAIL'}  {PASSES} passed, {len(FAILS)} failed")
     return 0 if not FAILS else 1
 
